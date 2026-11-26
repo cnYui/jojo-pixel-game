@@ -673,6 +673,7 @@
         await C3().tonio(S2, i);
         if (i < 3) await dishScene(S2, i);
       }
+      G.p4Ach.unlock('tonio');
       await caughtScene(S2);
       await beatTv(S2);
     }, { keepLocked: true });

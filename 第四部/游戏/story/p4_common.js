@@ -120,6 +120,7 @@
     add(n) {
       const l = this.list();
       if (l.indexOf(n) < 0) { l.push(n); l.sort((a, b) => a - b); G.store.set('p4-hair', l); }
+      G.p4Ach.checkHair();
       if (G.dbg && G.dbg.ev) G.dbg.ev('hair_record', { n, total: l.length });
     },
     // 暂停菜单的那一页（main.js 调）：一次一行

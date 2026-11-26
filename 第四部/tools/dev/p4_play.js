@@ -6,6 +6,7 @@
 //     node 第四部/tools/dev/p4_play.js --record 输出目录/序章.webm --size 1920x1080 --read 1
 //     node 第四部/tools/dev/p4_play.js --chapter ch2 --out 输出目录      只跑一章（标题停一下就直接进这一章，打完回标题）
 //     加 --clean（和 --record 一起用）：画面上藏掉对话框、旁白、操作提示和目标箭头，录宣传片素材用；--read 0.25 让对白读得快
+//   加 --achievements 用独立浏览器上下文走正式版成就逻辑，把解锁写入报告。
 //   输出：剧情标记截图（编号_标记.png）、report.json（标记、战斗、机器人日志、报错、缺图缺字、连打拳声漏停 rushLoopLeaks）。
 //   这一章在 G.STORY.<章>.marks 里列了应有的剧情标记时，缺的记在 missingMarks。
 //   退出码：整章打完、没报错、没缺图缺字、没漏停、标记齐 → 0，否则 1（最后一行写着哪里不对）。
@@ -30,6 +31,7 @@ const TITLE_WAIT = parseFloat(opt('--title-wait', RECORD ? '4' : '0.5'));
 const STOP_AFTER = parseFloat(opt('--stop-after', '0'));      // 试录用：实时模式下录这么多秒就停
 const DLG_SHOTS = parseInt(opt('--dlg-shots', '0'), 10);        // 每隔几句对白截一张（看对白框的排版）
 const CHAPTER = opt('--chapter', null);                          // 只跑一章：ch1 … ch11、final（不给就从标题选「从序章开始」）
+const ACHIEVEMENTS = flag('--achievements');
 const REC_JS = path.resolve(__dirname, '..', '..', '..', 'tools', 'dev', 'record', 'recorder.js');
 
 fs.mkdirSync(OUT, { recursive: true });
@@ -39,10 +41,27 @@ const log = (...a) => console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 
 const T0 = Date.now();
 
 // 页面里的小工具：标记钩子 + 快进推进器
-const PAGE_HELPERS = () => {
+const PAGE_HELPERS = (withAchievements) => {
   window.__marks = [];
   const om = G.S.mark;
   G.S.mark = function (n) { window.__marks.push([Math.round(G.clk.ui * 10) / 10, n]); return om.apply(this, arguments); };
+  if (withAchievements) {
+    window.__achievementIds = () => (G.store.get('p4-ach', null) || {}).unlocked || [];
+    window.__achievementFailures = [];
+    const draw = G.f12.draw;
+    G.f12.draw = function (g, text) {
+      if (text === '成就解锁') window.__achievementToast = true;
+      return draw.apply(this, arguments);
+    };
+    const menu = G.ui.openMenu;
+    G.ui.openMenu = function (title, options) {
+      if (G.world.fight && options.includes('再来一次')) {
+        const id = G.world.fight.id;
+        if (window.__achievementIds().includes(id)) window.__achievementFailures.push(id);
+      }
+      return menu.apply(this, arguments);
+    };
+  }
   // 连打拳声漏停（用户实测：欧拉 / 多拉的拳声停不下来）：记下每条连打用的循环音效，谁都不在连打了它还在响就记一笔
   const rushNames = new Set(Object.values(G.KITS || {}).map((k) => k && k.rush && k.rush.loop).filter(Boolean));
   window.__rushLoops = [];
@@ -116,12 +135,12 @@ const STATE = () => {
     });
     for (const fp of [RECORD, RECORD.replace(/\.webm$/, '') + '_bgm.webm', RECORD.replace(/\.webm$/, '') + '_sfx.webm']) if (fs.existsSync(fp)) fs.unlinkSync(fp);
   }
-  await page.goto(url + 'index.html?autotest=1');
+  await page.goto(url + (ACHIEVEMENTS ? 'index.html' : 'index.html?autotest=1'));
   await page.waitForFunction(() => window.G && G.booted && G.ui.menu, null, { timeout: 60000 });
   // 声音要一次真的按键才解锁（input.js 在 keydown 里 unlock）：按一下 Shift，不对应任何动作
   await page.keyboard.press('Shift');
   await page.waitForTimeout(300);
-  await page.evaluate(PAGE_HELPERS);
+  await page.evaluate(PAGE_HELPERS, ACHIEVEMENTS);
   await page.evaluate((c) => { window.__botCfg = c; }, { read: READ, failChase: FAIL_CHASE, assist: true, titleWait: TITLE_WAIT, chapter: CHAPTER });
   await page.addScriptTag({ path: path.join(__dirname, 'p4_bot.js') });
   for (const f of fs.readdirSync(__dirname).filter((n) => /^p4_bot_.+\.js$/.test(n)).sort()) await page.addScriptTag({ path: path.join(__dirname, f) });
@@ -195,6 +214,14 @@ const STATE = () => {
     log('录屏结束', JSON.stringify(recFiles));
   }
   report.hair = await page.evaluate(() => G.store.get('p4-hair', []));
+  if (ACHIEVEMENTS) {
+    report.achievementIds = await page.evaluate(() => window.__achievementIds());
+    report.achievementFailures = await page.evaluate(() => window.__achievementFailures);
+    report.achievementToast = await page.evaluate(() => !!window.__achievementToast);
+    await page.reload();
+    await page.waitForFunction(() => window.G && G.booted && G.ui.menu);
+    report.achievementReopened = await page.evaluate(() => (G.store.get('p4-ach', null) || {}).unlocked || []);
+  }
   report.chapter = CHAPTER || 'prologue';
   report.expectedMarks = await page.evaluate((k) => { const r = G.STORY[k]; return (r && r.marks) || null; }, report.chapter);
   if (report.expectedMarks) { const seen = new Set(report.marks.map((m) => m.mark)); report.missingMarks = report.expectedMarks.filter((m) => !seen.has(m)); }
@@ -206,6 +233,10 @@ const STATE = () => {
   if (report.loopErrors) bad.push('主循环报错');
   if (report.rushLoopLeaks.length) bad.push('拳声漏停 ' + report.rushLoopLeaks.length);
   if (report.missingMarks && report.missingMarks.length) bad.push('缺标记 ' + report.missingMarks.join(','));
+  if (ACHIEVEMENTS && !report.achievementIds.includes('chapter_' + report.chapter)) bad.push('缺章节成就 ' + report.chapter);
+  if (ACHIEVEMENTS && report.achievementFailures.length) bad.push('失败时提前解锁 ' + report.achievementFailures.join(','));
+  if (ACHIEVEMENTS && !report.achievementToast) bad.push('未画出解锁提示');
+  if (ACHIEVEMENTS && JSON.stringify(report.achievementIds) !== JSON.stringify(report.achievementReopened)) bad.push('重开后成就不一致');
   report.ok = !bad.length; report.bad = bad;
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));
   log('报告', path.join(OUT, 'report.json'), '标记', report.marks.length, '报错', report.errors.length + report.console.length, '拳声漏停', report.rushLoopLeaks.length);

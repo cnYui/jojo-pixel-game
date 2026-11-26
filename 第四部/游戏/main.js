@@ -31,6 +31,7 @@
     start(i) { progress.last = i; this.reach(i); },
     finish() { progress.clear = true; G.store.set(KEY, progress); },
   };
+  G.p4Ach.init(G.CHAPTERS, progress.clear);
   let titleBg, menuTask = 0, transitioning = false;
   const text = (g, s, x, y, col = '#fff4d6', size = 16, align = 'left') => G['f' + size].draw(g, s, x, y, col, { align, outline: '#130b20' });
   async function controls() {
@@ -87,6 +88,7 @@
       if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
       add('从序章开始', () => G.playFrom(0)); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
       add('操作说明', controls); add('发型记录', hairBook); add('设置', settings);
+      add(G.p4Ach.label(), () => G.p4Ach.openPage());
       const i = await G.ui.openMenu('', opts, { y: 214, note: '同人游戏，免费体验。角色版权归原作者。' });
       if (token !== menuTask) return;
       await actions[i]();
@@ -133,12 +135,13 @@
     if (G.world.player && G.combat && G.combat.stopRush) G.combat.stopRush(G.world.player);
     gameScene.frozen = true;
     for (;;) {
-      const i = await G.ui.openMenu('暂停', ['继续', '发型记录', '操作说明', '设置', '返回标题'], { escIndex: 0 });
+      const i = await G.ui.openMenu('暂停', ['继续', '发型记录', '操作说明', '设置', G.p4Ach.label(), '返回标题'], { escIndex: 0 });
       if (i === 0) break;
       if (i === 1) await hairBook();
       if (i === 2) await controls();
       if (i === 3) await settings();
-      if (i === 4) { await G.goTitle(); break; }
+      if (i === 4) await G.p4Ach.openPage();
+      if (i === 5) { await G.goTitle(); break; }
     }
     gameScene.frozen = false;
   }
@@ -189,6 +192,7 @@
       await c.run(G.S);
       if (id !== G.runId) return;
       if (idx === LAST) G.progress.finish(); else G.progress.reach(idx + 1);
+      G.p4Ach.chapterDone(c.key);
       G.ui.hints = []; G.post.clear(); G.cam.zoom = null; G.world.zoom = null;
       const next = G.CHAPTERS[idx + 1];
       if (next && !next.run) {

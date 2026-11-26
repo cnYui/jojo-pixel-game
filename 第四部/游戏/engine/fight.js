@@ -37,7 +37,10 @@
       setLead(cid){return G.party.setLeader(cid,{force:true,silent:true});},fillEnergy(a){G.combat.gainEnergy(actor(a||W.player),100,'story');},
       step(i){if(G.hud.steps)G.hud.steps.done=Math.max(G.hud.steps.done||0,i);this.emit('step',{i});},
       on(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);return ()=>listeners.get(type)&&listeners.get(type).delete(fn);},
-      emit(type,data){for(const fn of listeners.get(type)||[])fn(data,this);},
+      emit(type,data){
+        for(const fn of listeners.get(type)||[])fn(data,this);
+        G.p4Ach.combatEvent(type,data);
+      },
       end(){outcome='win';},fail(text){this.failText=text;outcome='lose';}
     };
     W.fight=c;W.combat=false;W.free=false;W.stage.x0=spec.arena[0];W.stage.x1=spec.arena[1];G.party.locked=!spec.swap;
@@ -124,6 +127,7 @@
       listeners.clear();const i=W.ticks.indexOf(tick);if(i>=0)W.ticks.splice(i,1);
     }
     if(result!=='win'){if(run===G.runId&&G.goTitle)await G.goTitle();const e=new Error('战斗已经取消，剧情不能继续');e.name='RunCancelled';throw e;}
+    if(run===G.runId)G.p4Ach.fightWon(spec.id);
     return {result,attempts:attempt+1};
   };
 })();

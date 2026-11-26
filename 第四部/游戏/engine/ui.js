@@ -274,10 +274,14 @@
       const F = f16();
       const tw = m.title ? F.width(m.title) : 0;
       const iw = Math.max(0, ...m.options.map((s) => F.width(String(s))));
-      const w = Math.max(tw, iw + 40) + 60;
-      const h = (m.title ? 46 : 16) + m.options.length * 26 + (m.note ? 24 : 0) + 12;
+      const body = (m.body || []).flatMap(line => F.wrap(line, 360));
+      const bw = Math.max(0, ...body.map(line => F.width(line)));
+      const nw = m.note ? f12().width(m.note) : 0;
+      const bodyH = body.length ? body.length * 22 + 12 : 0;
+      const w = Math.max(tw, iw + 40, bw, nw) + 60;
+      const h = (m.title ? 46 : 16) + bodyH + m.options.length * 26 + (m.note ? 24 : 0) + 12;
       const x = Math.round((UW - w) / 2), y = Math.round(Math.max(4, Math.min(UH - h - 4, m.y == null ? (UH - h) / 2 : m.y)));
-      return { x, y, w, h, oy: y + (m.title ? 46 : 16) };
+      return { x, y, w, h, body, oy: y + (m.title ? 46 : 16) + bodyH };
     },
 
     // ============================================================ QTE
@@ -368,6 +372,7 @@
       if (this.narrOut) { this.narrOut.out += dt; if (this.narrOut.out >= 0.25) this.narrOut = null; }
       if (G.uifx && G.uifx.update) G.uifx.update(dt);
       if (G.hud && G.hud.update) G.hud.update(dt);
+      G.p4Ach.update(dt);
       if (!I) return;
       if (this.menu) { this.updateMenu(dt); return; }
       if (G.uifx && G.uifx.chapter) return;
@@ -654,6 +659,7 @@
       if (this.narr && this.narr.onBlack) this.drawNarr(g, this.narr, 1);
       if (this.narrOut && this.narrOut.n.onBlack) this.drawNarr(g, this.narrOut.n, 1 - this.narrOut.out / 0.25);
       if (this.menu) this.drawMenu(g);
+      G.p4Ach.drawToast(g);
     },
 
     // text.py box()：投影 (+4,+4)、底、2 px 黑边、内缩 2 的 2 px 白框、内缩 4 的 1 px 暗线（坐标含端点，和 PIL 一样）
@@ -789,7 +795,7 @@
     drawMenu(g) {
       const m = this.menu, F = f16();
       g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, UW, UH);
-      const { x, y, w, h, oy } = this.menuLayout(m);
+      const { x, y, w, h, oy, body } = this.menuLayout(m);
       const k = ez(Math.min(1, m.t / 0.12), 'out');
       if (k < 1) { const cy = y + h / 2, hh = Math.max(2, h * k / 2); this.box(g, x, Math.floor(cy - hh), x + w, Math.floor(cy + hh)); return; }
       this.box(g, x, y, x + w, y + h);
@@ -797,6 +803,7 @@
         F.draw(g, m.title, UW / 2, y + 15, '#ffe9a8', { align: 'center', outline: '#1a1020' });
         g.fillStyle = 'rgba(255,233,168,0.35)'; g.fillRect(x + 16, y + 37, w - 32, 1);
       }
+      body.forEach((line, i) => F.draw(g, line, UW / 2, y + (m.title ? 46 : 16) + i * 22, '#fff4d6', { align: 'center' }));
       m.options.forEach((o, i) => {
         const sel = i === m.idx, ry = oy + i * 26;
         if (sel) { g.fillStyle = SEL; g.fillRect(x + 10, ry - 4, w - 20, 24); }

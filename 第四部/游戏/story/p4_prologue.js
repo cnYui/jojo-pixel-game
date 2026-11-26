@@ -176,6 +176,7 @@
     if (pot) await S.animate(0.45, (k) => { pot.z = Math.round(33 * (1 - (1 - k) * (1 - k))); });   // 窗台按新比例在 y ≈ 117
     P4().fixGlow(S, 332, 112);
     S.mark('pro_pot');
+    G.p4Ach.unlock('flowerpot');
     await S.say('granny', '哎呀，谢谢你啊。', { name: '窗里的老奶奶' });
     await S.say('josuke', 'Great～', { expr: 'smile' });
   }
@@ -196,6 +197,7 @@
     if (!F().coin) {
       F().coin = true;
       S.sfx('coin', 0.8);
+      G.p4Ach.unlock('vending');
       await S.say(null, '找零口里……有 10 日元！');
       await S.say('josuke', '今天运气不错。', { expr: 'smile' });
       return;
