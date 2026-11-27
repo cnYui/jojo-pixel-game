@@ -444,7 +444,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "narancia",
           "attack": "zone",
           "name": "小脚",
-          "hp": 1150,
+          "hp": 1125,
           "id": "b_p5_ch4_1",
           "phases": [
             0.5
@@ -571,7 +571,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "fugo",
           "attack": "shadow",
           "name": "镜中人",
-          "hp": 1200,
+          "hp": 1150,
           "id": "b_p5_ch4_3",
           "phases": [
             0.5

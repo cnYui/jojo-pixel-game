@@ -75,8 +75,8 @@ module.exports=async function(page,base,check){
     const wrong=p.hp<100;p.x=c.data.targetX;B.tick(c,0);G.input.hits={};
     result.late.cubes=floor&&disguised&&wrong&&!c.boss.untargetable;
     c=setup('ghiaccio','b_p5_ch6_3');p.x=30;p.y=160;c.t=5;B.tick(c,0);
-    const windup=!!c.data.skate;c.t=6.1;B.tick(c,0);
-    result.late.vent=windup&&c.data.vents===1&&c.boss.dmgMul(c.boss,p)===1.5;
+    const windup=!!c.data.skate;c.data.dash={at:6.3,x:200,y:160};c.t=6.1;B.tick(c,0);
+    result.late.vent=windup&&c.data.vents===1&&c.boss.dmgMul(c.boss,p)===1.5;const ventX=c.boss.x;c.t=6.5;B.tick(c,0);result.late.ventStable=c.boss.x===ventX&&!c.data.dash;
     c.boss.phaseI=2;W.shots=[{side:'enemy',x:15,y:160,vx:-120,vy:0,life:1,dead:false}];B.tick(c,0);
     result.late.ricochet=W.shots[0].vx===120&&W.shots[0].p5Bounced;
     c=setup('squalo','b_p5_ch7_2');c.t=1;B.tick(c,0);const submerged=c.boss.untargetable;
@@ -91,6 +91,7 @@ module.exports=async function(page,base,check){
     p.controlReverseUntil=0;p.dmgOut=1;
     result.hpCap=Object.values(B.table).every(row=>row[0]>=500&&row[0]<=1800)&&B.table.b_p5_final_5[0]===1800&&scenes.every(s=>!s.fight||s.fight.hp===B.table[s.fight.id][0]);
     result.hpProgression=Object.values(B.table).every((row,i,rows)=>i===0||row[0]>=rows[i-1][0]);
+    result.dialogueGrowth=Object.entries({ch5_2:[3,2],ch5_3:[2,4],ch6_2:[2,4],ch6_3:[3,4],ch7_2:[2,1],ch7_3:[3,1],ch7_4:[6,5]}).every(([id,base])=>{const scene=scenes.find(s=>s.id===id);return scene.say.length-base[0]>=3&&scene.after.length-base[1]>=3;});
     result.lateExplore=['ch5','ch6','ch7'].every(k=>G.P5_EPISODES[k].scenes.some(s=>s.explore&&s.investigations.length===3&&s.clueXs.length===3&&s.teamTalk.length>=2));
     W.fight=null;G.input.hits={};W.hazards=[];W.shots=[];
     const choice=G.ui.choice(['左','右'],null,{limit:.1});G.ui.updateChoice(.2);
@@ -105,7 +106,8 @@ module.exports=async function(page,base,check){
     return result;
   });
   for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十二个小游戏登记','games'],['七套独立主角招式','heroes'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
-  for(const [key,label] of Object.entries({ice:'衰老减速和实际拾冰降温',hook:'钓线两段预警和上限',cubes:'地砖持续危险区和物件真假判定',vent:'撞边后通气孔三秒增伤',ricochet:'冰面实际弹体反射',water:'冲突潜水免伤与换水洼',reverse:'反话三秒预警后反转',erase:'时间删除残影与延迟落招'}))check(label,values.late[key],values.late);
+  for(const [key,label] of Object.entries({ice:'衰老减速和实际拾冰降温',hook:'钓线两段预警和上限',cubes:'地砖持续危险区和物件真假判定',vent:'撞边后通气孔三秒增伤',ventStable:'通气孔窗口不会被残留冲刺带离',ricochet:'冰面实际弹体反射',water:'冲突潜水免伤与换水洼',reverse:'反话三秒预警后反转',erase:'时间删除残影与延迟落招'}))check(label,values.late[key],values.late);
+  check('第5至7章每战前后各补至少三句',values.dialogueGrowth);
   check('Boss血量随章节递增',values.hpProgression);
   check('镇魂曲形态使用觉醒输出系数',values.requiemOutput);
   check('所有Boss血量500至1800且终战最高',values.hpCap);

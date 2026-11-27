@@ -108,6 +108,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "giorno",
             "让冰留在身边。手脚开始发沉，就回来降温。"
+          ],
+          [
+            "bucciarati",
+            "他用整车乘客逼我们现身。我得把他留在这节车厢。"
+          ],
+          [
+            "prosciutto",
+            "你还顾着别人？那就看他们先撑不住，还是你先撑不住。"
           ]
         ],
         "fight": {
@@ -116,7 +124,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "zone",
           "name": "普罗修特",
-          "hp": 1250,
+          "hp": 1175,
           "id": "b_p5_ch5_2",
           "phases": [
             0.6,
@@ -149,6 +157,10 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "giorno",
             "冰还能撑一阵。你先回来，别把力气留在车外。"
+          ],
+          [
+            "trish",
+            "大家的呼吸稳下来了。我守着他们，你快去帮布加拉提。"
           ]
         ],
         "id": "ch5_2",
@@ -183,6 +195,10 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "bucciarati",
             "线绷紧之前会反光。被缠住就挣断它，别等他收竿。"
+          ],
+          [
+            "pesci",
+            "这次我自己决定什么时候收线。你别想再躲回车厢里。"
           ]
         ],
         "fight": {
@@ -191,7 +207,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "projectile",
           "name": "贝西",
-          "hp": 1300,
+          "hp": 1200,
           "id": "b_p5_ch5_3",
           "phases": [
             0.5
@@ -227,6 +243,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "bucciarati",
             "大家都缓过来了。把剩下的冰带走，谁也别落单。"
+          ],
+          [
+            "trish",
+            "钥匙还在，大家也都在。我们可以一起离开这辆车了。"
+          ],
+          [
+            "bucciarati",
+            "换车之后，谁都不要单独走。我来留意身后的路。"
           ]
         ],
         "id": "ch5_3",
@@ -349,7 +373,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "giorno",
           "attack": "shadow",
           "name": "娃娃脸子体",
-          "hp": 1350,
+          "hp": 1250,
           "id": "b_p5_ch6_2",
           "phases": [
             0.6,
@@ -386,6 +410,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "trish",
             "那些方块重新连起来的时候，我终于能动了。"
+          ],
+          [
+            "mista",
+            "刚才你站都站不稳，还能把那条蛇送出去。"
+          ],
+          [
+            "giorno",
+            "它拿走的部分，让我看清了身体怎么连在一起。"
           ]
         ],
         "id": "ch6_2",
@@ -420,6 +452,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "giorno",
             "路面太滑，停步以后还会往前滑一点。提前让开他的冲撞。"
+          ],
+          [
+            "mista",
+            "只要他还在呼吸，就一定会有一个开口。"
+          ],
+          [
+            "giorno",
+            "我沿护栏走。你把他引过来，别让他冲进海里。"
           ]
         ],
         "fight": {
@@ -428,7 +468,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "mista",
           "attack": "rush",
           "name": "加丘",
-          "hp": 1400,
+          "hp": 1300,
           "id": "b_p5_ch6_3",
           "phases": [
             0.6,
@@ -465,6 +505,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "mista",
             "总算能听见水声了。别急，我们从没有冰的那条路走。"
+          ],
+          [
+            "trish",
+            "能把人一路追到这里的，绝不只是这两次袭击。"
+          ],
+          [
+            "bucciarati",
+            "他知道我们走哪条路。以后每换一个地方，都先找退路。"
           ]
         ],
         "id": "ch6_3",
@@ -584,6 +632,10 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "squalo",
             "你每次转头，都给冲突留了一条新路。"
+          ],
+          [
+            "narancia",
+            "我不追水花。我等它抬头时那一下呼吸。"
           ]
         ],
         "fight": {
@@ -620,6 +672,10 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "narancia",
             "这次我没让它跑到你的杯子里。接下来找那个说反话的人。"
+          ],
+          [
+            "narancia",
+            "我看见他躲去的方向了。这回我自己追，不让大家跟着假话跑。"
           ]
         ],
         "id": "ch7_2",
@@ -646,6 +702,10 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "narancia",
             "我认得你的呼吸。就算手脚乱了，准星也不会认错。"
+          ],
+          [
+            "tiziano",
+            "方向一乱，你的枪口先对准的，会是谁？"
           ]
         ],
         "fight": {
@@ -657,7 +717,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "hp": 1500,
           "id": "b_p5_ch7_3",
           "phases": [
-            0.5
+            0.75
           ],
           "moves": [
             "shot",
@@ -682,6 +742,10 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "giorno",
             "我听见了。把大家带回开阔的地方。"
+          ],
+          [
+            "narancia",
+            "接下来的路我会自己说清楚。要是又听见怪话，就先拉住我。"
           ]
         ],
         "id": "ch7_3",
@@ -732,6 +796,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "bucciarati",
             "残影先出现，攻击随后才来。被挪到那里，就立刻离开。"
+          ],
+          [
+            "trish",
+            "布加拉提，你的手在流血。先松开我吧。"
+          ],
+          [
+            "bucciarati",
+            "不松。只要还抓着你，他就不能把这次交接说成什么都没发生。"
           ]
         ],
         "fight": {
@@ -780,6 +852,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "bucciarati",
             "不用在这里打倒他。拉住特莉休，先从电梯井脱身。"
+          ],
+          [
+            "trish",
+            "原来把我送来的人，是唯一不肯放开我的人。"
+          ],
+          [
+            "bucciarati",
+            "你不欠我们一条命。接下来去哪里，由你自己说。"
           ]
         ],
         "id": "ch7_4",

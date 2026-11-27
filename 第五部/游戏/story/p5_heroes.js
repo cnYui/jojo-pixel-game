@@ -47,7 +47,7 @@
       if (id === 'giorno') { p.hp = Math.min(p.maxHp,p.hp+25); if (!e.untargetable) hit(40); }
       if (id === 'bucciarati' && !e.untargetable) { hit(55); e.rootT = 1.5; }
       if (id === 'mista') for (let i=0;i<6;i++) {
-        C.shoot({kind:'bullet',speed:210,dmg:12,homing:12,homingTarget:e,life:4,colour:'#ffda81',ang:Math.atan2(e.y-p.y,e.x-p.x)+ (i-2.5)*.12},
+        C.shoot({kind:'bullet',speed:210,dmg:14,homing:12,homingTarget:e,life:4,colour:'#ffda81',ang:Math.atan2(e.y-p.y,e.x-p.x)+ (i-2.5)*.12},
           {x:p.x,y:p.y,z:20});
       }
       if (id === 'narancia') c.data.bombs=Array.from({length:3},(_,i)=>({at:c.t+i*.35,x:e.x+(i-1)*12,y:e.y}));

@@ -77,7 +77,7 @@
       if(d.skate&&c.t>=d.skate.at){
         e.x=d.skate.x;e.y=d.skate.y;
         const wall=Math.min(e.x-c.spec.arena[0],c.spec.arena[1]-e.x)<20;
-        if(wall){d.ventUntil=c.t+3;e.rootT=3;e.facing=e.x<100?-1:1;d.vents=(d.vents||0)+1;G.S.mark('p5_ice_vent');}
+        if(wall){d.dash=null;d.blink=null;d.shot=null;e.tele=null;e.atk=null;e.state='idle';d.ventUntil=c.t+3;e.rootT=3;e.facing=e.x<100?-1:1;d.vents=(d.vents||0)+1;G.S.mark('p5_ice_vent');}
         d.skate=null;d.nextMechanism=c.t+2.5;
       }
       if(e.phaseI>=2){
