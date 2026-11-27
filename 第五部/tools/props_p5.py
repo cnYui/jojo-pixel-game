@@ -9,8 +9,12 @@ TARGETS = dict(taxi=(74, 34), taxi_hit=(74, 34), suitcase=(14, 12), shovel=(7, 1
                frog=(11, 9), frog_hop=(11, 9), ladybug=(7, 6), butterfly=(11, 9),
                vine=(24, 40), zipper=(28, 10), banknote=(9, 5), insect_light=(5, 5))
 SHEETS = [('props_sheet.png', 4, 3, dict(TARGETS)),
-          ('props_sheet2.png', 3, 1, dict(gravel=(14, 7), bench=(34, 14), key=(11, 5)))]
-TARGETS.update(SHEETS[1][3])
+          ('props_sheet2.png', 3, 1, dict(gravel=(14, 7), bench=(34, 14), key=(11, 5))),
+          ('props_sheet3.png', 4, 3, dict(lighter=(9, 12), ice=(11, 9), hand_mirror=(10, 15), puddle=(30, 9),
+                                          razors=(15, 13), mold=(20, 12), shoe=(13, 8), icecream=(9, 15),
+                                          stone_lion=(18, 22), disc=(11, 11), turtle=(20, 13), arrow=(26, 9)))]
+for _sheet in SHEETS[1:]:
+    TARGETS.update(_sheet[3])
 SOURCES = {cid: 'props_src/' + name for name, _, _, targets in SHEETS for cid in targets}
 ALPHA = 128
 OUTLINE = (26, 16, 32, 255)

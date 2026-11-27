@@ -464,6 +464,378 @@
    ],
    "alphaThreshold": 128,
    "outlined": false
+  },
+  "lighter": {
+   "image": "props/lighter",
+   "frames": 1,
+   "size": [
+    9,
+    12
+   ],
+   "pivot": [
+    4,
+    12
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    0,
+    0,
+    384,
+    341
+   ],
+   "sourceBox": [
+    78,
+    57,
+    301,
+    304
+   ],
+   "alphaThreshold": 128,
+   "outlined": true
+  },
+  "ice": {
+   "image": "props/ice",
+   "frames": 1,
+   "size": [
+    11,
+    9
+   ],
+   "pivot": [
+    5,
+    9
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    384,
+    0,
+    768,
+    341
+   ],
+   "sourceBox": [
+    92,
+    114,
+    296,
+    273
+   ],
+   "alphaThreshold": 128,
+   "outlined": true
+  },
+  "hand_mirror": {
+   "image": "props/hand_mirror",
+   "frames": 1,
+   "size": [
+    10,
+    15
+   ],
+   "pivot": [
+    5,
+    15
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    768,
+    0,
+    1152,
+    341
+   ],
+   "sourceBox": [
+    94,
+    49,
+    287,
+    316
+   ],
+   "alphaThreshold": 128,
+   "outlined": true
+  },
+  "puddle": {
+   "image": "props/puddle",
+   "frames": 1,
+   "size": [
+    30,
+    9
+   ],
+   "pivot": [
+    15,
+    9
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    1152,
+    0,
+    1536,
+    341
+   ],
+   "sourceBox": [
+    37,
+    141,
+    336,
+    260
+   ],
+   "alphaThreshold": 128,
+   "outlined": true
+  },
+  "razors": {
+   "image": "props/razors",
+   "frames": 1,
+   "size": [
+    15,
+    13
+   ],
+   "pivot": [
+    7,
+    13
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    0,
+    341,
+    384,
+    682
+   ],
+   "sourceBox": [
+    58,
+    60,
+    344,
+    285
+   ],
+   "alphaThreshold": 128,
+   "outlined": false
+  },
+  "mold": {
+   "image": "props/mold",
+   "frames": 1,
+   "size": [
+    20,
+    12
+   ],
+   "pivot": [
+    10,
+    12
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    384,
+    341,
+    768,
+    682
+   ],
+   "sourceBox": [
+    51,
+    78,
+    321,
+    278
+   ],
+   "alphaThreshold": 128,
+   "outlined": false
+  },
+  "shoe": {
+   "image": "props/shoe",
+   "frames": 1,
+   "size": [
+    13,
+    8
+   ],
+   "pivot": [
+    6,
+    8
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    768,
+    341,
+    1152,
+    682
+   ],
+   "sourceBox": [
+    31,
+    100,
+    345,
+    251
+   ],
+   "alphaThreshold": 128,
+   "outlined": false
+  },
+  "icecream": {
+   "image": "props/icecream",
+   "frames": 1,
+   "size": [
+    9,
+    15
+   ],
+   "pivot": [
+    4,
+    15
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    1152,
+    341,
+    1536,
+    682
+   ],
+   "sourceBox": [
+    112,
+    24,
+    267,
+    316
+   ],
+   "alphaThreshold": 128,
+   "outlined": true
+  },
+  "stone_lion": {
+   "image": "props/stone_lion",
+   "frames": 1,
+   "size": [
+    18,
+    22
+   ],
+   "pivot": [
+    9,
+    22
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    0,
+    682,
+    384,
+    1024
+   ],
+   "sourceBox": [
+    69,
+    22,
+    326,
+    314
+   ],
+   "alphaThreshold": 128,
+   "outlined": true
+  },
+  "disc": {
+   "image": "props/disc",
+   "frames": 1,
+   "size": [
+    11,
+    11
+   ],
+   "pivot": [
+    5,
+    11
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    384,
+    682,
+    768,
+    1024
+   ],
+   "sourceBox": [
+    66,
+    44,
+    313,
+    291
+   ],
+   "alphaThreshold": 128,
+   "outlined": true
+  },
+  "turtle": {
+   "image": "props/turtle",
+   "frames": 1,
+   "size": [
+    20,
+    13
+   ],
+   "pivot": [
+    10,
+    13
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    768,
+    682,
+    1152,
+    1024
+   ],
+   "sourceBox": [
+    14,
+    71,
+    339,
+    266
+   ],
+   "alphaThreshold": 128,
+   "outlined": false
+  },
+  "arrow": {
+   "image": "props/arrow",
+   "frames": 1,
+   "size": [
+    26,
+    9
+   ],
+   "pivot": [
+    13,
+    9
+   ],
+   "fps": 1,
+   "kind": "static",
+   "k": 1,
+   "placeholder": false,
+   "source": "props_src/props_sheet3.png",
+   "sourceCell": [
+    1152,
+    682,
+    1536,
+    1024
+   ],
+   "sourceBox": [
+    19,
+    93,
+    360,
+    216
+   ],
+   "alphaThreshold": 128,
+   "outlined": true
   }
  },
  "scene": {}

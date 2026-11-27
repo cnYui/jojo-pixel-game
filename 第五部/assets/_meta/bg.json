@@ -866,8 +866,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 96
  },
  "p5_dorm_yard": {
   "pack": "ch2",
@@ -909,8 +909,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 108
  },
  "p5_yacht_deck": {
   "pack": "ch3",
@@ -952,8 +952,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 93
  },
  "p5_capri_road": {
   "pack": "ch3",
@@ -995,8 +995,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 217
  },
  "p5_pompeii_mirror": {
   "pack": "ch4",
@@ -1040,8 +1040,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 148
  },
  "p5_train_aisle": {
   "pack": "ch5",
@@ -1085,8 +1085,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 143
  },
  "p5_frozen_road": {
   "pack": "ch6",
@@ -1128,8 +1128,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 146
  },
  "p5_canal_walk": {
   "pack": "ch7",
@@ -1171,8 +1171,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 183
  },
  "p5_church_tower": {
   "pack": "ch7",
@@ -1216,8 +1216,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 80
  },
  "p5_sardinia_slope": {
   "pack": "ch8",
@@ -1259,8 +1259,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 138
  },
  "p5_rome_roofs": {
   "pack": "final",
@@ -1302,8 +1302,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 183
  },
  "p5_rome_street": {
   "pack": "final",
@@ -1345,8 +1345,8 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 130
  },
  "p5_colosseum_inner": {
   "pack": "final",
@@ -1390,7 +1390,7 @@
    }
   ],
   "fg": [],
-  "placeholder": true,
-  "cropY": 0
+  "placeholder": false,
+  "cropY": 100
  }
 }
