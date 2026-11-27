@@ -31,7 +31,7 @@
       if((h.wind&&!G.input.isDown('guard'))||(h.guard&&moving))h.flame-=dt*(easy?8:22);
       else h.flame=Math.min(100,h.flame+dt*2);
       // 护着小火行走比自由跑动慢，风口与回头都需要观察。
-      p.speed=G.input.isDown('guard')?10:24;
+      p.speed=G.input.isDown('guard')?8:24;
       if(h.flame<=0)return false;if(p.x>=h.goal)return true;
     },(at,t,g,h)=>{
       at(p.x+10,p.y-20,q=>G.ui.sheet(q,'lighter',0,0,0));
@@ -64,7 +64,7 @@
     for(let i=0;i<3;i++){
       P.gameHint={type:'replay',round:i+1};
       if(!await S.qte({type:'timing',label:'停在失踪的瞬间',zone:easy?[.36,.68]:[.46,.58],
-        speed:.6+i*.12,tries:easy?4:2,limit:12}))return false;
+        speed:.07+i*.01,tries:easy?4:2,limit:20}))return false;
       await S.say('abbacchio',['回放里纳兰迦一直站在甲板上。','栏杆始终高过浪花。','船身前进时，倒影始终慢了一拍。'][i],{pos:'top'});
       P.gameHint={type:'replayChoice',round:i+1};
       const answer=await G.ui.choice([
@@ -81,7 +81,7 @@
     S.hint('上下换道躲开石块，向右追上逃走的汽车。',30);
     const ink=P.worldInk(at=>{for(const o of obs)if(!o.done)at(o.x,o.y,g=>P.pixelProp(g,'stone',0,0));});
     try{
-      const ok=await S.runner({singleAttempt:true,speed:8,endX:320,rx:80,y:160,obstacles:obs,onTick(_dt,t,items){
+      const ok=await S.runner({singleAttempt:true,speed:5.3,endX:320,rx:80,y:160,obstacles:obs,onTick(_dt,t,items){
         P.gameHint={type:'runner',t,camX:G.world.stage.camX,obstacles:items.filter(o=>!o.done).map(o=>({x:o.x,y:o.y}))};
         // 自动卷轴只推动镜头，玩家仍通过键盘追车和换道。
       }});return ok;

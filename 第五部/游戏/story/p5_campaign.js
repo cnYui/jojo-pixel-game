@@ -25,7 +25,7 @@
   async function battle(S,config,id){
     const lead=config.lead||'giorno',kit=P.heroKit(lead,config.heroStand);
     const boss=P.boss.make(config,id);let context;
-    const oldMax=S.player.maxHp; S.player.maxHp=kit.hp;
+    const fighter=S.player,stage=G.world.stage,oldMax=fighter.maxHp; fighter.maxHp=kit.hp;
     if(config.heroStand)S.player.setStand(config.heroStand);
     const ink=P.worldInk((at,t,g)=>{if(context&&G.world.fight===context)P.boss.draw(at,t,g,context);});
     try{
@@ -43,7 +43,7 @@
       });
       G.combat.stopRush(S.player);S.recall(S.player);S.mark(id+'_win');await S.wait(.45);
     }finally{
-      ink.close();S.player.dmgOut=1;G.world.stage.p5Backdrop=null;S.player.maxHp=oldMax;if(config.heroStand&&S.player?.cid===lead)S.player.setStand(G.KITS[lead].standId);
+      ink.close();fighter.dmgOut=1;stage.p5Backdrop=null;fighter.maxHp=oldMax;if(config.heroStand&&fighter.cid===lead)fighter.setStand(G.KITS[lead].standId);
     }
   }
   async function dialogue(S,cues){for(const [who,text,expr]of cues||[]){

@@ -29,7 +29,7 @@
       P.panel(g,'跟着亮点按 J，用拉链沿车身爬回。',16,10,608);
       at(200,134,q=>{q.strokeStyle='#e5d5a2';q.beginPath();q.moveTo(-90,0);q.lineTo(100,-8);q.stroke();for(let i=0;i<10;i++)G.ui.sheet(q,'zipper',0,-75+i*18,-1,.6);});
     });
-    try{const r=await S.qte({type:'rhythm',label:'拉住拉链！按节拍 J',notes:Array.from({length:16},(_,i)=>1.5+i*1.1),window:easy?.3:.18,pass:easy?.5:.75});return r.hits>=r.total*(easy?.5:.75);}
+    try{const r=await S.qte({type:'rhythm',label:'拉住拉链！按节拍 J',notes:Array.from({length:24},(_,i)=>1.5+i*1.1),window:easy?.3:.18,pass:easy?.5:.75});return r.hits>=r.total*(easy?.5:.75);}
     finally{ink.close();}
   };
   games.road=async(S,easy)=>P.routeRunner(S,easy,'road');
@@ -57,7 +57,7 @@
     finally{ink.close();}
   };
   games.restore=async(S,easy)=>{
-    const wasVisible=S.player.visible;S.player.visible=false;
+    const player=S.player,wasVisible=player.visible;player.visible=false;
     try{
     const seqs=[[0,2,1],[1,3,0,2],[3,1,2,0,3]],keys=['left','up','right','down'];
     for(let round=0;round<3;round++){
@@ -78,7 +78,7 @@
         for(let i=0;i<4;i++)at(105+i*45,144,k=>{P.drawCube(k,0,0,h.lit===i);G.f12.draw(k,['左','上','右','下'][i],0,18,'#fff3d5',{align:'center',outline:'#182033'});});
       });if(!ok)return false;
     }return true;
-    }finally{S.player.visible=wasVisible;}
+    }finally{player.visible=wasVisible;}
   };
   games.orders=async(S,easy)=>{
     const rows=[['向左','向右',1],['向右','向左',0],['开火','停下',3],['停下','开火',2],['向左','向右',1],['向右','向左',0]];

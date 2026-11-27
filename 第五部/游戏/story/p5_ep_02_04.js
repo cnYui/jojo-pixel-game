@@ -110,7 +110,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "giorno",
           "attack": "shadow",
           "name": "黑色安息日",
-          "hp": 850,
+          "hp": 900,
           "id": "b_p5_ch2_2",
           "phases": [
             0.5
@@ -346,7 +346,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "mista",
           "attack": "projectile",
           "name": "工艺品",
-          "hp": 1050,
+          "hp": 1100,
           "id": "b_p5_ch3_3",
           "phases": [
             0.5
@@ -444,7 +444,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "narancia",
           "attack": "zone",
           "name": "小脚",
-          "hp": 900,
+          "hp": 1150,
           "id": "b_p5_ch4_1",
           "phases": [
             0.5
@@ -571,7 +571,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "fugo",
           "attack": "shadow",
           "name": "镜中人",
-          "hp": 1300,
+          "hp": 1200,
           "id": "b_p5_ch4_3",
           "phases": [
             0.5

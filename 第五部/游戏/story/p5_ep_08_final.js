@@ -54,7 +54,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "heroStand": "kingcrimson",
           "attack": "shadow",
           "name": "里苏特",
-          "hp": 1200,
+          "hp": 1600,
           "id": "b_p5_ch8_2",
           "phases": [
             0.6,
@@ -154,7 +154,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "giorno",
           "attack": "zone",
           "name": "乔可拉特",
-          "hp": 1100,
+          "hp": 1650,
           "id": "b_p5_final_1",
           "phases": [
             0.5
@@ -195,7 +195,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "rush",
           "name": "塞可",
-          "hp": 1300,
+          "hp": 1700,
           "id": "b_p5_final_2",
           "phases": [
             0.5

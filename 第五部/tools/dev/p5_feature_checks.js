@@ -32,7 +32,7 @@ module.exports=async function(page,base,check){
     let c=setup('blacksabbath','b_p5_ch2_2');
     p.x=80;p.y=160;p.hp=130;
     c.boss.x=100;const a=c.boss.hp;G.combat.hit(p,c.boss,{dmg:40});const shade=a-c.boss.hp;
-    c.boss.x=360;const b=c.boss.hp;G.combat.hit(p,c.boss,{dmg:40});result.sun=shade===4&&b-c.boss.hp===24;
+    c.boss.x=360;const b=c.boss.hp;G.combat.hit(p,c.boss,{dmg:40});result.sun=shade===5&&b-c.boss.hp===34;
     c.boss.phaseI=1;p.x=261;
     for(let n=0;n<3;n++){G.input.hits.ok=true;B.tick(c,0);}
     result.tree=c.data.tree===3&&c.data.sunW===265;
@@ -60,7 +60,7 @@ module.exports=async function(page,base,check){
     const hp=p.hp;B.phase(c);result.shrink=shrunk&&p.scale===c.data.baseScale&&p.speed===c.data.baseSpeed&&p.hp===Math.min(p.maxHp,hp+Math.round(p.maxHp*.25));
     c=setup('sale','b_p5_ch3_3');const hp2=c.boss.hp;
     c.data.stones=[{x:160,y:160,at:99}];W.shots=[{side:'player',x:160,y:160,dead:false}];
-    B.tick(c,0);result.fixed=c.data.fixedReflections===1&&hp2-c.boss.hp===18;
+    B.tick(c,0);result.fixed=c.data.fixedReflections===1&&hp2-c.boss.hp===26;
     result.late={};
     G.input.hits={};c=setup('prosciutto','b_p5_ch5_2');c.data.age=99;c.t=1;p.hp=100;p.invuln=0;
     B.tick(c,1);const slowed=p.speed===c.data.baseSpeed*.5;
@@ -90,6 +90,7 @@ module.exports=async function(page,base,check){
     c=setup('diavolo','b_p5_final_5');B.init(c,{enemy:'diavolo',heroStand:'requiem'});result.requiemOutput=p.dmgOut===P.output.requiem;
     p.controlReverseUntil=0;p.dmgOut=1;
     result.hpCap=Object.values(B.table).every(row=>row[0]>=500&&row[0]<=1800)&&B.table.b_p5_final_5[0]===1800&&scenes.every(s=>!s.fight||s.fight.hp===B.table[s.fight.id][0]);
+    result.hpProgression=Object.values(B.table).every((row,i,rows)=>i===0||row[0]>=rows[i-1][0]);
     result.lateExplore=['ch5','ch6','ch7'].every(k=>G.P5_EPISODES[k].scenes.some(s=>s.explore&&s.investigations.length===3&&s.clueXs.length===3&&s.teamTalk.length>=2));
     W.fight=null;G.input.hits={};W.hazards=[];W.shots=[];
     const choice=G.ui.choice(['左','右'],null,{limit:.1});G.ui.updateChoice(.2);
@@ -105,6 +106,7 @@ module.exports=async function(page,base,check){
   });
   for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十二个小游戏登记','games'],['七套独立主角招式','heroes'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
   for(const [key,label] of Object.entries({ice:'衰老减速和实际拾冰降温',hook:'钓线两段预警和上限',cubes:'地砖持续危险区和物件真假判定',vent:'撞边后通气孔三秒增伤',ricochet:'冰面实际弹体反射',water:'冲突潜水免伤与换水洼',reverse:'反话三秒预警后反转',erase:'时间删除残影与延迟落招'}))check(label,values.late[key],values.late);
+  check('Boss血量随章节递增',values.hpProgression);
   check('镇魂曲形态使用觉醒输出系数',values.requiemOutput);
   check('所有Boss血量500至1800且终战最高',values.hpCap);
   check('第5至7章三处定位调查与队友对话',values.lateExplore);
@@ -121,4 +123,17 @@ module.exports=async function(page,base,check){
   await page.goto(pathToFileURL(path.resolve(__dirname,'../../游戏/index.html')).href+'?autotest=1');
   await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2);
   check('file 协议可启动',await page.evaluate(()=>G.booted&&G.dbg.missingImg.size===0));
+  for(const [scene,kind]of [['ch6_g2','memory'],['ch5_2','battle']]){
+    await page.goto(base+entry+'?autotest=1');await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2);
+    await page.evaluate(scene=>G.P5.checkpoint.save(scene.startsWith('ch6')?'ch6':'ch5',scene),scene);
+    await page.reload();await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2);await page.keyboard.press('Enter');
+    let started=false;
+    for(let i=0;i<100;i++){
+      started=await page.evaluate(kind=>kind==='memory'?G.P5.gameHint?.type==='restore':G.world.combat,kind);
+      if(started)break;await page.keyboard.press('Enter');await page.waitForTimeout(50);
+    }
+    check(scene+' 续玩进入可操作段',started);
+    await page.evaluate(()=>{G.goTitle();});await page.waitForFunction(()=>G.scene?.name==='title'&&G.ui.menu?.t>.2);
+    check(scene+' 中途返回标题清理',await page.evaluate(()=>G.world.stage===null&&G.P5.layers.length===0&&!G.dbg.events.some(e=>/error/.test(e.type))));
+  }
 };

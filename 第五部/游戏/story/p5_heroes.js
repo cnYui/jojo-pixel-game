@@ -13,7 +13,7 @@
   ];
   P.heroRows = rows;
   // 有效输出系数覆盖拳、弹体与必杀，防止多发子弹和毒雾越过统一结算。
-  P.output={giorno:.6,bucciarati:.6,mista:.55,narancia:.8,fugo:.4,doppio:.7,requiem:.8};
+  P.output={giorno:.85,bucciarati:.8,mista:.65,narancia:1,fugo:.35,doppio:1,requiem:.8};
   for (const [cid,hp,standId,word,accent] of rows) {
     const ranged = cid === 'mista' || cid === 'narancia';
     const combo = ['J1','J2','J3'].map((slot,i) => {

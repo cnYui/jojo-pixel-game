@@ -1,5 +1,5 @@
 // 快进验收与实时有声录像共用真实键盘机器人；输出严格限制在第五部。
-// --chapter prologue|ch1；--record 第五部/tools/dev/_out/两章.webm --size 1920x1080 --read 1
+// --chapter prologue|ch1|ch2|ch3|ch4|ch5|ch6|ch7；--record 第五部/tools/dev/_out/两章.webm --size 1920x1080 --read 1
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');

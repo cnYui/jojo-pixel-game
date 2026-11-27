@@ -116,7 +116,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "zone",
           "name": "普罗修特",
-          "hp": 1000,
+          "hp": 1250,
           "id": "b_p5_ch5_2",
           "phases": [
             0.6,
@@ -191,7 +191,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "projectile",
           "name": "贝西",
-          "hp": 1100,
+          "hp": 1300,
           "id": "b_p5_ch5_3",
           "phases": [
             0.5
@@ -349,7 +349,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "giorno",
           "attack": "shadow",
           "name": "娃娃脸子体",
-          "hp": 1100,
+          "hp": 1350,
           "id": "b_p5_ch6_2",
           "phases": [
             0.6,
@@ -428,7 +428,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "mista",
           "attack": "rush",
           "name": "加丘",
-          "hp": 1000,
+          "hp": 1400,
           "id": "b_p5_ch6_3",
           "phases": [
             0.6,
@@ -592,7 +592,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "narancia",
           "attack": "shadow",
           "name": "史克亚罗",
-          "hp": 900,
+          "hp": 1450,
           "id": "b_p5_ch7_2",
           "phases": [
             0.5
@@ -654,7 +654,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "narancia",
           "attack": "zone",
           "name": "提查诺",
-          "hp": 1100,
+          "hp": 1500,
           "id": "b_p5_ch7_3",
           "phases": [
             0.5
@@ -740,7 +740,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "shadow",
           "name": "老板",
-          "hp": 1700,
+          "hp": 1550,
           "id": "b_p5_ch7_4",
           "phases": [
             0.7
