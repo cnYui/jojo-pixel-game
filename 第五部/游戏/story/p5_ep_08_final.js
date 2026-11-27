@@ -54,7 +54,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "heroStand": "kingcrimson",
           "attack": "shadow",
           "name": "里苏特",
-          "hp": 900,
+          "hp": 1400,
           "id": "b_p5_ch8_2",
           "phases": [
             0.6,
@@ -65,11 +65,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "rain",
             "grab"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [
@@ -158,7 +154,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "giorno",
           "attack": "zone",
           "name": "乔可拉特",
-          "hp": 820,
+          "hp": 1400,
           "id": "b_p5_final_1",
           "phases": [
             0.5
@@ -168,11 +164,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "shot",
             "zones"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [
@@ -203,7 +195,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "rush",
           "name": "塞可",
-          "hp": 880,
+          "hp": 1500,
           "id": "b_p5_final_2",
           "phases": [
             0.5
@@ -213,11 +205,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "jab",
             "dash"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [
@@ -322,7 +310,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "heroStand": "requiem",
           "attack": "shadow",
           "name": "迪亚波罗",
-          "hp": 1500,
+          "hp": 1800,
           "id": "b_p5_final_5",
           "phases": [
             0.66,
@@ -333,11 +321,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "grab",
             "sweep"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [

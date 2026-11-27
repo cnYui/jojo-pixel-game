@@ -36,7 +36,7 @@
       });
       G.combat.stopRush(S.player);S.recall(S.player);S.mark(id+'_win');await S.wait(.45);
     }finally{
-      ink.close();G.world.stage.p5Backdrop=null;S.player.maxHp=oldMax;if(config.heroStand&&S.player?.cid===lead)S.player.setStand(G.KITS[lead].standId);
+      ink.close();S.player.dmgOut=1;G.world.stage.p5Backdrop=null;S.player.maxHp=oldMax;if(config.heroStand&&S.player?.cid===lead)S.player.setStand(G.KITS[lead].standId);
     }
   }
   async function dialogue(S,cues){for(const [who,text,expr]of cues||[]){

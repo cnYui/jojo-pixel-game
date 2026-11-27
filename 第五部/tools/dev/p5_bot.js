@@ -46,6 +46,7 @@ class P5Bot {
     if(s.gameHint&&!s.dlg&&!s.narr&&!s.menuItems){
       const h=s.gameHint;
       if(h.type==='flame'){await this.keys(h.guard?['l']:['l','ArrowRight']);return false;}
+      if(h.type==='mirrorInspect'){if(Math.abs(s.px-h.targetX)>10)await this.keys([s.px<h.targetX?'ArrowRight':'ArrowLeft']);else{await this.keys();await this.tap('e');}return false;}
       if(h.type==='radar'){
         const keys=[];if(Math.abs(h.x-h.targetX)>3)keys.push(h.x<h.targetX?'ArrowRight':'ArrowLeft');
         if(Math.abs(h.y-h.targetY)>3)keys.push(h.y<h.targetY?'ArrowDown':'ArrowUp');

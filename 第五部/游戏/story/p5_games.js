@@ -78,7 +78,7 @@
     S.hint('上下换道躲开石块，向右追上逃走的汽车。',30);
     const ink=P.worldInk(at=>{for(const o of obs)if(!o.done)at(o.x,o.y,g=>P.pixelProp(g,'stone',0,0));});
     try{
-      const ok=await S.runner({singleAttempt:true,speed:12,endX:320,rx:80,y:160,obstacles:obs,onTick(_dt,t,items){
+      const ok=await S.runner({singleAttempt:true,speed:8,endX:320,rx:80,y:160,obstacles:obs,onTick(_dt,t,items){
         P.gameHint={type:'runner',t,camX:G.world.stage.camX,obstacles:items.filter(o=>!o.done).map(o=>({x:o.x,y:o.y}))};
         // 自动卷轴只推动镜头，玩家仍通过键盘追车和换道。
       }});return ok;
@@ -117,6 +117,16 @@
       ['现实的钥匙在桌上，哪面镜子不对？',['左镜：钥匙在桌上','中镜：钥匙在桌上','右镜：桌上没有钥匙'],2]];
     for(let i=0;i<3;i++){
       const [text,options,correct]=rounds[i];await S.narrate(text,{pos:'top'});
+      for(const target of [48,[94,241,384][correct]]){
+        S.free(true);S.hint(null);
+        await live(S,{type:'mirrorInspect',targetX:target},(_dt,h)=>{
+          if(Math.abs(S.player.x-h.targetX)<22&&G.input.okHit()){G.input.consumeOk();return true;}
+        },(at,t,g,h)=>{
+          P.panel(g,h.targetX===48?'到左侧实物前按 E 核对现实。':'到对应镜面前按 E 核对倒影。',16,10,608);
+          at(h.targetX,142,k=>{if(h.targetX===48)G.ui.sheet(k,'hand_mirror',0,0,0,1.3);G.f12.draw(k,'E',0,-20,'#fff1b8',{align:'center',outline:'#182033'});});
+        });
+        await S.wait(1);
+      }
       P.gameHint={type:'mirrors',round:i+1};
       if(await G.ui.choice(options,null,{limit:easy?24:14})!==correct)return false;
     }return true;

@@ -3,25 +3,25 @@
 (function () {
   const G=window.G, P=G.P5, B=P.boss={};
   B.table={
-    b_p5_ch2_2:[1550,[.5],['blink','jab','zones']],
-    b_p5_ch3_2:[1700,[.5],['jab','dash','grab']],
-    b_p5_ch3_3:[2700,[.5],['shot','zones','sweep']],
-    b_p5_ch4_1:[1550,[.5],['jab','rain','dash']],
-    b_p5_ch4_3:[3300,[.5],['blink','zones','shot']],
-    b_p5_ch5_2:[700,[.6,.3],['jab','zones','rain']],
-    b_p5_ch5_3:[760,[.5],['grab','sweep','shot']],
-    b_p5_ch6_2:[740,[.6,.3],['zones','blink','jab']],
-    b_p5_ch6_3:[860,[.6,.3],['dash','shot','sweep']],
-    b_p5_ch7_2:[600,[.5],['blink','jab','dash']],
-    b_p5_ch7_3:[620,[.5],['shot','zones','sweep']],
-    b_p5_ch7_4:[900,[.7],['blink','dash','sweep']],
-    b_p5_ch8_2:[900,[.6,.3],['blink','rain','grab']],
-    b_p5_final_1:[820,[.5],['rain','shot','zones']],
-    b_p5_final_2:[880,[.5],['blink','jab','dash']],
-    b_p5_final_5:[1500,[.66,.33],['blink','grab','sweep']],
+    b_p5_ch2_2:[850,[.5],['blink','jab','zones']],
+    b_p5_ch3_2:[950,[.5],['jab','dash','grab']],
+    b_p5_ch3_3:[1050,[.5],['shot','zones','sweep']],
+    b_p5_ch4_1:[900,[.5],['jab','rain','dash']],
+    b_p5_ch4_3:[1200,[.5],['blink','zones','shot']],
+    b_p5_ch5_2:[1000,[.6,.3],['jab','zones','rain']],
+    b_p5_ch5_3:[1100,[.5],['grab','sweep','shot']],
+    b_p5_ch6_2:[1100,[.6,.3],['zones','blink','jab']],
+    b_p5_ch6_3:[1200,[.6,.3],['dash','shot','sweep']],
+    b_p5_ch7_2:[1000,[.5],['blink','jab','dash']],
+    b_p5_ch7_3:[1100,[.5],['shot','zones','sweep']],
+    b_p5_ch7_4:[1700,[.7],['blink','dash','sweep']],
+    b_p5_ch8_2:[1400,[.6,.3],['blink','rain','grab']],
+    b_p5_final_1:[1400,[.5],['rain','shot','zones']],
+    b_p5_final_2:[1500,[.5],['blink','jab','dash']],
+    b_p5_final_5:[1800,[.66,.33],['blink','grab','sweep']],
   };
   B.intervals=[2.4,1.9,1.5];
-  B.tunedIntervals={b_p5_ch3_2:[4.8,4],b_p5_ch3_3:[5.2,4.6],b_p5_ch4_1:[5.2,4.6],b_p5_ch4_3:[8,7.5]};
+  B.tunedIntervals={b_p5_ch3_2:[4.8,4],b_p5_ch3_3:[5.2,4.6],b_p5_ch4_1:[5.2,4.6],b_p5_ch4_3:[1200,7.5]};
   B.liveWarnings=()=>G.world.hazards.filter(h=>!h.dead&&h.phase==='warn').length+
     G.world.stage.actors.filter(a=>a.team==='enemy'&&a.tele).length;
   B.rect=(c,o={})=>{
@@ -80,7 +80,7 @@
           if(!dt||!c||e.atk||e.tele||e.untargetable||c.data.grab)return true;
           e.facing=c.player.x>=e.x?1:-1;
           // 小脚缩小时停靠距离随双方比例下降，远程射程独立于人物缩放。
-          G.AI.approach(e,c.player,(config.enemy==='sale'?95:18)*Math.min(e.scale||1,c.player.scale||1),dt);
+          G.AI.approach(e,c.player,(config.enemy==='sale'?95:['mista','narancia'].includes(config.lead)?75:18)*Math.min(e.scale||1,c.player.scale||1),dt);
           if(c.t>=(c.data.next||0)){
             if(B.cast(c,moves[(c.data.cycle||0)%moves.length])){
               c.data.cycle=(c.data.cycle||0)+1;c.data.next=c.t+(config.intervals||B.tunedIntervals[c.id]||B.intervals)[e.phaseI||0];
@@ -92,6 +92,7 @@
   };
   B.init=(c,config)=>{
     const d=c.data,e=c.boss,p=c.player;
+    p.dmgOut=P.output[p.cid]||1;
     Object.assign(d,{next:c.t+1,cycle:0,attacks:0,sunX:300,sunW:170,tree:0,mechanism:config.enemy,
       nextMechanism:c.t+5,baseScale:p.scale||1,baseSpeed:p.speed,mirrors:[94,241,384],stones:[],queue:[]});
     c.on('hurt',({move})=>{

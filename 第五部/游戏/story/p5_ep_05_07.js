@@ -49,7 +49,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "zone",
           "name": "普罗修特",
-          "hp": 700,
+          "hp": 1000,
           "id": "b_p5_ch5_2",
           "phases": [
             0.6,
@@ -60,11 +60,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "zones",
             "rain"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [
@@ -95,7 +91,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "projectile",
           "name": "贝西",
-          "hp": 760,
+          "hp": 1100,
           "id": "b_p5_ch5_3",
           "phases": [
             0.5
@@ -105,11 +101,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "sweep",
             "shot"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [
@@ -173,7 +165,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "giorno",
           "attack": "shadow",
           "name": "娃娃脸子体",
-          "hp": 740,
+          "hp": 1100,
           "id": "b_p5_ch6_2",
           "phases": [
             0.6,
@@ -184,11 +176,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "blink",
             "jab"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [
@@ -231,7 +219,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "mista",
           "attack": "rush",
           "name": "加丘",
-          "hp": 860,
+          "hp": 1200,
           "id": "b_p5_ch6_3",
           "phases": [
             0.6,
@@ -242,11 +230,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "shot",
             "sweep"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [
@@ -314,7 +298,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "narancia",
           "attack": "shadow",
           "name": "史克亚罗",
-          "hp": 600,
+          "hp": 1000,
           "id": "b_p5_ch7_2",
           "phases": [
             0.5
@@ -324,11 +308,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "jab",
             "dash"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [
@@ -359,7 +339,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "narancia",
           "attack": "zone",
           "name": "提查诺",
-          "hp": 620,
+          "hp": 1100,
           "id": "b_p5_ch7_3",
           "phases": [
             0.5
@@ -369,11 +349,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "zones",
             "sweep"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [
@@ -416,7 +392,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "bucciarati",
           "attack": "shadow",
           "name": "老板",
-          "hp": 900,
+          "hp": 1700,
           "id": "b_p5_ch7_4",
           "phases": [
             0.7
@@ -426,11 +402,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "dash",
             "sweep"
           ],
-          "intervals": [
-            2.4,
-            1.9,
-            1.5
-          ]
+          "intervals": [4.6, 4.0, 3.6]
         },
         "after": [
           [

@@ -26,7 +26,7 @@ const report = { ok: false, mode: recording ? 'record' : 'fast', chapter: chapte
 const read = () => {
   const s = G.dbg.snapshot(), c = G.world.fight, h = c?.data?.charge?.h, hint = c?.spec.testHint?.(c);
   return { ...s, clk: G.clk.ui, scene: G.scene?.name, cine: !!G.world.cine, attempt: c?.attempt,
-    gameHint: G.P5.gameHint && {...G.P5.gameHint,id:G.P5.gameScene}, exploreHint: G.P5.exploreHint, currentChapter: G.CHAPTERS[G.curChapter]?.key,
+    gameHint: G.P5.gameHint && {...G.P5.gameHint,id:G.P5.gameScene}, exploreHint: G.P5.exploreHint, currentChapter: G.CHAPTERS[G.curChapter]?.key, battleResults:G.P5.battleResults,
     choiceState:G.ui.choiceBox && {options:G.ui.choiceBox.options,idx:G.ui.choiceBox.idx},
     qteState:G.ui.qte && {type:G.ui.qte.type,m:G.ui.qte.m,t:G.ui.qte.t,zone:G.ui.qte.zone,result:G.ui.qte.result},
     shots:G.world.shots.filter(q=>!q.dead&&q.side==='enemy').map(q=>({x:q.x,y:q.y,vx:q.vx,vy:q.vy})),
@@ -145,7 +145,7 @@ async function main() {
         assert(bot.losses.has(id), id + '不操作应该输并重试');
         const retry = report.fights.find(f => f.id === id && f.attempt === 1);
         assert(retry && retry.hp === (id === 'b_pro1_taxi' ? 100 : 130), id + '重试满血');
-        if (id !== 'b_pro1_taxi') assert.equal(retry.bossHp, id === 'b_ch1_1' ? 640 : 760, id + '重试恢复对手血量');
+        if (id !== 'b_pro1_taxi') assert.equal(retry.bossHp, id === 'b_ch1_1' ? 660 : 760, id + '重试恢复对手血量');
       }
       if (!chapter || chapter === 'prologue') {
         assert(bot.arrowSeen, '45秒后出现出口箭头');
@@ -155,7 +155,7 @@ async function main() {
     }
     if (!chapter || chapter === 'ch1') {
       const one = report.fights.filter(f => f.id === 'b_ch1_1');
-      assert(report.marks.some(m => m.mark === 'p5_ch1_1_win' && m.bossHp === 256) && one.filter(f => f.bossHp != null).every(f => f.bossHp >= 256), '车厢40%转场');
+      assert(report.marks.some(m => m.mark === 'p5_ch1_1_win' && m.bossHp === 264) && one.filter(f => f.bossHp != null).every(f => f.bossHp >= 264), '车厢40%转场');
       assert(report.marks.some(m => m.mark === 'p5_ch1_2_win' && m.bossHp === 0), '广场击败布加拉提');
       const start = report.marks.find(m => m.mark === 'p5_sense_overload'), stop = report.marks.find(m => m.mark === 'p5_sense_recovered');
       assert(stop.t - start.t >= 3 && stop.t - start.t < 4, '感觉失控持续三秒');

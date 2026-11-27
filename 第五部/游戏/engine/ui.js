@@ -421,7 +421,7 @@
       if (c.limit && c.t >= c.limit) { this.choiceBox = null; c.res(-1); return; }
       if (I.tap) {
         const L = this.choiceLayout(c), t = I.tap;
-        const row = Math.floor((t.y - (L.y + 6)) / 24);
+        const row = Math.floor((t.y - (L.y + 6 + (c.title ? 24 : 0))) / 24);
         if (t.x >= L.x - 4 && t.x <= L.x + L.w + 4 && row >= 0 && row < n) c.idx = row;
         else I.consume('ok');
       }

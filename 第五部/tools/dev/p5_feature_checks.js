@@ -32,7 +32,7 @@ module.exports=async function(page,base,check){
     let c=setup('blacksabbath','b_p5_ch2_2');
     p.x=80;p.y=160;p.hp=130;
     c.boss.x=100;const a=c.boss.hp;G.combat.hit(p,c.boss,{dmg:40});const shade=a-c.boss.hp;
-    c.boss.x=360;const b=c.boss.hp;G.combat.hit(p,c.boss,{dmg:40});result.sun=shade===6&&b-c.boss.hp===40;
+    c.boss.x=360;const b=c.boss.hp;G.combat.hit(p,c.boss,{dmg:40});result.sun=shade===4&&b-c.boss.hp===24;
     c.boss.phaseI=1;p.x=261;
     for(let n=0;n<3;n++){G.input.hits.ok=true;B.tick(c,0);}
     result.tree=c.data.tree===3&&c.data.sunW===265;
@@ -60,7 +60,7 @@ module.exports=async function(page,base,check){
     const hp=p.hp;B.phase(c);result.shrink=shrunk&&p.scale===c.data.baseScale&&p.speed===c.data.baseSpeed&&p.hp===Math.min(p.maxHp,hp+Math.round(p.maxHp*.25));
     c=setup('sale','b_p5_ch3_3');const hp2=c.boss.hp;
     c.data.stones=[{x:160,y:160,at:99}];W.shots=[{side:'player',x:160,y:160,dead:false}];
-    B.tick(c,0);result.fixed=c.data.fixedReflections===1&&hp2-c.boss.hp===30;
+    B.tick(c,0);result.fixed=c.data.fixedReflections===1&&hp2-c.boss.hp===18;
     W.fight=null;G.input.hits={};W.hazards=[];W.shots=[];
     const choice=G.ui.choice(['左','右'],null,{limit:.1});G.ui.updateChoice(.2);
     result.deadline=await choice===-1;
