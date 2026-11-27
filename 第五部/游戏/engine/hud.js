@@ -227,7 +227,7 @@
       if (fight && fight.storyU && full) {
         const sp = fight.spec && fight.spec.kitOverride && fight.spec.kitOverride[p.cid] && fight.spec.kitOverride[p.cid].special;
         const prompt = (sp && sp.prompt) || '按 U！';
-        f12().draw(g, 'U 必杀', 54, y0 + 40, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+        f12().draw(g, 'U 必杀', 54, y0 + 39, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
       }
     },
     // ------------------------------------------------------------ 队伍行（战斗参战的其他人）

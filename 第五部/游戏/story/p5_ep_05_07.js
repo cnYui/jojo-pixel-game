@@ -4,7 +4,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
   "ch5": {
     "title": "第5章　特快列车",
     "subtitle": "壮烈成仁与沙滩男孩",
-    "bg": "p5_train",
+    "bg": "p5_train_aisle",
     "scenes": [
       {
         "explore": "查看龟壳上的钥匙",
@@ -26,7 +26,70 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "是衰老。你手里还攥着饮料里的冰，所以比他们慢。先把冰分给大家。"
           ]
         ],
-        "id": "ch5_1"
+        "id": "ch5_1",
+        "bg": "p5_train_aisle",
+        "investigations": [
+          [
+            "车门",
+            [
+              "门缝吹进来的风还凉，靠近车门的乘客衰老得稍慢。",
+              "钓线能穿过金属，门板挡不住贝西。"
+            ]
+          ],
+          [
+            "玻璃水杯",
+            [
+              "杯壁上的水珠还没干，杯里的冰已经只剩一点。",
+              "低温能拖住衰老，不能只给自己留一块。"
+            ]
+          ],
+          [
+            "乌龟",
+            [
+              "背甲里的房间很安静，钥匙却微微发热。",
+              "把冰带进房间，比在外面等它融化更有用。"
+            ]
+          ]
+        ],
+        "clueXs": [
+          40,
+          302,
+          568
+        ],
+        "teamTalk": [
+          [
+            "trish",
+            "我来记谁还没分到冰。你们出去时，别把门关死。"
+          ],
+          [
+            "giorno",
+            "留一条能把冰送回来的路。我们谁都不会丢下。"
+          ]
+        ],
+        "props": [
+          [
+            "turtle",
+            568,
+            159
+          ],
+          [
+            "ice",
+            302,
+            153
+          ]
+        ]
+      },
+      {
+        "id": "ch5_g1",
+        "bg": "p5_train_aisle",
+        "game": "iceDelivery",
+        "lead": "giorno",
+        "say": [
+          [
+            "giorno",
+            "我拿冰。四个人都要分到，融化前不够就回左侧冰桶补。"
+          ]
+        ]
       },
       {
         "say": [
@@ -41,6 +104,10 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "bucciarati",
             "壮烈成仁会让整节车厢的人变老。不能等，我得让他离开列车。"
+          ],
+          [
+            "giorno",
+            "让冰留在身边。手脚开始发沉，就回来降温。"
           ]
         ],
         "fight": {
@@ -60,7 +127,11 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "zones",
             "rain"
           ],
-          "intervals": [4.6, 4.0, 3.6]
+          "intervals": [
+            4.6,
+            4.0,
+            3.6
+          ]
         },
         "after": [
           [
@@ -70,9 +141,30 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "prosciutto",
             "贝西，握稳鱼竿。我撑得住，你还有机会。"
+          ],
+          [
+            "bucciarati",
+            "我能听见钓线擦过车底。贝西还没有走。"
+          ],
+          [
+            "giorno",
+            "冰还能撑一阵。你先回来，别把力气留在车外。"
           ]
         ],
-        "id": "ch5_2"
+        "id": "ch5_2",
+        "bg": "p5_train_aisle"
+      },
+      {
+        "id": "ch5_g2",
+        "bg": "p5_train_aisle",
+        "game": "zipline",
+        "lead": "bucciarati",
+        "say": [
+          [
+            "bucciarati",
+            "拉链已经咬住车身了。跟着车轮的节拍，一段一段把自己拉回去。"
+          ]
+        ]
       },
       {
         "say": [
@@ -83,6 +175,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "bucciarati",
             "钓线能穿过车壁，躲在隔间也瞒不过他。不能让他靠近乌龟。"
+          ],
+          [
+            "pesci",
+            "这根线不只会直着走。你绕到哪里，我就让它拐到哪里。"
+          ],
+          [
+            "bucciarati",
+            "线绷紧之前会反光。被缠住就挣断它，别等他收竿。"
           ]
         ],
         "fight": {
@@ -101,7 +201,11 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "sweep",
             "shot"
           ],
-          "intervals": [4.6, 4.0, 3.6]
+          "intervals": [
+            4.6,
+            4.0,
+            3.6
+          ]
         },
         "after": [
           [
@@ -119,16 +223,21 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "bucciarati",
             "改走公路。现在换车，才能赶在其他人前头到威尼斯。"
+          ],
+          [
+            "bucciarati",
+            "大家都缓过来了。把剩下的冰带走，谁也别落单。"
           ]
         ],
-        "id": "ch5_3"
+        "id": "ch5_3",
+        "bg": "p5_train_aisle"
       }
     ]
   },
   "ch6": {
     "title": "第6章　娃娃脸与白色相簿",
     "subtitle": "公路追击",
-    "bg": "p5_highway",
+    "bg": "p5_frozen_road",
     "scenes": [
       {
         "explore": "检查路肩上的车辆",
@@ -146,7 +255,70 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "它能把人分解，也能把自己藏进别的东西。刚才，那里可没有停着一辆车。"
           ]
         ],
-        "id": "ch6_1"
+        "id": "ch6_1",
+        "bg": "p5_frozen_road",
+        "investigations": [
+          [
+            "路肩轮印",
+            [
+              "轮胎印突然打滑，车身却没有撞上护栏。",
+              "车窗内侧结冰，冷气已经钻进去了。"
+            ]
+          ],
+          [
+            "翻倒的车辆",
+            [
+              "挡风玻璃破口边缘冻着冰刺，不能从这里钻过去。",
+              "米斯达绕到车后，找一条还能走的车道。"
+            ]
+          ],
+          [
+            "护栏缺口",
+            [
+              "撞歪的铁栏上挂着冰屑。再硬的冰甲，撞上去也会失去平衡。",
+              "等他露出后颈的通气孔，再把子弹送进去。"
+            ]
+          ]
+        ],
+        "clueXs": [
+          94,
+          318,
+          556
+        ],
+        "teamTalk": [
+          [
+            "mista",
+            "别站在我的弹道上。看见冰甲滑倒，就跟我一起冲过去。"
+          ],
+          [
+            "giorno",
+            "你逼他后退，我守住路肩。我们把人和光盘一起带回来。"
+          ]
+        ],
+        "props": [
+          [
+            "taxi_hit",
+            318,
+            158
+          ],
+          [
+            "disc",
+            556,
+            155
+          ]
+        ]
+      },
+      {
+        "id": "ch6_g2",
+        "bg": "p5_frozen_road",
+        "game": "restore",
+        "lead": "giorno",
+        "say": [
+          [
+            "giorno",
+            "先记住缺口亮起的顺序，再用黄金体验把方块补回去。"
+          ]
+        ]
       },
       {
         "say": [
@@ -157,6 +329,18 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "giorno",
             "缺了零件也能补上。黄金体验既然能造出生命，也能造出新的身体组织。"
+          ],
+          [
+            "giorno",
+            "地砖变成立方块了，别踩进发亮的缝隙。"
+          ],
+          [
+            "babyface",
+            "这些东西都可以是我。你要一个一个猜吗？"
+          ],
+          [
+            "giorno",
+            "假的不会自己走。我只打那个移动的。"
           ]
         ],
         "fight": {
@@ -176,7 +360,11 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "blink",
             "jab"
           ],
-          "intervals": [4.6, 4.0, 3.6]
+          "intervals": [
+            4.6,
+            4.0,
+            3.6
+          ]
         },
         "after": [
           [
@@ -194,9 +382,26 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "bucciarati",
             "去取藏在威尼斯石狮里的光盘。乔鲁诺、米斯达，你们先走。"
+          ],
+          [
+            "trish",
+            "那些方块重新连起来的时候，我终于能动了。"
           ]
         ],
-        "id": "ch6_2"
+        "id": "ch6_2",
+        "bg": "p5_frozen_road"
+      },
+      {
+        "id": "ch6_g1",
+        "bg": "p5_frozen_road",
+        "game": "road",
+        "lead": "mista",
+        "say": [
+          [
+            "mista",
+            "车翻在前面的冰道上。避开冰锥和车身，我去找能开的那一辆。"
+          ]
+        ]
       },
       {
         "say": [
@@ -211,6 +416,10 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "mista",
             "冰甲滑得快，子弹也打不透。可他总得喘气吧？看他后颈！"
+          ],
+          [
+            "giorno",
+            "路面太滑，停步以后还会往前滑一点。提前让开他的冲撞。"
           ]
         ],
         "fight": {
@@ -219,7 +428,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "mista",
           "attack": "rush",
           "name": "加丘",
-          "hp": 1200,
+          "hp": 1000,
           "id": "b_p5_ch6_3",
           "phases": [
             0.6,
@@ -230,7 +439,11 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "shot",
             "sweep"
           ],
-          "intervals": [4.6, 4.0, 3.6]
+          "intervals": [
+            4.6,
+            4.0,
+            3.6
+          ]
         },
         "after": [
           [
@@ -248,16 +461,21 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "",
             "光盘里只有最后一条指令。在圣乔治马焦雷岛，布加拉提须独自护送特莉休进入钟楼。"
+          ],
+          [
+            "mista",
+            "总算能听见水声了。别急，我们从没有冰的那条路走。"
           ]
         ],
-        "id": "ch6_3"
+        "id": "ch6_3",
+        "bg": "p5_frozen_road"
       }
     ]
   },
   "ch7": {
     "title": "第7章　威尼斯",
     "subtitle": "老板",
-    "bg": "p5_venice",
+    "bg": "p5_canal_walk",
     "scenes": [
       {
         "explore": "查看水杯与水洼",
@@ -279,7 +497,75 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "杯中的水轻轻一颤，露出一排不可能装在杯子里的牙。"
           ]
         ],
-        "id": "ch7_1"
+        "id": "ch7_1",
+        "bg": "p5_canal_walk",
+        "investigations": [
+          [
+            "杯沿",
+            [
+              "水面晃了一下，桌子却没有动。",
+              "冲突能在分开的水之间转移，盯住一滩水还不够。"
+            ]
+          ],
+          [
+            "运河台阶",
+            [
+              "台阶边有三处积水，波纹一圈圈朝外扩。",
+              "冲突浮出来攻击时，也把自己送进了航空史密斯的准星。"
+            ]
+          ],
+          [
+            "石桥方向",
+            [
+              "纳兰迦嘴里喊着向右，手一直指向左边。",
+              "用手势核对方向，别让传话头替我们做决定。"
+            ]
+          ]
+        ],
+        "clueXs": [
+          105,
+          320,
+          554
+        ],
+        "teamTalk": [
+          [
+            "narancia",
+            "我说错的时候，你们看我的手。我一定会想办法让你们明白。"
+          ],
+          [
+            "giorno",
+            "先把呼吸稳住。我看着你，慢慢来。"
+          ]
+        ],
+        "props": [
+          [
+            "puddle",
+            105,
+            164
+          ],
+          [
+            "puddle",
+            320,
+            166
+          ],
+          [
+            "stone_lion",
+            554,
+            158
+          ]
+        ]
+      },
+      {
+        "id": "ch7_g1",
+        "bg": "p5_canal_walk",
+        "game": "orders",
+        "lead": "giorno",
+        "say": [
+          [
+            "giorno",
+            "纳兰迦，给我打手势。我照你手指的方向行动。"
+          ]
+        ]
       },
       {
         "say": [
@@ -290,6 +576,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "",
             "纳兰迦咬紧牙关，盯住了冲突刚刚钻进去的那滩水。"
+          ],
+          [
+            "narancia",
+            "它在换水洼。先等水面翻起来，再开火。"
+          ],
+          [
+            "squalo",
+            "你每次转头，都给冲突留了一条新路。"
           ]
         ],
         "fight": {
@@ -298,7 +592,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           "lead": "narancia",
           "attack": "shadow",
           "name": "史克亚罗",
-          "hp": 1000,
+          "hp": 900,
           "id": "b_p5_ch7_2",
           "phases": [
             0.5
@@ -308,15 +602,28 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "jab",
             "dash"
           ],
-          "intervals": [4.6, 4.0, 3.6]
+          "intervals": [
+            4.6,
+            4.0,
+            3.6
+          ]
         },
         "after": [
           [
             "",
             "航空史密斯逼退水里的冲突。街角却还传来两个人急促的呼吸。"
+          ],
+          [
+            "giorno",
+            "水面静了。他们还没逃远，别追进窄巷。"
+          ],
+          [
+            "narancia",
+            "这次我没让它跑到你的杯子里。接下来找那个说反话的人。"
           ]
         ],
-        "id": "ch7_2"
+        "id": "ch7_2",
+        "bg": "p5_canal_walk"
       },
       {
         "say": [
@@ -331,6 +638,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "narancia",
             "航空史密斯追的是呼吸。你俩刚才笑得太大声，气还没喘匀呢。"
+          ],
+          [
+            "tiziano",
+            "你以为换一条舌头就够了？先弄清自己的左右吧。"
+          ],
+          [
+            "narancia",
+            "我认得你的呼吸。就算手脚乱了，准星也不会认错。"
           ]
         ],
         "fight": {
@@ -349,15 +664,44 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "zones",
             "sweep"
           ],
-          "intervals": [4.6, 4.0, 3.6]
+          "intervals": [
+            4.6,
+            4.0,
+            3.6
+          ]
         },
         "after": [
           [
             "",
             "提查诺挡在史克亚罗面前。冲突从运河做了最后一次突袭，也被航空史密斯拦下。"
+          ],
+          [
+            "narancia",
+            "现在能好好说话了。乔鲁诺，刚才那句谢谢是真的。"
+          ],
+          [
+            "giorno",
+            "我听见了。把大家带回开阔的地方。"
           ]
         ],
-        "id": "ch7_3"
+        "id": "ch7_3",
+        "bg": "p5_canal_walk"
+      },
+      {
+        "id": "ch7_g2",
+        "bg": "p5_canal_walk",
+        "game": "boat",
+        "lead": "bucciarati",
+        "say": [
+          [
+            "",
+            "再把时间拨回钟楼交接之前。布加拉提划着小船，把特莉休送向岛上的电梯。"
+          ],
+          [
+            "bucciarati",
+            "桥桩在左，水里还有黑影。特莉休，坐稳，靠岸以后跟紧我。"
+          ]
+        ]
       },
       {
         "say": [
@@ -384,6 +728,10 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "",
             "钢链手指撕开墙面。墙的另一侧，绯红之王再次抹去了几秒。"
+          ],
+          [
+            "bucciarati",
+            "残影先出现，攻击随后才来。被挪到那里，就立刻离开。"
           ]
         ],
         "fight": {
@@ -402,7 +750,11 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "dash",
             "sweep"
           ],
-          "intervals": [4.6, 4.0, 3.6]
+          "intervals": [
+            4.6,
+            4.0,
+            3.6
+          ]
         },
         "after": [
           [
@@ -424,9 +776,14 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
           [
             "",
             "福葛留在岸边。纳兰迦望着特莉休，终于跳进水里，追上离岸的小船。"
+          ],
+          [
+            "bucciarati",
+            "不用在这里打倒他。拉住特莉休，先从电梯井脱身。"
           ]
         ],
-        "id": "ch7_4"
+        "id": "ch7_4",
+        "bg": "p5_church_tower"
       },
       {
         "say": [
@@ -451,7 +808,8 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "这次我也能帮忙。抓稳了，大家一起离开这里！"
           ]
         ],
-        "id": "ch7_5"
+        "id": "ch7_5",
+        "bg": "p5_canal_walk"
       }
     ]
   }

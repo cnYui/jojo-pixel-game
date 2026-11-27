@@ -4,6 +4,7 @@
   const G=window.G,P=G.P5, games=P.games={};
   P.gameHint=null;P.gameResults={};
   async function live(S,hint,tick,draw){
+    G.ui.narrOut=null;
     const stage=G.world.stage,run=G.runId;let result=null;
     P.gameHint=hint;
     const ink=P.worldInk((at,t,g)=>draw?.(at,t,g,hint));
@@ -18,17 +19,19 @@
     try{await S.until(()=>result!=null);return result;}
     finally{ink.close();const i=G.world.ticks.indexOf(fn);if(i>=0)G.world.ticks.splice(i,1);P.gameHint=null;S.free(false);}
   }
+  P.liveGame=live;
   const tile=(at,x,y,w,h,col)=>at(x,y,g=>{g.fillStyle=col;g.fillRect(-w/2,-h/2,w,h);});
   games.flame=async(S,easy)=>{
     const p=S.player;p.x=32;p.y=160;S.free(true);
+    const guard=S.spawn('police',560,160,{id:'flame_guard',team:'npc',facing:1});
     S.hint(null);
     return live(S,{type:'flame',flame:100,goal:608,wind:false,guard:false},(dt,h)=>{
-      h.wind=h.t%7>3;h.guard=h.t%11>8;h.warn=h.t%7>2&&h.t%7<=3;
+      h.wind=h.t%7>3;h.guard=h.t%11>8;guard.facing=h.guard?-1:1;h.warn=h.t%7>2&&h.t%7<=3;
       const moving=G.input.isDown('left')||G.input.isDown('right');
       if((h.wind&&!G.input.isDown('guard'))||(h.guard&&moving))h.flame-=dt*(easy?8:22);
       else h.flame=Math.min(100,h.flame+dt*2);
       // 护着小火行走比自由跑动慢，风口与回头都需要观察。
-      p.speed=G.input.isDown('guard')?12:24;
+      p.speed=G.input.isDown('guard')?10:24;
       if(h.flame<=0)return false;if(p.x>=h.goal)return true;
     },(at,t,g,h)=>{
       at(p.x+10,p.y-20,q=>G.ui.sheet(q,'lighter',0,0,0));
@@ -128,15 +131,16 @@
         await S.wait(1);
       }
       P.gameHint={type:'mirrors',round:i+1};
-      if(await G.ui.choice(options,null,{limit:easy?24:14})!==correct)return false;
+      if(await G.ui.choice(options,text,{limit:easy?24:14})!==correct)return false;
     }return true;
   };
   P.runGame=async(S,scene)=>{
-    const id=scene.id,type=scene.game;P.gameScene=id;let attempt=0;
+    G.ui.narrOut=null;
+    const id=scene.id,type=scene.game,stage=G.world.stage,actors=new Set(stage.actors);P.gameScene=id;let attempt=0;
     for(;;){
       S.mark(id+'_start');let ok;
       try{ok=await games[type](S,attempt>=2);}
-      finally{P.gameHint=null;S.free(false);S.hint(null);}
+      finally{P.gameHint=null;S.free(false);S.hint(null);stage.actors=stage.actors.filter(a=>actors.has(a));}
       if(ok){P.gameResults[id]={attempts:attempt+1};P.gameScene=null;S.mark(id+'_win');return;}
       attempt++;S.mark(id+'_fail');
       const n=await G.ui.openMenu('再试一次',['重新挑战','返回标题'],{note:attempt>=2?'已放宽难度':'失败会从本段重来'});

@@ -12,7 +12,7 @@ module.exports=async function(page,base,check){
     const scenes=Object.values(G.P5_EPISODES).flatMap(ep=>ep.scenes);
     result.ids=scenes.every(s=>s.id)&&new Set(scenes.map(s=>s.id)).size===scenes.length&&
       scenes.filter(s=>s.fight).every(s=>B.table[s.fight.id]&&s.fight.id==='b_p5_'+s.id);
-    result.games=scenes.filter(s=>s.game).map(s=>s.id).sort().join(',')==='ch2_g1,ch2_g2,ch3_g1,ch3_g2,ch4_g1,ch4_g2';
+    result.games=scenes.filter(s=>s.game).map(s=>s.id).sort().join(',')==='ch2_g1,ch2_g2,ch3_g1,ch3_g2,ch4_g1,ch4_g2,ch5_g1,ch5_g2,ch6_g1,ch6_g2,ch7_g1,ch7_g2';
     result.heroes=P.heroRows.every(([id,hp])=>G.KITS[id].hp===hp&&G.KITS[id].combo.every(m=>G.MOVES[m]))&&
       new Set(P.heroRows.map(([id])=>G.KITS[id].combo[0])).size===7&&
       ['mista','narancia'].every(id=>G.KITS[id].combo.every(m=>G.MOVES[m].melee===false&&G.MOVES[m].shot));
@@ -61,19 +61,53 @@ module.exports=async function(page,base,check){
     c=setup('sale','b_p5_ch3_3');const hp2=c.boss.hp;
     c.data.stones=[{x:160,y:160,at:99}];W.shots=[{side:'player',x:160,y:160,dead:false}];
     B.tick(c,0);result.fixed=c.data.fixedReflections===1&&hp2-c.boss.hp===18;
+    result.late={};
+    G.input.hits={};c=setup('prosciutto','b_p5_ch5_2');c.data.age=99;c.t=1;p.hp=100;p.invuln=0;
+    B.tick(c,1);const slowed=p.speed===c.data.baseSpeed*.5;
+    p.x=140;G.input.hits.ok=true;B.tick(c,0);G.input.hits={};B.tick(c,0);
+    result.late.ice=slowed&&c.data.age===35&&p.speed===c.data.baseSpeed&&c.data.ice[0].ready===15;
+    c=setup('pesci','b_p5_ch5_3');c.boss.phaseI=1;c.t=5;p.x=200;B.tick(c,0);
+    const bent=c.data.hookQueue.length===1;c.t=6.3;B.tick(c,0);
+    result.late.hook=bent&&c.data.hookQueue.length===0&&B.liveWarnings()<=2;
+    c=setup('babyface','b_p5_ch6_2');c.t=5;B.tick(c,0);const floor=c.data.cubes.length===1&&W.hazards.some(h=>h.dur===5);
+    c.boss.phaseI=1;c.t=13;B.tick(c,0);const disguised=c.boss.untargetable;
+    p.x=c.data.objects[(c.data.real+1)%3];p.y=160;p.hp=100;p.invuln=0;p.iframe=0;G.input.hits.attack=true;B.tick(c,0);
+    const wrong=p.hp<100;p.x=c.data.targetX;B.tick(c,0);G.input.hits={};
+    result.late.cubes=floor&&disguised&&wrong&&!c.boss.untargetable;
+    c=setup('ghiaccio','b_p5_ch6_3');p.x=30;p.y=160;c.t=5;B.tick(c,0);
+    const windup=!!c.data.skate;c.t=6.1;B.tick(c,0);
+    result.late.vent=windup&&c.data.vents===1&&c.boss.dmgMul(c.boss,p)===1.5;
+    c.boss.phaseI=2;W.shots=[{side:'enemy',x:15,y:160,vx:-120,vy:0,life:1,dead:false}];B.tick(c,0);
+    result.late.ricochet=W.shots[0].vx===120&&W.shots[0].p5Bounced;
+    c=setup('squalo','b_p5_ch7_2');c.t=1;B.tick(c,0);const submerged=c.boss.untargetable;
+    c.t=3;B.tick(c,0);const surfaced=!c.boss.untargetable;c.t=11;B.tick(c,0);
+    result.late.water=submerged&&surfaced&&c.boss.untargetable&&c.data.waterIndex===1&&c.boss.x===300;
+    c=setup('tiziano','b_p5_ch7_3');c.t=7;p.controlReverseUntil=0;B.tick(c,0);
+    const warning=c.data.reverseAt===10&&p.controlReverseUntil===0;c.t=10;B.tick(c,0);
+    result.late.reverse=warning&&p.controlReverseUntil>G.clk.world;
+    c=setup('diavolo','b_p5_ch7_4');c.t=5;B.tick(c,0);const ghost=c.data.erasing;p.x=100;c.t=6.3;B.tick(c,0);
+    result.late.erase=ghost&&p.x===ghost.px&&c.boss.x===ghost.ex&&W.hazards.some(h=>h.warn===.6&&h.phase==='warn');
+    c=setup('diavolo','b_p5_final_5');B.init(c,{enemy:'diavolo',heroStand:'requiem'});result.requiemOutput=p.dmgOut===P.output.requiem;
+    p.controlReverseUntil=0;p.dmgOut=1;
+    result.hpCap=Object.values(B.table).every(row=>row[0]>=500&&row[0]<=1800)&&B.table.b_p5_final_5[0]===1800&&scenes.every(s=>!s.fight||s.fight.hp===B.table[s.fight.id][0]);
+    result.lateExplore=['ch5','ch6','ch7'].every(k=>G.P5_EPISODES[k].scenes.some(s=>s.explore&&s.investigations.length===3&&s.clueXs.length===3&&s.teamTalk.length>=2));
     W.fight=null;G.input.hits={};W.hazards=[];W.shots=[];
     const choice=G.ui.choice(['左','右'],null,{limit:.1});G.ui.updateChoice(.2);
     result.deadline=await choice===-1;
     const oldGame=P.games.radar,oldMenu=G.ui.openMenu,seen=[];
-    P.games.radar=async(_S,easy)=>{seen.push(easy);return seen.length===3;};
+    P.games.radar=async(_S,easy)=>{_S.spawn('police',180,160,{id:'retry_game_npc'});seen.push(easy);return seen.length===3;};
     G.ui.openMenu=async()=>0;
     try{await P.runGame(S,{id:'test_retry',game:'radar'});}
     finally{P.games.radar=oldGame;G.ui.openMenu=oldMenu;}
-    result.relax=JSON.stringify(seen)==='[false,false,true]'&&P.gameResults.test_retry.attempts===3;
+    result.relax=JSON.stringify(seen)==='[false,false,true]'&&P.gameResults.test_retry.attempts===3&&!W.stage.actors.some(a=>a.id==='retry_game_npc');
     P.checkpoint.save('ch3','ch3_g2');result.saved=P.checkpoint.read()?.scene==='ch3_g2';
     return result;
   });
-  for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['六个小游戏登记','games'],['七套独立主角招式','heroes'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
+  for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十二个小游戏登记','games'],['七套独立主角招式','heroes'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
+  for(const [key,label] of Object.entries({ice:'衰老减速和实际拾冰降温',hook:'钓线两段预警和上限',cubes:'地砖持续危险区和物件真假判定',vent:'撞边后通气孔三秒增伤',ricochet:'冰面实际弹体反射',water:'冲突潜水免伤与换水洼',reverse:'反话三秒预警后反转',erase:'时间删除残影与延迟落招'}))check(label,values.late[key],values.late);
+  check('镇魂曲形态使用觉醒输出系数',values.requiemOutput);
+  check('所有Boss血量500至1800且终战最高',values.hpCap);
+  check('第5至7章三处定位调查与队友对话',values.lateExplore);
   check('八种招式均能发招',Object.values(values.moves).every(Boolean),values.moves);
   check('三类隐藏机关可被键盘攻击逼出',Object.values(values.reveal).every(Boolean),values.reveal);
   check('三枚投弹排队遵守预警上限',values.bombCap);

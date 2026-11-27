@@ -9,6 +9,7 @@
     G.f12.draw(g,text,x+10,y+8,'#fff3d5');
   };
   P.pixelProp=(g,id,x,y,scale=1)=>{
+    if(id==='rat'){g.save();g.translate(x,y);g.scale(scale,scale);g.fillStyle='#6b6165';g.fillRect(-6,-5,10,4);g.fillRect(2,-4,5,3);g.fillStyle='#b69798';g.fillRect(1,-7,3,3);g.fillStyle='#f7dbc0';g.fillRect(5,-4,1,1);g.strokeStyle='#b69798';g.beginPath();g.moveTo(-6,-3);g.lineTo(-10,-1);g.lineTo(-14,-2);g.stroke();g.restore();return true;}
     if(G.D.props[id])return G.ui.sheet(g,id,0,x,y,scale);
     // 小石块用有轮廓、亮面和裂隙的像素多边形，替代不可识别的矩形。
     g.save();g.translate(x,y);g.scale(scale,scale);

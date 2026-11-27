@@ -134,7 +134,7 @@
     if(result!=='win'){if(run===G.runId&&G.goTitle)await G.goTitle();const e=new Error('战斗已经取消，剧情不能继续');e.name='RunCancelled';throw e;}
     if(run===G.runId && G.ach && G.ach.enabled)
       G.ach.battleWon(spec.id,{attempt,assist,hurt,parry,losable:spec.losable,freezes:c.data.freezes});
-    if(G.P5) (G.P5.battleResults ||= []).push({id:spec.id,seconds:G.clk.ui-attemptStart,totalSeconds:G.clk.ui-fightStart,retries:attempt,assist,hp:W.player.hp,result});
+    if(G.P5) (G.P5.battleResults ||= []).push({id:spec.id,bossMaxHp:spec.p5MaxHp||raw.waves?.[0]?.[0]?.hp,seconds:G.clk.ui-attemptStart,totalSeconds:G.clk.ui-fightStart,retries:attempt,assist,hp:W.player.hp,result});
     return {result,attempts:attempt+1};
   };
 })();

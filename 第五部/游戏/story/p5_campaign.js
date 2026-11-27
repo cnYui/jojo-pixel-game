@@ -14,6 +14,13 @@
     sale:'射击半空定住的石子，借反弹击中工艺品。',
     formaggio:'被剃刀划中会缩小；追着雷达光点扫射，逼出鼠群里的小脚。',
     illuso:'到发光镜子前按 J 打碎镜面；紫烟区域也会伤到自己。',
+    prosciutto:'衰老满槽会减速掉血，靠近冰块按 E 降温。',
+    pesci:'钓线穿过整条纵深，横向离开；被钩住时连按 J 挣线。',
+    babyface:'绕开立方块；藏进物件时，攻击会移动的那个。',
+    ghiaccio:'把加丘引到路边撞倒，趁通气孔暴露开火。',
+    squalo:'冲突在水洼中换位，浮出水面时才可击中。',
+    tiziano:'反话预警三秒后左右反转，认准准星与实际移动。',
+    diavolo:'看残影落点，时间删除后立刻闪避；打到45%带特莉休脱身。',
   };
   async function battle(S,config,id){
     const lead=config.lead||'giorno',kit=P.heroKit(lead,config.heroStand);
@@ -22,16 +29,16 @@
     if(config.heroStand)S.player.setStand(config.heroStand);
     const ink=P.worldInk((at,t,g)=>{if(context&&G.world.fight===context)P.boss.draw(at,t,g,context);});
     try{
-      await S.fight({id,arena:[12,G.world.stage.x1-4],lead,p5Boss:true,checkpoint:true,music:'battle',after:'tension',
+      await S.fight({id,arena:[12,G.world.stage.x1-4],lead,p5Boss:true,p5MaxHp:config.hp,checkpoint:true,music:'battle',after:'tension',
         losable:true,coverage:false,energy:{start:config.heroStand==='requiem'?100:38},waves:[[boss]],
         kitOverride:{[lead]:{...kit,special:P.heroSpecial(lead,config.heroStand)}},
         onWave(S2,_wi,_actors,_attempt,c){
           context=c;Object.assign(c.player,{x:96,y:160,facing:1});
-          P.boss.init(c,config);G.world.stage.p5Backdrop=(g,x,y)=>P.boss.drawRear(g,x,y,c);S2.hint(hints[config.enemy]||'观察预警，K 闪避；L 格挡；能量满按 U。',10);
+          P.boss.init(c,config);G.world.stage.p5Backdrop=(g,x,y)=>P.boss.drawRear(g,x,y,c);if(['prosciutto','ghiaccio','squalo','tiziano','diavolo'].includes(config.enemy))S2.hint(null);else S2.hint(hints[config.enemy]||'观察预警，K 闪避；L 格挡；能量满按 U。',10);
           S2.mark(id+'_start');
         },
         onPhase(_S,_e,_phase,_attempt,c){P.boss.phase(c);},
-        tick:P.boss.tick,testHint:P.boss.hint,
+        tick:(c,dt)=>P.boss.tick(c,dt),testHint:c=>P.boss.hint(c),
         endWhen:id==='b_p5_ch7_4'?c=>c.boss?.hp<=c.boss.maxHp*.45:undefined,
       });
       G.combat.stopRush(S.player);S.recall(S.player);S.mark(id+'_win');await S.wait(.45);
@@ -46,7 +53,7 @@
     const evidence=scene.investigations||[[scene.explore,[scene.explore]]];
     const inspected=new Set();P.exploreHint={scene:scene.id,spots:[]};
     for(let i=0;i<evidence.length;i++){
-      const [label,cues]=evidence[i],x=120+i*(width-200)/Math.max(1,evidence.length-1),id=scene.id+'_clue'+i;
+      const [label,cues]=evidence[i],x=scene.clueXs?.[i]??(120+i*(width-200)/Math.max(1,evidence.length-1)),id=scene.id+'_clue'+i;
       P.exploreHint.spots.push({x,id});
       G.world.stage.hotspots.push({id,label,x,y:160,r:24,use:async S2=>{
         for(const line of cues)await S2.narrate(line,{pos:'top'});
@@ -74,6 +81,7 @@
         const lead=scene.fight?.lead||scene.lead||'giorno',bg=scene.bg||ep.bg,width=G.D.bg[bg].w;
         S.party([lead],{leader:lead});await S.setStage(scene.id,{x:scene.explore?72:96,y:160,facing:1,music:'daily'});
         S.player.visible=true;S.mark(scene.id+'_scene');
+        for(const [prop,x,y] of scene.props||[])S.spawn('prop:'+prop,x,y,{id:scene.id+'_'+prop});
         if(scene.apparition){S.spawn('prop:'+scene.apparition,228,157,{id:'campaign_apparition'});S.mark('p5_campaign_apparition');}
         await dialogue(S,scene.say);
         if(scene.explore)await explore(S,scene,width);

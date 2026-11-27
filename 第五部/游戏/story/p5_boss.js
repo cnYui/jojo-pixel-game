@@ -7,21 +7,21 @@
     b_p5_ch3_2:[950,[.5],['jab','dash','grab']],
     b_p5_ch3_3:[1050,[.5],['shot','zones','sweep']],
     b_p5_ch4_1:[900,[.5],['jab','rain','dash']],
-    b_p5_ch4_3:[1200,[.5],['blink','zones','shot']],
+    b_p5_ch4_3:[1300,[.5],['blink','zones','shot']],
     b_p5_ch5_2:[1000,[.6,.3],['jab','zones','rain']],
     b_p5_ch5_3:[1100,[.5],['grab','sweep','shot']],
     b_p5_ch6_2:[1100,[.6,.3],['zones','blink','jab']],
-    b_p5_ch6_3:[1200,[.6,.3],['dash','shot','sweep']],
-    b_p5_ch7_2:[1000,[.5],['blink','jab','dash']],
+    b_p5_ch6_3:[1000,[.6,.3],['dash','shot','sweep']],
+    b_p5_ch7_2:[900,[.5],['blink','jab','dash']],
     b_p5_ch7_3:[1100,[.5],['shot','zones','sweep']],
     b_p5_ch7_4:[1700,[.7],['blink','dash','sweep']],
-    b_p5_ch8_2:[1400,[.6,.3],['blink','rain','grab']],
-    b_p5_final_1:[1400,[.5],['rain','shot','zones']],
-    b_p5_final_2:[1500,[.5],['blink','jab','dash']],
+    b_p5_ch8_2:[1200,[.6,.3],['blink','rain','grab']],
+    b_p5_final_1:[1100,[.5],['rain','shot','zones']],
+    b_p5_final_2:[1300,[.5],['blink','jab','dash']],
     b_p5_final_5:[1800,[.66,.33],['blink','grab','sweep']],
   };
   B.intervals=[2.4,1.9,1.5];
-  B.tunedIntervals={b_p5_ch3_2:[4.8,4],b_p5_ch3_3:[5.2,4.6],b_p5_ch4_1:[5.2,4.6],b_p5_ch4_3:[1200,7.5]};
+  B.tunedIntervals={b_p5_ch3_2:[4.8,4],b_p5_ch3_3:[5.2,4.6],b_p5_ch4_1:[5.2,4.6],b_p5_ch4_3:[1300,7.5]};
   B.liveWarnings=()=>G.world.hazards.filter(h=>!h.dead&&h.phase==='warn').length+
     G.world.stage.actors.filter(a=>a.team==='enemy'&&a.tele).length;
   B.rect=(c,o={})=>{
@@ -67,7 +67,7 @@
   B.make=(config,id)=>{
     const defaults=B.table[id],hp=config.hp||defaults[0],points=config.phases||defaults[1],moves=config.moves||defaults[2];
     config.hp=hp;
-    return {id:id+'_boss',cid:config.enemy,name:config.name,hp,x:260,y:160,boss:true,
+    return {id:id+'_boss',cid:config.enemy==='squalo'?'clash':config.enemy,name:config.name,hp,x:260,y:160,boss:true,
       armor:true,phases:points.map(at=>({at,checkpoint:true})),
       dmgMul(e){
         const c=G.world.fight,d=c?.data;
@@ -75,9 +75,9 @@
         if(config.enemy==='blacksabbath')return e.x>=d.sunX&&e.x<=d.sunX+d.sunW?1:.15;
         return 1;
       },
-      kit:{hp,speed:42,standId:config.enemy===config.stand?null:config.stand,moves:[],koStyle:'fade',
+      kit:{hp,speed:42,standId:config.enemy===config.stand||config.enemy==='squalo'?null:config.stand,moves:[],koStyle:'fade',
         brain(e,dt,c){
-          if(!dt||!c||e.atk||e.tele||e.untargetable||c.data.grab)return true;
+          if(!dt||!c||e.atk||e.tele||e.rootT>0||e.untargetable||c.data.grab)return true;
           e.facing=c.player.x>=e.x?1:-1;
           // 小脚缩小时停靠距离随双方比例下降，远程射程独立于人物缩放。
           G.AI.approach(e,c.player,(config.enemy==='sale'?95:['mista','narancia'].includes(config.lead)?75:18)*Math.min(e.scale||1,c.player.scale||1),dt);
@@ -92,7 +92,7 @@
   };
   B.init=(c,config)=>{
     const d=c.data,e=c.boss,p=c.player;
-    p.dmgOut=P.output[p.cid]||1;
+    p.dmgOut=P.output[config.heroStand==='requiem'?'requiem':p.cid]||1;
     Object.assign(d,{next:c.t+1,cycle:0,attacks:0,sunX:300,sunW:170,tree:0,mechanism:config.enemy,
       nextMechanism:c.t+5,baseScale:p.scale||1,baseSpeed:p.speed,mirrors:[94,241,384],stones:[],queue:[]});
     c.on('hurt',({move})=>{
@@ -210,7 +210,7 @@
     if(d.shadow&&d.shadow.until>c.t)at(d.shadow.x,d.shadow.y,g=>{g.globalAlpha=.45;G.atlas('blacksabbath').draw(g,'idle',_t,0,0);});
 
     if(d.hidden){
-      if(d.mechanism!=='illuso')at(d.targetX,d.targetY,g=>{g.strokeStyle='#e9d69c';g.beginPath();g.ellipse(0,0,14,3,0,0,Math.PI*2);g.stroke();if(d.mechanism==='formaggio'){G.ui.sheet(g,'rat',0,0,0,.6);g.fillStyle='#baff9d';g.fillRect(-1,-9,2,2);}});
+      if(d.mechanism!=='illuso')at(d.targetX,d.targetY,g=>{g.strokeStyle='#e9d69c';g.beginPath();g.ellipse(0,0,14,3,0,0,Math.PI*2);g.stroke();if(d.mechanism==='formaggio'){P.pixelProp(g,'rat',0,0,.8);g.fillStyle='#baff9d';g.fillRect(-1,-9,2,2);}});
     }
     for(const s of d.stones||[])at(s.x,s.y,g=>{P.pixelProp(g,'stone',0,-14,.7);
       G.f12.draw(g,String(Math.ceil(s.at-c.t)),4,-25,'#ffffff');});
