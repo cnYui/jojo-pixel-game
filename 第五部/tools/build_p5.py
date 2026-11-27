@@ -63,7 +63,15 @@ def ui_images(font_meta):
             x += width
         return image.resize((image.width * scale, lh * scale), Image.Resampling.NEAREST)
 
-    ui = dict(chapters={}, logo={})
+    ui = dict(chapters={}, logo={}, sfx={})
+    # 新角色拟声字由本章字库烘焙，避免运行时把正常文字误记为缺图。
+    for name, key, colour in [('ARI','ari','#b9c8ff'), ('开火','fire','#ffda81'), ('扫射','spray','#f3a780'), ('紫烟','poison','#c299ee'), ('手刀','chop','#f58cad')]:
+        image = line(name, 2, colour)
+        target = ASSETS / f'ui/sfx/p5_{key}.png'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        image.save(target)
+        ui['sfx'][name] = dict(image=f'ui/sfx/p5_{key}', w=image.width, h=image.height)
+
     logo = line('JoJo的奇妙冒险 黄金之风')
     target = ASSETS / 'ui/logo_main.png'
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -96,6 +104,9 @@ def main():
     font = load_json(META / 'font.json')
     if not font:
         raise RuntimeError('字库未生成，请移除--no-font重新构建')
+    # 源图落盘后走同一个重建入口，避免已放入成图却仍打包旧占位背景。
+    import bg_p5
+    bg_p5.build()
     p3 = read_gd(REPO / 'data/data_meta.js')
     p3img = read_pack(REPO / 'data/img_core.js')
 

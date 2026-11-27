@@ -16,7 +16,7 @@ const inside = value => {
 };
 const record = opt('--record', null), chapter = opt('--chapter', null);
 const achievements = argv.includes('--achievements');
-if (chapter && !['prologue', 'ch1'].includes(chapter)) throw new Error('--chapter 只支持 prologue|ch1');
+if (chapter && !['prologue', 'ch1', 'ch2', 'ch3', 'ch4'].includes(chapter)) throw new Error('--chapter 只支持 prologue|ch1|ch2|ch3|ch4');
 const recording = record && inside(record);
 if (recording && !recording.endsWith('.webm')) throw new Error('--record 需要.webm输出路径');
 const out = inside(opt('--out', path.join(__dirname, '_out', recording ? 'record_' + (chapter || 'all') : 'play' + (chapter ? '_' + chapter : ''))));
@@ -26,6 +26,11 @@ const report = { ok: false, mode: recording ? 'record' : 'fast', chapter: chapte
 const read = () => {
   const s = G.dbg.snapshot(), c = G.world.fight, h = c?.data?.charge?.h, hint = c?.spec.testHint?.(c);
   return { ...s, clk: G.clk.ui, scene: G.scene?.name, cine: !!G.world.cine, attempt: c?.attempt,
+    gameHint: G.P5.gameHint && {...G.P5.gameHint,id:G.P5.gameScene}, exploreHint: G.P5.exploreHint, currentChapter: G.CHAPTERS[G.curChapter]?.key,
+    choiceState:G.ui.choiceBox && {options:G.ui.choiceBox.options,idx:G.ui.choiceBox.idx},
+    qteState:G.ui.qte && {type:G.ui.qte.type,m:G.ui.qte.m,t:G.ui.qte.t,zone:G.ui.qte.zone,result:G.ui.qte.result},
+    shots:G.world.shots.filter(q=>!q.dead&&q.side==='enemy').map(q=>({x:q.x,y:q.y,vx:q.vx,vy:q.vy})),
+    hero:G.world.player?.cid, scale:G.world.player?.scale,
     energy: G.world.player?.energy, facing: G.world.player?.facing, menuIdx: G.ui.menu?.idx, fightHint: hint, vs: !!G.uifx.vsCur,
     taxi: c?.id === 'b_pro1_taxi' ? { x: G.S.actor('taxi')?.x, z: G.S.actor('taxi')?.z, warnLeft: h?.phase === 'warn' ? h.warn - h.t : -1, active: h?.phase === 'active', ...hint } : null,
     marks: window.__p5marks.splice(0), tbc: G.uifx.misc.some(x => x.kind === 'tbc' && x.t >= x.hit), errors: G.dbg.events.filter(e => /error|api_missing/.test(e.type)) };
@@ -69,7 +74,9 @@ async function main() {
       const yieldTask = () => new Promise(r => { channel.port1.onmessage = r; channel.port2.postMessage(0); });
       window.__p5step = async frames => {
         const n0 = window.__p5marks.length;
-        for (let n = 0; n < frames; n++) { G.dbg.tick(1); await yieldTask(); if (window.__p5marks.length !== n0) break; }
+        // 每步仍按60Hz结算与让出异步剧情，绘制合并到本次键盘采样末尾以缩短回归等待。
+        for (let n = 0; n < frames; n++) { G.dbg.tick(1,1/60,false); await yieldTask(); if (window.__p5marks.length !== n0) break; }
+        G.render();
       };
     }, !!recording);
     if (recording) {
@@ -103,10 +110,11 @@ async function main() {
     };
     await shot('title');
     const t0 = Date.now(); let progressT = 0;
-    for (let i = 0; i < 30000; i++) {
+    for (let i = 0; i < 120000; i++) {
       const s = await page.evaluate(read); report.last = s;
       if (Date.now() - progressT > 10000) { progressT = Date.now(); console.log('进度', s.clk.toFixed(1), s.stage, s.hp, s.fightId, s.attempt, s.fightHint?.bossHp); fs.writeFileSync(path.join(out, 'state.json'), JSON.stringify(s, null, 2)); }
-      for (const m of s.marks) { report.marks.push(m); if (!/hit$|collision$|jabs$/.test(m.mark)) { console.log(m.mark); await shot(m.mark); } }
+      for (const m of s.marks) { report.marks.push(m); if (!/hit$|collision$|jabs$|^p5_move_/.test(m.mark)) { console.log(m.mark); await shot(m.mark); } }
+      if(s.gameHint) await shot('game_'+s.gameHint.id+'_'+s.gameHint.type);
       if (s.chapter) await shot('chapter_card_' + (s.stage || 'start'));
       if (s.vs) await shot('vs_card_' + s.fightId);
       if (s.tbc) await shot('to_be_continued_' + s.stage);
@@ -124,35 +132,37 @@ async function main() {
       await bot.step(8);
       if (Date.now() - t0 > (recording ? 3600000 : 900000)) throw new Error('试玩超时');
     }
+    report.battles=await page.evaluate(()=>G.P5.battleResults||[]);
+    report.chapterTimes={};for(const mark of report.marks){if(mark.mark.endsWith('_clear')||mark.mark==='p5_prologue_end'||mark.mark==='p5_ch1_end'){const key=mark.mark.replace(/^p5_/, '').replace(/_clear$|_end$/, '');const prev=Object.values(report.chapterTimes).reduce((a,b)=>a+b,0);report.chapterTimes[key]=mark.t-prev;}}
     await bot.keys(); const end = await page.evaluate(read);
     assert(bot.finished && end.scene === 'title', '应完成所选章节并回标题');
     const marks = new Set(report.marks.map(m => m.mark)), expected = [];
-    if (chapter !== 'ch1') expected.push('p5_map_stamp', 'p5_echoes_card', 'p5_taxi_freeze', 'p5_taxi_win', 'p5_banknote', 'p5_goldexp_card', 'p5_frog_hop', 'p5_prologue_end');
-    if (chapter !== 'prologue') expected.push('p5_life_unneeded', 'p5_life_vine', 'p5_life_frog', 'p5_life_butterfly', 'p5_ch1_talk_passer_m', 'p5_ch1_talk_passer_f', 'p5_luca_cry', 'p5_luca_attack', 'p5_luca_reflect', 'p5_luca_down', 'p5_funicular_station', 'p5_bucciarati_cards', 'p5_zip_punch', 'p5_zip_dive', 'p5_zip_reappear', 'p5_ch1_1_win', 'p5_tracking_fly', 'p5_zip_hole', 'p5_zip_ankle', 'p5_sense_overload', 'p5_sense_recovered', 'p5_ch1_2_win', 'p5_harbor_alliance', 'p5_ch1_end');
+    if (!chapter || chapter === 'prologue') expected.push('p5_map_stamp', 'p5_echoes_card', 'p5_taxi_freeze', 'p5_taxi_win', 'p5_banknote', 'p5_goldexp_card', 'p5_frog_hop', 'p5_prologue_end');
+    if (!chapter || chapter === 'ch1') expected.push('p5_life_unneeded', 'p5_life_vine', 'p5_life_frog', 'p5_life_butterfly', 'p5_ch1_talk_passer_m', 'p5_ch1_talk_passer_f', 'p5_luca_cry', 'p5_luca_attack', 'p5_luca_reflect', 'p5_luca_down', 'p5_funicular_station', 'p5_bucciarati_cards', 'p5_zip_punch', 'p5_zip_dive', 'p5_zip_reappear', 'p5_ch1_1_win', 'p5_tracking_fly', 'p5_zip_hole', 'p5_zip_ankle', 'p5_sense_overload', 'p5_sense_recovered', 'p5_ch1_2_win', 'p5_harbor_alliance', 'p5_ch1_end');
     for (const mark of expected) assert(marks.has(mark), '缺关键节拍 ' + mark);
     if (!recording) {
       for (const id of new Set(report.fights.map(f => f.id).filter(id => !id.startsWith('b_p5_')))) {
         assert(bot.losses.has(id), id + '不操作应该输并重试');
         const retry = report.fights.find(f => f.id === id && f.attempt === 1);
-        assert(retry && retry.hp === (id === 'b_pro1_taxi' ? 100 : 120), id + '重试满血');
-        if (id !== 'b_pro1_taxi') assert.equal(retry.bossHp, 140, id + '重试恢复对手血量');
+        assert(retry && retry.hp === (id === 'b_pro1_taxi' ? 100 : 130), id + '重试满血');
+        if (id !== 'b_pro1_taxi') assert.equal(retry.bossHp, id === 'b_ch1_1' ? 640 : 760, id + '重试恢复对手血量');
       }
-      if (chapter !== 'ch1') {
+      if (!chapter || chapter === 'prologue') {
         assert(bot.arrowSeen, '45秒后出现出口箭头');
         for (const id of ['info', 'flight', 'passer_m', 'passer_f', 'belt']) assert(marks.has('p5_inspect_' + id), '未调查 ' + id);
         assert(report.fights.some(f => f.id === 'b_pro1_taxi' && f.attempt === 1 && f.dodges > 0 && f.freezes > 0), '出租车K闪避与U冻结');
       }
     }
-    if (chapter !== 'prologue') {
+    if (!chapter || chapter === 'ch1') {
       const one = report.fights.filter(f => f.id === 'b_ch1_1');
-      assert(report.marks.some(m => m.mark === 'p5_ch1_1_win' && m.bossHp === 56) && one.filter(f => f.bossHp != null).every(f => f.bossHp >= 56), '车厢40%转场');
+      assert(report.marks.some(m => m.mark === 'p5_ch1_1_win' && m.bossHp === 256) && one.filter(f => f.bossHp != null).every(f => f.bossHp >= 256), '车厢40%转场');
       assert(report.marks.some(m => m.mark === 'p5_ch1_2_win' && m.bossHp === 0), '广场击败布加拉提');
       const start = report.marks.find(m => m.mark === 'p5_sense_overload'), stop = report.marks.find(m => m.mark === 'p5_sense_recovered');
       assert(stop.t - start.t >= 3 && stop.t - start.t < 4, '感觉失控持续三秒');
     }
     if (!chapter) {
       const episodes = await page.evaluate(() => Object.entries(G.P5_EPISODES).map(([key, ep]) => ({
-        key, battles: ep.scenes.flatMap((scene, i) => scene.fight ? ['b_p5_' + key + '_' + (i + 1)] : []),
+        key, battles: ep.scenes.flatMap((scene, i) => scene.fight ? [scene.fight.id] : []),
       })));
       assert.deepEqual(episodes.map(e => e.key), ['ch2','ch3','ch4','ch5','ch6','ch7','ch8','final']);
       for (const ep of episodes) {
@@ -167,6 +177,9 @@ async function main() {
       await page.waitForFunction(() => G.booted && G.scene?.name === 'title');
       assert.deepEqual(await page.evaluate(() => ({ max: G.progress.max, clear: G.progress.clear })), { max: 9, clear: true });
     }
+    for(const battle of report.battles.filter(b=>/^b_p5_ch[234]_/.test(b.id))) assert(battle.seconds>=45&&battle.seconds<=120,battle.id+' 胜利尝试应在45–120秒：'+battle.seconds);
+    for(const key of ['ch2','ch3','ch4'])if(report.chapterTimes[key]!=null)assert(report.chapterTimes[key]>=210,key+' 游戏时间应不少于210秒：'+report.chapterTimes[key]);
+    if (chapter && /^ch[234]$/.test(chapter)) assert(marks.has('p5_'+chapter+'_clear'),'应完成指定章节');
     if (achievements) {
       report.achievements = await page.evaluate(() => ({
         got: G.ach.list().filter(def => G.ach.has(def.id)).map(def => def.id),

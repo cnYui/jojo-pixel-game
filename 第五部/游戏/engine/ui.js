@@ -227,7 +227,7 @@
     // ============================================================ 选项
     choice(options, title, o = {}) {
       return task((res) => {
-        this.choiceBox = { options: options.map(String), title: title || null, idx: o.idx || 0, res, t: 0 };
+        this.choiceBox = { options: options.map(String), title: title || null, idx: o.idx || 0, res, t: 0, limit: o.limit || 0 };
         snd('pop', { vol: 0.5 });
       });
     },
@@ -418,6 +418,7 @@
       const I = G.input, c = this.choiceBox;
       c.t += dt;
       const n = c.options.length;
+      if (c.limit && c.t >= c.limit) { this.choiceBox = null; c.res(-1); return; }
       if (I.tap) {
         const L = this.choiceLayout(c), t = I.tap;
         const row = Math.floor((t.y - (L.y + 6)) / 24);
@@ -737,12 +738,13 @@
       const k = ez(Math.min(1, c.t / 0.1), 'out');
       if (k < 1) { const cy = y + h / 2, hh = Math.max(2, h * k / 2); this.box(g, x, Math.floor(cy - hh), x + w, Math.floor(cy + hh)); return; }
       if (c.title) f12().draw(g, c.title, x + 4, y - 16, '#ffe9a8', { outline: '#140c18' });
+      if(c.limit) f12().draw(g,Math.ceil(Math.max(0,c.limit-c.t))+'秒',x+w,y-16,'#ffe9a8',{align:'right',outline:'#140c18'});
       this.box(g, x, y, x + w, y + h);
       c.options.forEach((s, i) => {
         const sel = i === c.idx, ry = y + 6 + i * 24;
         if (sel) { g.fillStyle = SEL; g.fillRect(x + 5, ry, w - 9, 23); }
         if (sel) this.glyph(g, 'cursor', x + 10 + (Math.floor(G.clk.ui * 4) % 2), ry + 7, GOLD, { shadow: '#140c18' });
-        F.draw(g, s, x + 26, ry + 4, (m.disabled || []).includes(i) ? '#655e70' : sel ? '#fff' : '#bdb6c8', { outline: sel ? '#000' : null });
+        F.draw(g, s, x + 26, ry + 4, (c.disabled || []).includes(i) ? '#655e70' : sel ? '#fff' : '#bdb6c8', { outline: sel ? '#000' : null });
       });
     },
     drawNarr(g, n, alpha) {

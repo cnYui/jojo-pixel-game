@@ -415,7 +415,7 @@
     if(a.rootT>0 && brain){brain(a,dt,c);return;}if(blocked)return;
     if(a.tele){a.tele.t+=dt;const k=kitOf(a);if(k.onWarnTick)k.onWarnTick(a,a.tele.t/a.tele.dur);if(a.tele.t>=a.tele.dur){const q=a.tele;startMove(a,q.move,{elapsed:q.elapsed});}return;}
     if(a.atk){moveTick(a,dt);if(brain)brain(a,0,c);return;}
-    if(a._counter){a._counter=false;a.chainT=0;G.AI.tele(a,CFG.rushCap.counter);return;}
+    if(a._counter){if(c?.spec.p5Boss && (a.untargetable || G.P5.boss.liveWarnings()>=2))return;a._counter=false;a.chainT=0;G.AI.tele(a,CFG.rushCap.counter);return;}
     if(brain && brain(a,dt,c))return;
     // 近战射程缩小时，停靠距离也要缩小，避免在静止玩家面前反复挥空。
     const t=targetOf(a);if(!alive(t))return;a.facing=t.x>a.x?1:-1;G.AI.approach(a,t,(a.range || 30)*ckv(),dt);

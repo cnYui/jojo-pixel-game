@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from p5_paths import P5, GAME, BACKGROUNDS, SHARED_ART, SHARED_CAST, load_json
+from p5_paths import P5, GAME, BACKGROUNDS, EXPANSION_BACKGROUNDS, SHARED_ART, SHARED_CAST, load_json
 from build_p5 import read_gd, read_pack
 from p5_font import charset
 from props_p5 import TARGETS, SOURCES
@@ -38,7 +38,7 @@ def main():
         meta = gd['bg'][key]
         assert meta['w'] == width and meta['walk'] == [142, 176] and meta['ground'] == 150
         assert meta['pack'] == pack
-        if key.startswith('p5_') and key != 'p5_title':
+        if key.startswith('p5_') and key != 'p5_title' and key not in {r[1] for r in EXPANSION_BACKGROUNDS}:
             assert not meta['placeholder'], (key, '正篇背景不能用占位图')
         with Image.open(P5 / f'assets/bg/{key}/base.png') as image:
             assert image.size == (width, 180)
@@ -54,6 +54,12 @@ def main():
     checks.append('第四部3个复用角色的图与头像逐字节一致')
     for size in ('12', '16'):
         assert set(charset()) <= gd['font'][size]['glyphs'].keys()
+        font = gd['font'][size]
+        with Image.open(P5 / 'assets' / (font['image'] + '.png')) as atlas:
+            for char, (x, y, width) in font['glyphs'].items():
+                if char.strip():
+                    assert atlas.crop((x, y, x + width, y + font['lh'])).getbbox(), (size, char, '空字形')
+        checks.append(size + 'px 字库无空字形')
     checks.append('字表覆盖当前代码与开发脚本')
     assert 'title_song' not in gd['audio']['music']
     assert sorted(p.stem for p in (data / 'music').glob('*.js')) == sorted(gd['audio']['music'])

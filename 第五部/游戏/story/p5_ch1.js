@@ -97,10 +97,13 @@
     await S.say('giorno', '打它的那一下，会原样回到打的人身上。');
     S.mark('p5_luca_down'); await S.wait(.8); S.recall(S.player);
   }
-  async function encounter(S) {
+  async function encounter(S, resumeCar=false) {
+    if(!resumeCar){
     await S.setStage('station_ch1', { x: 90, y: 161, music: 'daily' });
     S.location('funicular_station', { y: 100 }); S.mark('p5_funicular_station');
     await S.walk(S.player, 284, 160, { speed: 58 });
+    }
+    G.P5.checkpoint.save('ch1','car_ch1');
     await S.setStage('car_ch1', { x: 120, y: 163, facing: 1, music: 'tension' });
     S.location('funicular_car', { y: 100 });
     const b = S.spawn('bucciarati', 252, 160, { id: 'bucciarati', facing: -1 });
@@ -146,7 +149,13 @@
     S.mark('p5_ch1_end'); await S.tbc();
   }
   G.STORY.ch1 = async S => {
-    await S.chapterCard('ch1'); S.party(['giorno'], { leader: 'giorno' });
-    await street(S); await luca(S); await encounter(S); await square(S); await harbor(S);
+    const resume=P.resume?.chapter==='ch1'?P.resume.scene:null;P.resume=null;
+    const ids=['street_ch1','cafe_ch1','station_ch1','square_ch1','harbor_ch1'];
+    const start=resume==='car_ch1'?2:Math.max(0,ids.indexOf(resume));
+    await S.chapterCard('ch1');S.party(['giorno'],{leader:'giorno'});
+    const runs=[street,luca,encounter,square,harbor];
+    for(let i=start;i<ids.length;i++){
+      P.checkpoint.save('ch1',ids[i]);await runs[i](S,i===2&&resume==='car_ch1');
+    }
   };
 })();

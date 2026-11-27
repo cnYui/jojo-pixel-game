@@ -182,9 +182,9 @@
     fps: { avg: 60, min: 60 },
     autotest: /[?&]autotest=1/.test(location.search),
     hold: false,                       // 测试用：true 时主循环只画不走，由 tick() 手动推进
-    tick(n = 1, dt = 1 / 60) {         // 测试用：同步推进 n 个逻辑步，再画一帧
+    tick(n = 1, dt = 1 / 60, draw = true) {         // 测试用：同步推进 n 个逻辑步，再画一帧
       for (let i = 0; i < n; i++) safeStep(dt);
-      safeRender();
+      if (draw) safeRender();
     },
   };
 

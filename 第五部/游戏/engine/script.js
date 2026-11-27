@@ -424,13 +424,14 @@
         W.free = false;
         props.forEach((pr) => pr && this.unprop(pr));
         if (finished) break;
+        if (o.singleAttempt) { st.camTarget=null; return false; }
         await G.wait(0.8);
         const r = await P(call('ui', 'openMenu', [`${p.name || ''}倒下了……`, ['再来一次', '回到标题'], { note: '输了就从这一段重新开始' }], 0));
         if (r === 1) { await G.goTitle(); const e = new Error('已返回标题'); e.name = 'RunCancelled'; throw e; }
         await G.fade(1, 0.3);
       }
       st.camTarget = null;
-      p.hp = p.maxHp;
+      p.hp = p.maxHp; return true;
     },
 
     // ================================================================ 队伍 / 替身 / 战斗外机制

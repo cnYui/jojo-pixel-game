@@ -63,7 +63,7 @@ def build(offsets=None, sharpen=False):
             anchors['wall_y'] = 138
             anchors['ceiling_y'] = 66
         meta[key] = dict(pack=pack, w=width, h=180, ground=150, walk=[142, 176], anchors=anchors,
-                         layers=[dict(type='pano', image=f'bg/{key}/base', k=1, x=0, y=0)], fg=[],
+                         layers=[dict(type='wrap' if key in {'p5_capri_road', 'p5_frozen_road', 'p5_rome_roofs'} else 'pano', image=f'bg/{key}/base', k=1, x=0, y=0, period=width)], fg=[],
                          placeholder=not source.exists(), cropY=offsets.get(key, 0))
         print(f'{key}: {width}×180，' + ('源图裁切' if source.exists() else '占位图'))
     save_json(META / 'bg.json', meta)

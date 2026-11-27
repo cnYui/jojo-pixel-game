@@ -52,9 +52,9 @@
     });
     try {
       const res = await S.fight({ id, arena, lead: 'giorno', swap: false, music: 'battle', after: null,
-        losable: true, coverage: false, energy: { start: second ? 100 : 0 }, vs: id,
+        checkpoint: true, onPhase: (_S, e, i, a, c) => { c.player.hp = Math.min(c.player.maxHp,c.player.hp+Math.round(c.player.maxHp*.25)); }, losable: true, coverage: false, energy: { start: second ? 100 : 0 }, vs: id,
         waves: [[{ kit: 'p5_bucciarati', cid: 'bucciarati', actor: 'bucciarati', id: 'bucciarati', name: '布加拉提',
-          x: second ? 380 : 218, y: 161, hp: 140, minHp: second ? 0 : 56, boss: true }]],
+          x: second ? 380 : 218, y: 161, hp: second ? 760 : 640, minHp: second ? 0 : 256, boss: true, phases: (second ? [.6,.3] : [.4]).map(at => ({at,checkpoint:true})) }]],
         onWave: async (S2, wave, actors, attempt, c) => {
           context = c;
           const e = actors[0];
@@ -114,7 +114,7 @@
           else if (ankle) { d.ankles++; S.mark('p5_zip_ankle'); }
           else { d.zips++; S.mark('p5_zip_punch'); }
         },
-        endWhen: c => !second && c.boss && c.boss.hp <= 56,
+        endWhen: c => !second && c.boss && c.boss.hp <= 256,
         testHint: c => ({ phase, bossHp: c.boss?.hp, bossX: c.boss?.x, bossY: c.boss?.y,
           ...c.data, hazards: G.world.hazards.filter(h => !h.dead).map(h => ({ x0: h.x0, x1: h.x1, y0: h.y0, y1: h.y1, phase: h.phase, left: h.warn - h.t })) }),
       });

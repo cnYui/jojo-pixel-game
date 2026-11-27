@@ -44,3 +44,21 @@ BACKGROUNDS = [
     ('rome_fin', 'p5_rome', 320, False, 'final'),
     ('colosseum_fin', 'p5_colosseum', 320, False, 'final'),
 ]
+
+# 新增场景允许缺源图时占位，已有背景仍保持严格的成图验收。
+EXPANSION_BACKGROUNDS = [
+    ('p5_prison_hall', 'p5_prison_hall', 640, True, 'ch2'),
+    ('p5_dorm_yard', 'p5_dorm_yard', 480, False, 'ch2'),
+    ('p5_yacht_deck', 'p5_yacht_deck', 480, False, 'ch3'),
+    ('p5_capri_road', 'p5_capri_road', 640, False, 'ch3'),
+    ('p5_pompeii_mirror', 'p5_pompeii_mirror', 480, True, 'ch4'),
+    ('p5_train_aisle', 'p5_train_aisle', 640, True, 'ch5'),
+    ('p5_frozen_road', 'p5_frozen_road', 640, False, 'ch6'),
+    ('p5_canal_walk', 'p5_canal_walk', 640, False, 'ch7'),
+    ('p5_church_tower', 'p5_church_tower', 320, True, 'ch7'),
+    ('p5_sardinia_slope', 'p5_sardinia_slope', 640, False, 'ch8'),
+    ('p5_rome_roofs', 'p5_rome_roofs', 640, False, 'final'),
+    ('p5_rome_street', 'p5_rome_street', 480, False, 'final'),
+    ('p5_colosseum_inner', 'p5_colosseum_inner', 480, True, 'final'),
+]
+BACKGROUNDS += EXPANSION_BACKGROUNDS

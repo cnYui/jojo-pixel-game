@@ -39,7 +39,7 @@
     await S.wait(1.8, 'ui');
     await S.fadeOut(.4); h.close();
   };
-  for (const [cid, hp, standId] of [['giorno', 120, 'goldexp'], ['bucciarati', 140, 'stickyfingers'], ['koichi', 100, 'echoes3']]) {
+  for (const [cid, hp, standId] of [['giorno', 130, 'goldexp'], ['bucciarati', 150, 'stickyfingers'], ['koichi', 100, 'echoes3']]) {
     G.KITS[cid] = { hp, speed: 66, standId };
   }
   // ACT3 的拳和连打使用公共战斗管线，替身动作映射由导出器统一适配。

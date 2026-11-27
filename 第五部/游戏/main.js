@@ -107,7 +107,7 @@
     const pages = Math.ceil(G.CHAPTERS.length / 5);
     for (;;) {
       const start = page * 5, cs = G.CHAPTERS.slice(start, start + 5);
-      const allowed = Math.max(1, G.progress.max);
+      const allowed = G.dbg.autotest ? LAST : Math.max(1, G.progress.max);
       const disabled = cs.map((c, i) => !c.run || start + i > allowed ? i : -1).filter(i => i >= 0);
       const opts = cs.map((c, i) => c.title + (!c.run ? '（制作中）' : disabled.includes(i) ? '（未解锁）' : ''));
       const prev = opts.length; opts.push('上一页'); const next = opts.length; opts.push('下一页'); const back = opts.length; opts.push('返回');
@@ -117,7 +117,7 @@
       if (i === next) { page = (page + 1) % pages; continue; }
       if (disabled.includes(i) && cs[i].run) continue;
       if (!cs[i].run) { await G.ui.notice({ title: cs[i].title, text: '这一章还在制作中。' }); continue; }
-      return start + i;
+      G.P5.checkpoint.clear(); return start + i;
     }
   }
   async function titleMenu(token, route) {
@@ -125,8 +125,10 @@
     while (token === menuTask && G.scene === titleScene) {
       const opts = [], actions = [];
       const add = (s, f) => { opts.push(s); actions.push(f); };
+      const cp=G.P5.checkpoint.read();
+      if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
       if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
-      add('从序章开始', () => G.playFrom(0)); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
+      add('从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
       add('操作说明', controls); add('设置', settings);
       add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
       const i = await G.ui.openMenu('', opts, { y: 214, dim: 0, note: '同人游戏，免费体验。角色版权归原作者。' });
@@ -194,7 +196,7 @@
     const oldStage = G.world.stage;
     G.cancelRun(); G.S.busy = false; G.S.cardOn = false; G.S.ambient(null); G.S._filters.clear(); G.ui.reset(); G.party.reset(); G.post.clear(); G.fx.clear();
     if (G.time && G.time.clear) G.time.clear();
-    if (G.P5 && G.P5.clearOverlays) G.P5.clearOverlays();
+    if (G.P5 && G.P5.clearOverlays) { G.P5.clearOverlays(); G.P5.gameHint=null; G.P5.exploreHint=null; }
     G.world.insert = null; G.world.cine = null; G.world.stage = null; G.world.player = null; G.world.fight = null;
     G.world.combat = false; G.world.free = false; G.world.ticks = []; G.world.anims = []; G.world.shots = []; G.world.hazards = [];
     G.world.focus = null; G.world.slow = 1; G.lateGame = null; G.midGame = null;
@@ -235,7 +237,7 @@
       G.audio.releaseExcept(c.music); G.audio.prefetch(c.music.slice(0, 2)); transitioning = false;
       await c.run(G.S);
       if (id !== G.runId) return;
-      G.ach.chapterDone(c.key);
+      G.ach.chapterDone(c.key); G.P5.checkpoint.clear();
       if (idx === LAST) G.progress.finish(); else G.progress.reach(idx + 1);
       G.ui.hints = []; G.post.clear(); G.cam.zoom = null; G.world.zoom = null;
       const next = G.CHAPTERS[idx + 1];

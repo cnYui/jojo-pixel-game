@@ -29,22 +29,53 @@ class P5Bot {
     else await this.tap('Enter');
   }
   async act(s) {
+    if(s.choiceState){
+      await this.keys();
+      const choices={questions:[1,0,2],replayChoice:[1,2,1],mirrors:[1,0,2]};
+      const h=s.gameHint, target=choices[h?.type]?.[(h.round||1)-1]||0;
+      if(s.choiceState.idx!==target)await this.tap(s.choiceState.idx<target?'ArrowDown':'ArrowUp');else await this.tap('Enter');
+      return false;
+    }
+    if(s.qteState){
+      await this.keys(); const q=s.qteState;
+      if(q.result!=null)return false;
+      if(q.type==='timing'){if(q.m>=q.zone[0]+.01&&q.m<=q.zone[1]-.01)await this.tap('j');}
+      else await this.tap('j');
+      return false;
+    }
+    if(s.gameHint&&!s.dlg&&!s.narr&&!s.menuItems){
+      const h=s.gameHint;
+      if(h.type==='flame'){await this.keys(h.guard?['l']:['l','ArrowRight']);return false;}
+      if(h.type==='radar'){
+        const keys=[];if(Math.abs(h.x-h.targetX)>3)keys.push(h.x<h.targetX?'ArrowRight':'ArrowLeft');
+        if(Math.abs(h.y-h.targetY)>3)keys.push(h.y<h.targetY?'ArrowDown':'ArrowUp');
+        await this.keys(keys);if(Math.hypot(h.x-h.targetX,h.y-h.targetY)<10)await this.tap('j');return false;
+      }
+      if(h.type==='runner'){
+        const obs=h.obstacles?.find(o=>o.x>s.px-8&&o.x<s.px+40);
+        const lane=obs?(obs.y>160?147:172):160;
+        const keys=s.px<(h.camX||0)+100?['ArrowRight']:[];if(Math.abs(s.py-lane)>2)keys.push(s.py<lane?'ArrowDown':'ArrowUp');
+        await this.keys(keys);return false;
+      }
+    }
+
     if (s.menuItems) {
       await this.keys();
       if (s.scene === 'title' && this.started) { this.finished = true; return true; }
       if (s.menuItems.includes('再来一次')) {
         this.failed = true; this.retry = true; this.losses.add(s.fightId);
-        await this.choose(s, '再来一次'); return false;
+        await this.choose(s, s.attempt>=2&&s.menuItems.includes('放水再来')?'放水再来':'再来一次'); return false;
       }
       if (s.menuItems.includes('继续下一章')) {
-        if (this.options.chapter === 'prologue' || (this.options.chapter === 'ch1' && s.stage === 'harbor_ch1')) await this.choose(s, '返回标题');
+        if (this.options.chapter === 'prologue' || this.options.chapter === s.currentChapter) await this.choose(s, '返回标题');
         else await this.choose(s, '继续下一章');
         return false;
       }
       if (s.menuItems.includes('返回标题') && s.scene !== 'title') { await this.choose(s, '返回标题'); return false; }
       if (s.scene === 'title') {
-        if (this.options.chapter === 'ch1') {
-          if (s.menu?.startsWith('选择章节')) { await this.choose(s, '第1章　街头干部'); this.started = s.menuIdx === 1; }
+        if (this.options.chapter && this.options.chapter !== 'prologue') {
+          const labels={ch1:'第1章　街头干部',ch2:'第2章　监狱面试',ch3:'第3章　卡普里岛',ch4:'第4章　庞贝'};
+          if (s.menu?.startsWith('选择章节')) { await this.choose(s, labels[this.options.chapter]); this.started = s.menuItems[s.menuIdx] === labels[this.options.chapter]; }
           else await this.choose(s, '选择章节');
         } else { await this.choose(s, '从序章开始'); this.started = true; }
         return false;
@@ -139,12 +170,11 @@ class P5Bot {
       }
       return false;
     }
-    if (s.stage?.startsWith('p5_s') && s.free && !s.busy) {
-      // 调查后走剧情；仅用于没有调查点的自由路段时继续向右。
-      if (s.px < 127) await this.keys(['ArrowRight']);
-      else if (s.px < 148) { await this.keys(); await this.tap('e'); }
-      else await this.keys(['ArrowRight']);
-      return false;
+    if (s.exploreHint && s.free && !s.busy) {
+      this.inspected ||= new Set();const spot=s.exploreHint.spots.find(h=>!this.inspected.has(h.id));
+      if(!spot){await this.keys(['ArrowRight']);return false;}
+      if(Math.abs(s.px-spot.x)>5)await this.keys([s.px<spot.x?'ArrowRight':'ArrowLeft']);
+      else{await this.keys();await this.tap('e');this.inspected.add(spot.id);}return false;
     }
     if (s.combat && !s.cine && /^b_p5_/.test(s.fightId)) {
       const q = s.fightHint;
@@ -154,17 +184,43 @@ class P5Bot {
         if (!this.losses.has(s.fightId)) { await this.keys(); return false; }
         this.campaignRetry = true;
       }
-      const dx = q.bossX - s.px, dy = q.bossY - s.py;
-      const warning = q.hazards.some(h => h.phase === 'warn' && h.left < .25 &&
-        s.px >= h.x0 - 2 && s.px <= h.x1 + 2 && s.py >= h.y0 - 2 && s.py <= h.y1 + 2);
-      if (warning) { await this.keys([s.py < 159 ? 'ArrowDown' : 'ArrowUp']); await this.tap('k'); return false; }
-      if (s.energy >= 100 && (q.attacks || this.options.record)) { await this.keys(); await this.tap('u'); return false; }
-      const keys = [];
-      if (Math.abs(dx) > 24) keys.push(dx >= 0 ? 'ArrowRight' : 'ArrowLeft');
-      if (Math.abs(dy) > 3) keys.push(dy >= 0 ? 'ArrowDown' : 'ArrowUp');
+      if(q.poison&&s.hp<85&&Math.hypot(s.px-q.poison.x,s.py-q.poison.y)<44){
+        const away=s.px<45?'ArrowRight':s.px>s.x1-45?'ArrowLeft':s.px<q.poison.x?'ArrowLeft':'ArrowRight';
+        await this.keys([away]);await this.tap('k');return false;
+      }
+      if(q.countering){
+        const away=q.bossX>s.px?'ArrowLeft':'ArrowRight';
+        if(Math.abs(q.bossX-s.px)<55){await this.keys([away]);await this.tap('k');}
+        else await this.keys();return false;
+      }
+      let targetX=q.bossX,targetY=q.bossY;
+      const ranged=['mista','narancia'].includes(s.hero);
+      if(q.mechanism==='blacksabbath'&&q.phase>0&&q.tree<3){
+        if(Math.abs(s.px-110)>12)await this.keys([s.px<110?'ArrowRight':'ArrowLeft']);
+        else {await this.keys();await this.tap('e');}return false;
+      }
+      if(q.mechanism==='blacksabbath'&&(q.bossX<q.sunX||q.bossX>q.sunX+q.sunW)){
+        targetX=q.sunX+q.sunW/2;await this.keys([s.px<targetX?'ArrowRight':'ArrowLeft']);return false;
+      }
+      if(q.hidden){targetX=q.targetX;targetY=q.targetY;}
+      const dx=targetX-s.px,dy=targetY-s.py;
+      if(ranged&&!q.hidden&&Math.abs(dx)<40){const away=s.px<35?'ArrowRight':s.px>s.x1-30?'ArrowLeft':dx>0?'ArrowLeft':'ArrowRight';await this.keys([away]);await this.tap('k');return false;}
+      const bullet=s.shots?.find(q=>Math.abs(q.x-s.px)<45&&Math.abs(q.y-s.py)<9&&Math.sign(q.vx)===Math.sign(s.px-q.x));
+      if(bullet){await this.keys([bullet.x>s.px?'ArrowRight':'ArrowLeft']);await this.tap('l');return false;}
+      const danger=q.hazards.find(h=>(h.phase==='warn'&&h.left<.4||h.phase==='active')&&
+        s.px>=h.x0-3&&s.px<=h.x1+3&&s.py>=h.y0-3&&s.py<=h.y1+3);
+      if(danger){
+        const narrow= danger.y1-danger.y0 > 28;
+        await this.keys([narrow?(s.px<(danger.x0+danger.x1)/2?'ArrowLeft':'ArrowRight'):(s.py<159?'ArrowDown':'ArrowUp')]);
+        await this.tap('k');return false;
+      }
+      if(s.energy>=100&&!q.hidden){await this.keys();await this.tap('u');return false;}
+      const keys=[],reach=q.hidden&&!ranged?18*(s.scale||1):ranged?65:18*(s.scale||1);
+      if(Math.abs(dx)>reach)keys.push(dx>=0?'ArrowRight':'ArrowLeft');
+      if(Math.abs(dy)>3)keys.push(dy>=0?'ArrowDown':'ArrowUp');
       await this.keys(keys);
-      if (Math.abs(dx) < 39 && Math.abs(dy) < 8) {
-        if (s.facing !== (dx >= 0 ? 1 : -1)) await this.tap(dx >= 0 ? 'ArrowRight' : 'ArrowLeft');
+      if(Math.abs(dx)<(ranged?180:32*(s.scale||1))&&Math.abs(dy)<8){
+        if(s.facing!==(dx>=0?1:-1))await this.tap(dx>=0?'ArrowRight':'ArrowLeft');
         await this.tap('j');
       }
       return false;

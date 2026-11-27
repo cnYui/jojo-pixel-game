@@ -52,6 +52,7 @@ def charset():
 def build():
     chars, meta = charset(), {}
     path = font_path()
+    fallback_font = ImageFont.truetype(str(path), 16, index=1)
     for size, cfg in SIZES.items():
         font = ImageFont.truetype(str(path), size, index=1)
         cell, lh, asc = cfg['cell'], cfg['lh'], cfg['asc']
@@ -67,7 +68,14 @@ def build():
             draw.fontmode = '1'
             draw.text((0, asc), ch, font=font, fill=255, anchor='ls')
             if ch.strip() and not mask.getbbox():
-                missing.append(ch)
+                # 12px点阵的下划线和全角符号可能落在基线外，改采同字体16px字形，不能把空白打进正式字库。
+                large = Image.new('L', (17, 17))
+                painter = ImageDraw.Draw(large)
+                painter.fontmode = '1'
+                painter.text((0, 14), ch, font=fallback_font, fill=255, anchor='ls')
+                mask = large.resize((cell, lh), Image.Resampling.NEAREST)
+                if not mask.getbbox():
+                    missing.append(ch)
             atlas.paste(Image.new('RGBA', (cell, lh), 'white'), (x, y), mask)
             glyphs[ch] = [x, y, min(adv, cell)]
         key = f'font/p5_{size}'
@@ -76,6 +84,8 @@ def build():
         atlas.save(output)
         meta[str(size)] = dict(image=key, lh=lh, asc=asc, glyphs=glyphs)
         print(f'字库{size}px：{len(chars)}字，空字形{len(missing)}个')
+        if missing:
+            raise RuntimeError('字库缺少可见字形：' + ''.join(missing))
     save_json(META / 'font.json', meta)
     return meta
 

@@ -11,6 +11,7 @@
     spec.losable=spec.losable==null?spec.playerMinHp===0:spec.losable;
     spec.kitOverride=Object.assign({},spec.kitOverride);
     if(spec.onSpecial)spec.kitOverride[spec.lead]=Object.assign({},spec.kitOverride[spec.lead],{special:{need:100,run:spec.onSpecial}});
+    const fightStart=G.clk.ui; let attemptStart=fightStart;
     const run=G.runId, active=()=>run===G.runId&&W.fight===c;
     const guard=async p=>{try{await Promise.race([Promise.resolve(p),G.until(()=>!active())]);return active();}catch(e){if(G.cancelled(e))return false;throw e;}};
     const members=(G.party.members||[]).slice();
@@ -58,7 +59,7 @@
     }
     function setupHud(){G.hud.reset();G.hud.on=true;if(spec.steps)G.hud.steps=Object.assign({done:0},spec.steps);if(spec.timer||spec.survive){const timer=spec.timer||{};G.hud.timer={label:timer.label||'坚持',until:timer.until||spec.survive,t:0,left:timer.until||spec.survive};}if(spec.gauge){const q=Object.assign({max:100},spec.gauge);q.value=q.value==null?q.max:q.value;q.add=n=>{q.value=G.clamp(q.value+n,0,q.max);};c.gauge=q;G.hud.gauge=q;}}
     function resetAttempt(){
-      listeners.clear();outcome=null;c.attempt=attempt;c.assist=assist;c.storyU=false;storyWas=false;eventDone=new Set();hazardTicks=(spec.hazards||[]).map(()=>0);reinforceT=0;reinforceN=0;phaseBusy=false;c.data={};
+      attemptStart=G.clk.ui;listeners.clear();outcome=null;c.attempt=attempt;c.assist=assist;c.storyU=false;storyWas=false;eventDone=new Set();hazardTicks=(spec.hazards||[]).map(()=>0);reinforceT=0;reinforceN=0;phaseBusy=false;c.data={};
       // 只记本次尝试中的真实受伤与弹反，失败重试从头计算。
       hurt=false;parry=0;
       if(G.ach && G.ach.enabled){
@@ -133,6 +134,7 @@
     if(result!=='win'){if(run===G.runId&&G.goTitle)await G.goTitle();const e=new Error('战斗已经取消，剧情不能继续');e.name='RunCancelled';throw e;}
     if(run===G.runId && G.ach && G.ach.enabled)
       G.ach.battleWon(spec.id,{attempt,assist,hurt,parry,losable:spec.losable,freezes:c.data.freezes});
+    if(G.P5) (G.P5.battleResults ||= []).push({id:spec.id,seconds:G.clk.ui-attemptStart,totalSeconds:G.clk.ui-fightStart,retries:attempt,assist,hp:W.player.hp,result});
     return {result,attempts:attempt+1};
   };
 })();

@@ -55,5 +55,32 @@
   "main": {
    "image": "ui/logo_main"
   }
+ },
+ "sfx": {
+  "ARI": {
+   "image": "ui/sfx/p5_ari",
+   "w": 48,
+   "h": 34
+  },
+  "开火": {
+   "image": "ui/sfx/p5_fire",
+   "w": 64,
+   "h": 34
+  },
+  "扫射": {
+   "image": "ui/sfx/p5_spray",
+   "w": 64,
+   "h": 34
+  },
+  "紫烟": {
+   "image": "ui/sfx/p5_poison",
+   "w": 64,
+   "h": 34
+  },
+  "手刀": {
+   "image": "ui/sfx/p5_chop",
+   "w": 64,
+   "h": 34
+  }
  }
 }

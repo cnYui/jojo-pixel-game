@@ -77,15 +77,17 @@
       ]) battleBadges.set(id, define(id, 'battle', name, desc, 'bronze'));
       for (const [key, ep] of Object.entries(G.P5_EPISODES)) {
         for (const [i, scene] of ep.scenes.entries()) {
-          const sceneId = key + '_' + (i + 1);
-          if (scene.explore) clues.add(sceneId);
+          const sceneId = scene.id;
+          if (scene.explore) for (let n=0;n<(scene.investigations?.length||1);n++) clues.add(sceneId+'_clue'+n);
           if (scene.fight) {
-            const id = 'b_p5_' + sceneId, name = scene.fight.name;
+            const id = scene.fight.id, name = scene.fight.name;
             const hidden = (key === 'ch7' && scene.fight.enemy === 'diavolo') || key === 'ch8' || key === 'final';
             battleBadges.set(id, define(id, 'battle', name, '在战斗中击败' + name + '。', key === 'final' ? 'gold' : 'silver', hidden));
           }
         }
       }
+      for (const [key, ep] of Object.entries(G.P5_EPISODES)) define('games_'+key,'skill','一气呵成·'+ep.title.split('　')[0],'本章小游戏全部一次通过。','bronze');
+      define('all_clues','explore','全部调查','调查所有章节的线索。','silver');
       define('taxi_freeze', 'skill', '原地停住', '用回音 ACT 3 压住出租车并赢下追车战。', 'bronze');
       define('parry_win', 'skill', '正中时机', '在获胜的一次尝试中成功弹反。', 'bronze');
       define('no_damage', 'skill', '无伤制胜', '在可战败的战斗中，无伤且未用放水获胜。', 'gold');
@@ -126,11 +128,12 @@
         return changed;
       });
     },
+    gamesDone(key) { update(() => unlockId('games_'+key)); },
     life(id) {
       if (lifeForms.includes(id)) update(() => collect(LIFE, state.life, id, lifeForms.length));
     },
     investigate(id) {
-      if (clues.has(id)) update(() => collect(EVIDENCE, state.evidence, id, 3));
+      if (clues.has(id)) update(() => { const changed=collect(EVIDENCE,state.evidence,id,3); if(state.evidence.length===clues.size) return unlockId('all_clues')||changed; return changed; });
     },
     list(cat) { return defs.filter(def => !cat || def.cat === cat); },
     has,
