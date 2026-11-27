@@ -233,8 +233,8 @@
     },
     choiceLayout(c) {
       const F = f16();
-      const w = Math.max(...c.options.map((s) => F.width(s))) + 44;
-      const h = c.options.length * 24 + 12;
+      const w = Math.min(600, Math.max(...c.options.map((s) => F.width(s)), c.title ? f12().width(c.title)+24 : 0) + 44);
+      const h = c.options.length * 24 + 12 + (c.title ? 24 : 0);
       let x = BOX_X1 - w;
       const S = tsafe();
       if (S && S.r) x = Math.min(x, S.r - w - 8);
@@ -737,11 +737,12 @@
       const { x, y, w, h } = this.choiceLayout(c);
       const k = ez(Math.min(1, c.t / 0.1), 'out');
       if (k < 1) { const cy = y + h / 2, hh = Math.max(2, h * k / 2); this.box(g, x, Math.floor(cy - hh), x + w, Math.floor(cy + hh)); return; }
-      if (c.title) f12().draw(g, c.title, x + 4, y - 16, '#ffe9a8', { outline: '#140c18' });
+      
       if(c.limit) f12().draw(g,Math.ceil(Math.max(0,c.limit-c.t))+'秒',x+w,y-16,'#ffe9a8',{align:'right',outline:'#140c18'});
       this.box(g, x, y, x + w, y + h);
+      if(c.title) f12().draw(g,c.title,x+10,y+8,'#ffe9a8');
       c.options.forEach((s, i) => {
-        const sel = i === c.idx, ry = y + 6 + i * 24;
+        const sel = i === c.idx, ry = y + 6 + (c.title ? 24 : 0) + i * 24;
         if (sel) { g.fillStyle = SEL; g.fillRect(x + 5, ry, w - 9, 23); }
         if (sel) this.glyph(g, 'cursor', x + 10 + (Math.floor(G.clk.ui * 4) % 2), ry + 7, GOLD, { shadow: '#140c18' });
         F.draw(g, s, x + 26, ry + 4, (c.disabled || []).includes(i) ? '#655e70' : sel ? '#fff' : '#bdb6c8', { outline: sel ? '#000' : null });

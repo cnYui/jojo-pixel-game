@@ -196,7 +196,7 @@ class P5Bot {
       let targetX=q.bossX,targetY=q.bossY;
       const ranged=['mista','narancia'].includes(s.hero);
       if(q.mechanism==='blacksabbath'&&q.phase>0&&q.tree<3){
-        if(Math.abs(s.px-110)>12)await this.keys([s.px<110?'ArrowRight':'ArrowLeft']);
+        if(Math.abs(s.px-261)>12)await this.keys([s.px<261?'ArrowRight':'ArrowLeft']);
         else {await this.keys();await this.tap('e');}return false;
       }
       if(q.mechanism==='blacksabbath'&&(q.bossX<q.sunX||q.bossX>q.sunX+q.sunW)){

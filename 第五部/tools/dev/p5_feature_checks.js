@@ -32,10 +32,10 @@ module.exports=async function(page,base,check){
     let c=setup('blacksabbath','b_p5_ch2_2');
     p.x=80;p.y=160;p.hp=130;
     c.boss.x=100;const a=c.boss.hp;G.combat.hit(p,c.boss,{dmg:40});const shade=a-c.boss.hp;
-    c.boss.x=240;const b=c.boss.hp;G.combat.hit(p,c.boss,{dmg:40});result.sun=shade===6&&b-c.boss.hp===40;
-    c.boss.phaseI=1;p.x=110;
+    c.boss.x=360;const b=c.boss.hp;G.combat.hit(p,c.boss,{dmg:40});result.sun=shade===6&&b-c.boss.hp===40;
+    c.boss.phaseI=1;p.x=261;
     for(let n=0;n<3;n++){G.input.hits.ok=true;B.tick(c,0);}
-    result.tree=c.data.tree===3&&c.data.sunW===230;
+    result.tree=c.data.tree===3&&c.data.sunW===265;
     result.moves={};
     for(const name of ['jab','dash','sweep','zones','rain','shot','grab','blink']){
       W.hazards=[];c.data.queue=[];result.moves[name]=B.cast(c,name)&&c.data.move===name;

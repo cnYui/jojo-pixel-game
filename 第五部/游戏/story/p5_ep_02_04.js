@@ -248,6 +248,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
         "id": "ch3_g1",
         "bg": "p5_yacht_deck",
         "game": "replay",
+        "lead": "abbacchio",
         "say": [
           [
             "",
@@ -312,6 +313,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
         "id": "ch3_g2",
         "bg": "p5_capri_road",
         "game": "chase",
+        "lead": "mista",
         "say": [
           [
             "",
@@ -404,6 +406,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
         "id": "ch4_g1",
         "bg": "naples_street",
         "game": "radar",
+        "lead": "narancia",
         "say": [
           [
             "",
@@ -539,6 +542,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
         "id": "ch4_g2",
         "bg": "p5_pompeii_mirror",
         "game": "mirrors",
+        "lead": "fugo",
         "say": [
           [
             "",

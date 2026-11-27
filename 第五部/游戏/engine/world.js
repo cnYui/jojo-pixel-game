@@ -837,6 +837,8 @@
       if (!st) return;
       const camX = G.cam ? G.cam.x | 0 : Math.round(st.camX), camY = G.cam ? G.cam.y | 0 : 0, t = st.t;
       st.bg.draw(g, camX, t, st);
+      // 机关贴合背景绘制，避免镜面和地面光斑盖住人物。
+      if (st.p5Backdrop) st.p5Backdrop(g, camX, camY, t);
       const imm = overOn() ? G.time.immune : null;
       // 影子
       const op = g.globalCompositeOperation;

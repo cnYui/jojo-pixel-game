@@ -87,7 +87,7 @@
       if(G.hud.timer){G.hud.timer.t=c.t;G.hud.timer.left=Math.max(0,G.hud.timer.until-c.t);}
       if(c.gauge){const q=c.gauge,old=q.value;q.add((q.rate?q.rate(c):0)*dt);if(q.value<=0&&old>0){if(q.onEmpty==='lose')c.fail();else if(typeof q.onEmpty==='function')q.onEmpty(c);}if(q.value>=q.max&&old<q.max&&q.onFull)q.onFull(c);}
       const special=G.combat.kitOf(W.player).special,story=spec.kitOverride[W.player.cid]&&spec.kitOverride[W.player.cid].special;
-      c.storyU=!!(story&&(!special.window||special.window(c)));if(c.storyU&&!storyWas){G.ui.hint(story.prompt||'按 U！');G.uifx.sfx('U!',W.player);}storyWas=c.storyU;
+      c.storyU=!!(story&&(!special.window||special.window(c)));if(c.storyU&&!storyWas){if(!spec.p5Boss)G.ui.hint(story.prompt||'按 U！');G.uifx.sfx('U!',W.player);}storyWas=c.storyU;
       for(let i=0;i<(spec.events||[]).length;i++){const e=spec.events[i];if(!eventDone.has(i)&&e.when(c.t,c)){eventDone.add(i);paused(()=>e.run(S,c.enemies(),attempt,c)).catch(G.cancelIgnore);break;}}
       for(const e of c.enemies())if(alive(e))for(let i=0;i<(e.phases||[]).length;i++){const q=e.phases[i];if(!e._phaseDone.has(i)&&(q.when?q.when(e,c):e.hp/e.maxHp<=q.at)){phase(e,i,q).catch(G.cancelIgnore);return false;}}
       (spec.hazards||[]).forEach((q,i)=>{hazardTicks[i]+=dt;if(hazardTicks[i]>=q.every){hazardTicks[i]-=q.every;const h=q.make(c,Math.floor(c.t/q.every));if(h)c.hazard(h);}});

@@ -9,7 +9,7 @@
     clear(){G.store.set('p5-checkpoint',null);},
   };
   const hints={
-    blacksabbath:'把它引进金色日照区；第二阶段到左侧树旁按 E 三次扩大日光。',
+    blacksabbath:'把它引进树右侧日照区；第二阶段到树干旁按 E 三次扩大日光。',
     zucchero:'起伏痕迹处按 J 挑出软机器；别让它在甲板下等太久。',
     sale:'射击半空定住的石子，借反弹击中工艺品。',
     formaggio:'被剃刀划中会缩小；追着雷达光点扫射，逼出鼠群里的小脚。',
@@ -27,7 +27,7 @@
         kitOverride:{[lead]:{...kit,special:P.heroSpecial(lead,config.heroStand)}},
         onWave(S2,_wi,_actors,_attempt,c){
           context=c;Object.assign(c.player,{x:96,y:160,facing:1});
-          P.boss.init(c,config);S2.hint(hints[config.enemy]||'观察预警，K 闪避；L 格挡；能量满按 U。',10);
+          P.boss.init(c,config);G.world.stage.p5Backdrop=(g,x,y)=>P.boss.drawRear(g,x,y,c);S2.hint(hints[config.enemy]||'观察预警，K 闪避；L 格挡；能量满按 U。',10);
           S2.mark(id+'_start');
         },
         onPhase(_S,_e,_phase,_attempt,c){P.boss.phase(c);},
@@ -36,7 +36,7 @@
       });
       G.combat.stopRush(S.player);S.recall(S.player);S.mark(id+'_win');await S.wait(.45);
     }finally{
-      ink.close();S.player.maxHp=oldMax;if(config.heroStand&&S.player?.cid===lead)S.player.setStand(G.KITS[lead].standId);
+      ink.close();G.world.stage.p5Backdrop=null;S.player.maxHp=oldMax;if(config.heroStand&&S.player?.cid===lead)S.player.setStand(G.KITS[lead].standId);
     }
   }
   async function dialogue(S,cues){for(const [who,text,expr]of cues||[]){

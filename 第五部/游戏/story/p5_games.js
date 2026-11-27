@@ -21,7 +21,7 @@
   const tile=(at,x,y,w,h,col)=>at(x,y,g=>{g.fillStyle=col;g.fillRect(-w/2,-h/2,w,h);});
   games.flame=async(S,easy)=>{
     const p=S.player;p.x=32;p.y=160;S.free(true);
-    S.hint('按住 L 护火；看守回头时停步，走到走廊尽头。',12);
+    S.hint(null);
     return live(S,{type:'flame',flame:100,goal:608,wind:false,guard:false},(dt,h)=>{
       h.wind=h.t%7>3;h.guard=h.t%11>8;h.warn=h.t%7>2&&h.t%7<=3;
       const moving=G.input.isDown('left')||G.input.isDown('right');
@@ -31,20 +31,27 @@
       p.speed=G.input.isDown('guard')?12:24;
       if(h.flame<=0)return false;if(p.x>=h.goal)return true;
     },(at,t,g,h)=>{
-      tile(at,p.x+10,p.y-20,4,8,h.wind?'#ffbd56':'#ffe899');
-      for(const x of [150,310,470])tile(at,x,120,18,8,h.wind?'#accbdc':'#647483');
-      G.f16.draw(g,'火焰 '+Math.ceil(h.flame)+(h.guard?'　停步':h.warn?'　风口预警':''),30,28,'#ffe599');
+      at(p.x+10,p.y-20,q=>G.ui.sheet(q,'lighter',0,0,0));
+      for(const x of [150,310,470])if(h.wind||h.warn)at(x,132,q=>{
+        q.strokeStyle=h.warn?'#ffe5a9':'#b9e7ff99';
+        for(let i=0;i<4;i++){q.beginPath();q.moveTo(-12+i*5,-18);q.lineTo(-8+i*5,-8);q.lineTo(-12+i*5,2);q.stroke();}
+      });
+      P.panel(g,'按住 L 护火；看守回头时停步。',16,10,608);
+      P.panel(g,'火焰 '+Math.ceil(h.flame)+(h.guard?'　！看守回头：停步':h.warn?'　气流预警':''),16,44,608);
+      g.fillStyle='#0b0c16';g.fillRect(28,77,200,10);g.fillStyle='#ffb75c';g.fillRect(30,79,196*h.flame/100,6);
+      if(h.guard){g.fillStyle='#d65748';g.beginPath();g.moveTo(564,84);g.lineTo(582,52);g.lineTo(600,84);g.fill();G.f16.draw(g,'!',582,65,'#fff',{align:'center'});}
     }).finally(()=>{p.speed=G.KITS[p.cid].speed;});
   };
   games.questions=async(S,easy)=>{
     let trust=easy?3:2;
+    S.spawn('polpo',169,156,{id:'interview_polpo',facing:-1,team:'npc'});S.player.x=104;
     const qs=[['火熄了，应该怎样？',['隐瞒经过','如实说明','把责任推开'],1],
       ['同伴陷入危险，先做什么？',['弄清危险再救人','独自离开','等待奖赏'],0],
       ['你要改变什么？',['让别人怕我','只要发财','让孩子远离毒品'],2]];
     for(let i=0;i<qs.length;i++){
       const [text,options,correct]=qs[i];await S.say('polpo',text,{pos:'top'});
       P.gameHint={type:'questions',round:i+1,trust,question:text};
-      const picked=await G.ui.choice(options,'信任 '+trust,{limit:easy?18:10});
+      const picked=await G.ui.choice(options,text+'　信任 '+trust,{limit:easy?18:10});
       if(picked!==correct)trust--;
       await S.say('polpo',picked===correct?'我记住你的回答了。做事时也要记得。':'你说得太轻巧了。下一题，想清楚再回答。',{pos:'top'});
       if(trust<=0)return false;
@@ -68,7 +75,8 @@
   games.chase=async(S,easy)=>{
     const p=S.player,obs=Array.from({length:12},(_,i)=>({x:135+i*30,y:i%2?150:170,w:12,h:6,dmg:easy?8:18}));
     P.gameHint={type:'runner',obstacles:obs};
-    const ink=P.worldInk(at=>{for(const o of obs)tile(at,o.x,o.y,10,5,'#e7c796');});
+    S.hint('上下换道躲开石块，向右追上逃走的汽车。',30);
+    const ink=P.worldInk(at=>{for(const o of obs)if(!o.done)at(o.x,o.y,g=>P.pixelProp(g,'stone',0,0));});
     try{
       const ok=await S.runner({singleAttempt:true,speed:12,endX:320,rx:80,y:160,obstacles:obs,onTick(_dt,t,items){
         P.gameHint={type:'runner',t,camX:G.world.stage.camX,obstacles:items.filter(o=>!o.done).map(o=>({x:o.x,y:o.y}))};
@@ -87,9 +95,20 @@
       }
       if(h.hits>=5)return true;if(h.t>h.limit)return false;
     },(at,t,g,h)=>{
-      tile(at,h.targetX,h.targetY,4,4,'#baff9d');
-      at(h.x,h.y,q=>{q.strokeStyle='#ffe599';q.strokeRect(-10,-8,20,16);});
-      G.f16.draw(g,'雷达 '+h.hits+' / 5',30,28,'#baff9d');
+      // 雷达使用独立面板；纵深投影放大，鼠点不会挤在一条线上。
+      const cx=324,cy=182,r=86,px=x=>cx+(x-160)*.52,py=y=>cy+(y-157)*3.5;
+      g.fillStyle='#081c1cf2';g.fillRect(208,64,232,244);g.strokeStyle='#568f7a';g.strokeRect(209,65,230,242);
+      g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();
+      g.fillStyle='#092b24';g.fillRect(cx-r,cy-r,r*2,r*2);
+      g.strokeStyle='#417760';for(let k=1;k<=3;k++){g.beginPath();g.arc(cx,cy,r*k/3,0,Math.PI*2);g.stroke();}
+      g.beginPath();g.moveTo(cx-r,cy);g.lineTo(cx+r,cy);g.moveTo(cx,cy-r);g.lineTo(cx,cy+r);g.stroke();
+      g.fillStyle='#6eeab32e';g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,t*1.7,t*1.7+.45);g.closePath();g.fill();
+      g.fillStyle='#baff9d';g.beginPath();g.arc(px(h.targetX),py(h.targetY),4,0,Math.PI*2);g.fill();
+      const x=px(h.x),y=py(h.y);g.strokeStyle='#fff1b9';g.strokeRect(x-9,y-9,18,18);
+      g.beginPath();g.moveTo(x-14,y);g.lineTo(x+14,y);g.moveTo(x,y-14);g.lineTo(x,y+14);g.stroke();g.restore();
+      P.panel(g,'方向键移动准星，J 开火。',16,10,608);
+      G.f12.draw(g,'呼吸雷达　命中 '+h.hits+' / 5',222,76,'#c4f5cf');
+      for(let i=0;i<5;i++){g.fillStyle=i<h.hits?'#baff9d':'#315346';g.fillRect(246+i*32,284,22,7);}
     });
   };
   games.mirrors=async(S,easy)=>{
