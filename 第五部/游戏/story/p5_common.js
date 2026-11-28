@@ -4,9 +4,8 @@
   const G = window.G;
   const P = G.P5 = { layers: [], clearOverlays() { this.layers.length = 0; } };
   P.panel=(g,text,x=16,y=18,w=608)=>{
-    g.fillStyle='#111b2ee8';g.fillRect(x,y,w,28);
-    g.fillStyle='#aabcc0';g.fillRect(x,y,w,1);
-    G.f12.draw(g,text,x+10,y+8,'#fff3d5');
+    // 保留各章调用接口，字型、换行和标准框统一交给旧提示组件。
+    G.ui.drawHint(g,{text:String(text),t:1,dur:Infinity},{x,y,w});
   };
   P.pixelProp=(g,id,x,y,scale=1)=>{
     if(id==='rat'){g.save();g.translate(x,y);g.scale(scale,scale);g.fillStyle='#6b6165';g.fillRect(-6,-5,10,4);g.fillRect(2,-4,5,3);g.fillStyle='#b69798';g.fillRect(1,-7,3,3);g.fillStyle='#f7dbc0';g.fillRect(5,-4,1,1);g.strokeStyle='#b69798';g.beginPath();g.moveTo(-6,-3);g.lineTo(-10,-1);g.lineTo(-14,-2);g.stroke();g.restore();return true;}

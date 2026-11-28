@@ -227,14 +227,14 @@
     // ============================================================ 选项
     choice(options, title, o = {}) {
       return task((res) => {
-        this.choiceBox = { options: options.map(String), title: title || null, idx: o.idx || 0, res, t: 0, limit: o.limit || 0 };
+        this.choiceBox = { options: options.map(String), title: title || null, idx: o.idx || 0, res, t: 0, limit: o.limit || 0, disabled: o.disabled || [] };
         snd('pop', { vol: 0.5 });
       });
     },
     choiceLayout(c) {
       const F = f16();
-      const w = Math.min(600, Math.max(...c.options.map((s) => F.width(s)), c.title ? f12().width(c.title)+24 : 0) + 44);
-      const h = c.options.length * 24 + 12 + (c.title ? 24 : 0);
+      const w = Math.max(...c.options.map((s) => F.width(s))) + 44;
+      const h = c.options.length * 24 + 12;
       let x = BOX_X1 - w;
       const S = tsafe();
       if (S && S.r) x = Math.min(x, S.r - w - 8);
@@ -421,13 +421,18 @@
       if (c.limit && c.t >= c.limit) { this.choiceBox = null; c.res(-1); return; }
       if (I.tap) {
         const L = this.choiceLayout(c), t = I.tap;
-        const row = Math.floor((t.y - (L.y + 6 + (c.title ? 24 : 0))) / 24);
+        const row = Math.floor((t.y - (L.y + 6)) / 24);
         if (t.x >= L.x - 4 && t.x <= L.x + L.w + 4 && row >= 0 && row < n) c.idx = row;
         else I.consume('ok');
       }
       if (I.hit('up')) { c.idx = (c.idx + n - 1) % n; snd('menu_move', { vol: 0.5 }); }
       if (I.hit('down')) { c.idx = (c.idx + 1) % n; snd('menu_move', { vol: 0.5 }); }
-      if (I.okHit() && c.t > 0.12) { I.consumeOk(); const r = c.res, i = c.idx; this.choiceBox = null; snd('menu_confirm', { vol: 0.6 }); r(i); }
+      if (I.okHit() && c.t > 0.12) {
+        I.consumeOk();
+        if (!(c.disabled || []).includes(c.idx)) {
+          const r = c.res, i = c.idx; this.choiceBox = null; snd('menu_confirm', { vol: 0.6 }); r(i);
+        }
+      }
     },
     updateDlg(dt) {
       const I = G.input, d = this.dlg;
@@ -737,11 +742,15 @@
       const { x, y, w, h } = this.choiceLayout(c);
       const k = ez(Math.min(1, c.t / 0.1), 'out');
       if (k < 1) { const cy = y + h / 2, hh = Math.max(2, h * k / 2); this.box(g, x, Math.floor(cy - hh), x + w, Math.floor(cy + hh)); return; }
-      if(c.limit) f12().draw(g,Math.ceil(Math.max(0,c.limit-c.t))+'秒',x+w,y-16,'#ffe9a8',{align:'right',outline:'#140c18'});
+      // 计时或长标题借用原提示框，不挤占旧选项行，也不越过触屏安全区。
+      const S = tsafe(), right = S && S.r ? Math.min(BOX_X1, S.r - 8) : BOX_X1;
+      if (c.limit || (c.title && x + 4 + f12().width(c.title) > right)) {
+        const left = c.limit ? Math.ceil(Math.max(0, c.limit - c.t)) + ' 秒' : '';
+        this.drawHint(g, { text: [c.title, left].filter(Boolean).join('\n'), t: 1, dur: Infinity }, { bottom: y - 10 });
+      } else if (c.title) f12().draw(g, c.title, x + 4, y - 16, '#ffe9a8', { outline: '#140c18' });
       this.box(g, x, y, x + w, y + h);
-      if(c.title) f12().draw(g,c.title,x+10,y+8,'#ffe9a8');
       c.options.forEach((s, i) => {
-        const sel = i === c.idx, ry = y + 6 + (c.title ? 24 : 0) + i * 24;
+        const sel = i === c.idx, ry = y + 6 + i * 24;
         if (sel) { g.fillStyle = SEL; g.fillRect(x + 5, ry, w - 9, 23); }
         if (sel) this.glyph(g, 'cursor', x + 10 + (Math.floor(G.clk.ui * 4) % 2), ry + 7, GOLD, { shadow: '#140c18' });
         F.draw(g, s, x + 26, ry + 4, (c.disabled || []).includes(i) ? '#655e70' : sel ? '#fff' : '#bdb6c8', { outline: sel ? '#000' : null });
@@ -764,12 +773,16 @@
       });
       g.restore();
     },
-    drawHint(g, h) {
+    drawHint(g, h, pos) {
       const F = f16();
       const a = Math.max(0, Math.min(1, h.t * 4, (h.dur - h.t) * 3));
       if (a <= 0) return;
       const S = tsafe();
-      const wrapW = S && S.sys ? Math.max(240, Math.min(520, 2 * (S.sys - 8 - UW / 2) - 20)) : 520;
+      let wrapW = S && S.sys ? Math.max(240, Math.min(520, 2 * (S.sys - 8 - UW / 2) - 20)) : 520;
+      if (pos) {
+        const left = Math.max(8, S && S.l || 0), right = Math.min(UW - 8, S && S.r || UW, S && S.sys || UW);
+        wrapW = Math.max(20, Math.min(wrapW, right - left - 20, (pos.w || UW) - 20));
+      }
       const lines = F.wrap(h.text, wrapW);
       const w = Math.max(...lines.map((l) => F.width(l))) + 20;
       const hh = lines.length * 20 + 16;
@@ -781,11 +794,19 @@
       else if (topDlg) y = belowDlg;
       else if (this.dlg || this.choiceBox) y = 64;
       else y = UH - hh - 12;
-      const x = Math.round((UW - w) / 2);
+      let x = Math.round((UW - w) / 2);
+      if (pos) {
+        // 仅显式定位的复用入口限制位置；原 drawHint 调用的版式保持不变。
+        const left = Math.max(8, S && S.l || 0), right = Math.min(UW - 8, S && S.r || UW, S && S.sys || UW);
+        const center = pos.x == null ? UW / 2 : pos.x + (pos.w || w) / 2;
+        x = Math.round(Math.max(left, Math.min(right - w, center - w / 2)));
+        const bottom = Math.min(UH, S && S.top || UH) - 8;
+        y = Math.round(Math.max(8, Math.min(bottom - hh, pos.bottom != null ? pos.bottom - hh : pos.y == null ? y : pos.y)));
+      }
       g.save();
       g.globalAlpha = a;
       this.box(g, x, y, x + w, y + hh, { fill: 'rgba(20,18,30,0.88)', border: GOLD });
-      lines.forEach((l, i) => F.draw(g, l, UW / 2, y + 9 + i * 20, '#fff', { align: 'center' }));
+      lines.forEach((l, i) => F.draw(g, l, pos ? x + w / 2 : UW / 2, y + 9 + i * 20, '#fff', { align: 'center' }));
       g.restore();
     },
     drawMenu(g) {

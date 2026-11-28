@@ -224,10 +224,10 @@
       }
       // 剧情专用 U 的提示窗口开着：能量条右边写「按 U！」（f12 金字）
       const fight = W() && W().fight;
-      if (fight && fight.storyU && full) {
+      if (fight && fight.storyU) {
         const sp = fight.spec && fight.spec.kitOverride && fight.spec.kitOverride[p.cid] && fight.spec.kitOverride[p.cid].special;
         const prompt = (sp && sp.prompt) || '按 U！';
-        f12().draw(g, 'U 必杀', 54, y0 + 39, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+        f12().draw(g, prompt, 262, y0 + 30, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
       }
     },
     // ------------------------------------------------------------ 队伍行（战斗参战的其他人）
@@ -265,9 +265,8 @@
       const name = b.name || (G.D && G.D.chars && G.D.chars[b.cid] && G.D.chars[b.cid].name) || b.cid || '';
       // 左上 VS 小标签（宽 220–250、画在 x 8）在时，条的左端会被标签盖住，血量低于 ~20% 就整条看不见：条改从标签右边开始，右端不动
       const vsd = G.uifx && G.uifx.tagKey && G.D && G.D.ui && G.D.ui.vs && G.D.ui.vs[G.uifx.tagKey];
-      const x = 280, y = 32, w = 184, h = 8;
-      box(g, 272, 6, 470, 57, { fill: 'rgba(14,12,30,0.86)' });
-      F.draw(g, name, x + w / 2, 11, '#ffd0d0', { align: 'center', outline: '#200810' });
+      const x = vsd && vsd.tag ? Math.max(170, 8 + vsd.tag.w + 10) : 170, y = 30, w = 470 - x, h = 8;
+      F.draw(g, name, x + w / 2, 8, '#ffd0d0', { align: 'center', outline: '#200810' });
       const k = b.maxHp ? clamp01(b.hp / b.maxHp) : 0;
       const tr = trailOf(b, k, dt);
       g.fillStyle = '#0c0a14'; g.fillRect(x - 2, y - 2, w + 4, h + 4);
