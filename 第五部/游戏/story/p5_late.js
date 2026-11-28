@@ -163,6 +163,7 @@
       quiet:0,noiseX:p.x,noiseY:p.y,counterAt:c.t+4,counterUntil:0,counterWarn:0,counterNext:0,
       erasing:null,eraseNext:c.t+5,redUntil:0,dash:null,blink:null,shot:null,queue:[]});
     e.untargetable=false;e.alpha=1;e.rootT=0;p.controlReverseUntil=0;p.speed=d.baseSpeed;p.scale=d.baseScale;
+    e.stand?.summon({instant:true,sfx:false});
     d.clashNeeded=final(c)&&e.phaseI>=2&&!e.p5ClashWon;d.clashRunning=false;
   };
   P.finalClash=async c=>{
@@ -207,12 +208,12 @@
     if(d.mechanism==='risotto'){
       if(!d.hidden&&c.t>=d.nextMechanism&&B.liveWarnings()<2){
         d.hidden=true;d.until=c.t+3;d.targetX=G.clamp(p.x+80,40,c.spec.arena[1]-30);d.targetY=p.y;
-        e.untargetable=true;e.alpha=.08;d.forecast={x:p.x,y:p.y,until:c.t+1.4};
+        e.untargetable=true;e.alpha=.08;e.stand?.hide();d.forecast={x:p.x,y:p.y,until:c.t+1.4};
         B.rect(c,{x0:p.x-24,x1:p.x+24,y0:p.y-7,y1:p.y+7,warn:1.2,dur:.18,dmg:18});
         G.S.mark('p5_iron_hidden');G.S.mark('p5_foresight');
       }
       if(d.hidden&&c.t>=d.until){
-        d.hidden=false;e.untargetable=false;e.alpha=1;e.x=d.targetX;e.y=d.targetY;e.rootT=1;
+        d.hidden=false;e.untargetable=false;e.alpha=1;e.x=d.targetX;e.y=d.targetY;e.rootT=1;e.stand?.summon({instant:true,sfx:false});
         d.exposedUntil=c.t+5;d.nextMechanism=c.t+10;G.S.mark('p5_aerosmith_reveal');
       }
       if(c.t>=d.bladeNext&&!d.grab){
@@ -235,7 +236,7 @@
     }
     if(d.mechanism==='secco'){
       if(!d.hidden&&c.t>=d.nextMechanism){
-        d.hidden=true;d.until=c.t+4;d.quiet=0;e.untargetable=true;e.alpha=.06;d.targetX=e.x;d.targetY=e.y;
+        d.hidden=true;d.until=c.t+4;d.quiet=0;e.untargetable=true;e.alpha=.06;e.stand?.hide();d.targetX=e.x;d.targetY=e.y;
         G.S.mark('p5_secco_dive');
       }
       if(d.hidden){
@@ -244,7 +245,7 @@
         if(moving){d.noiseX=p.x;d.noiseY=p.y;}
         d.targetX+=G.clamp(d.noiseX-d.targetX,-80*dt,80*dt);d.targetY=d.noiseY;
         if(d.quiet>=1||c.t>=d.until){
-          const silent=d.quiet>=1;d.hidden=false;e.untargetable=false;e.alpha=1;e.x=d.targetX;e.y=d.targetY;
+          const silent=d.quiet>=1;d.hidden=false;e.untargetable=false;e.alpha=1;e.x=d.targetX;e.y=d.targetY;e.stand?.summon({instant:true,sfx:false});
           d.exposedUntil=c.t+6;e.rootT=silent?2:0;d.nextMechanism=c.t+9;
           if(!silent)B.cast(c,'jab',{warn:1.1});G.S.mark(silent?'p5_secco_quiet_reveal':'p5_secco_noise_attack');
         }

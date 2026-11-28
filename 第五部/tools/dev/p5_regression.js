@@ -99,6 +99,7 @@ async function main() {
     check('追踪、高度与Boss免伤', boundaries.locked && boundaries.retargeted && boundaries.heightHits === 0 && boundaries.immune.damage === 0);
     // 正式页面覆盖十二个小游戏、前三章机关和第5至7章七种专属机制。
     await require('./p5_feature_checks')(page,base,check);
+    await require('./p5_touch_checks')(page,base,check);
     check('控制台无异常', errors.length === 0, errors);
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ ok: checks.every(v => v.ok), checks, errors }, null, 2));
     for (const failure of checks.filter(v => !v.ok)) console.error(failure.name, failure.detail);

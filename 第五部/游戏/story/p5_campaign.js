@@ -43,7 +43,7 @@
         kitOverride:{[lead]:{...kit,special:P.heroSpecial(lead,config.heroStand)}},
         onWave(S2,_wi,_actors,_attempt,c){
           context=c;Object.assign(c.player,{x:96,y:160,facing:1});
-          P.boss.init(c,config);G.world.stage.p5Backdrop=(g,x,y)=>P.boss.drawRear(g,x,y,c);if(['prosciutto','ghiaccio','squalo','tiziano','diavolo'].includes(config.enemy))S2.hint(null);else S2.hint(hints[config.enemy]||'观察预警，K 闪避；L 格挡；能量满按 U。',10);
+          P.boss.init(c,config);G.world.stage.p5Backdrop=(g,x,y)=>P.boss.drawRear(g,x,y,c);if(['prosciutto','ghiaccio','squalo','tiziano','diavolo','risotto','cioccolata','secco'].includes(config.enemy))S2.hint(null);else S2.hint(hints[config.enemy]||'观察预警，K 闪避；L 格挡；能量满按 U。',10);
           S2.mark(id+'_start');
         },
         onPhase(_S,_e,_phase,_attempt,c){return P.boss.phase(c);},
