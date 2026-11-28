@@ -26,6 +26,10 @@
     tiziano:'反话预警三秒后左右反转，认准准星与实际移动。',
     diavolo:'看残影落点，时间删除后立刻闪避；打到45%带特莉休脱身。',
   };
+  const gauges={
+    prosciutto:{label:'衰老',value:0,max:100,color:'#caafd5',meter:'age'},
+    cioccolata:{label:'霉菌',value:0,max:100,color:'#a1c96b',meter:'mold'},
+  };
   async function battle(S,config,id){
     const lead=config.lead||'giorno',kit=P.heroKit(lead,config.heroStand);
     const boss=P.boss.make(config,id);let context;
@@ -33,7 +37,8 @@
     if(config.heroStand)S.player.setStand(config.heroStand);
     const ink=P.worldInk((at,t,g)=>{if(context&&G.world.fight===context)P.boss.draw(at,t,g,context);});
     try{
-      await S.fight({id,arena:[12,G.world.stage.x1-4],lead,p5Boss:true,p5MaxHp:config.hp,checkpoint:true,music:'battle',after:'tension',
+      const gauge=gauges[config.enemy];
+      await S.fight({id,arena:[12,G.world.stage.x1-4],lead,p5Boss:true,p5MaxHp:config.hp,checkpoint:true,music:'battle',after:'tension',gauge,
         losable:true,coverage:false,energy:{start:config.heroStand==='requiem'?100:38},waves:[[boss]],
         kitOverride:{[lead]:{...kit,special:P.heroSpecial(lead,config.heroStand)}},
         onWave(S2,_wi,_actors,_attempt,c){
@@ -42,7 +47,7 @@
           S2.mark(id+'_start');
         },
         onPhase(_S,_e,_phase,_attempt,c){return P.boss.phase(c);},
-        tick:(c,dt)=>P.boss.tick(c,dt),testHint:c=>P.boss.hint(c),
+        tick(c,dt){P.boss.tick(c,dt);if(gauge)c.gauge.value=c.data[gauge.meter];},testHint:c=>P.boss.hint(c),
         endWhen:id==='b_p5_ch7_4'?c=>c.boss?.hp<=c.boss.maxHp*.45:undefined,
       });
       G.combat.stopRush(S.player);S.recall(S.player);S.mark(id+'_win');await S.wait(.45);

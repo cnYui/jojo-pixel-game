@@ -17,8 +17,10 @@
       }
       if(h.friends.every(q=>q.done))return true;if(h.t>=h.limit)return false;
     },(at,t,g,h)=>{
-      P.panel(g,'E 分冰 / 补冰　剩余 '+Math.ceil(h.limit-h.t)+' 秒　携带 '+h.carried+' 块',16,10,608);
-      g.fillStyle='#182632';g.fillRect(28,43,200,8);g.fillStyle='#b4e4f5';g.fillRect(30,45,h.melt*1.96,4);
+      P.panel(g,'E 分冰 / 补冰　携带 '+h.carried+' 块',16,10,608);
+      const timer={label:'剩余 ',until:(G.world.fightT||0)+h.limit-h.t};
+      const gauge={label:'冰块',value:h.melt,max:100,color:'#b4e4f5'};
+      G.hud.drawTimerGauge.call({gauge,timer},g);
       at(h.binX,164,q=>{q.fillStyle='#304b61';q.beginPath();q.moveTo(-12,-14);q.lineTo(12,-14);q.lineTo(9,0);q.lineTo(-9,0);q.closePath();q.fill();q.strokeStyle='#b7c9d6';q.strokeRect(-12,-16,24,3);G.ui.sheet(q,'ice',0,-3,-12);G.ui.sheet(q,'ice',0,5,-10);G.f12.draw(q,'E 补冰',0,-35,'#f1f6ff',{align:'center',outline:'#182033'});});
       for(const q of h.friends)at(q.x,114,k=>{if(q.done)G.ui.sheet(k,'ice',0,0,0);else G.f12.draw(k,'E',0,0,'#ffe8b0',{align:'center',outline:'#182033'});});
     });
@@ -39,7 +41,8 @@
     if(mode==='boat'){G.world.stage.yMin=118;G.world.stage.yMax=143;}
     const roof=mode==='roof';let moldNext=0;
     let obs=Array.from({length:14},(_,i)=>({x:145+i*30,y:mode==='boat'?(i%2?122:139):roof?(i%2?146:158):(i%2?149:172),w:mode==='road'&&i%3===0?24:14,h:roof?4:7,dmg:easy?7:17,kind:i%3}));
-    P.gameHint={type:'runner',mode,obstacles:obs};
+    const touch=roof?{buttons:['pad','k']}:null;
+    P.gameHint={type:'runner',mode,obstacles:obs,touch};
     const p=S.player,ink=P.worldInk((at,t,g)=>{
       P.panel(g,mode==='road'?'上下换道避开冰锥和翻车，向右赶往威尼斯。':roof?'沿上方两条屋脊换道；下方绿雾会掉血，K 可闪避。':'上下划船躲桥桩和鲨鱼，保持在航道中。',16,10,608);
       if(roof)for(let x=Math.floor(G.world.stage.camX/32)*32;x<G.world.stage.camX+350;x+=32)at(x,179,k=>G.ui.sheet(k,'mold',0,0,0,1.6));
@@ -56,11 +59,13 @@
         k.strokeStyle='#d2b386';k.beginPath();k.moveTo(-6,-7);k.lineTo(-27,9+Math.sin(t*5)*4);k.stroke();
       });
     });
+    // 屋顶沿用战斗的闪避动作，自由移动时只临时开放 K。
+    if(roof)p.runnerDodge=true;
     try{return await S.runner({singleAttempt:true,speed:10,endX:320,rx:80,y:mode==='boat'?132:roof?146:160,obstacles:obs,onTick(_dt,t,items){
-      obs=items;if(roof&&p.y>166&&t>=moldNext){moldNext=t+1;p.hp=Math.max(0,p.hp-(easy?4:12));S.mark('p5_roof_mold');}
-      P.gameHint={type:'runner',mode,t,camX:G.world.stage.camX,obstacles:items.filter(q=>!q.done).map(q=>({x:q.x,y:q.y}))};
+      obs=items;if(roof&&p.y>166&&t>=moldNext&&p.iframe<=0){moldNext=t+1;p.hp=Math.max(0,p.hp-(easy?4:12));S.mark('p5_roof_mold');}
+      P.gameHint={type:'runner',mode,t,camX:G.world.stage.camX,obstacles:items.filter(q=>!q.done).map(q=>({x:q.x,y:q.y})),touch};
     }});}
-    finally{ink.close();}
+    finally{ink.close();if(roof)p.runnerDodge=false;}
   };
   games.restore=async(S,easy)=>{
     const player=S.player,wasVisible=player.visible;player.visible=false;

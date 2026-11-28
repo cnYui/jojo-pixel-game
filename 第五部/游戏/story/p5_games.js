@@ -41,10 +41,8 @@
         q.strokeStyle=h.warn?'#ffe5a9':'#b9e7ff99';
         for(let i=0;i<4;i++){q.beginPath();q.moveTo(-12+i*5,-18);q.lineTo(-8+i*5,-8);q.lineTo(-12+i*5,2);q.stroke();}
       });
-      P.panel(g,'按住 L 护火；看守回头时停步。',16,10,608);
-      P.panel(g,'火焰 '+Math.ceil(h.flame)+(h.guard?'　！看守回头：停步':h.warn?'　气流预警':''),16,44,608);
-      g.fillStyle='#0b0c16';g.fillRect(28,77,200,10);g.fillStyle='#ffb75c';g.fillRect(30,79,196*h.flame/100,6);
-      if(h.guard){g.fillStyle='#d65748';g.beginPath();g.moveTo(564,84);g.lineTo(582,52);g.lineTo(600,84);g.fill();G.f16.draw(g,'!',582,65,'#fff',{align:'center'});}
+      P.panel(g,h.guard?'看守回头：停步':h.wind||h.warn?'气流预警：按住 L 护火':'按住 L 护火；看守回头时停步。',16,10,608);
+      G.hud.drawTimerGauge.call({gauge:{label:'火焰',value:h.flame,max:100,color:'#ffb75c'}},g);
     }).finally(()=>{p.speed=G.KITS[p.cid].speed;});
   };
   games.questions=async(S,easy)=>{
@@ -102,7 +100,7 @@
     },(at,t,g,h)=>{
       // 雷达使用独立面板；纵深投影放大，鼠点不会挤在一条线上。
       const cx=324,cy=182,r=86,px=x=>cx+(x-160)*.52,py=y=>cy+(y-157)*3.5;
-      g.fillStyle='#081c1cf2';g.fillRect(208,64,232,244);g.strokeStyle='#568f7a';g.strokeRect(209,65,230,242);
+      G.ui.box(g,208,64,440,308);
       g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();
       g.fillStyle='#092b24';g.fillRect(cx-r,cy-r,r*2,r*2);
       g.strokeStyle='#417760';for(let k=1;k<=3;k++){g.beginPath();g.arc(cx,cy,r*k/3,0,Math.PI*2);g.stroke();}

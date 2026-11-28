@@ -377,7 +377,7 @@
     const m=a.atk,can=!m || a.atkT>=(m.cancel==null?m.active[1]:m.cancel);
     if(w.combat && can && chords(a,k,dt))return;
     const deferKey=key=>Object.keys(k.chords||{}).some(name=>name.split('+').includes(key))&&i.fresh(key);
-    if(w.combat && can && !deferKey('dodge') && i.take('dodge',.12) && a.dodgeCd<=0){dodge(a);return;}
+    if((w.combat||a.runnerDodge) && can && !deferKey('dodge') && i.take('dodge',.12) && a.dodgeCd<=0){dodge(a);return;}
     if(w.combat && can && i.take('special',.12)){background(special(a));if(a.state==='special')return;}
     if(w.combat && can && !deferKey('guard') && !a.noGuard && i.isDown('guard')){
       if(a.state!=='guard'){a.atk=null;state(a,'guard');play(a,'guard');const gp=k.guard||{};if(a.stand)a.stand.act(gp.pose||'block',{hold:true,dx:gp.dx,z:gp.z,len:gp.vineLen});if(gp.fx)a._guardFx=fxAt(gp.fx.name,Object.assign({},gp.fx.kw),a,Infinity,{follow:a,dx:gp.fx.dx||10,dy:gp.fx.dy||0});}

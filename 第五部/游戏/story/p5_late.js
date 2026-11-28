@@ -138,8 +138,7 @@
     oldDraw(at,t,g,c);const d=c.data;
     if(d.mechanism==='prosciutto'){
       for(const q of d.ice)if(q.ready<=c.t)at(q.x,q.y,h=>{G.ui.sheet(h,'ice',0,0,0,1.4);G.f12.draw(h,'E',0,-20,'#e8f6ff',{align:'center',outline:'#182033'});});
-      P.panel(g,'衰老 '+Math.ceil(d.age)+' / 100　靠近冰块按 E 降温',16,70,608);
-      g.fillStyle='#302b36';g.fillRect(30,99,200,5);g.fillStyle='#caafd5';g.fillRect(30,99,2*d.age,5);
+      P.panel(g,'靠近冰块按 E 降温',16,70,608);
     }
     if(d.mechanism==='babyface'&&d.hidden)for(let i=0;i<3;i++)at(i===d.real?d.targetX:d.objects[i],160,h=>G.ui.sheet(h,'shoe',0,0,0,1.8));
     if(d.mechanism==='ghiaccio'){
@@ -269,8 +268,7 @@
       if(c.t<d.exposedUntil)at(e.x-70+(c.t%2)*70,85,k=>G.atlas('aerosmith').draw(k,'idle',t,0,0));
     }
     if(d.mechanism==='cioccolata'){
-      P.panel(g,'霉菌 '+Math.ceil(d.mold)+' / 100　向下会累积，向上或停步消退。',16,70,608);
-      g.fillStyle='#294334';g.fillRect(30,101,200,5);g.fillStyle='#a1c96b';g.fillRect(30,101,d.mold*2,5);
+      P.panel(g,'向下会累积霉菌，向上或停步消退。',16,70,608);
       for(let x=60;x<c.spec.arena[1];x+=65)at(x,179,k=>G.ui.sheet(k,'mold',0,0,0,1.3));
       at(220+Math.sin(t*.5)*90,66,k=>{G.ui.sheet(k,'razors',0,0,0,1.1);});
     }
