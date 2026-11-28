@@ -136,15 +136,15 @@
       if(await G.ui.choice(options,text,{limit:easy?24:14})!==correct)return false;
     }return true;
   };
-  P.runGame=async(S,scene)=>{
+  P.runGame=async(S,scene,{failed=0,record}={})=>{
     G.ui.narrOut=null;
-    const id=scene.id,type=scene.game,stage=G.world.stage,actors=new Set(stage.actors);P.gameScene=id;let attempt=0;
+    const id=scene.id,type=scene.game,stage=G.world.stage,actors=new Set(stage.actors);P.gameScene=id;let attempt=failed;
     for(;;){
       S.mark(id+'_start');let ok;
       try{ok=await games[type](S,attempt>=2);}
       finally{P.gameHint=null;S.free(false);S.hint(null);stage.actors=stage.actors.filter(a=>actors.has(a));}
-      if(ok){P.gameResults[id]={attempts:attempt+1};P.gameScene=null;S.mark(id+'_win');return;}
-      attempt++;S.mark(id+'_fail');
+      if(ok){record?.(attempt+1,true);P.gameResults[id]={attempts:attempt+1};P.gameScene=null;S.mark(id+'_win');return;}
+      attempt++;record?.(attempt,false);S.mark(id+'_fail');
       const n=await G.ui.openMenu('再试一次',['重新挑战','返回标题'],{note:attempt>=2?'已放宽难度':'失败会从本段重来'});
       if(n===1){await G.goTitle();const e=new Error('已返回标题');e.name='RunCancelled';throw e;}
     }

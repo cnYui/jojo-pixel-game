@@ -5,7 +5,11 @@
   P.earlySceneIds={prologue:['map_pro','airin_pro','airout_pro'],ch1:['street_ch1','cafe_ch1','station_ch1','car_ch1','square_ch1','harbor_ch1']};
   P.checkpoint={
     read(){const s=G.store.get('p5-checkpoint',null);return s&&s.v===1&&(episodes[s.chapter]?.scenes.some(x=>x.id===s.scene)||P.earlySceneIds[s.chapter]?.includes(s.scene))?s:null;},
-    save(chapter,scene){G.store.set('p5-checkpoint',{v:1,chapter,scene});},
+    save(chapter,scene,games){
+      const state={v:1,chapter,scene};
+      if(games&&Object.keys(games).length)state.games=games;
+      G.store.set('p5-checkpoint',state);
+    },
     clear(){G.store.set('p5-checkpoint',null);},
   };
   const hints={
@@ -74,10 +78,17 @@
       G.STAGES[scene.id]=G.p5Stage.base(scene.id,bg,G.D.bg[bg].w,{music:'tension'});
     }
     G.STORY[key]=async S=>{
-      const resume=P.resume?.chapter===key?P.resume.scene:null;P.resume=null;
-      const start=resume?Math.max(0,ep.scenes.findIndex(s=>s.id===resume)):0;await S.chapterCard(key);
+      const resume=P.resume?.chapter===key?P.resume:null;P.resume=null;
+      const start=resume?Math.max(0,ep.scenes.findIndex(s=>s.id===resume.scene)):0;
+      const gameScenes=ep.scenes.filter(s=>s.game),games={};
+      // 续玩保留本轮挑战结果，独立重选章节从一次新挑战开始。
+      for(const {id} of gameScenes){
+        const result=resume?.games?.[id];
+        if(Number.isSafeInteger(result?.attempts)&&result.attempts>0&&typeof result.won==='boolean')games[id]=result;
+      }
+      await S.chapterCard(key);
       for(const scene of ep.scenes.slice(start)){
-        P.checkpoint.save(key,scene.id);
+        P.checkpoint.save(key,scene.id,games);
         const lead=scene.fight?.lead||scene.lead||'giorno',bg=scene.bg||ep.bg,width=G.D.bg[bg].w;
         S.party([lead],{leader:lead});await S.setStage(scene.id,{x:scene.explore?72:96,y:160,facing:1,music:'daily'});
         S.player.visible=true;S.mark(scene.id+'_scene');
@@ -85,11 +96,17 @@
         if(scene.apparition){S.spawn('prop:'+scene.apparition,228,157,{id:'campaign_apparition'});S.mark('p5_campaign_apparition');}
         await dialogue(S,scene.say);
         if(scene.explore)await explore(S,scene,width);
-        if(scene.game)await P.runGame(S,scene);
+        if(scene.game&&!games[scene.id]?.won)await P.runGame(S,scene,{
+          failed:games[scene.id]?.attempts||0,
+          record(attempts,won){
+            games[scene.id]={attempts,won};
+            P.checkpoint.save(key,scene.id,games);
+          },
+        });
         if(scene.fight)await battle(S,scene.fight,scene.fight.id);
         await dialogue(S,scene.after);
       }
-      if(ep.scenes.filter(s=>s.game).length&&ep.scenes.filter(s=>s.game).every(s=>P.gameResults[s.id]?.attempts===1))G.ach.gamesDone(key);
+      if(gameScenes.length&&gameScenes.every(({id})=>games[id]?.won&&games[id].attempts===1))G.ach.gamesDone(key);
       P.checkpoint.clear();S.mark('p5_'+key+'_clear');
       if(key!=='final')await S.tbc();
       else await G.ui.notice({title:'黄金之风　终',text:'感谢游玩。'});
