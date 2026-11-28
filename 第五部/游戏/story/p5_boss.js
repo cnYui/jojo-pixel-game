@@ -21,7 +21,8 @@
     b_p5_final_5:[1800,[.66,.33],['blink','grab','sweep']],
   };
   B.intervals=[2.4,1.9,1.5];
-  B.tunedIntervals={b_p5_ch3_2:[4.8,4],b_p5_ch3_3:[5.2,4.6],b_p5_ch4_1:[5.2,4.6],b_p5_ch4_3:[1150,7.5]};
+  // 镜中人的正式场景已用8/7.5秒覆盖；备用表保持一致，防止独立夹具误禁用首阶段。
+  B.tunedIntervals={b_p5_ch3_2:[4.8,4],b_p5_ch3_3:[5.2,4.6],b_p5_ch4_1:[5.2,4.6],b_p5_ch4_3:[8,7.5]};
   B.liveWarnings=()=>G.world.hazards.filter(h=>!h.dead&&h.phase==='warn').length+
     G.world.stage.actors.filter(a=>a.team==='enemy'&&a.tele).length;
   B.rect=(c,o={})=>{

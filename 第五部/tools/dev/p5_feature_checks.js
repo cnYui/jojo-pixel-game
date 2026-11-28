@@ -12,7 +12,7 @@ module.exports=async function(page,base,check){
     const scenes=Object.values(G.P5_EPISODES).flatMap(ep=>ep.scenes);
     result.ids=scenes.every(s=>s.id)&&new Set(scenes.map(s=>s.id)).size===scenes.length&&
       scenes.filter(s=>s.fight).every(s=>B.table[s.fight.id]&&s.fight.id==='b_p5_'+s.id);
-    result.games=scenes.filter(s=>s.game).map(s=>s.id).sort().join(',')==='ch2_g1,ch2_g2,ch3_g1,ch3_g2,ch4_g1,ch4_g2,ch5_g1,ch5_g2,ch6_g1,ch6_g2,ch7_g1,ch7_g2';
+    result.games=scenes.filter(s=>s.game).map(s=>s.id).sort().join(',')==='ch2_g1,ch2_g2,ch3_g1,ch3_g2,ch4_g1,ch4_g2,ch5_g1,ch5_g2,ch6_g1,ch6_g2,ch7_g1,ch7_g2,ch8_g1,ch8_g2,final_g1,final_g2,final_g3'&&scenes.filter(s=>s.game).every(s=>typeof P.games[s.game]==='function');
     result.heroes=P.heroRows.every(([id,hp])=>G.KITS[id].hp===hp&&G.KITS[id].combo.every(m=>G.MOVES[m]))&&
       new Set(P.heroRows.map(([id])=>G.KITS[id].combo[0])).size===7&&
       ['mista','narancia'].every(id=>G.KITS[id].combo.every(m=>G.MOVES[m].melee===false&&G.MOVES[m].shot));
@@ -26,7 +26,7 @@ module.exports=async function(page,base,check){
       Object.assign(e,{boss:true,phaseI:0,dmgMul:spec.dmgMul,armor:true});W.stage.actors.push(e);
       const listeners={};const c={id,boss:e,player:p,t:0,data:{},spec:{p5Boss:true,arena:[12,476],kitOverride:{},dmgScale:1},
         on(k,fn){(listeners[k]||=[]).push(fn);},emit(k,o){for(const fn of listeners[k]||[])fn(o);},
-        hazard:G.combat.hazard,shoot:G.combat.shoot};
+        hazard:G.combat.hazard,shoot:G.combat.shoot,fail(text){this.failed=text;}};
       W.fight=c;B.init(c,cfg);return c;
     };
     let c=setup('blacksabbath','b_p5_ch2_2');
@@ -88,6 +88,47 @@ module.exports=async function(page,base,check){
     c=setup('diavolo','b_p5_ch7_4');c.t=5;B.tick(c,0);const ghost=c.data.erasing;p.x=100;c.t=6.3;B.tick(c,0);
     result.late.erase=ghost&&p.x===ghost.px&&c.boss.x===ghost.ex&&W.hazards.some(h=>h.warn===.6&&h.phase==='warn');
     c=setup('diavolo','b_p5_final_5');B.init(c,{enemy:'diavolo',heroStand:'requiem'});result.requiemOutput=p.dmgOut===P.output.requiem;
+    result.endgame={};
+    G.input.hits={};c=setup('risotto','b_p5_ch8_2');c.t=5;B.tick(c,0);
+    const iron=c.boss.untargetable&&c.data.forecast&&W.hazards.some(h=>h.warn===1.2);
+    c.t=8.1;B.tick(c,0);result.endgame.iron=iron&&!c.boss.untargetable&&c.boss.dmgMul(c.boss,p)>1&&c.data.exposedUntil>c.t;
+    const oldMash=S.mash;let blade;
+    S.mash=async o=>{blade=o;return true;};c.t=10;B.tick(c,0);await Promise.resolve();S.mash=oldMash;
+    result.endgame.blade=blade?.need===10&&!c.data.grab;
+    c=setup('cioccolata','b_p5_final_1');p.y=160;c.data.lastY=145;B.tick(c,.1);const mold=c.data.mold;
+    B.tick(c,1);result.endgame.mold=mold>40&&c.data.mold<mold;
+    c=setup('secco','b_p5_final_2');p.x=200;c.t=5;B.tick(c,0);const dive=c.boss.untargetable;
+    G.input.down.right=true;c.t=5.5;B.tick(c,.5);const tracked=c.data.noiseX===p.x&&c.boss.untargetable;
+    G.input.down.right=false;c.t=6.6;B.tick(c,1.1);
+    result.endgame.sound=dive&&tracked&&!c.boss.untargetable&&c.data.exposedUntil>c.t;
+    c=setup('diavolo','b_p5_final_5');c.boss.phaseI=1;c.t=4;B.tick(c,0);const redWarn=c.data.counterWarn;
+    c.t=5.1;B.tick(c,0);p.invuln=0;p.iframe=0;const redHp=c.boss.hp;
+    G.combat.hit(p,c.boss,{dmg:40,guard:'none'});
+    const punished=c.boss.hp===redHp&&W.hazards.some(h=>h.warn===.65);
+    c.t=7;G.combat.hit(p,c.boss,{dmg:40,guard:'none'});
+    result.endgame.counter=redWarn>4&&punished&&c.boss.hp<redHp;
+    c=setup('diavolo','b_p5_final_5');c.t=5;B.tick(c,0);const finalGhost=c.data.erasing;c.t=6.3;B.tick(c,0);
+    result.endgame.erase=!!finalGhost&&p.x===finalGhost.px;
+    result.endgame.reset=true;
+    for(const [enemy,id]of [['risotto','b_p5_ch8_2'],['cioccolata','b_p5_final_1'],['secco','b_p5_final_2'],['diavolo','b_p5_final_5']]){
+      c=setup(enemy,id);c.boss.phaseI=1;Object.assign(c.data,{hidden:true,mold:99,grab:true,erasing:{},dash:{},counterUntil:100});
+      c.boss.untargetable=true;p.controlReverseUntil=100;W.hazards=[{phase:'warn'}];W.shots=[{}];await B.phase(c);
+      result.endgame.reset&&=!c.data.hidden&&!c.data.mold&&!c.data.grab&&!c.data.erasing&&!c.data.dash&&!c.data.counterUntil&&!c.boss.untargetable&&!p.controlReverseUntil&&!W.hazards.length&&!W.shots.length;
+    }
+    const oldClash=S.clash;let clashes=0;
+    S.clash=async()=>++clashes>1;
+    try{
+      c=setup('diavolo','b_p5_final_5');c.boss.phaseI=2;await B.phase(c);const failed=!!c.failed&&!c.boss.p5ClashWon;
+      B.init(c,{enemy:'diavolo',heroStand:'requiem'});const resumed=c.data.clashNeeded;await P.finalClash(c);
+      B.init(c,{enemy:'diavolo',heroStand:'requiem'});await B.phase(c);
+      result.endgame.clash=failed&&resumed&&c.boss.p5ClashWon&&!c.data.clashNeeded&&clashes===2;
+    }finally{S.clash=oldClash;}
+    result.endgame.mirror=B.tunedIntervals.b_p5_ch4_3[0]===8&&scenes.find(s=>s.id==='ch4_3').fight.intervals[0]===8;
+    result.endgame.backdrops=['ch8_2','final_1','final_2','final_5'].every((id,i)=>{
+      const s=scenes.find(s=>s.id===id),ep=id.startsWith('ch8')?G.P5_EPISODES.ch8:G.P5_EPISODES.final;
+      return (s.bg||ep.bg)===['p5_sardinia_slope','p5_rome_roofs','p5_rome_street','p5_colosseum_inner'][i];
+    });
+    result.endgame.explore=['ch8','final'].every(k=>G.P5_EPISODES[k].scenes.some(s=>s.investigations?.length===3&&s.clueXs.length===3&&s.teamTalk.length>=2));
     p.controlReverseUntil=0;p.dmgOut=1;
     result.hpCap=Object.values(B.table).every(row=>row[0]>=500&&row[0]<=1800)&&B.table.b_p5_final_5[0]===1800&&scenes.every(s=>!s.fight||s.fight.hp===B.table[s.fight.id][0]);
     result.hpProgression=Object.values(B.table).every((row,i,rows)=>i===0||row[0]>=rows[i-1][0]);
@@ -105,7 +146,8 @@ module.exports=async function(page,base,check){
     P.checkpoint.save('ch3','ch3_g2');result.saved=P.checkpoint.read()?.scene==='ch3_g2';
     return result;
   });
-  for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十二个小游戏登记','games'],['七套独立主角招式','heroes'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
+  for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十七个小游戏登记','games'],['七套独立主角招式','heroes'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
+  for(const [key,label]of Object.entries({iron:'里苏特预见一秒二与飞机现身',blade:'刀片实际挣脱入口',mold:'下坡霉菌增加与停步消退',sound:'塞可移动索敌与静止露头',counter:'红光预警反击与熄灭破绽',erase:'终战复用时间删除',reset:'四战阶段重置机关和副作用',clash:'觉醒失败续战重做且胜后不重复',mirror:'镜中人备用间隔与实际覆盖一致',backdrops:'四张晚期背景实际用于对应战斗',explore:'第8终章三处调查与队友对话'}))check(label,values.endgame[key],values.endgame);
   for(const [key,label] of Object.entries({ice:'衰老减速和实际拾冰降温',hook:'钓线两段预警和上限',cubes:'地砖持续危险区和物件真假判定',vent:'撞边后通气孔三秒增伤',ventStable:'通气孔窗口不会被残留冲刺带离',ricochet:'冰面实际弹体反射',water:'冲突潜水免伤与换水洼',reverse:'反话三秒预警后反转',erase:'时间删除残影与延迟落招'}))check(label,values.late[key],values.late);
   check('第5至7章每战前后各补至少三句',values.dialogueGrowth);
   check('Boss血量随章节递增',values.hpProgression);
@@ -125,13 +167,13 @@ module.exports=async function(page,base,check){
   await page.goto(pathToFileURL(path.resolve(__dirname,'../../游戏/index.html')).href+'?autotest=1');
   await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2);
   check('file 协议可启动',await page.evaluate(()=>G.booted&&G.dbg.missingImg.size===0));
-  for(const [scene,kind]of [['ch6_g2','memory'],['ch5_2','battle']]){
+  for(const [scene,kind]of [['ch6_g2','memory'],['ch5_2','battle'],['ch8_g1','phone'],['final_g2','lightInspect'],['final_5','battle']]){
     await page.goto(base+entry+'?autotest=1');await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2);
-    await page.evaluate(scene=>G.P5.checkpoint.save(scene.startsWith('ch6')?'ch6':'ch5',scene),scene);
+    await page.evaluate(scene=>G.P5.checkpoint.save(scene.split('_')[0],scene),scene);
     await page.reload();await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2);await page.keyboard.press('Enter');
     let started=false;
     for(let i=0;i<100;i++){
-      started=await page.evaluate(kind=>kind==='memory'?G.P5.gameHint?.type==='restore':G.world.combat,kind);
+      started=await page.evaluate(kind=>kind==='memory'?G.P5.gameHint?.type==='restore':kind==='battle'?G.world.combat:G.P5.gameHint?.type===kind,kind);
       if(started)break;await page.keyboard.press('Enter');await page.waitForTimeout(50);
     }
     check(scene+' 续玩进入可操作段',started);

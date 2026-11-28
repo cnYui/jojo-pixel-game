@@ -376,3 +376,54 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
     ]
   }
 });
+
+// 保留旧节点用于场景续玩；插入节点只使用独立编号，不挪动战斗编号。
+(function(){
+  const {ch8,final}=G.P5_EPISODES;
+  ch8.bg='p5_sardinia_slope';
+  Object.assign(ch8.scenes[0],{
+    investigations:[
+      ['海边石墙',['照片上的接缝还在，墙上没有新砌的石块。','忧郁蓝调需要这段没有移动过的墙，才能找回当年的站位。']],
+      ['铁砂刀片',['山路上散着细铁屑，聚拢时会遮住人的轮廓。','飞机能捕捉呼吸；预见的红框则标出下一次袭击。']],
+      ['旧皮鞋',['鞋底压过新鲜铁砂，脚印通向背坡。','这里没有电话线，铃声却从路边的物件里传来。']],
+    ],clueXs:[80,320,554],props:[['razors',320,160],['shoe',554,160]],
+    teamTalk:[['abbacchio','你们盯住山路。我得让回放停在同一个位置。'],['narancia','我让飞机从背坡绕一圈。铁砂能挡住眼睛，挡不住呼吸。']],
+  });
+  ch8.scenes.splice(1,0,{id:'ch8_g1',game:'phone',lead:'doppio',
+    say:[['doppio','铃响了。老板，这里连电话亭都没有……先找出在响的东西。']],
+    after:[['diavolo','别追着铁砂乱打。看预见的落点，飞机掠过时再靠近。']]});
+  const wall=ch8.scenes.find(s=>s.id==='ch8_3');
+  wall.props=[['hand_mirror',160,158]];
+  ch8.scenes.splice(ch8.scenes.indexOf(wall)+1,0,{id:'ch8_g2',game:'rubbing',lead:'giorno',
+    say:[['giorno','石头表面的细线还在。先稳住手拓出轮廓，再把散开的四片按位置拼齐。']],
+    after:[['mista','四片接缝都合上了。这张脸足够清楚，我现在就把照片传出去。']]});
+  final.bg='p5_rome_street';
+  final.scenes.splice(0,0,{id:'final_g1',bg:'p5_rome_roofs',game:'roof',lead:'giorno',
+    say:[['giorno','霉菌顺着低处蔓延。沿屋脊换道，别踩进下方的绿雾。']]});
+  const first=final.scenes.find(s=>s.id==='final_1');first.bg='p5_rome_roofs';
+  const secco=final.scenes.find(s=>s.id==='final_2');secco.bg='p5_rome_street';
+  const hall=final.scenes.find(s=>s.id==='final_3');
+  Object.assign(hall,{bg:'p5_colosseum_inner',
+    investigations:[
+      ['乌龟背甲',['波鲁那雷夫的意识留在龟背的房间里。','箭不会替人选择方向，碰到替身才会改变它。']],
+      ['拱门影子',['三个人站在同一面墙前，影子却朝着不同方向。','每个人背后的光，只能由那个人自己击碎。']],
+      ['落下的箭',['镇魂曲始终挡在箭与追赶的人之间。','看清箭落下的时机，再伸手；过早追过去只会错失方向。']],
+    ],clueXs:[72,238,416],props:[['turtle',72,159],['arrow',416,158]],
+    teamTalk:[['trish','米斯达，先别开枪。那道光的位置跟着我们在变。'],['giorno','先找影子的反方向。确认是谁背后的光，再出手。']],
+  });
+  for(const s of final.scenes)if(s.bg==='p5_colosseum')s.bg='p5_colosseum_inner';
+  const shadow=final.scenes.find(s=>s.id==='final_4');
+  final.scenes.splice(final.scenes.indexOf(shadow)+1,0,{id:'final_g2',bg:'p5_colosseum_inner',game:'light',lead:'bucciarati',
+    say:[['bucciarati','影子指向光的反面。我沿着自己的影子找，不能替别人做这一步。']]});
+  const last=final.scenes.find(s=>s.id==='final_5');
+  final.scenes.splice(final.scenes.indexOf(last),0,{id:'final_g3',bg:'p5_colosseum_inner',game:'arrowChase',lead:'giorno',
+    say:[['trish','他开始朝箭移动了。乔鲁诺，看落点，我来拦住他！']]});
+  // 四场新增战斗的教学与战后信息各占单页，避免把必要躲法埋在长段落里。
+  const extra={
+    ch8_2:{before:[['diavolo','红色轮廓是下一招的位置，提前一点换开。'],['doppio','喉咙又痛起来了……刀片得赶快吐出来。'],['diavolo','连按 J 挣脱。飞机一照到他，就抓住那几秒的空当。']],after:[['doppio','飞机扫过时，铁砂里的人影终于清楚了。'],['diavolo','收起刀片，往村子走。别让其他人认出你。'],['doppio','老板，我照你说的做。']]},
+    final_1:{before:[['mista','绿雾在往下聚，向上走能把它甩开。'],['giorno','我从高处靠近，别沿着台阶一直退。'],['mista','直升机要投东西了。地面的圈一亮，就换位置。']],after:[['mista','下面的雾散了，街上还能动的人开始往外跑。'],['giorno','带他们上高处。我们还得去斗兽场。'],['mista','我跟你走。子弹还够。']]},
+    final_2:{before:[['bucciarati','脚步会把它引过来。先站稳，让它自己露头。'],['secco','怎么不走了？我明明听见你在这里。'],['bucciarati','潜地的痕迹到脚边时，别再跑。冒头以后再动手。']],after:[['bucciarati','地下不再有声音了。'],['trish','你还能听见我吗？我就在拱门前。'],['bucciarati','听得见。我沿着你的声音走。']]},
+    final_5:{before:[['diavolo','你能追上的只是我留下的位置。'],['giorno','残影落地后再闪避。红光亮起时，先停手。'],['trish','等红光熄灭，再靠近他。箭已经在你手里。']],after:[['giorno','这一次，不会再让你跳过。'],['trish','天亮了。大家走过的路还在。'],['mista','我们带着他们留下的东西回去。']]},
+  };
+  for(const ep of [ch8,final])for(const s of ep.scenes){const q=extra[s.id];if(q){s.say.push(...q.before);s.after.push(...q.after);}}
+})();

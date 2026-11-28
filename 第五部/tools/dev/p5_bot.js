@@ -34,14 +34,20 @@ class P5Bot {
     if(s.choiceState){
       await this.keys();
       const choices={questions:[1,0,2],replayChoice:[1,2,1],mirrors:[1,0,2]};
-      const h=s.gameHint, target=h?.type==='orders'?{'向左':0,'向右':1,'开火':2,'停下':3}[h.gesture]:choices[h?.type]?.[(h.round||1)-1]||0;
+      const h=s.gameHint, target=h?.type==='orders'?{'向左':0,'向右':1,'开火':2,'停下':3}[h.gesture]:
+        h?.type==='fragmentChoice'?{'下颌右缘':3,'左侧眉骨':0,'鼻梁左缘':2,'右侧眉骨':1}[h.label]:
+        h?.type==='light'?{'左':1,'右':0,'前':3,'后':2}[h.shadow]:choices[h?.type]?.[(h.round||1)-1]||0;
       if(s.choiceState.idx!==target)await this.tap(s.choiceState.idx<target?'ArrowDown':'ArrowUp');else await this.tap('Enter');
       return false;
     }
     if(s.qteState){
       await this.keys(); const q=s.qteState;
       if(q.result!=null)return false;
-      if(q.type==='timing'){if(q.m>=q.zone[0]+.01&&q.m<=q.zone[1]-.01)await this.tap('j');}
+      if(q.type==='aim'){
+        const keys=[];if(Math.abs(q.m[0])>3)keys.push(q.m[0]>0?'ArrowLeft':'ArrowRight');
+        if(Math.abs(q.m[1])>3)keys.push(q.m[1]>0?'ArrowUp':'ArrowDown');await this.keys(keys);
+      }
+      else if(q.type==='timing'){if(q.m>=q.zone[0]+.01&&q.m<=q.zone[1]-.01)await this.tap('j');}
       else if(q.type==='rhythm'){const next=q.notes?.find((n,i)=>q.notesState[i]===0&&n>=q.t-.08);if(next!=null&&Math.abs(next-q.t)<.09)await this.tap('j');}
       else await this.tap('j');
       return false;
@@ -60,7 +66,7 @@ class P5Bot {
         return false;
       }
       if(h.type==='flame'){await this.keys(h.guard?['l']:['l','ArrowRight']);return false;}
-      if(h.type==='mirrorInspect'){if(Math.abs(s.px-h.targetX)>10)await this.keys([s.px<h.targetX?'ArrowRight':'ArrowLeft']);else{await this.keys();await this.tap('e');}return false;}
+      if(['mirrorInspect','phone','fragment','lightInspect'].includes(h.type)){if(Math.abs(s.px-h.targetX)>10)await this.keys([s.px<h.targetX?'ArrowRight':'ArrowLeft']);else{await this.keys();await this.tap('e');}return false;}
       if(h.type==='radar'){
         const keys=[];if(Math.abs(h.x-h.targetX)>3)keys.push(h.x<h.targetX?'ArrowRight':'ArrowLeft');
         if(Math.abs(h.y-h.targetY)>3)keys.push(h.y<h.targetY?'ArrowDown':'ArrowUp');
@@ -68,7 +74,7 @@ class P5Bot {
       }
       if(h.type==='runner'){
         const obs=h.obstacles?.find(o=>o.x>s.px-8&&o.x<s.px+40);
-        const mid=h.mode==='boat'?131:160, lane=obs?(obs.y>mid?(h.mode==='boat'?120:147):(h.mode==='boat'?141:172)):mid;
+        const mid=h.mode==='boat'?131:h.mode==='roof'?152:160, lane=obs?(obs.y>mid?(h.mode==='boat'?120:h.mode==='roof'?146:147):(h.mode==='boat'?141:h.mode==='roof'?158:172)):(h.mode==='roof'?146:mid);
         const keys=s.px<(h.camX||0)+100?['ArrowRight']:[];if(Math.abs(s.py-lane)>2)keys.push(s.py<lane?'ArrowDown':'ArrowUp');
         await this.keys(keys);return false;
       }
@@ -89,7 +95,7 @@ class P5Bot {
       if (s.menuItems.includes('返回标题') && s.scene !== 'title') { await this.choose(s, '返回标题'); return false; }
       if (s.scene === 'title') {
         if (this.options.chapter && this.options.chapter !== 'prologue') {
-          const labels={ch1:'第1章　街头干部',ch2:'第2章　监狱面试',ch3:'第3章　卡普里岛',ch4:'第4章　庞贝',ch5:'第5章　特快列车',ch6:'第6章　娃娃脸与白色相簿',ch7:'第7章　威尼斯'};
+          const labels={ch1:'第1章　街头干部',ch2:'第2章　监狱面试',ch3:'第3章　卡普里岛',ch4:'第4章　庞贝',ch5:'第5章　特快列车',ch6:'第6章　娃娃脸与白色相簿',ch7:'第7章　威尼斯',ch8:'第8章　撒丁岛',final:'终章　罗马'};
           if (s.menu?.startsWith('选择章节')) { if(!s.menuItems.includes(labels[this.options.chapter])){await this.choose(s,'下一页');return false;} await this.choose(s, labels[this.options.chapter]); this.started = s.menuItems[s.menuIdx] === labels[this.options.chapter]; }
           else await this.choose(s, '选择章节');
         } else { await this.choose(s, '从序章开始'); this.started = true; }
@@ -208,6 +214,8 @@ class P5Bot {
         if(Math.abs(q.bossX-s.px)<55){await this.keys([away]);await this.tap('k');}
         else await this.keys();return false;
       }
+      if(q.mechanism==='secco'&&q.hidden){await this.keys();return false;}
+      if(q.mechanism==='cioccolata'&&q.mold>50&&s.py>145){await this.keys(['ArrowUp']);return false;}
       let targetX=q.bossX,targetY=q.bossY;
       const ranged=['mista','narancia'].includes(s.hero);
       if(q.mechanism==='blacksabbath'&&q.phase>0&&q.tree<3){
@@ -239,6 +247,7 @@ class P5Bot {
         await this.keys([narrow?(s.px<(danger.x0+danger.x1)/2?'ArrowLeft':'ArrowRight'):(s.py<159?'ArrowDown':'ArrowUp')]);
         await this.tap('k');return false;
       }
+      if(q.mechanism==='risotto'&&q.hidden){await this.keys();return false;}
       if(s.energy>=100&&!q.hidden){await this.keys();await this.tap('u');return false;}
       const keys=[],reach=q.hidden&&!ranged?18*(s.scale||1):ranged?65:18*(s.scale||1);
       if(Math.abs(dx)>reach)keys.push(dx>=0?'ArrowRight':'ArrowLeft');

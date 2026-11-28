@@ -41,7 +41,7 @@
           P.boss.init(c,config);G.world.stage.p5Backdrop=(g,x,y)=>P.boss.drawRear(g,x,y,c);if(['prosciutto','ghiaccio','squalo','tiziano','diavolo'].includes(config.enemy))S2.hint(null);else S2.hint(hints[config.enemy]||'观察预警，K 闪避；L 格挡；能量满按 U。',10);
           S2.mark(id+'_start');
         },
-        onPhase(_S,_e,_phase,_attempt,c){P.boss.phase(c);},
+        onPhase(_S,_e,_phase,_attempt,c){return P.boss.phase(c);},
         tick:(c,dt)=>P.boss.tick(c,dt),testHint:c=>P.boss.hint(c),
         endWhen:id==='b_p5_ch7_4'?c=>c.boss?.hp<=c.boss.maxHp*.45:undefined,
       });

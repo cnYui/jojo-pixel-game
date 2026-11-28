@@ -1,5 +1,5 @@
 // 快进验收与实时有声录像共用真实键盘机器人；输出严格限制在第五部。
-// --chapter prologue|ch1|ch2|ch3|ch4|ch5|ch6|ch7；--record 第五部/tools/dev/_out/两章.webm --size 1920x1080 --read 1
+// --chapter prologue|ch1|ch2|ch3|ch4|ch5|ch6|ch7|ch8|final；--record 第五部/tools/dev/_out/两章.webm --size 1920x1080 --read 1
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -16,7 +16,7 @@ const inside = value => {
 };
 const record = opt('--record', null), chapter = opt('--chapter', null);
 const achievements = argv.includes('--achievements');
-if (chapter && !['prologue', 'ch1', 'ch2', 'ch3', 'ch4','ch5','ch6','ch7'].includes(chapter)) throw new Error('--chapter 只支持 prologue|ch1|ch2|ch3|ch4|ch5|ch6|ch7');
+if (chapter && !['prologue', 'ch1', 'ch2', 'ch3', 'ch4','ch5','ch6','ch7','ch8','final'].includes(chapter)) throw new Error('--chapter 只支持 prologue|ch1|ch2|ch3|ch4|ch5|ch6|ch7|ch8|final');
 const recording = record && inside(record);
 if (recording && !recording.endsWith('.webm')) throw new Error('--record 需要.webm输出路径');
 const out = inside(opt('--out', path.join(__dirname, '_out', recording ? 'record_' + (chapter || 'all') : 'play' + (chapter ? '_' + chapter : ''))));
@@ -142,6 +142,8 @@ async function main() {
       if (Date.now() - t0 > (recording ? 3600000 : 900000)) throw new Error('试玩超时');
     }
     report.battles=await page.evaluate(()=>G.P5.battleResults||[]);
+    report.games=await page.evaluate(()=>G.P5.gameResults);
+    report.earned=await page.evaluate(()=>G.ach.list().filter(d=>G.ach.has(d.id)).map(d=>d.id));
     report.chapterTimes={};for(const mark of report.marks){if(mark.mark.endsWith('_clear')||mark.mark==='p5_prologue_end'||mark.mark==='p5_ch1_end'){const key=mark.mark.replace(/^p5_/, '').replace(/_clear$|_end$/, '');const prev=Object.values(report.chapterTimes).reduce((a,b)=>a+b,0);report.chapterTimes[key]=mark.t-prev;}}
     await bot.keys(); const end = await page.evaluate(read);
     assert(bot.finished && end.scene === 'title', '应完成所选章节并回标题');
@@ -188,14 +190,26 @@ async function main() {
     }
     for(const battle of report.battles.filter(b=>!/^b_p5_/.test(b.id)))assert(battle.seconds>=20&&battle.seconds<=60,battle.id+' 胜利尝试应在20–60秒：'+battle.seconds);
     for(const battle of report.battles.filter(b=>/^b_p5_/.test(b.id))) assert(battle.seconds>=45&&battle.seconds<=120,battle.id+' 胜利尝试应在45–120秒：'+battle.seconds);
-    for(const key of ['ch2','ch3','ch4','ch5','ch6','ch7'])if(report.chapterTimes[key]!=null)assert(report.chapterTimes[key]>=210,key+' 游戏时间应不少于210秒：'+report.chapterTimes[key]);
+    for(const key of ['ch2','ch3','ch4','ch5','ch6','ch7','ch8','final'])if(report.chapterTimes[key]!=null)assert(report.chapterTimes[key]>=210,key+' 游戏时间应不少于210秒：'+report.chapterTimes[key]);
+    if(!chapter||['ch8','final'].includes(chapter)){
+      for(const key of chapter?[chapter]:['ch8','final']){
+        for(let n=1;n<=(key==='final'?3:2);n++)assert(marks.has(key+'_g'+n+'_win'),key+' 新小游戏未完成：'+n);
+        const scene=key==='ch8'?'ch8_1':'final_3';
+        for(let n=0;n<3;n++)assert(marks.has(scene+'_clue'+n+'_inspect'),key+' 未调查：'+n);
+        if(achievements&&Object.entries(report.games).filter(([id])=>id.startsWith(key+'_g')).every(([,r])=>r.attempts===1))assert(report.earned.includes('games_'+key),key+' 完美小游戏成就未触发');
+      }
+      const required=chapter==='ch8'?['p5_iron_hidden','p5_foresight','p5_aerosmith_reveal','p5_blade_escape']:chapter==='final'?['p5_helicopter_drop','p5_secco_quiet_reveal','p5_time_erased','p5_epitaph_counter','p5_requiem_clash_win']:['p5_iron_hidden','p5_foresight','p5_aerosmith_reveal','p5_blade_escape','p5_helicopter_drop','p5_secco_quiet_reveal','p5_time_erased','p5_epitaph_counter','p5_requiem_clash_win'];
+      for(const mark of required)assert(marks.has(mark),'新机制未经过：'+mark);
+      if(chapter!=='ch8')assert.equal(report.marks.filter(m=>m.mark==='p5_requiem_clash_win').length,1,'第三阶段成功clash只执行一次');
+      for(const b of report.battles.filter(b=>['b_p5_ch8_2','b_p5_final_1','b_p5_final_2','b_p5_final_5'].includes(b.id)))assert(!b.assist,'新增四战成功尝试不得放水：'+b.id);
+    }
     if (!chapter || /^ch[567]$/.test(chapter)){
       const wanted=chapter?[chapter]:['ch5','ch6','ch7'];
       for(const key of wanted)for(const n of [1,2])assert(marks.has(key+'_g'+n+'_win'),key+' 小游戏'+n+'未通过');
       const required={ch5:['p5_ice_pickup','p5_hook_bent'],ch6:['p5_cube_disguise','p5_cube_reveal','p5_ice_vent'],ch7:['p5_shark_surface','p5_reverse_active','p5_time_erased']};
       for(const key of wanted)for(const mark of required[key])assert(marks.has(mark),'专属机制未经过：'+mark);
     }
-    if (chapter && /^ch[234567]$/.test(chapter)) assert(marks.has('p5_'+chapter+'_clear'),'应完成指定章节');
+    if (chapter && /^(ch[2345678]|final)$/.test(chapter)) assert(marks.has('p5_'+chapter+'_clear'),'应完成指定章节');
     if (achievements) {
       report.achievements = await page.evaluate(() => ({
         got: G.ach.list().filter(def => G.ach.has(def.id)).map(def => def.id),
