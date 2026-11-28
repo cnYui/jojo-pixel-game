@@ -96,8 +96,8 @@
     const dt = Math.min(.05, G.clk.ui - lastDraw);
     lastDraw = G.clk.ui;
     if (!G.ach.enabled || G.fadeA > .05 || G.S.cardOn || G.uifx.chapter ||
-      ui.dlg || ui.narr || ui.qte || ui.noticeBox || ui.choiceBox || G.world.cine || G.world.combat) return;
-    // 对话盖过通知时，留住剩余的显示时间。
+      ui.dlg || ui.narr || ui.qte || ui.noticeBox || ui.choiceBox || G.world.cine || G.world.combat || G.P5?.gameHint) return;
+    // 对话与小游戏期间延后通知，保留剩余显示时间。
     if (toast && (toast.elapsed += dt) >= 2.5) toast = null;
     if (!toast) {
       const def = G.ach.nextToast();
