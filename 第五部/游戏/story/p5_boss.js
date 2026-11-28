@@ -205,7 +205,7 @@
     const d=c.data;
     const tile=(x,y,w,h,col)=>at(x,y,g=>{g.fillStyle=col;g.fillRect(-w/2,-h/2,w,h);});
     if(d.mechanism==='blacksabbath'&&c.boss.phaseI)at(261,117,g=>{
-      g.fillStyle='#161c2ce6';g.fillRect(-42,-16,84,20);
+      G.ui.box(g,-42,-16,42,4);
       G.f12.draw(g,'E 催老树 '+Math.min(d.tree,3)+'/3',0,-13,'#ffe599',{align:'center'});
     });
     if(d.shadow&&d.shadow.until>c.t)at(d.shadow.x,d.shadow.y,g=>{g.globalAlpha=.45;G.atlas('blacksabbath').draw(g,'idle',_t,0,0);});

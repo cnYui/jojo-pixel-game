@@ -97,7 +97,7 @@
     for(let i=0;i<rows.length;i++){
       const [spoken,gesture,answer]=rows[i];
       P.gameHint={type:'orders',round:i+1,gesture,hits};
-      const ink=P.worldInk((at,t,g)=>at(165,100,k=>{k.fillStyle='#142339e8';k.fillRect(-40,-16,80,22);G.f12.draw(k,'手势：'+gesture,0,-12,'#ffe7a0',{align:'center'});}));
+      const ink=P.worldInk((_at,_t,g)=>P.panel(g,'手势：'+gesture,16,10,608));
       try{const n=await G.ui.choice(['向左','向右','开火','停下'],'嘴上说「'+spoken+'」，看清手势再选　'+(i+1)+'/6',{limit:easy?18:9});if(n===answer)hits++;}
       finally{ink.close();}
     }return hits>=4;
