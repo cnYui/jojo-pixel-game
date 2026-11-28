@@ -97,10 +97,15 @@ module.exports=async function(page,base,check){
     result.endgame.blade=blade?.need===10&&!c.data.grab;
     c=setup('cioccolata','b_p5_final_1');p.y=160;c.data.lastY=145;B.tick(c,.1);const mold=c.data.mold;
     B.tick(c,1);result.endgame.mold=mold>40&&c.data.mold<mold;
-    c=setup('secco','b_p5_final_2');p.x=200;c.t=5;B.tick(c,0);const dive=c.boss.untargetable;
+    c=setup('secco','b_p5_final_2');c.boss.setStand('oasis');c.boss.stand.summon({sfx:false});
+    p.x=200;c.t=5;B.tick(c,0);const dive=c.boss.untargetable;
+    const stand=c.boss.stand,atlasDraw=stand.atlas.draw;let drawn=0;
+    stand.atlas.draw=()=>{drawn++;};stand.act('punch',{sfx:false});
+    const canvas=document.createElement('canvas').getContext('2d');stand.draw(canvas,0,0);const hiddenDraw=drawn===0;
     G.input.down.right=true;c.t=5.5;B.tick(c,.5);const tracked=c.data.noiseX===p.x&&c.boss.untargetable;
     G.input.down.right=false;c.t=6.6;B.tick(c,1.1);
     result.endgame.sound=dive&&tracked&&!c.boss.untargetable&&c.data.exposedUntil>c.t;
+    stand.draw(canvas,0,0);result.endgame.standHidden=hiddenDraw&&drawn>0;stand.atlas.draw=atlasDraw;
     c=setup('diavolo','b_p5_final_5');c.boss.phaseI=1;c.t=4;B.tick(c,0);const redWarn=c.data.counterWarn;
     c.t=5.1;B.tick(c,0);p.invuln=0;p.iframe=0;const redHp=c.boss.hp;
     G.combat.hit(p,c.boss,{dmg:40,guard:'none'});
@@ -147,7 +152,7 @@ module.exports=async function(page,base,check){
     return result;
   });
   for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十七个小游戏登记','games'],['七套独立主角招式','heroes'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
-  for(const [key,label]of Object.entries({iron:'里苏特预见一秒二与飞机现身',blade:'刀片实际挣脱入口',mold:'下坡霉菌增加与停步消退',sound:'塞可移动索敌与静止露头',counter:'红光预警反击与熄灭破绽',erase:'终战复用时间删除',reset:'四战阶段重置机关和副作用',clash:'觉醒失败续战重做且胜后不重复',mirror:'镜中人备用间隔与实际覆盖一致',backdrops:'四张晚期背景实际用于对应战斗',explore:'第8终章三处调查与队友对话'}))check(label,values.endgame[key],values.endgame);
+  for(const [key,label]of Object.entries({iron:'里苏特预见一秒二与飞机现身',blade:'刀片实际挣脱入口',mold:'下坡霉菌增加与停步消退',sound:'塞可移动索敌与静止露头',standHidden:'潜地时残留召唤不可泄露位置且露头恢复绘制',counter:'红光预警反击与熄灭破绽',erase:'终战复用时间删除',reset:'四战阶段重置机关和副作用',clash:'觉醒失败续战重做且胜后不重复',mirror:'镜中人备用间隔与实际覆盖一致',backdrops:'四张晚期背景实际用于对应战斗',explore:'第8终章三处调查与队友对话'}))check(label,values.endgame[key],values.endgame);
   for(const [key,label] of Object.entries({ice:'衰老减速和实际拾冰降温',hook:'钓线两段预警和上限',cubes:'地砖持续危险区和物件真假判定',vent:'撞边后通气孔三秒增伤',ventStable:'通气孔窗口不会被残留冲刺带离',ricochet:'冰面实际弹体反射',water:'冲突潜水免伤与换水洼',reverse:'反话三秒预警后反转',erase:'时间删除残影与延迟落招'}))check(label,values.late[key],values.late);
   check('第5至7章每战前后各补至少三句',values.dialogueGrowth);
   check('Boss血量随章节递增',values.hpProgression);
