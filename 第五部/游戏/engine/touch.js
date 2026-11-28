@@ -165,7 +165,7 @@
       if (U.qte) return 'qte';
       if (typeof U.blocking === 'function' ? probe(() => U.blocking()) : U.dlg || U.narr || U.notice) return 'story';
     }
-    if (G.lateGame) return 'late';
+    if (G.lateGame || G.P5?.gameHint?.touch) return 'late';
     return G.world && G.world.combat ? 'combat' : 'explore';
   }
   // qte 场景按当前小游戏的玩法决定亮哪些钮：拔 / 瞄准要方向盘 + J（按住）；press 类要的是剧情指定的那个键（J / K / L / U）；其余连按 / 看时机只要 J
@@ -196,7 +196,7 @@
   function refresh() {
     const c = context();
     const show = c === 'qte' ? qteShow(G.ui.qte) : Object.assign({}, SHOW[c]);
-    const lateTouch = c === 'late' && G.lateGame.touch;
+    const lateTouch = c === 'late' && (G.P5?.gameHint?.touch || G.lateGame?.touch);
     // 机关各自声明操作，避免探索层把格挡、闪避或小游戏专用 U 藏起来。
     if (lateTouch && Array.isArray(lateTouch.buttons)) {
       for (const n of ['pad', 'j', 'k', 'l', 'u', 'e', 'swap']) show[n] = lateTouch.buttons.includes(n) ? 1 : 0;

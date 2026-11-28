@@ -127,11 +127,11 @@
       const add = (s, f) => { opts.push(s); actions.push(f); };
       const cp=G.P5.checkpoint.read();
       if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
-      if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
+      else if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
       add('从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
       add('操作说明', controls); add('设置', settings);
       add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
-      const i = await G.ui.openMenu('', opts, { y: 214, dim: 0, note: '同人游戏，免费体验。角色版权归原作者。' });
+      const i = await G.ui.openMenu('', opts, { y: 194, dim: 0 });
       if (token !== menuTask) return;
       await actions[i]();
     }
@@ -158,7 +158,8 @@
         g.fillStyle = '#20142bd9'; g.fillRect(x - 10, 16, im.width * k + 20, im.height * k + 12);
         g.drawImage(im, x, 22, Math.round(im.width * k), Math.round(im.height * k));
       } else text(g, 'JoJo的奇妙冒险　黄金之风', 320, 55, '#ffe070', 16, 'center');
-      text(g, '同人像素游戏', 320, 116, '#ffd9a0', 12, 'center');   // 菜单框会盖到下半屏，副标题放在标志下面
+      // 版权说明与菜单分开绘制，存档增加菜单选项时也能完整显示。
+      text(g, '同人游戏，免费体验。角色版权归原作者。', 320, 116, '#ffd9a0', 12, 'center');
       if (progress.clear) text(g, '★', 610, 14, '#ffe040');
       G.ui.draw(g);
       G.uiAch.drawToast(g);

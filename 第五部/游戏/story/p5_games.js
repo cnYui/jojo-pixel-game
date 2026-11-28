@@ -25,7 +25,9 @@
     const p=S.player;p.x=32;p.y=160;S.free(true);
     const guard=S.spawn('police',560,160,{id:'flame_guard',team:'npc',facing:1});
     S.hint(null);
-    return live(S,{type:'flame',flame:100,goal:608,wind:false,guard:false},(dt,h)=>{
+    // 护火是自由移动机关，触屏必须同时保留方向盘和格挡键。
+    const touch={buttons:['pad','l'],captions:{l:'护火'}};
+    return live(S,{type:'flame',flame:100,goal:608,wind:false,guard:false,touch},(dt,h)=>{
       h.wind=h.t%7>3;h.guard=h.t%11>8;guard.facing=h.guard?-1:1;h.warn=h.t%7>2&&h.t%7<=3;
       const moving=G.input.isDown('left')||G.input.isDown('right');
       if((h.wind&&!G.input.isDown('guard'))||(h.guard&&moving))h.flame-=dt*(easy?8:22);

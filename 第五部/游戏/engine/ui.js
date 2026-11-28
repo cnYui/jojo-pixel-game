@@ -737,7 +737,6 @@
       const { x, y, w, h } = this.choiceLayout(c);
       const k = ez(Math.min(1, c.t / 0.1), 'out');
       if (k < 1) { const cy = y + h / 2, hh = Math.max(2, h * k / 2); this.box(g, x, Math.floor(cy - hh), x + w, Math.floor(cy + hh)); return; }
-      
       if(c.limit) f12().draw(g,Math.ceil(Math.max(0,c.limit-c.t))+'秒',x+w,y-16,'#ffe9a8',{align:'right',outline:'#140c18'});
       this.box(g, x, y, x + w, y + h);
       if(c.title) f12().draw(g,c.title,x+10,y+8,'#ffe9a8');
