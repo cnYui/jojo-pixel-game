@@ -63,8 +63,16 @@ def main():
         s = snap()
         notes['title'] = s
         shot('title')
-        # 标题菜单第一项「从序章开始」：点 E（确认）
-        tap_btn('.tc-e', 600)
+        # 标题菜单第一项「从序章开始」：横排标题隐藏了方向盘和 E，直接点已选中的菜单项确认
+        pt = page.evaluate('''() => { const m = G.ui.menu, r = G.screen.getBoundingClientRect();
+          for (let x = 0; x < 640; x += 2) if (m && m.hit && m.hit({ x, y: 327 }, m) === m.idx)
+            return { x: r.left + (x + 10) * r.width / 640, y: r.top + 327 * r.height / 360 };
+          return null; }''')
+        if pt:
+            page.touchscreen.tap(pt['x'], pt['y'])
+            page.wait_for_timeout(600)
+        else:
+            tap_btn('.tc-e', 600)
         # 片头 op、序幕 coffin：点屏幕跳过（0.6 s 后才认）
         for name in ('op', 'coffin'):
             page.wait_for_function('() => G.scene && G.scene.name === "video"', timeout=20000)
