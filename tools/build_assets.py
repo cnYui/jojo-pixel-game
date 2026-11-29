@@ -79,6 +79,8 @@ def Frame(*args, **kwargs):
 # 环境变量 JOJO_CK 可以临时换系数做对比（1 = 不缩）。
 CK = float(os.environ.get("JOJO_CK", "0.625"))
 SHRINK_PROP_KEEP = {"card", "coin", "chip", "photo", "photo_crew", "photo_ape_helm", "manga", "tv", "camera",
+                    # 2026-10-19 小游戏 / 插画里用的新道具（toolsrtrt_props_c6fin.NO_SHRINK）：按最终尺寸画
+                    "soul_chip", "anubis_icons", "comic_panel", "crt_bezel", "race_car", "race_sign", "bb_sprites",
                     "magazine", "magazine_vest", "tissue"}          # 特写 / 卡片 / 小游戏里用的，不缩
 SHRINK_SCENE_CATS = {"prop", "pose", "part", "npc"}                  # 场景专用里只缩“长在世界里”的；fx / portrait / icon 不缩
 
@@ -993,11 +995,19 @@ def step_bg(B):
 
 
 # ====================================================================== ui
+def register_title_ui(B):
+    # 标题图是已验收的只读素材，直接登记进 core，启动预载即可使用且不重写 PNG。
+    for path in sorted(glob.glob(os.path.join(B.assets, "ui", "title_a", "*.png"))):
+        B.reg_img("ui/title_a/" + os.path.splitext(os.path.basename(path))[0], path, "core")
+
+
 def step_ui(B):
     inputs = [os.path.join(HERE, "ui_jojo.py"), os.path.join(B.registry, "ui_texts.json"),
               os.path.join(B.registry, "stands.json"), os.path.join(SRC, "engine", "text.py"),
               os.path.join(SRC, "engine", "fx.py"), os.path.join(SRC, "scenes", "s00_opening.py")]
+    inputs += sorted(glob.glob(os.path.join(B.assets, "ui", "title_a", "*.png")))
     if B.cached("ui", inputs):
+        register_title_ui(B)
         return
     B.drop_step_images("ui")
     import ui_jojo
@@ -1006,6 +1016,7 @@ def step_ui(B):
     if not os.path.exists(os.path.join(B.registry, "stands.json")):
         B.fallback("tools\\registry\\stands.json 还没有（包 8）：替身卡用内置 §3.14 E 表")
     meta = ui_jojo.build(B.c(), B.ui_texts(), B.stands())
+    register_title_ui(B)
     B.save_meta("ui", meta)
     n = sum(1 for e in B.img_index.values() if e.get("step") == "ui")
     print(f"  ui: {n} 张预渲染图")
@@ -1307,6 +1318,12 @@ def write_text(path, s):
 
 
 def step_data(B):
+    # 单独执行 data 也需识别标题素材；归属 ui，避免后续 ui 重建留下重复登记。
+    step = B.cur_step
+    B.cur_step = "ui"
+    register_title_ui(B)
+    B.cur_step = step
+    B.save_index()
     metas = [os.path.join(B.meta, n + ".json") for n in
              ("chars", "props", "bg", "ui", "font", "fxtex", "audio", "video", "img_index")]
     out = os.path.join(B.data, "data_meta.js")
@@ -1571,6 +1588,12 @@ def run_steps(B, steps):
                 ok = step_check(B, snap0) and ok
             else:
                 STEP_FUNCS[s](B)
+                # 第三部重画接入钩子（export_p3.py 管理）
+                if s in ("chars", "props"):
+                    subprocess.run([sys.executable, "-B", os.path.join(HERE, "art2", "export_p3.py"),
+                                    "--game", GAME, "--step", s] +
+                                   (["--allow-missing"] if os.path.isfile(os.path.join(HERE, "art2", "ALLOW_MISSING")) else []), check=True)
+                    B.img_index = load_json(os.path.join(META, "img_index.json"), {})
                 B.ran.append(s)
         except Exception:
             B.error(f"{s} 步出错：\n" + traceback.format_exc())
