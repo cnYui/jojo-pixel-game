@@ -575,18 +575,18 @@
       await say('飞的时候小心沙暴！');
       return;
     }
-    await say('这架塞斯纳？……五千美元。一分都不能少。');
+    await say('这架塞斯纳？……五千。一分都不能少。');
     let price = 5000;
     const r1 = await S.choice(['太贵了！', '五千就五千'], '跟商人谈价钱');
     if (r1 === 0) { price -= 500; await say('那……四千五？'); } else { await S.say('joseph', '……我、我还是再想想。'); price -= 200; await say('爽快！那就四千八。'); }
     const r2 = await S.choice([F().ch6Baby ? '这孩子病了，要赶去城里看医生' : '我们在赶时间，有人在等我们', '我可是房地产大亨！'], '跟商人谈价钱');
     if (r2 === 0) { price -= 1000; await say(F().ch6Baby ? '……孩子？唉，那就再便宜一千。' : '……谁不赶时间呢。好吧，便宜一千。'); }
     else { price += 1000; await say('大亨？那就……再加一千！'); await S.say('joseph', 'OH MY GOD！嘴快了！'); }
-    const r3 = await S.choice(['再加上四头骆驼', '付现金'], '跟商人谈价钱');
-    if (r3 === 0) { price -= 1500; await say('四头骆驼？……好骆驼！成交！'); } else await say('现金最好！成交！');
+    const r3 = await S.choice(['再加上四头骆驼', '照价付清'], '跟商人谈价钱');
+    if (r3 === 0) { price -= 1500; await say('四头骆驼？……好骆驼！成交！'); } else await say('爽快最好！成交！');
     S.sfx('coin', .6);
     F().ch6PlaneBought = true; F().ch6PlanePrice = price;
-    await S.say('joseph', price <= 2500 ? '哈哈哈！' + price + ' 美元！做生意，我可是专业的！' : price + ' 美元……算了，反正 SPW 财团会报销。');
+    await S.say('joseph', price <= 2500 ? '哈哈哈！' + price + '！做生意，我可是专业的！' : price + '……算了，反正 SPW 财团会报销。');
     await lines(S, [['joseph', '那么，飞机我来开！'], ['polnareff', '不行。'], ['kakyoin', '不行。'], ['jotaro', '……不行。'], ['joseph', '……可是除了我，没人会开啊。']]);
     await say('对了，油要自己加。泵在铁皮棚下面。');
   }

@@ -949,13 +949,13 @@
       ? { joseph: '哈哈！看到没有，这就叫手艺！', polnareff: 'Magnifique！我在巴黎也没见过这种倒法！', kakyoin: '……原来泡沫是这样拉出来的。', _: '……还行。' }
       : { joseph: '嗯……茶的味道，不受影响嘛！', polnareff: '我的衣服……全是奶茶……', _: '……下次再说。' });
   }
-  // 砍价：手镯一只 50 卢比，三轮看准时机开价（每成一次 −13），砍到 24 以下成交 → 纪念品「玻璃手镯」
+  // 砍价：手镯一只 50，三轮看准时机开价（每成一次 −13），砍到 24 以下成交 → 纪念品「玻璃手镯」
   async function bargain(S, p) {
     F().ch5BraceletSeen = true;
     const vend = S.actor('karachi_vendor');
     const sayV = t => S.say('npc_townsfolk', t, { name: '手镯摊老板', actor: vend });
     if (X.has('ch5_bangle')) { await sayV(pick('c5bang2', ['戴着好看吧？我这儿的玻璃，全卡拉奇最亮。', '只看不买也欢迎！'])); return; }
-    await sayV('玻璃手镯！一只五十卢比，叮当作响！');
+    await sayV('玻璃手镯！一只五十，叮当作响！');
     const c = await S.choice(['砍价', '只是看看'], '手镯摊');
     if (c !== 0) { await sayV('看看也好，看看不要钱。'); return; }
     let price = 50;
@@ -963,11 +963,11 @@
     for (let r = 0; r < 3; r++) {
       const ok = await S.timing({ label: '老板分神的一瞬间开价（J）', zone: [.42, .58 - r * .03], speed: 1.05 + r * .25 });
       await S.say(p.cid, said[p.cid === 'joseph' ? 0 : 1][r]);
-      if (ok) { price -= 13; S.sfx('coin', .5); await sayV(['……好吧好吧。', '你这个人真会讲价！', '哎呀，算我倒霉！'][r] + '　' + price + ' 卢比！'); }
-      else await sayV(['不行不行，' + price + ' 卢比，一分都不能少。', '我的手镯可是手工的！', '你看这光泽！'][r]);
+      if (ok) { price -= 13; S.sfx('coin', .5); await sayV(['……好吧好吧。', '你这个人真会讲价！', '哎呀，算我倒霉！'][r] + '　' + price + '！'); }
+      else await sayV(['不行不行，' + price + '，一分都不能少。', '我的手镯可是手工的！', '你看这光泽！'][r]);
     }
-    if (price > 24) { await sayV(price + ' 卢比，这是底价了。'); await sayBy(S, p, { joseph: '……今天就算了。下次一定拿下！', _: '……下次再来。' }); return; }
-    await sayV('成交！' + price + ' 卢比，拿去吧！');
+    if (price > 24) { await sayV(price + '，这是底价了。'); await sayBy(S, p, { joseph: '……今天就算了。下次一定拿下！', _: '……下次再来。' }); return; }
+    await sayV('成交！' + price + '，拿去吧！');
     await X.give(S, 'ch5_bangle', { x: KS('bracelet')[0], y: KS('bracelet')[1] - 10 });
     await sayBy(S, p, { joseph: '哈哈！做生意，我可是专业的！', polnareff: '送给……嗯，先替雪莉收着。', kakyoin: '……买到了。安妮要是还在就好了。', _: '……叮当响。' });
   }
