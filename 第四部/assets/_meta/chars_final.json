@@ -1,0 +1,1241 @@
+{
+ "chars": {
+  "fin_kira": {
+   "name": "吉良吉影",
+   "image": "chars/fin_kira",
+   "cell": [
+    34,
+    33
+   ],
+   "pivot": [
+    16,
+    32
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 1,
+     "frames": 4,
+     "fps": 8,
+     "kind": "loop"
+    },
+    "point": {
+     "row": 2,
+     "frames": 2,
+     "fps": 6,
+     "kind": "oneshot"
+    },
+    "hurt": {
+     "row": 3,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "down": {
+     "row": 4,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "pose": {
+     "row": 5,
+     "frames": 2,
+     "fps": 3,
+     "kind": "oneshot"
+    },
+    "laugh": {
+     "row": 6,
+     "frames": 2,
+     "fps": 4,
+     "kind": "loop"
+    },
+    "punch": {
+     "row": 7,
+     "frames": 2,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "throw": {
+     "row": 8,
+     "frames": 2,
+     "fps": 8,
+     "kind": "oneshot"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/fin_kira/normal_0",
+     "heads/fin_kira/normal_1"
+    ],
+    "smile": [
+     "heads/fin_kira/smile_0",
+     "heads/fin_kira/smile_1"
+    ],
+    "shock": [
+     "heads/fin_kira/shock_0",
+     "heads/fin_kira/shock_1"
+    ],
+    "rage": [
+     "heads/fin_kira/rage_0",
+     "heads/fin_kira/rage_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "talk": "idle",
+    "shock": "hurt",
+    "cmd": "point",
+    "cmd2": "point",
+    "cmd_hold": "point",
+    "guard": "hurt",
+    "dodge": "walk",
+    "special": "point",
+    "win": "idle",
+    "run": {
+     "a": "walk",
+     "f": 1.6
+    },
+    "getup": "hurt",
+    "pose": "point",
+    "kneel": "hurt"
+   },
+   "top": 30,
+   "bodyW": 4,
+   "kind": "char"
+  },
+  "fin_kq": {
+   "name": "杀手皇后",
+   "image": "chars/fin_kq",
+   "cell": [
+    49,
+    40
+   ],
+   "pivot": [
+    17,
+    37
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 4,
+     "fps": 6,
+     "kind": "loop"
+    },
+    "punch": {
+     "row": 1,
+     "frames": 3,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "rush": {
+     "row": 2,
+     "frames": 2,
+     "fps": 16,
+     "kind": "loop"
+    },
+    "pose": {
+     "row": 3,
+     "frames": 2,
+     "fps": 4,
+     "kind": "loop"
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "crack": {
+     "row": 5,
+     "frames": 2,
+     "fps": 6,
+     "kind": "oneshot"
+    },
+    "fist": {
+     "row": 6,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "kick": {
+     "row": 7,
+     "frames": 2,
+     "fps": 8,
+     "kind": "oneshot"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/fin_kq/normal_0",
+     "heads/fin_kq/normal_1"
+    ]
+   },
+   "headAlias": {
+    "smile": "normal",
+    "rage": "normal",
+    "shock": "normal"
+   },
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "punch": "punch",
+    "punch2": "punch",
+    "punch_heavy": "punch",
+    "rush": "rush",
+    "block": "pose",
+    "hurt": "hurt",
+    "special": "rush",
+    "reach": "punch",
+    "finger": "punch",
+    "upper": "punch"
+   },
+   "top": 36,
+   "bodyW": 6,
+   "kind": "stand"
+  },
+  "fin_thehand": {
+   "name": "轰炸空间",
+   "image": "chars/fin_thehand",
+   "cell": [
+    73,
+    43
+   ],
+   "pivot": [
+    19,
+    40
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 4,
+     "fps": 6,
+     "kind": "loop"
+    },
+    "punch": {
+     "row": 1,
+     "frames": 3,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "rush": {
+     "row": 2,
+     "frames": 2,
+     "fps": 16,
+     "kind": "loop"
+    },
+    "block": {
+     "row": 3,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "pose": {
+     "row": 4,
+     "frames": 2,
+     "fps": 4,
+     "kind": "loop"
+    },
+    "hurt": {
+     "row": 5,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "finger": {
+     "row": 6,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "fist": {
+     "row": 7,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "reach": {
+     "row": 8,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "upper": {
+     "row": 9,
+     "frames": 3,
+     "fps": 12,
+     "kind": "oneshot"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/fin_thehand/normal_0",
+     "heads/fin_thehand/normal_1"
+    ]
+   },
+   "headAlias": {
+    "smile": "normal",
+    "rage": "normal",
+    "shock": "normal"
+   },
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "punch": "punch",
+    "punch2": "punch",
+    "punch_heavy": "punch",
+    "rush": "rush",
+    "block": "pose",
+    "hurt": "hurt",
+    "special": "rush",
+    "reach": "punch",
+    "finger": "punch",
+    "upper": "punch"
+   },
+   "top": 35,
+   "bodyW": 6,
+   "kind": "stand"
+  },
+  "fin_echoes3": {
+   "name": "回音 ACT3",
+   "image": "chars/fin_echoes3",
+   "cell": [
+    73,
+    43
+   ],
+   "pivot": [
+    19,
+    40
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 4,
+     "fps": 6,
+     "kind": "loop"
+    },
+    "punch": {
+     "row": 1,
+     "frames": 3,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "rush": {
+     "row": 2,
+     "frames": 2,
+     "fps": 16,
+     "kind": "loop"
+    },
+    "block": {
+     "row": 3,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "pose": {
+     "row": 4,
+     "frames": 2,
+     "fps": 4,
+     "kind": "loop"
+    },
+    "hurt": {
+     "row": 5,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "finger": {
+     "row": 6,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "fist": {
+     "row": 7,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "reach": {
+     "row": 8,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "upper": {
+     "row": 9,
+     "frames": 3,
+     "fps": 12,
+     "kind": "oneshot"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/fin_echoes3/normal_0",
+     "heads/fin_echoes3/normal_1"
+    ]
+   },
+   "headAlias": {
+    "smile": "normal",
+    "rage": "normal",
+    "shock": "normal"
+   },
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "punch": "punch",
+    "punch2": "punch",
+    "punch_heavy": "punch",
+    "rush": "rush",
+    "block": "pose",
+    "hurt": "hurt",
+    "special": "rush",
+    "reach": "punch",
+    "finger": "punch",
+    "upper": "punch"
+   },
+   "top": 24,
+   "bodyW": 4,
+   "kind": "stand"
+  },
+  "fin_okuyasu": {
+   "name": "虹村亿泰",
+   "image": "chars/okuyasu",
+   "cell": [
+    33,
+    33
+   ],
+   "pivot": [
+    16,
+    32
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 1,
+     "frames": 4,
+     "fps": 8,
+     "kind": "loop"
+    },
+    "point": {
+     "row": 3,
+     "frames": 2,
+     "fps": 6,
+     "kind": "oneshot"
+    },
+    "hurt": {
+     "row": 6,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "down": {
+     "row": 12,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "dodge": {
+     "row": 7,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "guard": {
+     "row": 8,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/okuyasu/normal_0",
+     "heads/okuyasu/normal_1"
+    ],
+    "smile": [
+     "heads/okuyasu/smile_0",
+     "heads/okuyasu/smile_1"
+    ],
+    "shock": [
+     "heads/okuyasu/shock_0",
+     "heads/okuyasu/shock_1"
+    ],
+    "rage": [
+     "heads/okuyasu/rage_0",
+     "heads/okuyasu/rage_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "talk": "idle",
+    "shock": "hurt",
+    "cmd": "point",
+    "cmd2": "point",
+    "cmd_hold": "point",
+    "special": "point",
+    "win": "point",
+    "run": {
+     "a": "walk",
+     "f": 1.6
+    },
+    "getup": "hurt",
+    "pose": "point",
+    "kneel": "down",
+    "sit": "down"
+   },
+   "top": 30,
+   "bodyW": 4,
+   "kind": "char"
+  },
+  "fin_keicho": {
+   "name": "虹村形兆",
+   "image": "chars/keicho",
+   "cell": [
+    36,
+    38
+   ],
+   "pivot": [
+    18,
+    35
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 1,
+     "frames": 4,
+     "fps": 8,
+     "kind": "loop"
+    },
+    "point": {
+     "row": 3,
+     "frames": 2,
+     "fps": 6,
+     "kind": "oneshot"
+    },
+    "hurt": {
+     "row": 6,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "down": {
+     "row": 10,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "dodge": {
+     "row": 7,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "guard": {
+     "row": 8,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/keicho/normal_0",
+     "heads/keicho/normal_1"
+    ],
+    "smile": [
+     "heads/keicho/smile_0",
+     "heads/keicho/smile_1"
+    ],
+    "shock": [
+     "heads/keicho/shock_0",
+     "heads/keicho/shock_1"
+    ],
+    "rage": [
+     "heads/keicho/rage_0",
+     "heads/keicho/rage_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "talk": "idle",
+    "shock": "hurt",
+    "cmd": "point",
+    "cmd2": "point",
+    "cmd_hold": "point",
+    "special": "point",
+    "win": "point",
+    "run": {
+     "a": "walk",
+     "f": 1.6
+    },
+    "getup": "hurt",
+    "pose": "point",
+    "kneel": "down",
+    "sit": "down"
+   },
+   "top": 33,
+   "bodyW": 4,
+   "kind": "char"
+  },
+  "fin_rohan": {
+   "name": "岸边露伴",
+   "image": "chars/rohan",
+   "cell": [
+    34,
+    35
+   ],
+   "pivot": [
+    17,
+    33
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 1,
+     "frames": 4,
+     "fps": 8,
+     "kind": "loop"
+    },
+    "point": {
+     "row": 3,
+     "frames": 2,
+     "fps": 6,
+     "kind": "oneshot"
+    },
+    "hurt": {
+     "row": 6,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "down": {
+     "row": 11,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "dodge": {
+     "row": 7,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "guard": {
+     "row": 8,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/rohan/normal_0",
+     "heads/rohan/normal_1"
+    ],
+    "smile": [
+     "heads/rohan/smile_0",
+     "heads/rohan/smile_1"
+    ],
+    "shock": [
+     "heads/rohan/shock_0",
+     "heads/rohan/shock_1"
+    ],
+    "rage": [
+     "heads/rohan/rage_0",
+     "heads/rohan/rage_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "talk": "idle",
+    "shock": "hurt",
+    "cmd": "point",
+    "cmd2": "point",
+    "cmd_hold": "point",
+    "special": "point",
+    "win": "point",
+    "run": {
+     "a": "walk",
+     "f": 1.6
+    },
+    "getup": "hurt",
+    "pose": "point",
+    "kneel": "down",
+    "sit": "down"
+   },
+   "top": 31,
+   "bodyW": 4,
+   "kind": "char"
+  },
+  "fin_hayato": {
+   "name": "川尻早人",
+   "image": "chars/hayato",
+   "cell": [
+    27,
+    27
+   ],
+   "pivot": [
+    13,
+    26
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 1,
+     "frames": 4,
+     "fps": 8,
+     "kind": "loop"
+    },
+    "run": {
+     "row": 2,
+     "frames": 4,
+     "fps": 10,
+     "kind": "loop"
+    },
+    "hurt": {
+     "row": 3,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "down": {
+     "row": 4,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "talk": {
+     "row": 5,
+     "frames": 2,
+     "fps": 4,
+     "kind": "loop"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/hayato/normal_0",
+     "heads/hayato/normal_1"
+    ],
+    "smile": [
+     "heads/hayato/smile_0",
+     "heads/hayato/smile_1"
+    ],
+    "shock": [
+     "heads/hayato/shock_0",
+     "heads/hayato/shock_1"
+    ],
+    "rage": [
+     "heads/hayato/rage_0",
+     "heads/hayato/rage_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "shock": "hurt",
+    "cry": "hurt"
+   },
+   "top": 24,
+   "bodyW": 3,
+   "kind": "char"
+  },
+  "fin_reimi": {
+   "name": "杉本铃美",
+   "image": "chars/reimi",
+   "cell": [
+    30,
+    30
+   ],
+   "pivot": [
+    15,
+    29
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 1,
+     "frames": 4,
+     "fps": 8,
+     "kind": "loop"
+    },
+    "wave": {
+     "row": 4,
+     "frames": 2,
+     "fps": 4,
+     "kind": "loop"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/reimi/normal_0",
+     "heads/reimi/normal_1"
+    ],
+    "smile": [
+     "heads/reimi/smile_0",
+     "heads/reimi/smile_1"
+    ],
+    "shock": [
+     "heads/reimi/shock_0",
+     "heads/reimi/shock_1"
+    ],
+    "rage": [
+     "heads/reimi/rage_0",
+     "heads/reimi/rage_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "talk": "idle",
+    "shock": "idle",
+    "smile": "wave"
+   },
+   "top": 27,
+   "bodyW": 3,
+   "kind": "char"
+  },
+  "fin_shinobu": {
+   "name": "川尻忍",
+   "image": "chars/shinobu",
+   "cell": [
+    20,
+    30
+   ],
+   "pivot": [
+    10,
+    29
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 1,
+     "frames": 4,
+     "fps": 8,
+     "kind": "loop"
+    },
+    "talk": {
+     "row": 3,
+     "frames": 2,
+     "fps": 4,
+     "kind": "loop"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/shinobu/normal_0",
+     "heads/shinobu/normal_1"
+    ],
+    "smile": [
+     "heads/shinobu/smile_0",
+     "heads/shinobu/smile_1"
+    ],
+    "shock": [
+     "heads/shinobu/shock_0",
+     "heads/shinobu/shock_1"
+    ],
+    "rage": [
+     "heads/shinobu/rage_0",
+     "heads/shinobu/rage_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "shock": "idle"
+   },
+   "top": 27,
+   "bodyW": 3,
+   "kind": "char"
+  },
+  "paramedic": {
+   "name": "女急救员",
+   "image": "chars/paramedic",
+   "cell": [
+    18,
+    30
+   ],
+   "pivot": [
+    9,
+    29
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 1,
+     "frames": 4,
+     "fps": 8,
+     "kind": "loop"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/paramedic/normal_0",
+     "heads/paramedic/normal_1"
+    ],
+    "smile": [
+     "heads/paramedic/smile_0",
+     "heads/paramedic/smile_1"
+    ],
+    "shock": [
+     "heads/paramedic/shock_0",
+     "heads/paramedic/shock_1"
+    ],
+    "rage": [
+     "heads/paramedic/rage_0",
+     "heads/paramedic/rage_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "talk": "idle",
+    "shock": "idle",
+    "run": {
+     "a": "walk",
+     "f": 1.7
+    }
+   },
+   "top": 27,
+   "bodyW": 3,
+   "kind": "char"
+  },
+  "fin_arnold": {
+   "name": "阿诺德",
+   "image": "chars/arnold",
+   "cell": [
+    31,
+    20
+   ],
+   "pivot": [
+    14,
+    19
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 4,
+     "frames": 4,
+     "fps": 10,
+     "kind": "loop"
+    },
+    "sit": {
+     "row": 2,
+     "frames": 1,
+     "fps": 1,
+     "kind": "static"
+    },
+    "bite": {
+     "row": 3,
+     "frames": 2,
+     "fps": 6,
+     "kind": "oneshot"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/arnold/normal_0",
+     "heads/arnold/normal_1"
+    ],
+    "smile": [
+     "heads/arnold/normal_0",
+     "heads/arnold/normal_1"
+    ],
+    "shock": [
+     "heads/arnold/normal_0",
+     "heads/arnold/normal_1"
+    ],
+    "rage": [
+     "heads/arnold/normal_0",
+     "heads/arnold/normal_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "talk": "idle",
+    "run": "walk",
+    "shock": "idle"
+   },
+   "top": 16,
+   "bodyW": 4,
+   "kind": "char"
+  },
+  "fin_joseph": {
+   "name": "乔瑟夫·乔斯达",
+   "image": "chars/joseph_old",
+   "cell": [
+    32,
+    32
+   ],
+   "pivot": [
+    16,
+    31
+   ],
+   "animations": {
+    "idle": {
+     "row": 0,
+     "frames": 2,
+     "fps": 2,
+     "kind": "loop"
+    },
+    "walk": {
+     "row": 1,
+     "frames": 4,
+     "fps": 6,
+     "kind": "loop"
+    },
+    "shock": {
+     "row": 4,
+     "frames": 2,
+     "fps": 1,
+     "kind": "static"
+    },
+    "point": {
+     "row": 2,
+     "frames": 1,
+     "fps": 4,
+     "kind": "oneshot"
+    }
+   },
+   "aliases": {},
+   "heads": {
+    "normal": [
+     "heads/joseph_old/normal_0",
+     "heads/joseph_old/normal_1"
+    ],
+    "smile": [
+     "heads/joseph_old/smile_0",
+     "heads/joseph_old/smile_1"
+    ],
+    "shock": [
+     "heads/joseph_old/shock_0",
+     "heads/joseph_old/shock_1"
+    ],
+    "rage": [
+     "heads/joseph_old/rage_0",
+     "heads/joseph_old/rage_1"
+    ]
+   },
+   "headAlias": {},
+   "headSize": {},
+   "k": 0.625,
+   "amap": {
+    "talk": "idle",
+    "run": "walk",
+    "hurt": "shock"
+   },
+   "top": 29,
+   "bodyW": 4,
+   "kind": "char"
+  }
+ },
+ "heroes": {
+  "fin_okuyasu": {
+   "cid": "fin_okuyasu",
+   "cn": "虹村亿泰",
+   "short": "亿泰",
+   "rn": "NIJIMURA OKUYASU",
+   "stand": "fin_thehand",
+   "burst": [
+    "#1a2a5a",
+    "#2c4a9a",
+    "#6a8ae0"
+   ],
+   "panel": "#0a1230",
+   "accent": "#8ab0ff",
+   "nameColor": "#3a5ab0",
+   "blipHz": 380,
+   "grunt": "grunt_jotaro"
+  }
+ },
+ "speakers": {
+  "fin_kira": {
+   "short": "吉良",
+   "nameColor": "#a090c0",
+   "blipHz": 420
+  },
+  "fin_kq": {
+   "short": "杀手皇后",
+   "nameColor": "#d080a0",
+   "blipHz": 420
+  },
+  "fin_hayato": {
+   "short": "早人",
+   "nameColor": "#c8742c",
+   "blipHz": 860
+  },
+  "fin_okuyasu": {
+   "short": "亿泰",
+   "nameColor": "#3a5ab0",
+   "blipHz": 380
+  },
+  "fin_rohan": {
+   "short": "露伴",
+   "nameColor": "#3a8a5a",
+   "blipHz": 520
+  },
+  "fin_reimi": {
+   "short": "铃美",
+   "nameColor": "#e070a0",
+   "blipHz": 760
+  },
+  "fin_keicho": {
+   "short": "形兆",
+   "nameColor": "#b89a40",
+   "blipHz": 400
+  },
+  "fin_shinobu": {
+   "short": "忍",
+   "nameColor": "#c85a74",
+   "blipHz": 700
+  },
+  "paramedic": {
+   "short": "急救员",
+   "nameColor": "#5a74a8",
+   "blipHz": 720
+  },
+  "fin_arnold": {
+   "short": "阿诺德",
+   "nameColor": "#9a98a8",
+   "blipHz": 900
+  },
+  "fin_joseph": {
+   "short": "乔瑟夫",
+   "nameColor": "#8a6a3a",
+   "blipHz": 360
+  },
+  "yoshihiro": {
+   "short": "吉广",
+   "nameColor": "#8a7a6a",
+   "blipHz": 560
+  },
+  "neighbor": {
+   "short": "邻居",
+   "nameColor": "#7a7a6a",
+   "blipHz": 600
+  }
+ },
+ "stands": {
+  "fin_kq": {
+   "cn": "杀手皇后",
+   "en": "KILLER QUEEN",
+   "owner": "fin_kira",
+   "aura": "#e080b0",
+   "card": "#f4b8cc",
+   "ghost": "#ffd0e4",
+   "impact": "pink",
+   "kind": "humanoid",
+   "idle": {
+    "dx": -6,
+    "z": 6
+   },
+   "link": null,
+   "summonSfx": "stand_summon_star",
+   "fist": true
+  },
+  "fin_thehand": {
+   "cn": "轰炸空间",
+   "en": "THE HAND",
+   "owner": "fin_okuyasu",
+   "aura": "#8ab0ff",
+   "card": "#c8e0f2",
+   "ghost": "#e0f0ff",
+   "impact": "blue",
+   "kind": "humanoid",
+   "idle": {
+    "dx": -6,
+    "z": 6
+   },
+   "link": null,
+   "summonSfx": "stand_summon_star",
+   "fist": true
+  },
+  "fin_echoes3": {
+   "cn": "回音 ACT3",
+   "en": "ECHOES ACT3",
+   "owner": "koichi",
+   "aura": "#40d890",
+   "card": "#a0f0c8",
+   "ghost": "#c8ffe0",
+   "impact": "green",
+   "kind": "humanoid",
+   "idle": {
+    "dx": -8,
+    "z": 10
+   },
+   "link": null,
+   "summonSfx": "stand_summon_star",
+   "fist": true
+  }
+ }
+}
