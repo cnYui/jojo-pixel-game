@@ -265,7 +265,8 @@
       const name = b.name || (G.D && G.D.chars && G.D.chars[b.cid] && G.D.chars[b.cid].name) || b.cid || '';
       // 左上 VS 小标签（宽 220–250、画在 x 8）在时，条的左端会被标签盖住，血量低于 ~20% 就整条看不见：条改从标签右边开始，右端不动
       const vsd = G.uifx && G.uifx.tagKey && G.D && G.D.ui && G.D.ui.vs && G.D.ui.vs[G.uifx.tagKey];
-      const x = vsd && vsd.tag ? Math.max(170, 8 + vsd.tag.w + 10) : 170, y = 30, w = 470 - x, h = 8;
+      // 第五部没有 VS 标牌的场次与队长面板同排，沿用教学进度格的左边界。
+      const x = vsd && vsd.tag ? Math.max(170, 8 + vsd.tag.w + 10) : 264, y = 30, w = 470 - x, h = 8;
       F.draw(g, name, x + w / 2, 8, '#ffd0d0', { align: 'center', outline: '#200810' });
       const k = b.maxHp ? clamp01(b.hp / b.maxHp) : 0;
       const tr = trailOf(b, k, dt);

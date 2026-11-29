@@ -10,7 +10,7 @@
       id: 'b_pro1_taxi', arena: [240, 620], lead: 'koichi', swap: false,
       lockMsg: '先追回康一的行李', music: 'battle', after: null,
       losable: true, coverage: false, energy: { start: 100 }, waves: [],
-      gauge: { max: 280, value: 280, label: '出租车耐久', color: '#edc862' },
+      gauge: { max: 520, value: 520, label: '出租车耐久', color: '#edc862' },
       kitOverride: { koichi: { special: {
         need: 100, title: 'koichi', bg: 'radial', colours: ['#17381d', '#659b43'],
         prompt: 'J 连打　K 闪避　U：3 FREEZE 压住四秒',
@@ -33,7 +33,7 @@
           Object.assign(d, { ready: true, freeze: 0, next: 1.5, charge: null, hits: 0, freezes: 0,
             warnings: 0, collisions: 0, dodges: 0 });
           G.combat.resetActor(taxi);
-          Object.assign(taxi, { x: 420, y: 160, z: 0, hp: 281, maxHp: 281, minHp: 1,
+          Object.assign(taxi, { x: 420, y: 160, z: 0, hp: 521, maxHp: 521, minHp: 1,
             team: 'object', bodyW: 30, armor: true, visible: true, remove: false, name: '出租车' });
           taxi.atlas = G.atlas('prop:taxi');
           c.on('hit', e => { if (e.t === taxi) { d.hits++; S.mark('p5_taxi_hit'); } });
@@ -42,7 +42,7 @@
           S.mark('p5_taxi_start');
         }
         c.gauge.value = taxi.hp - 1;
-        taxi.atlas = G.atlas(taxi.hp < 141 ? 'prop:taxi_hit' : 'prop:taxi');
+        taxi.atlas = G.atlas(taxi.hp < 261 ? 'prop:taxi_hit' : 'prop:taxi');
         if (d.freeze > 0) {
           d.freeze = Math.max(0, d.freeze - dt);
           taxi.z = d.freeze > 0 ? -4 : 0;

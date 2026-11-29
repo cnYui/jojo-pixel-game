@@ -103,10 +103,13 @@
     await S.tbc();
   }
   G.STORY.prologue = async S => {
-    await S.chapterCard('prologue');
-    S.party(['koichi'], { leader: 'koichi' }); S.player.visible = false;
-    await S.setStage('map_pro', { x: 160, y: 165, music: null, fade: false });
-    await G.P5.calendar(S);
-    await hall(S); await exit(S);
+    const P=G.P5,resume=P.resume?.chapter==='prologue'?P.resume.scene:null;P.resume=null;
+    const ids=['map_pro','airin_pro','airout_pro'],start=Math.max(0,ids.indexOf(resume));
+    await S.chapterCard('prologue');S.party(['koichi'],{leader:'koichi'});
+    for(let i=start;i<ids.length;i++){
+      P.checkpoint.save('prologue',ids[i]);S.player.visible=i>0;
+      if(i===0){await S.setStage('map_pro',{x:160,y:165,music:null,fade:false});await P.calendar(S);}
+      else if(i===1)await hall(S);else await exit(S);
+    }
   };
 })();

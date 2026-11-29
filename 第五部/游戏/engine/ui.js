@@ -227,7 +227,7 @@
     // ============================================================ 选项
     choice(options, title, o = {}) {
       return task((res) => {
-        this.choiceBox = { options: options.map(String), title: title || null, idx: o.idx || 0, res, t: 0 };
+        this.choiceBox = { options: options.map(String), title: title || null, idx: o.idx || 0, res, t: 0, limit: o.limit || 0, disabled: o.disabled || [] };
         snd('pop', { vol: 0.5 });
       });
     },
@@ -265,6 +265,7 @@
     },
     showNotice(o) { return this.notice(o); },     // 银魂旧名
     openMenu(title, options, o = {}) {
+      // horizontal 由场景自行绘制，hit(tap, menu) 返回命中项；默认菜单继续使用原来的竖排框。
       return task((res) => {
         this.menu = Object.assign({ title: title || null, options, idx: o.idx || 0, res, t: 0 }, o);
         this.menu.options = options;
@@ -388,18 +389,26 @@
       m.t += dt;
       const n = m.options.length;
       if (I.tap) {
-        const L = this.menuLayout(m), t = I.tap;
-        const row = Math.floor((t.y - (L.oy - 4)) / 26);
-        const inBox = t.x >= L.x && t.x <= L.x + L.w && t.y >= L.y && t.y <= L.y + L.h;
-        if (inBox && row >= 0 && row < n) m.idx = row;
-        else {
-          I.consume('ok');
-          if (!inBox && m.escIndex != null) { this.closeMenu(m.escIndex, 'menu_cancel'); return; }
+        if (m.horizontal) {
+          const item = m.hit ? m.hit(I.tap, m) : -1;
+          // 点另一项先选中，再点已选项确认；空白只消耗点击，避免退出标题菜单。
+          if (Number.isInteger(item) && item >= 0 && item < n) {
+            if (m.idx !== item) { m.idx = item; I.consumeOk(); snd('menu_move', { vol: .5 }); }
+          } else I.consumeOk();
+        } else {
+          const L = this.menuLayout(m), t = I.tap;
+          const row = Math.floor((t.y - (L.oy - 4)) / 26);
+          const inBox = t.x >= L.x && t.x <= L.x + L.w && t.y >= L.y && t.y <= L.y + L.h;
+          if (inBox && row >= 0 && row < n) m.idx = row;
+          else {
+            I.consume('ok');
+            if (!inBox && m.escIndex != null) { this.closeMenu(m.escIndex, 'menu_cancel'); return; }
+          }
         }
       }
-      if (I.hit('up')) { m.idx = (m.idx + n - 1) % n; snd('menu_move', { vol: 0.5 }); }
-      if (I.hit('down')) { m.idx = (m.idx + 1) % n; snd('menu_move', { vol: 0.5 }); }
-      if (m.onKey && (I.hit('left') || I.hit('right'))) {
+      if (I.hit('up') || (m.horizontal && I.hit('left'))) { m.idx = (m.idx + n - 1) % n; snd('menu_move', { vol: 0.5 }); }
+      if (I.hit('down') || (m.horizontal && I.hit('right'))) { m.idx = (m.idx + 1) % n; snd('menu_move', { vol: 0.5 }); }
+      if (!m.horizontal && m.onKey && (I.hit('left') || I.hit('right'))) {
         const dir = I.hit('left') ? -1 : 1;
         if (m.onKey(m.idx, dir, m) !== false) snd('menu_move', { vol: 0.5, rate: dir < 0 ? 0.9 : 1.1 });
       }
@@ -418,6 +427,7 @@
       const I = G.input, c = this.choiceBox;
       c.t += dt;
       const n = c.options.length;
+      if (c.limit && c.t >= c.limit) { this.choiceBox = null; c.res(-1); return; }
       if (I.tap) {
         const L = this.choiceLayout(c), t = I.tap;
         const row = Math.floor((t.y - (L.y + 6)) / 24);
@@ -426,7 +436,12 @@
       }
       if (I.hit('up')) { c.idx = (c.idx + n - 1) % n; snd('menu_move', { vol: 0.5 }); }
       if (I.hit('down')) { c.idx = (c.idx + 1) % n; snd('menu_move', { vol: 0.5 }); }
-      if (I.okHit() && c.t > 0.12) { I.consumeOk(); const r = c.res, i = c.idx; this.choiceBox = null; snd('menu_confirm', { vol: 0.6 }); r(i); }
+      if (I.okHit() && c.t > 0.12) {
+        I.consumeOk();
+        if (!(c.disabled || []).includes(c.idx)) {
+          const r = c.res, i = c.idx; this.choiceBox = null; snd('menu_confirm', { vol: 0.6 }); r(i);
+        }
+      }
     },
     updateDlg(dt) {
       const I = G.input, d = this.dlg;
@@ -736,13 +751,18 @@
       const { x, y, w, h } = this.choiceLayout(c);
       const k = ez(Math.min(1, c.t / 0.1), 'out');
       if (k < 1) { const cy = y + h / 2, hh = Math.max(2, h * k / 2); this.box(g, x, Math.floor(cy - hh), x + w, Math.floor(cy + hh)); return; }
-      if (c.title) f12().draw(g, c.title, x + 4, y - 16, '#ffe9a8', { outline: '#140c18' });
+      // 计时或长标题借用原提示框，不挤占旧选项行，也不越过触屏安全区。
+      const S = tsafe(), right = S && S.r ? Math.min(BOX_X1, S.r - 8) : BOX_X1;
+      if (c.limit || (c.title && x + 4 + f12().width(c.title) > right)) {
+        const left = c.limit ? Math.ceil(Math.max(0, c.limit - c.t)) + ' 秒' : '';
+        this.drawHint(g, { text: [c.title, left].filter(Boolean).join('\n'), t: 1, dur: Infinity }, { bottom: y - 10 });
+      } else if (c.title) f12().draw(g, c.title, x + 4, y - 16, '#ffe9a8', { outline: '#140c18' });
       this.box(g, x, y, x + w, y + h);
       c.options.forEach((s, i) => {
         const sel = i === c.idx, ry = y + 6 + i * 24;
         if (sel) { g.fillStyle = SEL; g.fillRect(x + 5, ry, w - 9, 23); }
         if (sel) this.glyph(g, 'cursor', x + 10 + (Math.floor(G.clk.ui * 4) % 2), ry + 7, GOLD, { shadow: '#140c18' });
-        F.draw(g, s, x + 26, ry + 4, (m.disabled || []).includes(i) ? '#655e70' : sel ? '#fff' : '#bdb6c8', { outline: sel ? '#000' : null });
+        F.draw(g, s, x + 26, ry + 4, (c.disabled || []).includes(i) ? '#655e70' : sel ? '#fff' : '#bdb6c8', { outline: sel ? '#000' : null });
       });
     },
     drawNarr(g, n, alpha) {
@@ -762,12 +782,16 @@
       });
       g.restore();
     },
-    drawHint(g, h) {
+    drawHint(g, h, pos) {
       const F = f16();
       const a = Math.max(0, Math.min(1, h.t * 4, (h.dur - h.t) * 3));
       if (a <= 0) return;
       const S = tsafe();
-      const wrapW = S && S.sys ? Math.max(240, Math.min(520, 2 * (S.sys - 8 - UW / 2) - 20)) : 520;
+      let wrapW = S && S.sys ? Math.max(240, Math.min(520, 2 * (S.sys - 8 - UW / 2) - 20)) : 520;
+      if (pos) {
+        const left = Math.max(8, S && S.l || 0), right = Math.min(UW - 8, S && S.r || UW, S && S.sys || UW);
+        wrapW = Math.max(20, Math.min(wrapW, right - left - 20, (pos.w || UW) - 20));
+      }
       const lines = F.wrap(h.text, wrapW);
       const w = Math.max(...lines.map((l) => F.width(l))) + 20;
       const hh = lines.length * 20 + 16;
@@ -779,15 +803,24 @@
       else if (topDlg) y = belowDlg;
       else if (this.dlg || this.choiceBox) y = 64;
       else y = UH - hh - 12;
-      const x = Math.round((UW - w) / 2);
+      let x = Math.round((UW - w) / 2);
+      if (pos) {
+        // 仅显式定位的复用入口限制位置；原 drawHint 调用的版式保持不变。
+        const left = Math.max(8, S && S.l || 0), right = Math.min(UW - 8, S && S.r || UW, S && S.sys || UW);
+        const center = pos.x == null ? UW / 2 : pos.x + (pos.w || w) / 2;
+        x = Math.round(Math.max(left, Math.min(right - w, center - w / 2)));
+        const bottom = Math.min(UH, S && S.top || UH) - 8;
+        y = Math.round(Math.max(8, Math.min(bottom - hh, pos.bottom != null ? pos.bottom - hh : pos.y == null ? y : pos.y)));
+      }
       g.save();
       g.globalAlpha = a;
       this.box(g, x, y, x + w, y + hh, { fill: 'rgba(20,18,30,0.88)', border: GOLD });
-      lines.forEach((l, i) => F.draw(g, l, UW / 2, y + 9 + i * 20, '#fff', { align: 'center' }));
+      lines.forEach((l, i) => F.draw(g, l, pos ? x + w / 2 : UW / 2, y + 9 + i * 20, '#fff', { align: 'center' }));
       g.restore();
     },
     drawMenu(g) {
       const m = this.menu, F = f16();
+      if (m.horizontal) return;
       g.fillStyle = 'rgba(0,0,0,' + (m.dim == null ? .55 : m.dim) + ')'; g.fillRect(0, 0, UW, UH);
       const { x, y, w, h, oy } = this.menuLayout(m);
       const k = ez(Math.min(1, m.t / 0.12), 'out');

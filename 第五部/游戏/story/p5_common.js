@@ -3,6 +3,19 @@
 (function () {
   const G = window.G;
   const P = G.P5 = { layers: [], clearOverlays() { this.layers.length = 0; } };
+  P.panel=(g,text,x=16,y=18,w=608)=>{
+    // 保留各章调用接口，字型、换行和标准框统一交给旧提示组件。
+    G.ui.drawHint(g,{text:String(text),t:1,dur:Infinity},{x,y,w});
+  };
+  P.pixelProp=(g,id,x,y,scale=1)=>{
+    if(id==='rat'){g.save();g.translate(x,y);g.scale(scale,scale);g.fillStyle='#6b6165';g.fillRect(-6,-5,10,4);g.fillRect(2,-4,5,3);g.fillStyle='#b69798';g.fillRect(1,-7,3,3);g.fillStyle='#f7dbc0';g.fillRect(5,-4,1,1);g.strokeStyle='#b69798';g.beginPath();g.moveTo(-6,-3);g.lineTo(-10,-1);g.lineTo(-14,-2);g.stroke();g.restore();return true;}
+    if(G.D.props[id])return G.ui.sheet(g,id,0,x,y,scale);
+    // 小石块用有轮廓、亮面和裂隙的像素多边形，替代不可识别的矩形。
+    g.save();g.translate(x,y);g.scale(scale,scale);
+    g.fillStyle='#252a39';g.beginPath();g.moveTo(-12,0);g.lineTo(-10,-9);g.lineTo(-3,-15);g.lineTo(7,-13);g.lineTo(13,-4);g.lineTo(11,1);g.closePath();g.fill();
+    g.fillStyle='#8d919d';g.beginPath();g.moveTo(-10,-3);g.lineTo(-7,-10);g.lineTo(-2,-13);g.lineTo(6,-11);g.lineTo(10,-4);g.closePath();g.fill();
+    g.fillStyle='#c2c0bc';g.fillRect(-5,-11,7,2);g.fillStyle='#515868';g.fillRect(1,-7,2,5);g.fillRect(3,-8,4,2);g.restore();
+  };
   P.overlay = fn => {
     const h = { fn, run: G.runId, dead: false, t0: G.clk.ui, close() { this.dead = true; } };
     P.layers.push(h); return h;
@@ -39,7 +52,7 @@
     await S.wait(1.8, 'ui');
     await S.fadeOut(.4); h.close();
   };
-  for (const [cid, hp, standId] of [['giorno', 120, 'goldexp'], ['bucciarati', 140, 'stickyfingers'], ['koichi', 100, 'echoes3']]) {
+  for (const [cid, hp, standId] of [['giorno', 130, 'goldexp'], ['bucciarati', 150, 'stickyfingers'], ['koichi', 100, 'echoes3']]) {
     G.KITS[cid] = { hp, speed: 66, standId };
   }
   // ACT3 的拳和连打使用公共战斗管线，替身动作映射由导出器统一适配。

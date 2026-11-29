@@ -34,7 +34,8 @@
     "image": "bg/naples_map/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -78,7 +79,8 @@
     "image": "bg/airport_hall/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 480
    }
   ],
   "fg": [],
@@ -120,7 +122,8 @@
     "image": "bg/airport_out/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 640
    }
   ],
   "fg": [],
@@ -162,7 +165,8 @@
     "image": "bg/naples_street/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 480
    }
   ],
   "fg": [],
@@ -204,7 +208,8 @@
     "image": "bg/naples_cafe/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 480
    }
   ],
   "fg": [],
@@ -246,7 +251,8 @@
     "image": "bg/funicular_station/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 480
    }
   ],
   "fg": [],
@@ -290,7 +296,8 @@
     "image": "bg/funicular_car/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -332,7 +339,8 @@
     "image": "bg/station_square/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 640
    }
   ],
   "fg": [],
@@ -374,7 +382,8 @@
     "image": "bg/naples_harbor/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 640
    }
   ],
   "fg": [],
@@ -416,7 +425,8 @@
     "image": "bg/p5_title/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -460,7 +470,8 @@
     "image": "bg/p5_prison/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -502,7 +513,8 @@
     "image": "bg/p5_capri/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -544,7 +556,8 @@
     "image": "bg/p5_pompeii/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -588,7 +601,8 @@
     "image": "bg/p5_train/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -630,7 +644,8 @@
     "image": "bg/p5_highway/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -672,7 +687,8 @@
     "image": "bg/p5_venice/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -714,7 +730,8 @@
     "image": "bg/p5_sardinia/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -756,7 +773,8 @@
     "image": "bg/p5_rome/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
@@ -798,11 +816,581 @@
     "image": "bg/p5_colosseum/base",
     "k": 1,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "period": 320
    }
   ],
   "fg": [],
   "placeholder": false,
   "cropY": 0
+ },
+ "p5_prison_hall": {
+  "pack": "ch2",
+  "w": 640,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    616,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 616,
+   "walk_x": [
+    8,
+    632
+   ],
+   "ground_y": 150,
+   "wall_y": 138,
+   "ceiling_y": 66
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_prison_hall/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 640
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 96
+ },
+ "p5_dorm_yard": {
+  "pack": "ch2",
+  "w": 480,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    456,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 456,
+   "walk_x": [
+    8,
+    472
+   ],
+   "ground_y": 150
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_dorm_yard/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 480
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 108
+ },
+ "p5_yacht_deck": {
+  "pack": "ch3",
+  "w": 480,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    456,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 456,
+   "walk_x": [
+    8,
+    472
+   ],
+   "ground_y": 150
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_yacht_deck/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 480
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 93
+ },
+ "p5_capri_road": {
+  "pack": "ch3",
+  "w": 640,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    616,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 616,
+   "walk_x": [
+    8,
+    632
+   ],
+   "ground_y": 150
+  },
+  "layers": [
+   {
+    "type": "wrap",
+    "image": "bg/p5_capri_road/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 640
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 217
+ },
+ "p5_pompeii_mirror": {
+  "pack": "ch4",
+  "w": 480,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    456,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 456,
+   "walk_x": [
+    8,
+    472
+   ],
+   "ground_y": 150,
+   "wall_y": 138,
+   "ceiling_y": 66
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_pompeii_mirror/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 480
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 148
+ },
+ "p5_train_aisle": {
+  "pack": "ch5",
+  "w": 640,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    616,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 616,
+   "walk_x": [
+    8,
+    632
+   ],
+   "ground_y": 150,
+   "wall_y": 138,
+   "ceiling_y": 66
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_train_aisle/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 640
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 143
+ },
+ "p5_frozen_road": {
+  "pack": "ch6",
+  "w": 640,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    616,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 616,
+   "walk_x": [
+    8,
+    632
+   ],
+   "ground_y": 150
+  },
+  "layers": [
+   {
+    "type": "wrap",
+    "image": "bg/p5_frozen_road/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 640
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 146
+ },
+ "p5_canal_walk": {
+  "pack": "ch7",
+  "w": 640,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    616,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 616,
+   "walk_x": [
+    8,
+    632
+   ],
+   "ground_y": 150
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_canal_walk/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 640
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 183
+ },
+ "p5_church_tower": {
+  "pack": "ch7",
+  "w": 320,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    296,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 296,
+   "walk_x": [
+    8,
+    312
+   ],
+   "ground_y": 150,
+   "wall_y": 138,
+   "ceiling_y": 66
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_church_tower/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 320
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 80
+ },
+ "p5_sardinia_slope": {
+  "pack": "ch8",
+  "w": 640,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    616,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 616,
+   "walk_x": [
+    8,
+    632
+   ],
+   "ground_y": 150
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_sardinia_slope/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 640
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 138
+ },
+ "p5_rome_roofs": {
+  "pack": "final",
+  "w": 640,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    616,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 616,
+   "walk_x": [
+    8,
+    632
+   ],
+   "ground_y": 150
+  },
+  "layers": [
+   {
+    "type": "wrap",
+    "image": "bg/p5_rome_roofs/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 640
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 183
+ },
+ "p5_rome_street": {
+  "pack": "final",
+  "w": 480,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    456,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 456,
+   "walk_x": [
+    8,
+    472
+   ],
+   "ground_y": 150
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_rome_street/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 480
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 130
+ },
+ "p5_colosseum_inner": {
+  "pack": "final",
+  "w": 480,
+  "h": 180,
+  "ground": 150,
+  "walk": [
+   142,
+   176
+  ],
+  "anchors": {
+   "entrance": [
+    24,
+    160
+   ],
+   "exit": [
+    456,
+    160
+   ],
+   "spawn": [
+    80,
+    160
+   ],
+   "exit_x": 456,
+   "walk_x": [
+    8,
+    472
+   ],
+   "ground_y": 150,
+   "wall_y": 138,
+   "ceiling_y": 66
+  },
+  "layers": [
+   {
+    "type": "pano",
+    "image": "bg/p5_colosseum_inner/base",
+    "k": 1,
+    "x": 0,
+    "y": 0,
+    "period": 480
+   }
+  ],
+  "fg": [],
+  "placeholder": false,
+  "cropY": 100
  }
 }

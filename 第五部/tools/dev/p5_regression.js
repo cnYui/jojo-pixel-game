@@ -97,11 +97,14 @@ async function main() {
     for (const r of boundaries.walls) check(`${r.cid} 贴墙 ${r.side}`, r.lo >= 8 && r.hi <= 632 && r.lo <= r.hi && r.damage > 0 && r.done && r.result && !r.cine && !r.fx.length && !r.errors.length, r);
     for (const r of boundaries.outOfRange) check(`${r.cid} 超出射程`, r.damage === 0 && r.done && r.result && !r.cine && !r.liveShots && !r.errors.length, r);
     check('追踪、高度与Boss免伤', boundaries.locked && boundaries.retargeted && boundaries.heightHits === 0 && boundaries.immune.damage === 0);
+    // 正式页面覆盖十二个小游戏、前三章机关和第5至7章七种专属机制。
+    await require('./p5_feature_checks')(page,base,check);
+    await require('./p5_touch_checks')(page,base,check);
     check('控制台无异常', errors.length === 0, errors);
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ ok: checks.every(v => v.ok), checks, errors }, null, 2));
     for (const failure of checks.filter(v => !v.ok)) console.error(failure.name, failure.detail);
     assert(checks.every(v => v.ok), '公共战斗/大招回归失败');
-    console.log(`PASS：${checks.length}项公共战斗与六人大招回归（第五部复制引擎，无第五部剧情战斗）。`);
+    console.log(`PASS：${checks.length}项公共战斗与大招及第五部机制回归。`);
   } finally { if (browser) await browser.close(); server.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
