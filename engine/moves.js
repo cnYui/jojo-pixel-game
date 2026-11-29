@@ -963,7 +963,9 @@
         const ar = ctx ? ctx.spec.arena : [16, 304];
         m.center = (ar[0] + ar[1]) / 2;
         if (!m.barrierGiven) { m.barrierGiven = true; G.combat.gainEnergy(p, 50, 'barrier'); }
-        e.minHp = Math.max(e.minHp || 0, 1);
+        // 剑之结界起给 Boss 保底 1 点血（剧情靠阿布德尔的 U 收尾）；星尘试炼没有这段收尾、靠把血打光结算，
+        //   保底会让第 2 关的波鲁纳雷夫永远卡在 1 点血打不死（story/ch01.js 的 chariotSpec 已在试炼里把 minHp 设成 0）
+        if (!(G.TRIAL && G.TRIAL.active)) e.minHp = Math.max(e.minHp || 0, 1);
         G.combat.fxAt('slash_arc', { x: e.x, y: e.y - 28, size: 22 }, e, 0.3);
       }
     }

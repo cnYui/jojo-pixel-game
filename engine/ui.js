@@ -255,6 +255,21 @@
     // ============================================================ 提示 / 系统框 / 菜单
     // hint(null / '') = 清掉提示（剧情里 S.hint(null) 用来收起；以前 String(null) 会显示成“null”）
     hint(text, dur = 4.5) { this.hints = text == null || text === '' ? [] : [{ text: String(text), t: 0, dur }]; },
+    // 战斗 / 操作中的小对白（第7章泥偶低语、第11章“这里刚才是不是来过？”、终章楼梯上 DIO 的话）：
+    //   和 say() 不同，它不返回 Promise、不进 update() 的阻塞分支、也不抢输入——战斗和自由走动照常进行，
+    //   dur 秒后自己消失；同一时间只留最新一条（旧的一条直接换掉，免得两句挤在屏幕下方）。
+    bark(who, text, o = {}) {
+      const F = f16();
+      if (!F) return;
+      const body = text == null ? '' : String(text);
+      const head = who ? headOf(who, o.expr) : null;
+      const sc = head ? (head.h <= 34 ? 2 : 1) : 1;
+      const hw = head ? Math.round(head.w * sc) : 0;
+      const lines = F.wrap(body, 360);
+      const w = Math.max(200, Math.max(...lines.map((l) => F.width(l))) + hw + (head ? 34 : 18));
+      this.barkBox = { who, name: o.name != null ? o.name : nameOf(who), head, sc, hw, lines, t: 0,
+        dur: Math.max(.6, o.dur || 1.6), color: o.color || colorOf(who), w: Math.min(600, w) };
+    },
     notice(o = {}) {
       return task((res) => {
         this.noticeBox = Object.assign({ t: 0, res }, o);
@@ -262,6 +277,7 @@
       });
     },
     showNotice(o) { return this.notice(o); },     // 银魂旧名
+    // horizontal 与 hit 由标题场景传入，保留其他菜单的输入和绘制协议。
     openMenu(title, options, o = {}) {
       return task((res) => {
         this.menu = Object.assign({ title: title || null, options, idx: o.idx || 0, res, t: 0 }, o);
@@ -363,6 +379,8 @@
       if (this.insertUI && this.insertUI.t0 == null) this.insertUI.t0 = G.clk.ui;
       for (const h of this.hints) h.t += dt;
       this.hints = this.hints.filter((h) => h.t < h.dur);
+      // 小对白不阻塞任何流程：自己计时、到点消失（剧情换图 / 回标题时也不会留下一条）
+      if (this.barkBox) { this.barkBox.t += dt; if (this.barkBox.t >= this.barkBox.dur) this.barkBox = null; }
       if (this.narrOut) { this.narrOut.out += dt; if (this.narrOut.out >= 0.25) this.narrOut = null; }
       if (G.uifx && G.uifx.update) G.uifx.update(dt);
       if (G.hud && G.hud.update) G.hud.update(dt);
@@ -386,18 +404,26 @@
       m.t += dt;
       const n = m.options.length;
       if (I.tap) {
-        const L = this.menuLayout(m), t = I.tap;
-        const row = Math.floor((t.y - (L.oy - 4)) / 26);
-        const inBox = t.x >= L.x && t.x <= L.x + L.w && t.y >= L.y && t.y <= L.y + L.h;
-        if (inBox && row >= 0 && row < n) m.idx = row;
-        else {
-          I.consume('ok');
-          if (!inBox && m.escIndex != null) { this.closeMenu(m.escIndex, 'menu_cancel'); return; }
+        if (m.horizontal) {
+          const item = m.hit ? m.hit(I.tap, m) : -1;
+          // 点另一项先选中，再点已选项确认；空白只消耗点击，避免退出标题菜单。
+          if (Number.isInteger(item) && item >= 0 && item < n) {
+            if (m.idx !== item) { m.idx = item; I.consumeOk(); snd('menu_move', { vol: .5 }); }
+          } else I.consumeOk();
+        } else {
+          const L = this.menuLayout(m), t = I.tap;
+          const row = Math.floor((t.y - (L.oy - 4)) / 26);
+          const inBox = t.x >= L.x && t.x <= L.x + L.w && t.y >= L.y && t.y <= L.y + L.h;
+          if (inBox && row >= 0 && row < n) m.idx = row;
+          else {
+            I.consume('ok');
+            if (!inBox && m.escIndex != null) { this.closeMenu(m.escIndex, 'menu_cancel'); return; }
+          }
         }
       }
-      if (I.hit('up')) { m.idx = (m.idx + n - 1) % n; snd('menu_move', { vol: 0.5 }); }
-      if (I.hit('down')) { m.idx = (m.idx + 1) % n; snd('menu_move', { vol: 0.5 }); }
-      if (m.onKey && (I.hit('left') || I.hit('right'))) {
+      if (I.hit('up') || (m.horizontal && I.hit('left'))) { m.idx = (m.idx + n - 1) % n; snd('menu_move', { vol: 0.5 }); }
+      if (I.hit('down') || (m.horizontal && I.hit('right'))) { m.idx = (m.idx + 1) % n; snd('menu_move', { vol: 0.5 }); }
+      if (!m.horizontal && m.onKey && (I.hit('left') || I.hit('right'))) {
         const dir = I.hit('left') ? -1 : 1;
         if (m.onKey(m.idx, dir, m) !== false) snd('menu_move', { vol: 0.5, rate: dir < 0 ? 0.9 : 1.1 });
       }
@@ -635,7 +661,10 @@
       }
       if (G.hud) { if (G.hud.draw) G.hud.draw(g); if (G.hud.drawMarks) G.hud.drawMarks(g); }
       if (G.uifx && G.uifx.draw) G.uifx.draw(g);
+      if (G.EXTRA && G.EXTRA.drawUI) G.EXTRA.drawUI(g);     // 战斗评价牌（story\extras.js），在提示 / 对话下面
+      if (G.ach && G.ach.drawToast) G.ach.drawToast(g);     // 成就解锁牌（engine\ui_ach.js）：不挡输入，画在评价牌上面
       for (const h of this.hints) this.drawHint(g, h);
+      if (this.barkBox) this.drawBark(g);
       if (this.narr && !this.narr.onBlack) this.drawNarr(g, this.narr, 1);
       if (this.narrOut && !this.narrOut.n.onBlack) this.drawNarr(g, this.narrOut.n, 1 - this.narrOut.out / 0.25);
       const qHold = this.qte && this.qte.hold;      // 拔肉芽钻满后剧情在说话：QTE 画在对话下面
@@ -759,6 +788,28 @@
       });
       g.restore();
     },
+    // 战斗中的小对白：画面下方一条小框（头像 + 名字 + 文字），不挡上方 Boss 条 / 机关说明，也不挡下方的操作提示
+    drawBark(g) {
+      const b = this.barkBox, F = f16();
+      const a = clamp01(Math.min(b.t * 7, (b.dur - b.t) * 5));
+      if (a <= 0 || !F) return;
+      const hh = b.lines.length * 18 + 12;
+      const x0 = Math.round((UW - b.w) / 2), y0 = UH - hh - 14;
+      g.save();
+      g.globalAlpha = a;
+      this.box(g, x0, y0, x0 + b.w, y0 + hh, { fill: 'rgba(18,14,34,0.92)', border: GOLD });
+      let tx = x0 + 10;
+      if (b.head) {
+        const fw = b.hw, fh = Math.round(b.head.h * b.sc), cy = Math.round(y0 + (hh - fh) / 2);
+        g.save(); g.beginPath(); g.rect(x0 + 6, y0 + 4, fw + 2, hh - 8); g.clip();
+        if (G.ready(b.head.imgs[0])) g.drawImage(b.head.imgs[0], 0, 0, b.head.w, b.head.h, x0 + 7, cy, fw, fh);
+        g.restore();
+        tx = x0 + 12 + fw + 8;
+      }
+      if (b.name) F.draw(g, b.name, tx, y0 - 13, b.color, { outline: '#140c18' });
+      b.lines.forEach((l, i) => F.draw(g, l, tx, y0 + 8 + i * 18, '#fff', { outline: '#000' }));
+      g.restore();
+    },
     drawHint(g, h) {
       const F = f16();
       const a = Math.max(0, Math.min(1, h.t * 4, (h.dur - h.t) * 3));
@@ -782,6 +833,8 @@
     },
     drawMenu(g) {
       const m = this.menu, F = f16();
+      // 横排标题由场景绘制，其他菜单继续沿用竖排遮罩与面板。
+      if (m.horizontal) return;
       g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, UW, UH);
       const { x, y, w, h, oy } = this.menuLayout(m);
       const k = ez(Math.min(1, m.t / 0.12), 'out');
