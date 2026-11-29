@@ -83,12 +83,15 @@ def main():
         check(s['music'] == 'title', '标题曲是原工程的 title（不是 STAND PROUD）', music=s['music'])
         check('继续' not in (s['menuItems'] or []), '新存档没有「继续」', items=s['menuItems'])
 
+        # 「操作说明」已并进「设置」第一项，标题主菜单不再单列
+        pick('设置')
         pick('操作说明')
         page.wait_for_timeout(500)
         s = st()
         shot('controls')
         check('操作说明' in (s['notice'] or ''), '操作说明能打开', notice=s['notice'])
         dismiss_notice()
+        pick('返回')
 
         pick('选择章节')
         s = st()
