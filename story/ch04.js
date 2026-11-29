@@ -384,7 +384,7 @@
         if (S.player.cid === 'avdol') await S.say('avdol', '……这里的气味，让我想起开罗。');
       } }),
       T.npc('npc_townsfolk', 'chai_seller', cx + 10, cy - 6, { facing: -1, label: '茶摊', name: '茶摊老板', talk: async S => {
-        await S.say('npc_townsfolk', pick('c4chai', ['Chai！热的奶茶！一杯一卢比！', '天要下雨了。……雨季还没过完呢。']), { name: '茶摊老板', actor: S.actor('chai_seller') });
+        await S.say('npc_townsfolk', pick('c4chai', ['Chai！热的奶茶！一杯很便宜！', '天要下雨了。……雨季还没过完呢。']), { name: '茶摊老板', actor: S.actor('chai_seller') });
         if (S.player.cid === 'joseph') await S.say('joseph', '这么热的天喝热奶茶……印度人真是了不起。');
       } }),
       T.npc(cow ? 'npc_cow' : 'npc_townsfolk', 'holy_cow', kx, ky, { facing: -1, label: '圣牛', name: '圣牛', talk: async (S) => {
