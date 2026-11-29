@@ -196,6 +196,8 @@
   function refresh() {
     const c = context();
     const show = c === 'qte' ? qteShow(G.ui.qte) : Object.assign({}, SHOW[c]);
+    // 标题横排直接点选，隐藏会遮住首尾菜单项的方向盘和确认钮；竖排页仍用原控件。
+    if (c === 'title' && G.ui.menu && G.ui.menu.horizontal) { show.pad = 0; show.e = 0; }
     const lateTouch = c === 'late' && (G.P5?.gameHint?.touch || G.lateGame?.touch);
     // 机关各自声明操作，避免探索层把格挡、闪避或小游戏专用 U 藏起来。
     if (lateTouch && Array.isArray(lateTouch.buttons)) {
