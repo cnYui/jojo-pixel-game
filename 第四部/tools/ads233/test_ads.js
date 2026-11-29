@@ -28,6 +28,8 @@ async function until(page, predicate, label, max = 1800) {
   throw new Error('等待超时：' + label + ' ' + JSON.stringify(await page.evaluate(() => G.dbg.snapshot())));
 }
 async function choose(page, index) {
+  // 广告关闭后重开菜单有 0.08 秒确认保护，先等可交互再按键，避免快进吞掉 Enter。
+  await until(page, () => G.ui.menu && G.ui.menu.t > .08, '菜单可确认');
   for (let i = 0; i < index; i++) { await page.keyboard.press('ArrowDown'); await tick(page, 2); }
   await page.keyboard.press('Enter'); await tick(page, 2);
 }

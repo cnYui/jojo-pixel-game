@@ -18,11 +18,19 @@ async function tap(page, label) {
   const point = await page.evaluate(s => {
     const m = G.ui.menu, row = m.options.findIndex(option => option.includes(s));
     if (row < 0) throw new Error('找不到菜单项目：' + s);
-    const position = G.ui.menuLayout(m), area = G.screen.getBoundingClientRect();
+    const area = G.screen.getBoundingClientRect();
+    if (m.horizontal) {
+      const xs = Array.from({ length: 640 }, (_, x) => x).filter(x => m.hit({ x, y: 327 }, m) === row);
+      return [area.left + xs[Math.floor(xs.length / 2)] * area.width / G.UW,
+        area.top + 327 * area.height / G.UH, m.idx !== row];
+    }
+    const position = G.ui.menuLayout(m);
     return [area.left + (position.x + position.w / 2) * area.width / G.UW,
       area.top + (position.oy + row * 26 + 7) * area.height / G.UH];
   }, label);
-  await page.touchscreen.tap(...point);
+  await page.touchscreen.tap(point[0], point[1]);
+  // 标题横排先选中再确认，成就页等竖排仍然只点一次。
+  if (point[2]) { await page.waitForTimeout(100); await page.touchscreen.tap(point[0], point[1]); }
 }
 
 async function seed(context, entries) {

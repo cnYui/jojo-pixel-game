@@ -32,7 +32,7 @@
     finish() { progress.clear = true; G.store.set(KEY, progress); },
   };
   G.p4Ach.init(G.CHAPTERS, progress.clear);
-  let titleBg, menuTask = 0, transitioning = false;
+  let menuTask = 0, transitioning = false;
   const text = (g, s, x, y, col = '#fff4d6', size = 16, align = 'left') => G['f' + size].draw(g, s, x, y, col, { align, outline: '#130b20' });
   async function controls() {
     await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 疯狂钻石修复（对着坏掉的东西）。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；能量满了按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
@@ -89,31 +89,107 @@
       add('从序章开始', () => G.playFrom(0)); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
       add('操作说明', controls); add('发型记录', hairBook); add('设置', settings);
       add(G.p4Ach.label(), () => G.p4Ach.openPage());
-      const i = await G.ui.openMenu('', opts, { y: 214, note: '同人游戏，免费体验。角色版权归原作者。' });
+      const i = await G.ui.openMenu('', opts, { horizontal: true, hit: titleMenuHit });
       if (token !== menuTask) return;
       await actions[i]();
     }
   }
-  // 标题：夕阳下的杜王町屋顶，三个人逆光站在左右两侧的樱花树下，中间留给菜单
-  const TITLE_CAST = [['koichi', 34, 1], ['josuke', 66, 1], ['jotaro4', 268, -1]];
+  // 绘制和触控共用文字宽度，避免有继续存档时菜单增项导致点击错位。
+  function titleMenuLabel(option) {
+    return String(option).replace(/^(继续游戏|继续|重温)[：:（(].*$/, '$1').replace(/^(成就)\s*(\d+)\s*\/\s*(\d+)$/, '$1 $2/$3');
+  }
+  function titleMenuLayout(m) {
+    const labels = m.options.map(titleMenuLabel), widths = labels.map(s => G.f16.width(s));
+    const total = widths.reduce((a, b) => a + b, 0);
+    const gap = Math.max(12, Math.min(26, Math.floor((600 - total) / Math.max(1, widths.length - 1))));
+    let x = 320 - (total + gap * (widths.length - 1)) / 2;
+    return widths.map((w, i) => { const item = { x, w, label: labels[i], gap }; x += w + gap; return item; });
+  }
+  function titleMenuHit(t, m) {
+    if (t.y < 315 || t.y >= 339) return -1;
+    // 命中范围按相邻间距平分，菜单收窄后不会点中前一项。
+    return titleMenuLayout(m).findIndex(({ x, w, gap }) => t.x >= x - gap / 2 && t.x < x + w + gap / 2);
+  }
+  function titleImage(g, name, x, y, scale = 1, alpha = 1, centered = false) {
+    // 整数倍保留原图笔画粗细，描边避免亮背景吞掉浅色标题，无需暗底衬。
+    const im = G.image('ui/title_a/' + name);
+    if (!G.ready(im)) return false;
+    g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= alpha;
+    g.drawImage(im, Math.round(x - (centered ? im.width * scale / 2 : 0)), Math.round(y), im.width * scale, im.height * scale);
+    g.restore(); return true;
+  }
+  const titleBayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const titlePurple = ['180a1c', '24102a', '32163a', '44204c', '5a2a62', '783a7a'].map(hex => {
+    const n = parseInt(hex, 16); return (0xff000000 | (n & 255) << 16 | (n & 0xff00) | n >>> 16) >>> 0;
+  });
+  let titleRays;
+  function drawTitleRays(g, t) {
+    if (!titleRays) {
+      const c = G.mkCanvas(320, 180), pixels = c.g.createImageData(320, 180);
+      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angles: [], base: [], light: [] };
+      // 距离、光晕和抖动不随时间变，缓存后每帧只旋转条带，保持原型的逐像素效果。
+      for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {
+        const r = Math.hypot(x - 160, y - 70), i = y * 320 + x;
+        titleRays.angles[i] = Math.atan2(y - 70, x - 160);
+        titleRays.base[i] = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
+        titleRays.light[i] = 1.6 * Math.max(0, 1 - r / 210);
+      }
+    }
+    const b = titleRays;
+    for (let i = 0; i < b.colors.length; i++) {
+      const band = ((Math.floor((b.angles[i] + t * .12) / (Math.PI / 10)) % 2) + 2) % 2;
+      b.colors[i] = titlePurple[Math.max(0, Math.min(5, Math.floor(b.base[i] + (band === 0 ? b.light[i] : 0))))];
+    }
+    b.c.g.putImageData(b.pixels, 0, 0); g.drawImage(b.c, 0, 0);
+  }
+  function drawTitleMenu(g, m) {
+    const items = titleMenuLayout(m);
+    g.fillStyle = '#12061a'; g.fillRect(0, 312, 640, 30);
+    g.fillStyle = '#c8327e'; g.fillRect(0, 312, 640, 2); g.fillRect(0, 340, 640, 2);
+    g.fillStyle = '#4a1030'; g.fillRect(0, 314, 640, 1); g.fillRect(0, 339, 640, 1);
+    items.forEach(({ x, w, label }, i) => {
+      const on = i === m.idx;
+      if (on) {
+        titleImage(g, 'emblem', x - 16, 321);
+        g.fillStyle = '#ff8ac8'; g.fillRect(x, 335, w, 2);
+      }
+      text(g, label, x, 318, on ? '#ffd0ea' : '#d8b8e8');
+    });
+    if (items[m.idx] && items[m.idx].label !== String(m.options[m.idx]) && !String(m.options[m.idx]).startsWith('成就')) {
+      text(g, String(m.options[m.idx]), 320, 295, '#ffd0ea', 12, 'center');
+    }
+  }
   const titleScene = {
     name: 'title', frozen: false,
     update(dt) { G.ui.update(dt); },
     drawWorld(g) {
-      if (titleBg) titleBg.draw(g, 0, G.clk.world, { state: {} });
-      for (const [cid, x, facing] of TITLE_CAST) {
-        G.atlas(cid).draw(g, 'idle', 0, x, 170, { flip: facing < 0, backlit: { dark: '#140a18', k: .88, rim: '#ffb070' } });
+      const t = G.clk.ui;
+      drawTitleRays(g, t);
+      titleImage(g, 'env', 0, 0, 1, .45);
+      for (let i = 0; i < 46; i++) {
+        const x = (i * 53 + Math.floor(Math.sin(i * 7.3 + t) * 3)) % 320;
+        const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
+        g.fillStyle = i % 3 ? '#ff8ac8' : '#fff0f8'; g.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
+      const frame = Math.floor(t * 2) % 2;
+      G.atlas('crazyd').draw(g, 'pose', frame, 140, 146, { scale: 2, aura: { color: '#ff9ad0', t, alpha: .45 } });
+      G.atlas('josuke').draw(g, 'pose', frame, 170, 155, { scale: 2 });
     },
     drawUI(g) {
-      const meta = G.D.ui && G.D.ui.logo && G.D.ui.logo.main;
-      const im = G.image(typeof meta === 'string' ? meta : meta && meta.image || 'ui/logo_main');
-      if (G.ready(im)) {
-        // 整数倍放大：像素字的笔画才不会一粗一细
-        const k = Math.max(1, Math.floor(Math.min(520 / im.width, 150 / im.height)));
-        g.drawImage(im, Math.round(320 - im.width * k / 2), 22, Math.round(im.width * k), Math.round(im.height * k));
-      } else text(g, 'JoJo的奇妙冒险　不灭钻石', 320, 55, '#ffe070', 16, 'center');
-      text(g, '同人像素游戏', 320, 116, '#ffd9a0', 12, 'center');   // 菜单框会盖到下半屏，副标题放在标志下面
+      const t = G.clk.ui;
+      for (const [x, y, k] of [[70, 150, 0], [96, 196, 1], [60, 236, 2], [548, 150, 1], [574, 196, 2], [540, 236, 0]]) {
+        titleImage(g, 'go', x, y + Math.round(Math.sin(t * 3 + k) * 3), 1, .55 + .45 * Math.abs(Math.sin(t * 2 + k)));
+      }
+      if (['logo_sub', 'logo_main', 'logo_en'].every(name => G.ready(G.image('ui/title_a/' + name)))) {
+        titleImage(g, 'logo_sub', 320, 14, 1, 1, true);
+        titleImage(g, 'logo_main', 320, 40, 1, 1, true);
+        const half = G.image('ui/title_a/logo_main').width / 2;
+        titleImage(g, 'emblem', 320 - half - 34 - 22, 56, 3);
+        titleImage(g, 'emblem', 320 + half + 34 - 22, 56, 3);
+        titleImage(g, 'logo_en', 320, 114, 1, 1, true);
+      } else text(g, 'JoJo的奇妙冒险　不灭钻石', 320, 55, '#ffd0ea', 16, 'center');
+      if (G.ui.menu && G.ui.menu.horizontal) drawTitleMenu(g, G.ui.menu);
+      G.f12.draw(g, '同人游戏，免费体验。角色版权归原作者。', 320, 345, '#9a7aa8', { align: 'center' });
       if (progress.clear) text(g, '★', 610, 14, '#ffe040');
       G.ui.draw(g);
     },
@@ -215,7 +291,6 @@
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 python3 第四部/tools/build_p4.py'; return; }
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
-    await G.res.loadPack('bg_title'); titleBg = new G.Background(G.D.bg.title_morioh);
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }
   boot().catch(showError);

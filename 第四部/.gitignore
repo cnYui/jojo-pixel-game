@@ -1,6 +1,7 @@
 # 第四部：预览拼图、测试输出都能重新生成，不进仓库
 assets/preview/
 tools/dev/_out/
+tools/_playtest/
 __pycache__/
 
 # 整套字体（p4lib.gfont_full 自动下载，十几 MB），不进仓库

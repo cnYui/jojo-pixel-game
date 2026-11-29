@@ -264,6 +264,7 @@
       });
     },
     showNotice(o) { return this.notice(o); },     // 银魂旧名
+    // 横排标题由场景绘制并提供 hit；其他菜单沿用竖排框与原输入行为。
     openMenu(title, options, o = {}) {
       return task((res) => {
         this.menu = Object.assign({ title: title || null, options, idx: o.idx || 0, res, t: 0 }, o);
@@ -393,18 +394,26 @@
       m.t += dt;
       const n = m.options.length;
       if (I.tap) {
-        const L = this.menuLayout(m), t = I.tap;
-        const row = Math.floor((t.y - (L.oy - 4)) / 26);
-        const inBox = t.x >= L.x && t.x <= L.x + L.w && t.y >= L.y && t.y <= L.y + L.h;
-        if (inBox && row >= 0 && row < n) m.idx = row;
-        else {
-          I.consume('ok');
-          if (!inBox && m.escIndex != null) { this.closeMenu(m.escIndex, 'menu_cancel'); return; }
+        if (m.horizontal) {
+          const item = m.hit ? m.hit(I.tap, m) : -1;
+          // 点另一项先选中，再点已选项确认；空白只消耗点击，避免退出标题菜单。
+          if (Number.isInteger(item) && item >= 0 && item < n) {
+            if (m.idx !== item) { m.idx = item; I.consumeOk(); snd('menu_move', { vol: .5 }); }
+          } else I.consumeOk();
+        } else {
+          const L = this.menuLayout(m), t = I.tap;
+          const row = Math.floor((t.y - (L.oy - 4)) / 26);
+          const inBox = t.x >= L.x && t.x <= L.x + L.w && t.y >= L.y && t.y <= L.y + L.h;
+          if (inBox && row >= 0 && row < n) m.idx = row;
+          else {
+            I.consume('ok');
+            if (!inBox && m.escIndex != null) { this.closeMenu(m.escIndex, 'menu_cancel'); return; }
+          }
         }
       }
-      if (I.hit('up')) { m.idx = (m.idx + n - 1) % n; snd('menu_move', { vol: 0.5 }); }
-      if (I.hit('down')) { m.idx = (m.idx + 1) % n; snd('menu_move', { vol: 0.5 }); }
-      if (m.onKey && (I.hit('left') || I.hit('right'))) {
+      if (I.hit('up') || (m.horizontal && I.hit('left'))) { m.idx = (m.idx + n - 1) % n; snd('menu_move', { vol: 0.5 }); }
+      if (I.hit('down') || (m.horizontal && I.hit('right'))) { m.idx = (m.idx + 1) % n; snd('menu_move', { vol: 0.5 }); }
+      if (!m.horizontal && m.onKey && (I.hit('left') || I.hit('right'))) {
         const dir = I.hit('left') ? -1 : 1;
         if (m.onKey(m.idx, dir, m) !== false) snd('menu_move', { vol: 0.5, rate: dir < 0 ? 0.9 : 1.1 });
       }
@@ -794,6 +803,7 @@
     },
     drawMenu(g) {
       const m = this.menu, F = f16();
+      if (m.horizontal) return;
       g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, UW, UH);
       const { x, y, w, h, oy, body } = this.menuLayout(m);
       const k = ez(Math.min(1, m.t / 0.12), 'out');

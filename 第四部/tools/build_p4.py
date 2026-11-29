@@ -129,6 +129,10 @@ def main():
             if key in g:
                 g.remove(key)
         groups.setdefault(pack, []).append(key)
+    # 标题属于启动预载包，缺少任一素材时停止构建，避免发布包只剩文字兜底。
+    title_keys = {'ui/title_a/' + name for name in ('logo_main', 'logo_sub', 'logo_en', 'go', 'emblem', 'env')}
+    if not title_keys.issubset(groups['core']):
+        raise RuntimeError('标题 A 素材未进入 core：' + ', '.join(sorted(title_keys - set(groups['core']))))
     # 3) 元数据
     gd['ck'] = p3['ck']
     gd['chars'] = {k: p3['chars'][k] for k in P3_CHARS}
