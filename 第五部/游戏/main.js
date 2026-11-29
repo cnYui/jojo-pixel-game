@@ -72,7 +72,7 @@
     start(i) { progress.last = i; this.reach(i); },
     finish() { progress.clear = true; G.store.set(KEY, progress); },
   };
-  let titleBg, menuTask = 0, transitioning = false;
+  let menuTask = 0, transitioning = false;
   const text = (g, s, x, y, col = '#fff4d6', size = 16, align = 'left') => G['f' + size].draw(g, s, x, y, col, { align, outline: '#130b20' });
   async function controls() {
     await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 黄金体验赋予生命。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；能量满了按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
@@ -131,35 +131,98 @@
       add('从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
       add('操作说明', controls); add('设置', settings);
       add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
-      const i = await G.ui.openMenu('', opts, { y: 194, dim: 0 });
+      const i = await G.ui.openMenu('', opts, { horizontal: true, hit: titleMenuHit });
       if (token !== menuTask) return;
       await actions[i]();
     }
   }
-  // 标题菜单不压暗背景人物，保证第五部角色和标题同时可辨。
-  const TITLE_CAST = [['giorno', 48, 1], ['bucciarati', 272, -1]];
+  // 绘制和触控共用文字宽度，避免有继续存档时菜单增项导致点击错位。
+  function titleMenuLayout(m) {
+    const widths = m.options.map(s => G.f16.width(s)), gap = 26;
+    let x = 320 - (widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;
+    return widths.map(w => { const item = { x, w }; x += w + gap; return item; });
+  }
+  function titleMenuHit(t, m) {
+    if (t.y < 315 || t.y >= 339) return -1;
+    return titleMenuLayout(m).findIndex(({ x, w }) => t.x >= x - 17 && t.x < x + w + 9);
+  }
+  function titleImage(g, name, x, y, scale = 1, alpha = 1, centered = false) {
+    // 整数倍保留原图笔画粗细，描边避免亮背景吞掉浅色标题，无需暗底衬。
+    const im = G.image('ui/title5/' + name);
+    if (!G.ready(im)) return false;
+    g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= alpha;
+    g.drawImage(im, Math.round(x - (centered ? im.width * scale / 2 : 0)), Math.round(y), im.width * scale, im.height * scale);
+    g.restore(); return true;
+  }
+  const titleBayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const titlePurple = ['140a24', '1c0e32', '261440', '321a52', '432366', '5a2d78'].map(hex => {
+    const n = parseInt(hex, 16); return (0xff000000 | (n & 255) << 16 | (n & 0xff00) | n >>> 16) >>> 0;
+  });
+  let titleRays;
+  function drawTitleRays(g, t) {
+    if (!titleRays) {
+      const c = G.mkCanvas(320, 180), pixels = c.g.createImageData(320, 180);
+      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angles: [], base: [], light: [] };
+      // 距离、光晕和抖动不随时间变，缓存后每帧只旋转条带，保持原型的逐像素效果。
+      for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {
+        const r = Math.hypot(x - 160, y - 70), i = y * 320 + x;
+        titleRays.angles[i] = Math.atan2(y - 70, x - 160);
+        titleRays.base[i] = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
+        titleRays.light[i] = 1.6 * Math.max(0, 1 - r / 210);
+      }
+    }
+    const b = titleRays;
+    for (let i = 0; i < b.colors.length; i++) {
+      const band = ((Math.floor((b.angles[i] + t * .12) / (Math.PI / 10)) % 2) + 2) % 2;
+      b.colors[i] = titlePurple[Math.max(0, Math.min(5, Math.floor(b.base[i] + (band === 0 ? b.light[i] : 0))))];
+    }
+    b.c.g.putImageData(b.pixels, 0, 0); g.drawImage(b.c, 0, 0);
+  }
+  function drawTitleMenu(g, m) {
+    const items = titleMenuLayout(m);
+    g.fillStyle = '#0e0618'; g.fillRect(0, 312, 640, 30);
+    g.fillStyle = '#c88a2a'; g.fillRect(0, 312, 640, 2); g.fillRect(0, 340, 640, 2);
+    g.fillStyle = '#5a3018'; g.fillRect(0, 314, 640, 1); g.fillRect(0, 339, 640, 1);
+    items.forEach(({ x, w }, i) => {
+      const on = i === m.idx;
+      if (on) {
+        titleImage(g, 'ladybug', x - 9, 320, 1, 1, true);
+        g.fillStyle = '#f2c94c'; g.fillRect(x, 335, w, 2);
+      }
+      text(g, m.options[i], x, 318, on ? '#ffe070' : '#cbb8e8');
+    });
+  }
   const titleScene = {
     name: 'title', frozen: false,
     update(dt) { G.ui.update(dt); },
     drawWorld(g) {
-      if (titleBg) titleBg.draw(g, 0, G.clk.world, { state: {} });
-      for (const [cid, x, facing] of TITLE_CAST) {
-        G.atlas(cid).draw(g, 'idle', G.clk.ui, x, 170, { flip: facing < 0 });
+      const t = G.clk.ui;
+      drawTitleRays(g, t);
+      titleImage(g, 'rome', 0, 0, 1, .45);
+      for (let i = 0; i < 46; i++) {
+        const x = (i * 53 + Math.floor(Math.sin(i * 7.3 + t) * 3)) % 320;
+        const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
+        g.fillStyle = i % 3 ? '#f2c94c' : '#fff6d0'; g.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
+      const frame = Math.floor(t * 2) % 2;
+      G.atlas('goldexp').draw(g, 'pose', frame, 142, 146, { scale: 2, aura: { color: '#ffd860', t, alpha: .45 } });
+      G.atlas('giorno').draw(g, 'pose', frame, 170, 155, { scale: 2 });
     },
     drawUI(g) {
-      const meta = G.D.ui && G.D.ui.logo && G.D.ui.logo.main;
-      const im = G.image(typeof meta === 'string' ? meta : meta && meta.image || 'ui/logo_main');
-      if (G.ready(im)) {
-        // 整数倍放大：像素字的笔画才不会一粗一细
-        const k = Math.max(1, Math.floor(Math.min(520 / im.width, 150 / im.height)));
-        const x = Math.round(320 - im.width * k / 2);
-        // 海湾的亮部会吞掉浅色笔画，用暗底衬保证菜单出现时标题仍清楚。
-        g.fillStyle = '#20142bd9'; g.fillRect(x - 10, 16, im.width * k + 20, im.height * k + 12);
-        g.drawImage(im, x, 22, Math.round(im.width * k), Math.round(im.height * k));
+      const t = G.clk.ui;
+      for (const [x, y, k] of [[70, 150, 0], [96, 196, 1], [60, 236, 2], [548, 150, 1], [574, 196, 2], [540, 236, 0]]) {
+        titleImage(g, 'go', x, y + Math.round(Math.sin(t * 3 + k) * 3), 1, .55 + .45 * Math.abs(Math.sin(t * 2 + k)));
+      }
+      if (['logo_sub', 'logo_main', 'logo_en'].every(name => G.ready(G.image('ui/title5/' + name)))) {
+        titleImage(g, 'logo_sub', 320, 14, 1, 1, true);
+        titleImage(g, 'logo_main', 320, 40, 1, 1, true);
+        const half = G.image('ui/title5/logo_main').width / 2;
+        titleImage(g, 'ladybug', 320 - half - 34, 52, 3, 1, true);
+        titleImage(g, 'ladybug', 320 + half + 34, 52, 3, 1, true);
+        titleImage(g, 'logo_en', 320, 114, 1, 1, true);
       } else text(g, 'JoJo的奇妙冒险　黄金之风', 320, 55, '#ffe070', 16, 'center');
-      // 版权说明与菜单分开绘制，存档增加菜单选项时也能完整显示。
-      text(g, '同人游戏，免费体验。角色版权归原作者。', 320, 116, '#ffd9a0', 12, 'center');
+      if (G.ui.menu && G.ui.menu.horizontal) drawTitleMenu(g, G.ui.menu);
+      G.f12.draw(g, '同人游戏，免费体验。角色版权归原作者。', 320, 345, '#8a78a8', { align: 'center' });
       if (progress.clear) text(g, '★', 610, 14, '#ffe040');
       G.ui.draw(g);
       G.uiAch.drawToast(g);
@@ -262,7 +325,6 @@
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 python3 第五部/tools/build_p5.py'; return; }
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
-    await G.res.loadPack('bg_title'); titleBg = new G.Background(G.D.bg.p5_title);
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }
   boot().catch(showError);

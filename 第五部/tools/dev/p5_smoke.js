@@ -35,7 +35,7 @@ async function main() {
   try {
     const url = await ready;
     browser = await chromium.launch({ headless: true });
-    page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+    page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     page.on('pageerror', error => errors.push(error.stack || error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     page.on('requestfailed', request => requests.push(request.url() + ' ' + request.failure()?.errorText));
@@ -49,6 +49,30 @@ async function main() {
     await page.waitForFunction(() => window.G?.booted && G.scene?.name === 'title' && G.ui.menu?.t > .4);
     assert.equal(await page.title(), 'JoJo的奇妙冒险 黄金之风 · 像素游戏');
     assert.deepEqual(await page.evaluate(() => G.CHAPTERS.filter(c => c.run).map(c => c.key)), ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'ch8', 'final']);
+    assert.equal(await page.evaluate(() => G.ui.menu.horizontal), true, '标题菜单横排');
+    assert(await page.evaluate(() => ['rome', 'logo_main', 'logo_sub', 'logo_en', 'ladybug', 'go'].every(k => G.ready(G.image('ui/title5/' + k)))));
+    await page.screenshot({ path: path.join(out, 'title_a.png') });
+    await press('ArrowRight');
+    assert.equal(await page.evaluate(() => G.ui.menu.idx), 1);
+    await page.screenshot({ path: path.join(out, 'title_a_right.png') });
+    await press('ArrowLeft');
+    assert.equal(await page.evaluate(() => G.ui.menu.idx), 0);
+    await press('ArrowUp');
+    assert(await page.evaluate(() => G.ui.menu.idx === G.ui.menu.options.length - 1));
+    await press('ArrowDown');
+    assert.equal(await page.evaluate(() => G.ui.menu.idx), 0);
+    // 暂时让标题素材不可用，确认回退文字可绘制，随后还原以免影响实机路线。
+    assert.equal(await page.evaluate(() => {
+      const image = G.image, draw = G.f16.draw;
+      let fallback = false;
+      try {
+        G.image = k => k.startsWith('ui/title5/') ? null : image(k);
+        G.f16.draw = function (g, s, ...args) { if (s === 'JoJo的奇妙冒险　黄金之风') fallback = true; return draw.call(this, g, s, ...args); };
+        G.scene.drawWorld(G.mkCanvas(320, 180).g);
+        G.scene.drawUI(G.mkCanvas(640, 360).g);
+        return fallback;
+      } finally { G.image = image; G.f16.draw = draw; }
+    }), true, '素材未就绪时回退文字标题');
     await page.screenshot({ path: path.join(out, '01-title.png') });
     await press('Enter');
     await page.waitForFunction(() => window.G?.S.cardOn === true);
@@ -74,12 +98,17 @@ async function main() {
     // 从暂停菜单返回标题再选择章节，验证空壳流程可被取消，且灰章不能确认。
     await press('Escape');
     await page.waitForFunction(() => G.ui.menu?.title === '暂停');
+    assert.equal(await page.evaluate(() => !!G.ui.menu.horizontal), false, '暂停仍用竖排菜单');
     await press('ArrowUp');
     await press('Enter');
     await page.waitForFunction(() => G.scene?.name === 'title' && G.ui.menu);
-    await press('ArrowDown');
+    // 序章会生成续玩项，按实际菜单文字定位后仍用真实方向键，避免固定一次下键误开序章。
+    const chapterIndex = await page.evaluate(() => G.ui.menu.options.indexOf('选择章节'));
+    assert(chapterIndex > 0);
+    for (let i = 0; i < chapterIndex; i++) await press('ArrowRight');
     await press('Enter');
     await page.waitForFunction(() => G.ui.menu?.title?.startsWith('选择章节'));
+    assert.equal(await page.evaluate(() => !!G.ui.menu.horizontal), false, '章节选择仍用竖排菜单');
     assert.deepEqual(await page.evaluate(() => G.ui.menu.disabled), [2, 3, 4]);
     await press('ArrowDown');
     await press('ArrowDown');
@@ -108,7 +137,7 @@ async function main() {
     assert.deepEqual(errors, [], '浏览器控制台错误');
     assert.deepEqual(requests, [], '网络资源错误');
     report.ok = true;
-    console.log('PASS：标题 → 序章篇章卡 → airin_pro真实键盘移动 → 暂停回标题 → 灰章不可选 → 第1章移动；控制台0错误，截图2张。');
+    console.log('PASS：标题横排左右与上下切换、素材回退 → 序章篇章卡 → airin_pro真实键盘移动 → 暂停回标题 → 灰章不可选 → 第1章移动；控制台0错误，截图4张。');
   } catch (error) {
     report.failure = error.stack || String(error);
     if (page) report.snapshot = await page.evaluate(() => window.G?.dbg?.snapshot()).catch(() => null);
