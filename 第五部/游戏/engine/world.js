@@ -315,7 +315,7 @@
     const sc = o.scale || 1, pad = 12;
     const hx = Math.ceil(Math.max(at.px, at.cw - at.px) * sc) + pad, up = Math.ceil(at.py * sc) + pad, dn = Math.ceil((at.ch - at.py) * sc) + pad;
     const W = hx * 2, H = up + dn;
-    if (!sqCv || sqCv.width < W || sqCv.height < H) sqCv = G.mkCanvas(Math.max(W, sqCv ? sqCv.width : 0), Math.max(H, sqCv ? sqCv.height : 0));
+    if (!sqCv || sqCv.width < W || sqCv.height < H) sqCv = G.mkCanvas(Math.max(W, sqCv ? sqCv.width : 0), Math.max(H, sqCv ? sqCv.height : 0), true);
     const tg = sqCv.g;
     tg.setTransform(1, 0, 0, 1, 0, 0);
     tg.globalAlpha = 1;
@@ -344,7 +344,7 @@
     let c = shadowCache.get(w);
     if (c) return c;
     const h = Math.max(2, Math.round(w * 0.28));
-    c = G.mkCanvas(w, h);
+    c = G.mkCanvas(w, h, true);
     const g = c.g || c.getContext('2d');
     const id = g.createImageData(w, h), u = new Uint32Array(id.data.buffer);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

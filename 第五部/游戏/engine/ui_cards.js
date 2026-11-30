@@ -97,7 +97,7 @@
     const key = im.src.length + ':' + im.src.slice(-24) + color;
     let c = silCache.get(key);
     if (c) return c;
-    c = G.mkCanvas(im.naturalWidth, im.naturalHeight);
+    c = G.mkCanvas(im.naturalWidth, im.naturalHeight, true);
     c.g.drawImage(im, 0, 0);
     c.g.globalCompositeOperation = 'source-in';
     c.g.fillStyle = color; c.g.fillRect(0, 0, c.width, c.height);

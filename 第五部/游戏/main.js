@@ -161,22 +161,30 @@
   let titleRays;
   function drawTitleRays(g, t) {
     if (!titleRays) {
-      const c = G.mkCanvas(320, 180), pixels = c.g.createImageData(320, 180);
-      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angles: [], base: [], light: [] };
-      // 距离、光晕和抖动不随时间变，缓存后每帧只旋转条带，保持原型的逐像素效果。
+      const c = G.mkCanvas(320, 180, true), pixels = c.g.createImageData(320, 180), n = 320 * 180;
+      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angle: new Float32Array(n), lit: new Uint32Array(n), dim: new Uint32Array(n), step: -1, rome: false };
+      // 距离、光晕和抖动不随时间变：每个像素亮、暗两种颜色先算好，之后只判断落在哪条光带上。
+      const shade = v => titlePurple[Math.max(0, Math.min(5, Math.floor(v)))];
       for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {
         const r = Math.hypot(x - 160, y - 70), i = y * 320 + x;
-        titleRays.angles[i] = Math.atan2(y - 70, x - 160);
-        titleRays.base[i] = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
-        titleRays.light[i] = 1.6 * Math.max(0, 1 - r / 210);
+        const base = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
+        // 加偶数 1000 让取整的参数恒为正，奇偶性不变
+        titleRays.angle[i] = Math.atan2(y - 70, x - 160) / (Math.PI / 10) + 1000;
+        titleRays.lit[i] = shade(base + 1.6 * Math.max(0, 1 - r / 210));
+        titleRays.dim[i] = shade(base);
       }
     }
     const b = titleRays;
-    for (let i = 0; i < b.colors.length; i++) {
-      const band = ((Math.floor((b.angles[i] + t * .12) / (Math.PI / 10)) % 2) + 2) % 2;
-      b.colors[i] = titlePurple[Math.max(0, Math.min(5, Math.floor(b.base[i] + (band === 0 ? b.light[i] : 0))))];
+    // 光带转得慢，每秒重画 10 次就够；其余帧直接贴缓存（含半透明的罗马远景），低端机才跟得上。
+    const step = Math.floor(t * 10), rome = G.ready(G.image('ui/title5/rome'));
+    if (step !== b.step || rome !== b.rome) {
+      b.step = step; b.rome = rome;
+      const off = step / 10 * .12 / (Math.PI / 10), { angle, lit, dim, colors } = b;
+      for (let i = 0; i < colors.length; i++) colors[i] = ((angle[i] + off) | 0) & 1 ? dim[i] : lit[i];
+      b.c.g.putImageData(b.pixels, 0, 0);
+      titleImage(b.c.g, 'rome', 0, 0, 1, .45);
     }
-    b.c.g.putImageData(b.pixels, 0, 0); g.drawImage(b.c, 0, 0);
+    g.drawImage(b.c, 0, 0);
   }
   function drawTitleMenu(g, m) {
     const items = titleMenuLayout(m);
@@ -192,13 +200,14 @@
       text(g, m.options[i], x, 318, on ? '#ffe070' : '#cbb8e8');
     });
   }
+  // 打包到平台时网页标题是“黄金之风像素剧场…”，取“黄金之风”之后的部分；本地开发版标题不匹配，保持原样
+  const listed = (/^黄金之风(像素剧场.*)$/.exec(document.title) || [])[1] || null;
   const titleScene = {
     name: 'title', frozen: false,
     update(dt) { G.ui.update(dt); },
     drawWorld(g) {
       const t = G.clk.ui;
       drawTitleRays(g, t);
-      titleImage(g, 'rome', 0, 0, 1, .45);
       for (let i = 0; i < 46; i++) {
         const x = (i * 53 + Math.floor(Math.sin(i * 7.3 + t) * 3)) % 320;
         const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
@@ -214,13 +223,18 @@
         titleImage(g, 'go', x, y + Math.round(Math.sin(t * 3 + k) * 3), 1, .55 + .45 * Math.abs(Math.sin(t * 2 + k)));
       }
       if (['logo_sub', 'logo_main', 'logo_en'].every(name => G.ready(G.image('ui/title5/' + name)))) {
-        titleImage(g, 'logo_sub', 320, 14, 1, 1, true);
-        titleImage(g, 'logo_main', 320, 40, 1, 1, true);
+        // 平台包要求游戏内名字和提审名一字不差：网页标题带平台名时，主标题下接它的后半截，不再显示别的名字
+        const y = listed ? 10 : 40;
+        if (!listed) titleImage(g, 'logo_sub', 320, 14, 1, 1, true);
+        titleImage(g, 'logo_main', 320, y, 1, 1, true);
         const half = G.image('ui/title5/logo_main').width / 2;
-        titleImage(g, 'ladybug', 320 - half - 34, 52, 3, 1, true);
-        titleImage(g, 'ladybug', 320 + half + 34, 52, 3, 1, true);
-        titleImage(g, 'logo_en', 320, 114, 1, 1, true);
-      } else text(g, 'JoJo的奇妙冒险　黄金之风', 320, 55, '#ffe070', 16, 'center');
+        titleImage(g, 'ladybug', 320 - half - 34, y + 12, 3, 1, true);
+        titleImage(g, 'ladybug', 320 + half + 34, y + 12, 3, 1, true);
+        if (listed) {
+          const c = G.f16.bake(listed, '#ffe070', { outline: '#130b20', shadow: '#130b20' });
+          g.drawImage(c, Math.round(320 - c.width), 82, c.width * 2, c.height * 2);
+        } else titleImage(g, 'logo_en', 320, 114, 1, 1, true);
+      } else text(g, listed ? '黄金之风' + listed : 'JoJo的奇妙冒险　黄金之风', 320, 55, '#ffe070', 16, 'center');
       if (G.ui.menu && G.ui.menu.horizontal) drawTitleMenu(g, G.ui.menu);
       G.f12.draw(g, '同人游戏，免费体验。角色版权归原作者。', 320, 345, '#8a78a8', { align: 'center' });
       if (progress.clear) text(g, '★', 610, 14, '#ffe040');
