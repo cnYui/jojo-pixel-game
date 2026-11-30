@@ -229,22 +229,30 @@
   let titleRays;
   function drawTitleRays(g, t) {
     if (!titleRays) {
-      const c = G.mkCanvas(320, 180), pixels = c.g.createImageData(320, 180);
-      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angles: [], base: [], light: [] };
-      // 距离、光晕和抖动不随时间变，缓存后每帧只旋转条带，保持原型的逐像素效果。
+      const c = G.mkCanvas(320, 180, true), pixels = c.g.createImageData(320, 180), n = 320 * 180;
+      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angle: new Float32Array(n), lit: new Uint32Array(n), dim: new Uint32Array(n), step: -1, env: false };
+      // 距离、光晕和抖动不随时间变：每个像素亮、暗两种颜色先算好，之后只判断落在哪条光带上。
+      const shade = v => titlePalette[Math.max(0, Math.min(5, Math.floor(v)))];
       for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {
         const r = Math.hypot(x - 160, y - 70), i = y * 320 + x;
-        titleRays.angles[i] = Math.atan2(y - 70, x - 160);
-        titleRays.base[i] = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
-        titleRays.light[i] = 1.6 * Math.max(0, 1 - r / 210);
+        const base = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
+        // 加偶数 1000 让取整的参数恒为正，奇偶性不变
+        titleRays.angle[i] = Math.atan2(y - 70, x - 160) / (Math.PI / 10) + 1000;
+        titleRays.lit[i] = shade(base + 1.6 * Math.max(0, 1 - r / 210));
+        titleRays.dim[i] = shade(base);
       }
     }
     const b = titleRays;
-    for (let i = 0; i < b.colors.length; i++) {
-      const band = ((Math.floor((b.angles[i] + t * .12) / (Math.PI / 10)) % 2) + 2) % 2;
-      b.colors[i] = titlePalette[Math.max(0, Math.min(5, Math.floor(b.base[i] + (band === 0 ? b.light[i] : 0))))];
+    // 光带转得慢，每秒重画 10 次就够；其余帧直接贴缓存（含半透明远景），低端机才跟得上。
+    const step = Math.floor(t * 10), env = G.ready(G.image('ui/title_a/env'));
+    if (step !== b.step || env !== b.env) {
+      b.step = step; b.env = env;
+      const off = step / 10 * .12 / (Math.PI / 10), { angle, lit, dim, colors } = b;
+      for (let i = 0; i < colors.length; i++) colors[i] = ((angle[i] + off) | 0) & 1 ? dim[i] : lit[i];
+      b.c.g.putImageData(b.pixels, 0, 0);
+      titleImage(b.c.g, 'env', 0, 0, 1, .45);
     }
-    b.c.g.putImageData(b.pixels, 0, 0); g.drawImage(b.c, 0, 0);
+    g.drawImage(b.c, 0, 0);
   }
   function drawTitleMenu(g, m) {
     const items = titleMenuLayout(m);
@@ -267,7 +275,6 @@
     drawWorld(g) {
       const t = G.clk.ui;
       drawTitleRays(g, t);
-      titleImage(g, 'env', 0, 0, 1, .45);
       for (let i = 0; i < 46; i++) {
         const x = (i * 53 + Math.floor(Math.sin(i * 7.3 + t) * 3)) % 320;
         const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);

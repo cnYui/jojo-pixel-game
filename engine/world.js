@@ -286,7 +286,7 @@
     let c = shadowCache.get(w);
     if (c) return c;
     const h = Math.max(2, Math.round(w * 0.28));
-    c = G.mkCanvas(w, h);
+    c = G.mkCanvas(w, h, true);
     const g = c.g || c.getContext('2d');
     const id = g.createImageData(w, h), u = new Uint32Array(id.data.buffer);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

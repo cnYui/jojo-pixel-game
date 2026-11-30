@@ -29,8 +29,6 @@ async function tap(page, label) {
       area.top + (position.oy + row * 26 + 7) * area.height / G.UH];
   }, label);
   await page.touchscreen.tap(point[0], point[1]);
-  // 标题横排先选中再确认，成就页等竖排仍然只点一次。
-  if (point[2]) { await page.waitForTimeout(100); await page.touchscreen.tap(point[0], point[1]); }
 }
 
 async function seed(context, entries) {
