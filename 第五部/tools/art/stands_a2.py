@@ -10,20 +10,22 @@ from stands_a import pal, knob, band_on
 
 # ====================================================================== 忧郁蓝调
 MB_HEAD = """
-....kkkk....
-..kkaaaakk..
-.kaaavvvvvk.
-.kavvvvvvvvk
-kavkkkkkkkkk
-kavkGkGGkGGk
-kavkkkkkkkkk
-kvvvvvvvvvvk
-kVvvkkvvkkk.
-.kVvvvvvvvk.
-..kVVvkkk...
-...kkkkk....
+.....kkkkkkk...
+....kaaavvvvk..
+...kaavVVVvvvk.
+..kavvkkkkkkvk.
+..kavkGaGaGkkk.
+..kavkkkkkkVVk.
+..kavvvvVVvvVk.
+.kavVvvkkkVvvk.
+.kavVvkxxkVVkk.
+.kaVVvvkkvvVk..
+.kvVxvvVVVkk...
+.kvVkkvvkk.....
+.kVxkkkk.......
+..kk...........
 """
-MB_SHOUT = MB_HEAD.replace('.kVvvvvvvvk.\n..kVVvkkk...', '.kVvkkkkkvk.\n..kVkggkk...')
+MB_SHOUT = MB_HEAD.replace('vvkkvvVk', 'vvkkkkVk')
 
 
 def speaker(p, x, y, r):
@@ -35,7 +37,8 @@ def speaker(p, x, y, r):
 
 
 def mb_torso_deco(p, cx, ty):
-    speaker(p, cx - 5, ty + 6, 3.0)
+    p.line([(cx-8,ty+1),(cx-2,ty+8),(cx-3,ty+15)],'x',only='avV')
+    speaker(p, cx - 5, ty + 6, 2.2)
     speaker(p, cx + 6, ty + 6, 3.0)
     for yy in (ty + 12, ty + 15):
         p.line([(cx - 4, yy), (cx + 4, yy)], 'x', only='avV')
@@ -57,7 +60,7 @@ def mb_leg_deco(p, hip, knee, foot, near):
 
 
 def moody_blues():
-    S = Stand(pal(a='#e4dcff', v='#a898ec', V='#6c58b8', x='#403080', G='#58f47c', g='#c8506c', y='#e8c458', Y='#a87c24'),
+    S = Stand(pal(a='#dbccf3', v='#a08acb', V='#675197', x='#433664', G='#c1e6e5', g='#c8506c', y='#e8c458', Y='#a87c24'),
               'avVx', MB_HEAD, MB_SHOUT, chest=(9.0, 6.0), waist=(7, 4.4, 18), arm=(3.0, 2.4, 2.5, 2.0), leg=(3.4, 2.5, 1.4),
               torso_deco=mb_torso_deco, pad=mb_pad, belt=mb_belt, leg_deco=mb_leg_deco, ghost=('a', 'V'),
               poses={'idle': dict(far=(8, 3, 14, 11, 13, 19), near=(-8, 4, -13, 12, -11, 19)),
@@ -86,20 +89,23 @@ def moody_blues():
 
 # ====================================================================== 紫烟
 PH_HEAD = """
-....kkkk....
-..kkvvvvkk..
-.kavVwVwVvk.
-.kavVwVwVvvk
-kavvvVvVvvvk
-kvvkkkvvkkkk
-kvkrrkvkrrkk
-kVvkkvvvkkk.
-kVvvvvvvvvk.
-.kVkwkwkwkk.
-.kVVkwkwkk..
-..kkkkkkk...
+......kkk......
+.....kwwVk.....
+....kwVVwVk....
+...kwVvvVwVk...
+..kavvvVvVvvk..
+.kavVwVvVwVvvk.
+.kvVvvVvVvVvvk.
+.kVkkvVVvkkVVk.
+.kVwrrkVkrrwVk.
+..kVvvvvvvvVk..
+..kkwwxwxxwkk..
+..kVxwxwxwxVk..
+...kwxwxwxwk...
+....kVVVVVk....
+.....kkkkk.....
 """
-PH_SHOUT = PH_HEAD.replace('.kVkwkwkwkk.\n.kVVkwkwkk..', '.kVkxxxxxkk.\n.kVkwkwkkk..')
+PH_SHOUT = PH_HEAD.replace('xwxwxwxVk', 'xkxkxkxVk')
 
 
 def checker(p, mask, size=3):
@@ -118,6 +124,9 @@ def ph_torso_deco(p, cx, ty):
 def ph_arm_deco(p, s, e, f, near):
     checker(p, p.cap(s[0], s[1], e[0], e[1], 4.2))
     band_on(p, e, f, 0.7, 0.12, 'avVx', 'yYkk', 3.4)
+    if near:
+        for dx in (-3, 0, 3):
+            knob(p,f[0]+dx,f[1]-1.5,1.35,'yYk')
 
 
 def ph_leg_deco(p, hip, knee, foot, near):

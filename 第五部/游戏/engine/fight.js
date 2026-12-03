@@ -59,7 +59,7 @@
     }
     function setupHud(){G.hud.reset();G.hud.on=true;if(spec.steps)G.hud.steps=Object.assign({done:0},spec.steps);if(spec.timer||spec.survive){const timer=spec.timer||{};G.hud.timer={label:timer.label||'坚持',until:timer.until||spec.survive,t:0,left:timer.until||spec.survive};}if(spec.gauge){const q=Object.assign({max:100},spec.gauge);q.value=q.value==null?q.max:q.value;q.add=n=>{q.value=G.clamp(q.value+n,0,q.max);};c.gauge=q;G.hud.gauge=q;}}
     function resetAttempt(){
-      attemptStart=G.clk.ui;listeners.clear();outcome=null;c.attempt=attempt;c.assist=assist;c.storyU=false;storyWas=false;eventDone=new Set();hazardTicks=(spec.hazards||[]).map(()=>0);reinforceT=0;reinforceN=0;phaseBusy=false;c.data={};
+      attemptStart=G.clk.ui;listeners.clear();outcome=null;c.attempt=attempt;c.assist=assist;c.storyU=false;storyWas=false;eventDone=new Set();hazardTicks=(spec.hazards||[]).map(()=>0);reinforceT=0;reinforceN=0;phaseBusy=false;G.P5?.finishSkills?.(c);c.data={};
       // 只记本次尝试中的真实受伤与弹反，失败重试从头计算。
       hurt=false;parry=0;
       if(G.ach && G.ach.enabled){
@@ -81,7 +81,8 @@
     }
     const tick=dt=>{
       if(!active())return true;if(!W.combat||W.cine||phaseBusy||outcome)return false;
-      if(spec.tick)spec.tick(c,dt);
+      const held = G.P5?.skillTick?.(c,dt);
+      if(spec.tick && (!held || spec.practice))spec.tick(c,dt);
       if(W.player.hp<=0&&spec.losable||spec.vip&&actor(spec.vip)&&actor(spec.vip).hp<=0||spec.failWhen&&spec.failWhen(c)){c.fail();return false;}
       if(spec.endWhen&&spec.endWhen(c)||spec.survive&&c.t>=spec.survive){c.end();return false;}
       if(G.hud.timer){G.hud.timer.t=c.t;G.hud.timer.left=Math.max(0,G.hud.timer.until-c.t);}
@@ -123,6 +124,7 @@
       }
     }finally{
       if(active()){
+        G.P5?.finishSkills?.(c);
         W.combat=false;W.free=previous.free;W.cine=null;W.stage.x0=previous.x0;W.stage.x1=previous.x1;W.shots=[];W.hazards=[];W.slow=1;G.time.clear();
         for(const a of managed){if(a.stand)a.stand.recall({instant:true});if(a.mem&&a.mem.buzz&&a.mem.buzz.stop)a.mem.buzz.stop(.05);}
         for(const a of managed)if(a.team==='object'||a.team==='npc')a.remove=true;

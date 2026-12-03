@@ -17,7 +17,7 @@
     zucchero:'起伏痕迹处按 J 挑出软机器；别让它在甲板下等太久。',
     sale:'射击半空定住的石子，借反弹击中工艺品。',
     formaggio:'被剃刀划中会缩小；追着雷达光点扫射，逼出鼠群里的小脚。',
-    illuso:'到发光镜子前按 J 打碎镜面；紫烟区域也会伤到自己。',
+    illuso:'到发光镜子前按 J 打碎镜面；I 放出毒雾，U 用毒雾护住自己。',
     prosciutto:'衰老满槽会减速掉血，靠近冰块按 E 降温。',
     pesci:'钓线穿过整条纵深，横向离开；被钩住时连按 J 挣线。',
     babyface:'绕开立方块；藏进物件时，攻击会移动的那个。',
@@ -34,6 +34,7 @@
     const lead=config.lead||'giorno',kit=P.heroKit(lead,config.heroStand);
     const boss=P.boss.make(config,id);let context;
     const fighter=S.player,stage=G.world.stage,oldMax=fighter.maxHp; fighter.maxHp=kit.hp;
+    if(config.heroStand==='requiem') G.store.set('p5-stand-arrow',true);
     if(config.heroStand)S.player.setStand(config.heroStand);
     const ink=P.worldInk((at,t,g)=>{if(context&&G.world.fight===context)P.boss.draw(at,t,g,context);});
     try{

@@ -5,6 +5,8 @@
   const rows = [
     ['giorno',130,'goldexp','MUDA','#edc862'],
     ['bucciarati',150,'stickyfingers','ARI','#b9c8ff'],
+    ['abbacchio',135,'moodyblues',null,'#bca1df'],
+    ['trish',125,'spicegirl',null,'#f4aabb'],
     ['mista',120,'sexpistols','开火','#ffda81'],
     ['narancia',120,'aerosmith','扫射','#f3a780'],
     ['fugo',140,'purplehaze','紫烟','#c299ee'],
@@ -39,22 +41,7 @@
     };
   }
   P.heroKit = (lead,stand) => G.KITS[stand === 'requiem' ? 'requiem' : lead];
-  P.heroSpecial = (lead,stand) => ({ need:100,prompt:'能量满时按 U 必杀',
-    async run(S,p,c,C) {
-      const e = c.boss, id = stand === 'requiem' ? 'requiem' : lead;
-      if (!e || e.dead) return;
-      const hit = dmg => G.combat.hit(p,e,{slot:'special',dmg,push:0,guard:'none',sfxHit:'punch_heavy'});
-      if (id === 'giorno') { p.hp = Math.min(p.maxHp,p.hp+25); if (!e.untargetable) hit(40); }
-      if (id === 'bucciarati' && !e.untargetable) { hit(55); e.rootT = 1.5; }
-      if (id === 'mista') for (let i=0;i<6;i++) {
-        C.shoot({kind:'bullet',speed:210,dmg:14,homing:12,homingTarget:e,life:4,colour:'#ffda81',ang:Math.atan2(e.y-p.y,e.x-p.x)+ (i-2.5)*.12},
-          {x:p.x,y:p.y,z:20});
-      }
-      if (id === 'narancia') c.data.bombs=Array.from({length:3},(_,i)=>({at:c.t+i*.35,x:e.x+(i-1)*12,y:e.y}));
-      if (id === 'fugo') c.data.poison = {x:e.x,y:e.y,until:c.t+5,next:c.t};
-      if (id === 'doppio') c.data.visionUntil = c.t+4;
-      if (id === 'requiem') { G.world.hazards=[]; G.world.shots=[]; if (!e.untargetable) hit(90); }
-      C.stand('rush',{dx:14}); S.mark('p5_campaign_special'); await C.wait(.24);
-    }
-  });
+  P.heroSpecial = (lead,stand) => lead === 'doppio' ? {need:100, async run(S,p,c,C){
+    c.data.visionUntil=c.t+4; C.stand('pose'); S.mark('p5_campaign_special'); await C.wait(.24);
+  }} : P.teamSpecial(stand === 'requiem' ? stand : lead);
 })();

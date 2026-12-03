@@ -378,6 +378,7 @@
     if(w.combat && can && chords(a,k,dt))return;
     const deferKey=key=>Object.keys(k.chords||{}).some(name=>name.split('+').includes(key))&&i.fresh(key);
     if((w.combat||a.runnerDodge) && can && !deferKey('dodge') && i.take('dodge',.12) && a.dodgeCd<=0){dodge(a);return;}
+    if(w.combat && can && i.take('technique',.15) && G.P5?.technique?.(ctx()))return;
     if(w.combat && can && i.take('special',.12)){background(special(a));if(a.state==='special')return;}
     if(w.combat && can && !deferKey('guard') && !a.noGuard && i.isDown('guard')){
       if(a.state!=='guard'){a.atk=null;state(a,'guard');play(a,'guard');const gp=k.guard||{};if(a.stand)a.stand.act(gp.pose||'block',{hold:true,dx:gp.dx,z:gp.z,len:gp.vineLen});if(gp.fx)a._guardFx=fxAt(gp.fx.name,Object.assign({},gp.fx.kw),a,Infinity,{follow:a,dx:gp.fx.dx||10,dy:gp.fx.dy||0});}
@@ -395,7 +396,7 @@
       return;
     }
     if(a.guardRelT>0)return;
-    if(!deferKey('attack') && i.take('attack',.12)){a.combo=0;startPlayerMove(a,k.combo && k.combo[0]);return;}
+    if(!deferKey('attack') && i.take('attack',.12)){if(w.combat && G.P5?.primary?.(a,ctx()))return;a.combo=0;startPlayerMove(a,k.combo && k.combo[0]);return;}
     let x=(i.isDown('right')?1:0)-(i.isDown('left')?1:0),y=(i.isDown('down')?1:0)-(i.isDown('up')?1:0);if(a.controlReverseUntil>now())x=-x;if(x || y){const d=Math.hypot(x,y);W().move(a,x/d*a.speed*dt,y/d*a.speed*.6*dt);if(x)a.facing=Math.sign(x);if(a.state!=='walk')state(a,'walk');play(a,'walk');}else if(a.state==='walk')idle(a);
     if(G.post && G.post.pulse)G.post.pulse('lowhp',w.combat && a.hp/a.maxHp<=CFG.lowHp);
   }
@@ -517,7 +518,7 @@
     if(need)p.energy=0;p._specialCd=use.cd || 1;state(p,'special');p.iframe=999;
     // 角色自己的必杀：本体摆出招姿势（承太郎指人、乔瑟夫伸手放藤……kit.special.pose，默认逻辑名 special）；剧情专用 U 自己摆
     if(!(story && use===s))play(p,use.pose||'special');const old=W().cine;W().cine={by:p};emit('special',{who:p});
-    try{if(G.uifx && G.uifx.cutin)await Promise.race([G.uifx.cutin({cid:p.cid,portrait:p.cid,title:use.title || use.name,colours:use.colours,bg:use.bg,dur:CFG.cutin}),G.until(()=>run!==G.runId)]);if(run!==G.runId)return false;W().cine={by:'special-run',owner:p};const C=createC(p);if(story && use===s)await Promise.race([use.run(G.S,p,c,C),G.until(()=>run!==G.runId||ctx()!==c)]);else await Promise.race([use.run(p,C),G.until(()=>run!==G.runId||ctx()!==c)]);return true;}
+    try{if(G.uifx && G.uifx.cutin)await Promise.race([G.uifx.cutin({cid:p.cid,stand:p.standId,portrait:p.cid,title:use.title || use.name,skillText:use.skillText,colours:use.colours,bg:use.bg,dur:CFG.cutin}),G.until(()=>run!==G.runId)]);if(run!==G.runId)return false;W().cine={by:'special-run',owner:p};const C=createC(p);if(story && use===s)await Promise.race([use.run(G.S,p,c,C),G.until(()=>run!==G.runId||ctx()!==c)]);else await Promise.race([use.run(p,C),G.until(()=>run!==G.runId||ctx()!==c)]);return true;}
     catch(e){if(cancelled(e))return false;throw e;}
     finally {if(run===G.runId&&ctx()===c){p.iframe=Math.max(CFG.hurt.getupIframe,p.invuln || 0);if(!p.dead)idle(p);W().cine=old || null;}}
   }

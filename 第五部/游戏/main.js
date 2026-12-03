@@ -75,7 +75,7 @@
   let menuTask = 0, transitioning = false;
   const text = (g, s, x, y, col = '#fff4d6', size = 16, align = 'left') => G['f' + size].draw(g, s, x, y, col, { align, outline: '#130b20' });
   async function controls() {
-    await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 黄金体验赋予生命。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；能量满了按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
+    await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 黄金体验赋予生命。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；I 技能，能量满按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
   }
   async function settings() {
     let idx = 0;
@@ -129,7 +129,7 @@
       if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
       else if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
       add('从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
-      add('操作说明', controls); add('设置', settings);
+      add('训练场', () => G.openPractice()); add('操作说明', controls); add('设置', settings);
       add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
       const i = await G.ui.openMenu('', opts, { horizontal: true, hit: titleMenuHit });
       if (token !== menuTask) return;
@@ -138,7 +138,7 @@
   }
   // 绘制和触控共用文字宽度，避免有继续存档时菜单增项导致点击错位。
   function titleMenuLayout(m) {
-    const widths = m.options.map(s => G.f16.width(s)), gap = 26;
+    const widths = m.options.map(s => G.f16.width(s)), gap = m.options.length > 6 ? 11 : 20;
     let x = 320 - (widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;
     return widths.map(w => { const item = { x, w }; x += w + gap; return item; });
   }
@@ -251,12 +251,13 @@
       if (advancing) G.world.update(wdt);
     },
     drawWorld: g => G.world.draw(g),
-    drawUI(g) { G.ui.draw(g); G.uiAch.drawToast(g); },
+    drawUI(g) { if(G.world.fight?.spec.practice && !G.world.insert)G.P5.practiceHUD(g,G.world.fight); else {G.ui.draw(g); G.uiAch.drawToast(g);} },
     drawTop: g => G.ui.drawTop(g),
     hasPixel: () => G.world.hasPixel(), drawPixel: (P, layer) => G.world.drawPixel(P, layer),
     hasOver: () => G.world.hasOver(), drawOver: g => G.world.drawOver(g),
   };
   async function pause() {
+    if(G.world.fight?.spec.practice){await G.openPractice(Object.keys(G.P5.roster).indexOf(G.world.fight.spec.practice));return;}
     // 暂停后世界不再更新，连打停在半空、拳声循环却照响（暂停菜单里一直是连打声）：先把主控的连打收掉
     if (G.world.player && G.combat && G.combat.stopRush) G.combat.stopRush(G.world.player);
     gameScene.frozen = true;
@@ -270,6 +271,7 @@
     gameScene.frozen = false;
   }
   function reset() {
+    G.P5.finishSkills(G.world.fight);
     // 回标题 / 换章会把整个世界丢掉：谁身上还挂着连打，拳声循环的句柄跟着丢，就在标题画面里一直响。先记下场景，世界清空后再收
     const oldStage = G.world.stage;
     G.cancelRun(); G.S.busy = false; G.S.cardOn = false; G.S.ambient(null); G.S._filters.clear(); G.ui.reset(); G.party.reset(); G.post.clear(); G.fx.clear();
@@ -284,6 +286,14 @@
     if (oldStage && G.combat && G.combat.stopRush) for (const a of oldStage.actors) G.combat.stopRush(a);
     gameScene.frozen = false;
   }
+  G.openPractice = async (index=0) => {
+    menuTask++; reset(); G.curChapter=null; G.P5.selectPractice(index);
+  };
+  G.startPractice = async id => {
+    if (!G.P5.roster[id] || id==='requiem' && !G.P5.arrowFound()) return;
+    menuTask++; reset(); G.curChapter=null; G.setScene(gameScene);
+    try { await G.P5.playPractice(id); } catch(e){showError(e);}
+  };
   G.goTitle = async route => {
     reset(); G.curChapter = null; G.setScene(titleScene);
     G.audio.music(G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });

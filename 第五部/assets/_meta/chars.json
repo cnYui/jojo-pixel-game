@@ -2800,11 +2800,11 @@
    "image": "chars/goldexp",
    "cell": [
     59,
-    44
+    47
    ],
    "pivot": [
     21,
-    43
+    44
    ],
    "animations": {
     "idle": {
@@ -2907,7 +2907,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 43,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -2917,11 +2917,11 @@
    "image": "chars/stickyfingers",
    "cell": [
     59,
-    44
+    45
    ],
    "pivot": [
     21,
-    43
+    44
    ],
    "animations": {
     "idle": {
@@ -3024,7 +3024,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 43,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3034,11 +3034,11 @@
    "image": "chars/moodyblues",
    "cell": [
     66,
-    44
+    46
    ],
    "pivot": [
     28,
-    43
+    45
    ],
    "animations": {
     "idle": {
@@ -3147,7 +3147,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 44,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3156,11 +3156,11 @@
    "name": "性感手枪",
    "image": "chars/sexpistols",
    "cell": [
-    69,
+    70,
     58
    ],
    "pivot": [
-    28,
+    29,
     57
    ],
    "animations": {
@@ -3249,7 +3249,7 @@
     "fist": "attack",
     "float": "idle"
    },
-   "top": 51,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3361,11 +3361,11 @@
    "image": "chars/purplehaze",
    "cell": [
     60,
-    43
+    45
    ],
    "pivot": [
     22,
-    41
+    43
    ],
    "animations": {
     "idle": {
@@ -3468,7 +3468,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 39,
+   "top": 42,
    "bodyW": 4,
    "kind": "stand",
    "k": 1

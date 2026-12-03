@@ -14,7 +14,8 @@ module.exports=async function(page,base,check){
       scenes.filter(s=>s.fight).every(s=>B.table[s.fight.id]&&s.fight.id==='b_p5_'+s.id);
     result.games=scenes.filter(s=>s.game).map(s=>s.id).sort().join(',')==='ch2_g1,ch2_g2,ch3_g1,ch3_g2,ch4_g1,ch4_g2,ch5_g1,ch5_g2,ch6_g1,ch6_g2,ch7_g1,ch7_g2,ch8_g1,ch8_g2,final_g1,final_g2,final_g3'&&scenes.filter(s=>s.game).every(s=>typeof P.games[s.game]==='function');
     result.heroes=P.heroRows.every(([id,hp])=>G.KITS[id].hp===hp&&G.KITS[id].combo.every(m=>G.MOVES[m]))&&
-      new Set(P.heroRows.map(([id])=>G.KITS[id].combo[0])).size===7&&
+      new Set(P.heroRows.map(([id])=>G.KITS[id].combo[0])).size===9&&
+      Object.keys(P.roster).filter(id=>id!=='requiem').length===7&&
       ['mista','narancia'].every(id=>G.KITS[id].combo.every(m=>G.MOVES[m].melee===false&&G.MOVES[m].shot));
     result.wrap=['p5_capri_road','p5_frozen_road','p5_rome_roofs'].every(k=>G.D.bg[k].layers[0].type==='wrap');
     S.party(['giorno'],{leader:'giorno'});await S.setStage('ch2_2',{fade:false});
@@ -151,7 +152,7 @@ module.exports=async function(page,base,check){
     P.checkpoint.save('ch3','ch3_g2');result.saved=P.checkpoint.read()?.scene==='ch3_g2';
     return result;
   });
-  for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十七个小游戏登记','games'],['七套独立主角招式','heroes'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
+  for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十七个小游戏登记','games'],['七人小队与剧情专属形态招式','heroes'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
   for(const [key,label]of Object.entries({iron:'里苏特预见一秒二与飞机现身',blade:'刀片实际挣脱入口',mold:'下坡霉菌增加与停步消退',sound:'塞可移动索敌与静止露头',standHidden:'潜地时残留召唤不可泄露位置且露头恢复绘制',counter:'红光预警反击与熄灭破绽',erase:'终战复用时间删除',reset:'四战阶段重置机关和副作用',clash:'觉醒失败续战重做且胜后不重复',mirror:'镜中人备用间隔与实际覆盖一致',backdrops:'四张晚期背景实际用于对应战斗',explore:'第8终章三处调查与队友对话'}))check(label,values.endgame[key],values.endgame);
   for(const [key,label] of Object.entries({ice:'衰老减速和实际拾冰降温',hook:'钓线两段预警和上限',cubes:'地砖持续危险区和物件真假判定',vent:'撞边后通气孔三秒增伤',ventStable:'通气孔窗口不会被残留冲刺带离',ricochet:'冰面实际弹体反射',water:'冲突潜水免伤与换水洼',reverse:'反话三秒预警后反转',erase:'时间删除残影与延迟落招'}))check(label,values.late[key],values.late);
   check('第5至7章每战前后各补至少三句',values.dialogueGrowth);

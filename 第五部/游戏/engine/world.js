@@ -532,7 +532,7 @@
       for (const a of st.actors) {
         if (a.remove) continue;
         // 时停和局部顿帧暂停个人计时，避免恢复时无敌或控制效果已经耗尽。
-        if (frozenOf(a)) { paused.add(a); continue; }
+        if (frozenOf(a) || this.fight?.data.tech?.trance?.e === a) { paused.add(a); continue; }
         if (a.stopT > 0) { a.stopT = Math.max(0, a.stopT - dt); paused.add(a); continue; }
         if (a.flash > 0) a.flash = Math.max(0, a.flash - dt * 7);
         if (a.invuln > 0) a.invuln = Math.max(0, a.invuln - dt);
@@ -854,6 +854,7 @@
       const f = imm ? (a) => !imm.has(a) : () => true;
       this._collect(g, camX, camY, f, false);
       if (st.def.fgDepth == null) st.bg.drawFg(g, camX, t, st);
+      if(this.fight) G.P5?.drawSkills?.(g,this.fight,camX,camY);
     },
     hasPixel() { return !!(this.stage || this.insert); },
     drawPixel(P, layer) {

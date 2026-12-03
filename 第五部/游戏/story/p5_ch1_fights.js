@@ -46,9 +46,6 @@
         q.scale(22 / 28, .7);
         G.ui.sheet(q, 'zipper', 0, 0, 5);
       });
-      if (c.data.sense > 0) {
-        g.fillStyle = '#fff6ed30'; g.fillRect(0, 0, 640, 360);
-      }
     });
     try {
       const res = await S.fight({ id, arena, lead: 'giorno', swap: false, music: 'battle', after: null,
@@ -60,27 +57,14 @@
           const e = actors[0];
           Object.assign(e, { visible: true, alpha: 1, hidden: false, untargetable: false, slowK: 1, hold: false, tint: null });
           Object.assign(c.player, { x: second ? 230 : 105, y: 162, facing: 1 });
-          Object.assign(c.data, { next: 1, cycle: 0, hidden: 0, action: 0, sense: 0, jabs: 0, zips: 0, dives: 0, holes: 0, ankles: 0, specials: 0 });
-          S2.hint(second ? 'J 连打；K 离开拉链口；L 弹反远端抓取；能量满 U：感觉失控三秒' : 'J 连打；拉链长条亮起用 K 闪避，或在命中前 L 弹反', 9);
+          Object.assign(c.data, { next: 1, cycle: 0, hidden: 0, action: 0, jabs: 0, zips: 0, dives: 0, holes: 0, ankles: 0, specials: 0 });
+          S2.hint(second ? 'J 连打；K 离开拉链口；L 弹反远端抓取；能量满 U：无駄连拳' : 'J 连打；拉链长条亮起用 K 闪避，或在命中前 L 弹反', 9);
           S2.mark('p5_ch1_' + phase + '_start');
         },
-        kitOverride: second ? { giorno: { special: { need: 100, title: 'giorno', bg: 'radial', colours: ['#f7e3ae', '#b994b2'],
-          prompt: 'U 黄金体验：让对手感觉失控三秒',
-          run: async (S2, p, c, C) => {
-            const e = c.boss;
-            c.data.sense = 3; c.data.specials++; G.world.slow = .22;
-            e.ghostOn = true; G.combat.ghostBurst(e, 3); C.stand('rush', { dx: 14 });
-            if (G.combat.hitCheck(p, { reach: [0, 65], depth: 16 }, e))
-              G.combat.hit(p, e, { slot: 'special', dmg: 14, push: 0, guard: 'none', sfxHit: 'punch_heavy' });
-            S2.mark('p5_sense_overload'); await C.wait(.25);
-          } } } } : {},
+        kitOverride: {giorno:{special:G.P5.heroSpecial('giorno')}},
         tick: (c, dt) => {
           const d = c.data, e = c.boss, p = c.player;
           if (!e) return;
-          if (d.sense > 0) {
-            d.sense = Math.max(0, d.sense - dt); G.world.slow = d.sense > 0 ? .22 : 1; e.ghostOn = d.sense > 0;
-            if (!d.sense) S.mark('p5_sense_recovered');
-          }
           d.action = Math.max(0, d.action - dt * G.world.slow);
           if (d.hidden > 0) {
             d.hidden -= dt * G.world.slow;
