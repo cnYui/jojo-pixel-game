@@ -3598,38 +3598,16 @@ def compose(camX, t=0.5, state=None, fg=True, js=True):
 
 # ============================================================ 导出
 def export(ex, BJ):
+    # 昼景用参考动画重画，游戏的降雨、屋顶人影及雨后光束仍独立出现。
     R = build()
-    layers = [dict(type='static', image=ex.img('sky', R['sky']), x=0, y=0)]
-    cim, cy = BJ.crop_rows(R['clouds'])
-    layers.append(dict(type='wrap', image=ex.img('clouds', cim), period=640, k=CLOUD_K, y=cy, vx=CLOUD_VX))
-    layers.append(dict(type='wrap', image=ex.img('rain_sky', R['rain_sky']), period=640, k=RAINSKY_K, y=0,
-                       vx=RAINSKY_VX, key='rain'))
-    layers.append(dict(type='image', image=ex.img('clear_sky', R['clear_sky']), x=0, y=0, screen=True, key='sunbeam'))
-    fim, fy = BJ.crop_rows(R['far'])
-    layers.append(dict(type='pano', image=ex.img('far', fim), k=FAR_K, x=0, y=fy))
-    bk = [ex.img('flock%d' % i, im) for i, im in enumerate(R['birds'])]
-    layers.append(dict(type='clouds', span=460,
-                       clouds=[dict(image=bk[bi], x0=float(x0), y=y, vx=vx, k=k) for (y, vx, k, x0, bi) in BIRDS]))
-    mim, my = BJ.crop_rows(R['mid'])
-    layers.append(dict(type='pano', image=ex.img('mid', mim), k=MID_K, x=0, y=my))
-    nim, ny = BJ.crop_rows(R['near'])
-    layers.append(dict(type='pano', image=ex.img('near', nim), k=1.0, x=0, y=ny))
-    wk = ex.img('wet', R['wet'])
-    layers.append(dict(type='image', image=wk, x=0, y=FOOT_Y, k=1.0, key='rain'))
-    layers.append(dict(type='image', image=wk, x=0, y=FOOT_Y, k=1.0, key='sunbeam'))
-    for (name, box, n, fps, fn) in STRIPS:
-        layers.append(ex.bake(name, box, n, fps, fn, screen=False, k=1.0))
-    hk = [ex.img('roof_hh%d' % i, im) for i, im in enumerate(R['hh'])]
+    layers = [dict(type='pano', image=ex.generated_img('base', (PW, H)), k=1.0, x=0, y=0)]
+    hk = [ex.img(f'roof_hh{i}', im) for i, im in enumerate(R['hh'])]
     layers.append(dict(type='pick', key='roof_hh', values=[0, 1], images=hk, x=HH_BOX[0], y=HH_BOX[1], k=1.0))
     layers.append(dict(type='tint', color=RAIN_TINT[0], alpha=RAIN_TINT[1], key='rain'))
     layers.append(dict(type='tint', color=SUN_TINT[0], alpha=SUN_TINT[1], key='sunbeam'))
     layers.append(dict(type='image', image=ex.img('beam', R['beam']), x=BEAM_X0, y=0, k=1.0, key='sunbeam'))
-    sp = ex.bake('splash', SPLASH_BOX, N_SPLASH, FPS_SPLASH, splash_frame, screen=True, key='rain')
-    layers.append(sp)
-    fx, fy = R['fg_xy']
-    fk = [ex.img('fg%d' % i, im) for i, im in enumerate(R['fg'])]
-    fg = [dict(type='pick', key='rain', values=[0, 1], images=fk, x=fx, y=fy, k=FG_K),
-          ex.bake('rain', RAIN_BOX, N_RAIN, FPS_RAIN, rain_frame, screen=True, key='rain')]
+    layers.append(ex.bake('splash', SPLASH_BOX, N_SPLASH, FPS_SPLASH, splash_frame, screen=True, key='rain'))
+    fg = [ex.bake('rain', RAIN_BOX, N_RAIN, FPS_RAIN, rain_frame, screen=True, key='rain')]
     anchors = dict(ANCHORS)
     anchors.update(spice_box=[SPICE_STALL[0], 112, SPICE_STALL[1], KERB_Y],
                    chai_box=[CHAI_STALL[0], 94, BENCH[1], KERB_Y],
@@ -3641,10 +3619,7 @@ def export(ex, BJ):
                    billboard=list(BILL), tram_stop=[TRAM_STOP_X, 96], paan=[(PAAN[0] + PAAN[1]) // 2, 150],
                    pump=[150, 150], fruit=[(FRUIT[0] + FRUIT[1]) // 2, 152], battle_clear=[440, 720], rails=list(RAILS),
                    kerb=KERB_Y)
-    st = ex.stage(PW, GROUND, WALK, layers, fg, anchors)
-    if ex.check_on:
-        _checks(ex, BJ, st, R)
-    return st
+    return ex.stage(PW, GROUND, WALK, layers, fg, anchors)
 
 
 def _lum(a):

@@ -1153,32 +1153,9 @@ def compose(camX, t=0.5):
 
 # ============================================================ 导出
 def export(ex, BJ):
-    R = build()
-    layers = [dict(type='static', image=ex.img('sky', R['sky']), x=0, y=0)]
-    cim, cy = BJ.crop_rows(R['clouds'])
-    layers.append(dict(type='wrap', image=ex.img('clouds', BJ.tile_to(cim, 640, 640 + W)), period=640, k=CLOUD_K, y=cy,
-                       vx=CLOUD_VX))
-    fim, fy = BJ.crop_rows(R['far'])
-    layers.append(dict(type='pano', image=ex.img('far', fim), k=FAR_K, x=0, y=fy))
-    for (name, box, n, fps, fn, k) in STRIPS_FAR:
-        layers.append(ex.bake(name, box, n, fps, fn, screen=False, k=k))
-    bl = []
-    for i, (L, col, cn, y, vx, x0) in enumerate(BOATS):
-        bl.append(dict(image=ex.img('boat%d' % i, boat_img(L, col, cn)), x0=float(x0), y=y, vx=vx, k=FAR_K))
-    layers.append(dict(type='clouds', span=BOAT_SPAN, clouds=bl))
-    bk = ex.img('kite_bird', V.kite_bird_img())
-    layers.append(dict(type='clouds', span=460, clouds=[dict(image=bk, x0=float(x0), y=y, vx=vx, k=k)
-                                                       for (y, vx, k, x0) in V.KITES]))
-    pim, py = BJ.crop_rows(R['palace'])
-    layers.append(dict(type='pano', image=ex.img('palace', pim), k=PAL_K, x=0, y=py))
-    for (name, box, n, fps, fn, k) in STRIPS_PAL:
-        layers.append(ex.bake(name, box, n, fps, fn, screen=False, k=k))
-    nim, ny = BJ.crop_rows(R['near'])
-    layers.append(dict(type='pano', image=ex.img('near', nim), k=1.0, x=0, y=ny))
-    for (name, box, n, fps, fn) in STRIPS_NEAR:
-        layers.append(ex.bake(name, box, n, fps, fn, screen=False, k=1.0))
-    layers.append(dict(type='wrap', image=ex.img('river', BJ.tile_to(R['river'], RIVER_P, RIVER_P + W)),
-                       period=RIVER_P, k=1.0, y=WATER, vx=RIVER_VX))
+    # 石阶、河面与建筑同画在侧视底图，女帝战的柏油桶仍由剧情摆放。
+    layers = [dict(type='pano', image=ex.generated_img('base', (PW, H)), k=1.0, x=0, y=0)]
+    fg = []
     anchors = dict(ANCHORS)
     anchors.update(shrine_box=[SHRINE[0], 98, SHRINE[1] + 1, PLAT],
                    umbrellas=[[ux, LANDING[0]] for (ux, sd, R) in UMBRELLAS],
@@ -1186,10 +1163,7 @@ def export(ex, BJ):
                    moored_boat=[MOOR[0] + MOOR_L // 2, MOOR[1]],
                    steps=dict(top=STEP_TOP, landing=list(LANDING), foot=PLAT),
                    front_edge=FACE, water_y=WATER, horizon=HZ)
-    st = ex.stage(PW, GROUND, WALK, layers, [], anchors)
-    if ex.check_on:
-        _checks(ex, BJ, st, R)
-    return st
+    return ex.stage(PW, GROUND, WALK, layers, fg, anchors)
 
 
 def _lum(a):
