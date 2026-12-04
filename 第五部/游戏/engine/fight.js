@@ -107,7 +107,10 @@
     try{
       while(active()){
         resetAttempt();if(attempt&&spec.onRetry)await paused(()=>spec.onRetry(S,attempt,c));if(!active())break;
-        if(!attempt&&spec.vs)await paused(()=>G.uifx.vs({key:spec.vs,hero:W.player.cid,enemy:spec.waves[0]&&spec.waves[0][0]&&(spec.waves[0][0].cid||spec.waves[0][0].actor),attempt:0}));if(!active())break;if(spec.vs)G.uifx.vsTag(spec.vs);
+        const opponent=spec.waves[0]?.[0];
+        const enemyCid=opponent?.cid||opponent?.actor;
+        if(!attempt&&(spec.vs||spec.vsPortrait))await paused(()=>G.uifx.vs({key:spec.vs,hero:W.player.cid,enemy:{cid:enemyCid,portrait:spec.vsPortrait,name:opponent?.name}}));
+        if(!active())break;if(spec.vs)G.uifx.vsTag(spec.vs);
         let lost=false;
         for(let wi=checkpoint?checkpoint.wave:0;wi<spec.waves.length&&active();wi++){
           c.wave=wi;W.combat=false;const spawned=spec.waves[wi].map(e=>c.spawn(e));

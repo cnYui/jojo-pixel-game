@@ -48,6 +48,26 @@ def write_text(path, text):
     temp.replace(path)
 
 
+def build_portraits():
+    actors = {}
+    for path in sorted((ASSETS / 'portraits-q').glob('*.png')):
+        cid, role = path.stem.rsplit('-', 1)
+        actors.setdefault(cid, {})[role] = image_uri(path)
+    # 每人一个延迟加载的包，图仍内嵌以支持通过 file:// 读取 Canvas 像素。
+    for cid, roles in actors.items():
+        images = {f'p5-portraits/{cid}/{role}': uri for role, uri in roles.items()}
+        pack = json.dumps('portrait_' + cid)
+        payload = json.dumps(images, indent=2, ensure_ascii=False)
+        text = (f'(function(){{var D=window.GAME_DATA;Object.assign(D.img,{payload});'
+                f'D.packKeys[{pack}]={json.dumps(list(images))};D.packsLoaded[{pack}]=true;}})();\n')
+        write_text(DATA / f'img_portrait_{cid}.js', text)
+    index = json.dumps({cid: list(roles) for cid, roles in actors.items()}, separators=(',', ':'))
+    write_text(GAME / 'engine/p5-portrait-index.js', 'window.P5_PORTRAIT_ROLES = ' + index + ';\n')
+    for stale in DATA.glob('img_portrait_*.js'):
+        if stale.stem.removeprefix('img_portrait_') not in actors:
+            stale.unlink()
+
+
 def ui_images(font_meta):
     # 从同一份点阵图集排卡片，像素与对话字一致，避免另引入一套系统字体。
     atlas = Image.open(ASSETS / (font_meta['16']['image'] + '.png')).convert('RGBA')
@@ -117,7 +137,11 @@ def main():
     parser = argparse.ArgumentParser(description='第五部公共素材、字库和背景分包构建，默认无用户音频。')
     parser.add_argument('--no-font', action='store_true', help='复用第五部已生成字库')
     parser.add_argument('--rebuild-art', action='store_true', help='重新导出已有道具及序章/第1章装饰卡；默认使用已检入图与元数据')
+    parser.add_argument('--portraits-only', action='store_true', help='只重打包原创头像，不重建其他资源')
     args = parser.parse_args()
+    if args.portraits_only:
+        build_portraits()
+        return
     if not args.no_font:
         import p5_font
         p5_font.build()
@@ -227,6 +251,7 @@ def main():
         payload = json.dumps({k: images[k] for k in keys}, ensure_ascii=False, separators=(',', ':'))
         text = '(function(){var D=window.GAME_DATA;Object.assign(D.img,' + payload + ');D.packKeys[' + json.dumps(name) + ']=' + json.dumps(keys, ensure_ascii=False) + ';D.packsLoaded[' + json.dumps(name) + ']=true;})();\n'
         write_text(DATA / f'img_{name}.js', text)
+    build_portraits()
     for old in DATA.glob('img_bg_*.js'):
         if old.stem[4:] not in groups:
             old.unlink()

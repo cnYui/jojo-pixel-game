@@ -80,14 +80,15 @@
       const D = G.D;
       return this.preloadKeys(D && D.packKeys ? D.packKeys[name] : null, onProgress);
     },
-    // 按需加载图片包（'core' 或 'bg_<短名>'）：已加载 → 不再插脚本（只补一遍解码，已解码的图立刻过）；否则插 <script> 再解码这个包的全部图片
-    loadPack(name) {
+    // 按需加载图片包。传入 keys 时只解码当前要显示的图片。
+    loadPack(name, keys) {
       const D = G.D;
       if (!D) return Promise.reject(new Error('GAME_DATA 没加载'));
-      if (D.packsLoaded && D.packsLoaded[name]) return this.preloadKeys(D.packKeys ? D.packKeys[name] : null);
+      const preload = () => this.preloadKeys(keys || (D.packKeys ? D.packKeys[name] : null));
+      if (D.packsLoaded && D.packsLoaded[name]) return preload();
       const p = D.packs && D.packs[name];
       if (!p || !p.file) { G.dbg.ev('pack_missing', { name }); return Promise.resolve(); }
-      return this.loadScript(p.file).then(() => this.preloadKeys(D.packKeys ? D.packKeys[name] : null));
+      return this.loadScript(p.file).then(preload);
     },
     loaded(name) { const D = G.D; return !!(D && D.packsLoaded && D.packsLoaded[name]); },
   };

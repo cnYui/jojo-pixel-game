@@ -60,6 +60,10 @@
     if (!sz) { const im = arr[0]; sz = [im.naturalWidth || im.width || 32, im.naturalHeight || im.height || 32]; }
     return { imgs: arr, w: sz[0], h: sz[1] };
   }
+  function dialoguePortraitId(who, o) {
+    if (o.portrait === false || !who) return null;
+    return typeof o.portrait === 'string' ? o.portrait : who;
+  }
 
   // 道具 / 场景专用图的帧（横向帧条），按 pivot 画到 (x, y)；meta 可以是 GAME_DATA.props / scene 里的条目
   function sheet(g, meta, frame, x, y, scale = 1, o = {}) {
@@ -186,7 +190,11 @@
     sheet, keyCap,
 
     // ============================================================ 对话
-    say(who, text, o = {}) {
+    async say(who, text, o = {}) {
+      const cid = dialoguePortraitId(who, o), run = G.runId;
+      const loading = cid && G.p5Portraits?.loadDialogue(cid, o.expr);
+      if (loading) await loading;
+      if (run !== G.runId) return;
       return task((res) => {
         if (this.dlg && this.dlg.res) { const r = this.dlg.res; this.dlg = null; r(); }
         const d = this.makeDlg(who, text == null ? '' : String(text), o);
@@ -205,11 +213,8 @@
       const dflt = def && (G.world.combat && def.dlgPosFight ? def.dlgPosFight : def.dlgPos);
       const pos = (o.pos || dflt) === 'top' ? 'top' : 'bottom';
       const y0 = pos === 'top' ? BOX_Y_TOP : BOX_Y_BOTTOM;
-      let pcid = null;
-      if (o.portrait === false || !who) pcid = null;
-      else if (typeof o.portrait === 'string') pcid = o.portrait;
-      else pcid = who;
-      const head = pcid ? headOf(pcid, o.expr) : null;
+      const pcid = dialoguePortraitId(who, o);
+      const head = pcid ? G.p5Portraits?.dialogue(pcid, o.expr) || headOf(pcid, o.expr) : null;
       const sc = head ? (head.h <= 34 ? 2 : 1) : 1;
       const px = BOX_X0 + 8, py = y0 + 8;
       const tx = head ? px + head.w * sc + 14 : BOX_X0 + 16;
