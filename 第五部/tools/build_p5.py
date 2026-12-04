@@ -6,7 +6,7 @@ import json
 import shutil
 import time
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from p5_paths import REPO, GAME, ASSETS, META, SHARED_ART, SHARED_CAST, load_json, save_json
 
@@ -71,6 +71,26 @@ def ui_images(font_meta):
         target.parent.mkdir(parents=True, exist_ok=True)
         image.save(target)
         ui['sfx'][name] = dict(image=f'ui/sfx/p5_{key}', w=image.width, h=image.height)
+
+    # 片假名斜向出锋，两层描边保证在码头亮墙和暗处都看得清。
+    strokes = {
+        'ム': [[(6,1),(4,5),(1,9),(9,8)],[(7,5),(10,10)]],
+        'ダ': [[(4,2),(2,6)],[(4,3),(9,3),(7,7),(3,10)],[(3,5),(6,7)],[(8,0),(9,1)],[(11,0),(12,1)]],
+        'ア': [[(1,2),(10,2),(7,5)],[(6,4),(5,7),(2,10)]],
+        'リ': [[(3,2),(3,6)],[(8,1),(8,6),(7,8),(4,10)]],
+    }
+    for key,word,fill,shade in [('muda_kana','ムダムダ','#ffe580','#c45436'),('ari_kana','アリアリ','#b9efff','#4663ba')]:
+        image = Image.new('RGBA',(111,35))
+        pen = ImageDraw.Draw(image)
+        for offset,width,colour in [(3,7,'#311f39'),(0,7,'#311f39'),(1,4,shade),(0,3,fill)]:
+            for i,ch in enumerate(word):
+                for stroke in strokes[ch]:
+                    pts=[(5+25*i+2*x+(11-y)//3,4+(i%2)*3+2*y+offset) for x,y in stroke]
+                    pen.line(pts,fill=colour,width=width)
+        image=image.crop(image.getbbox())
+        target=ASSETS / f'ui/sfx/p5_{key}.png'
+        image.save(target)
+        ui['sfx'][word]=dict(image=f'ui/sfx/p5_{key}',w=image.width,h=image.height)
 
     logo = line('JoJo的奇妙冒险 黄金之风')
     target = ASSETS / 'ui/logo_main.png'

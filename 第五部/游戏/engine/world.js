@@ -839,6 +839,7 @@
       st.bg.draw(g, camX, t, st);
       // 机关贴合背景绘制，避免镜面和地面光斑盖住人物。
       if (st.p5Backdrop) st.p5Backdrop(g, camX, camY, t);
+      if (this.fight) G.P5?.drawSkillGround?.(g,this.fight,camX,camY);
       const imm = overOn() ? G.time.immune : null;
       // 影子
       const op = g.globalCompositeOperation;

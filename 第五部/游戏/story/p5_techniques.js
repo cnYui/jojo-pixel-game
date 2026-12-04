@@ -3,20 +3,20 @@
 (() => {
   const G = window.G, P = G.P5;
   const roster = {
-    giorno: ['乔鲁诺','黄金体验','生命萌芽','无駄连拳','#f6cf68'],
-    bucciarati: ['布加拉提','钢链手指','拉链伸拳','拉链束缚连打','#91d7f6'],
-    abbacchio: ['阿帕基','忧郁蓝调','回放位置','五秒模仿','#bc9de8'],
-    mista: ['米斯达','性感手枪','折线射击','七发追踪弹','#f9c069'],
-    narancia: ['纳兰迦','航空史密斯','低空扫射','俯冲轰炸','#fb9674'],
-    fugo: ['福葛','紫烟','投射毒雾','随行毒雾','#c698f0'],
-    trish: ['特莉休','辣妹','软化地面','弹性反击','#f3a6ba'],
-    requiem: ['乔鲁诺','黄金体验镇魂曲','生命萌芽','五秒幻境','#ffe7a1'],
+    giorno: ['乔鲁诺','黄金体验','産まれろ生命よッ！','無駄無駄ッ！','#f6cf68'],
+    bucciarati: ['布加拉提','钢链手指','ブルっちまう特技だろ……','アリアリアリアリ','#91d7f6'],
+    abbacchio: ['阿帕基','忧郁蓝调','再生（リプレイ）','ムーディー・ブルースッ！','#bc9de8'],
+    mista: ['米斯达','性感手枪','ロデオ・ショット','ピストルズ・ストライク','#f9c069'],
+    narancia: ['纳兰迦','航空史密斯','ボラボララッシュ','ボラーレ・ボム','#fb9674'],
+    fugo: ['福葛','紫烟','キラー・ヘイズ','殺人ウイルス','#c698f0'],
+    trish: ['特莉休','辣妹','柔ラカクシマシタッ！','「スパイス・ガール」ッ！','#f3a6ba'],
+    requiem: ['乔鲁诺','黄金体验镇魂曲','産まれろ生命よッ！','終わりのないのが『終わり』','#ffe7a1'],
   };
   P.roster = roster;
   P.arrowFound = () => !!(G.store.get('p5-stand-arrow',false) || G.progress?.clear);
   const form = c => c.player.standId === 'requiem' ? 'requiem' : c.player.cid;
   const art = c => c.data.tech || (c.data.tech = {
-    trail: [], rounds: [], clouds: [], marks: [], volley: 0, mimics: 0, nextJ: 0, nextI: 0,
+    trail: [], rounds: [], clouds: [], marks: [], craters: [], salvos: [], impacts: 0, volley: 0, mimics: 0, nextJ: 0, nextI: 0,
   });
   const bound = (c,x) => G.clamp(x,c.spec.arena[0]+4,c.spec.arena[1]-4);
   function label(c,text) { const a=art(c); a.label=text; a.labelUntil=c.t+1.6; }
@@ -29,33 +29,62 @@
     for(const e of c.enemies()) if(!e.dead && !e.untargetable && ((e.x-x)/rx)**2+((e.y-y)/ry)**2<=1) fn(e);
   }
   function act(c,pose='punch',dur=.32) { c.player.play('cmd'); c.player.stand?.act(pose,{dx:13,dur}); }
-  function gun(c,curve=false) {
-    const p=c.player,a=art(c);
-    if(c.t<a.nextJ) return;
+  function gun(c,curve=false,owner=c.player,target=c.boss) {
+    const p=owner,a=owner===c.player?art(c):(owner.magazine||={rounds:[],nextJ:0});
+    if(c.t<a.nextJ)return false;
     a.nextJ=c.t+.14;
-    if(a.rounds.length>=6) { label(c,'空仓 · 等待回弹'); G.audio.sfx('blip',{vol:.32}); return; }
-    act(c,'attack'); p.play('shoot');
-    const e=c.boss, dir=p.facing||1, x=p.x+9*dir;
-    const round={start:c.t,landed:null};
-    const opt=curve&&e ? {curve:[[x,p.y],[x+dir*80,p.y-32],[e.x,e.y]],curveDur:.38} : {};
-    round.shot=c.shoot(p,{kind:'bullet',speed:250,dmg:17,range:240,push:0,colour:'#ffe6a0',...opt,
+    if(a.rounds.length>=6){
+      if(p===c.player){label(c,'空仓 · 等待回弹');G.audio.sfx('blip',{vol:.32});}return false;
+    }
+    p.stand?.act('attack',{dx:13,dur:.32});p.play('shoot');
+    const e=target,dir=p.facing||1,x=p.x+9*dir,round={start:c.t,landed:null};
+    const angle=Math.atan2(e.y-p.y,e.x-p.x);
+    const opt=curve?{curve:[[x,p.y],[x+dir*55,p.y-37],[e.x,e.y]],curveDur:.4}:p!==c.player?{ang:angle}:{};
+    round.shot=c.shoot(p,{kind:'bullet',speed:250,dmg:17,range:260,push:0,draw:P.drawRound,pathTail:[],...opt,
       onHit(s,target){round.landed=target;}},{x,y:p.y,z:20,bx:p.x});
-    a.rounds.push(round); G.audio.sfx('gunshot'); label(c,curve?'折线射击':'手枪单发');
+    a.rounds.push(round);G.audio.sfx('gunshot',{vol:.7});return true;
   }
-  function copiedStrike(c) {
+  function beginVolley(c,owner,target){
+    owner.stand?.act('attack',{dx:13,dur:1});
+    art(c).salvos.push({owner,target,i:0,next:c.t});
+  }
+  function tickVolleys(c,a){
+    for(const v of a.salvos){
+      if(v.owner.dead||v.target.dead){v.i=7;continue;}
+      if(c.t<v.next)continue;
+      const p=v.owner,e=v.target,i=v.i,dir=e.x>=p.x?1:-1;
+      const angle=Math.atan2(e.y-p.y,e.x-p.x)+(i%2?1:-1)*(.64+i%3*.17);
+      c.shoot(p,{kind:'bullet',speed:150,dmg:13,homing:7,homingTarget:e,life:3,ang:angle,
+        push:0,pathTail:[],draw:P.drawRound,hitR:[4,5,18]},{x:p.x+dir*8,y:p.y,z:20,bx:p.x});
+      p.facing=dir;p.play('shoot');G.audio.sfx('gunshot',{vol:.52});
+      v.i++;v.next+=.14;if(p===c.player)a.volley++;
+    }
+    a.salvos=a.salvos.filter(v=>v.i<7);
+  }
+  P.mistaMove=(c,p,e,key)=>{
+    if(key==='U'){beginVolley(c,p,e);return true;}
+    return gun(c,key==='I',p,e);
+  };
+  function copiedStrike(c,key){
     const a=art(c),p=c.player,e=c.boss;
-    if(c.t<a.nextJ||!e) return;
-    a.nextJ=c.t+.42; act(c,'shoot');
-    // 训练对手的同一招式同时供本体和模仿者调用。
-    const move=e.kit?.copyMove;
-    if(move) move(c,p,e);
-    else if(e.moves?.length) G.combat.startMove(p,e.moves[0]);
-    else hit(c,e,16);
-    a.mimics++; label(c,'回放 · '+(e.kit?.copyName||e.name||'敌方招式'));
+    if(!a.copy||!e||c.t>=a.copy.end)return false;
+    if(key==='U'&&a.copy.usedU)return true;
+    if(key==='I'&&c.t<a.nextI)return true;
+    if(key==='I')a.nextI=c.t+.32;
+    if(e.kit?.copyMove){
+      if(e.kit.copyMove(c,p,e,key)===false)return true;
+    }
+    else if(e.moves?.length){
+      const n=key==='U'?e.moves.length-1:key==='I'?Math.min(1,e.moves.length-1):0;
+      G.combat.startMove(p,e.moves[n]);
+    }else return false;
+    if(key==='U')a.copy.usedU=true;
+    a.mimics++;return true;
   }
+  P.copiedSpecial=c=>!!c?.data.tech?.copy&&copiedStrike(c,'U');
   P.primary = (p,c) => {
     if(!c) return false;
-    if(art(c).copy) { copiedStrike(c); return true; }
+    if(art(c).copy) { copiedStrike(c,'J'); return true; }
     if(p.cid==='mista') { gun(c); return true; }
     return false;
   };
@@ -66,6 +95,7 @@
   P.technique = c => {
     if(!c || !roster[form(c)]) return false;
     const a=art(c),p=c.player,e=c.boss,id=form(c);
+    if(a.copy)return copiedStrike(c,'I');
     if(!e || c.t<a.nextI) return true;
     if(id==='abbacchio' && !a.trail.some(q=>q.t<=c.t-1.98)) {label(c,'正在记录两秒轨迹');return true;}
     a.nextI=c.t+(id==='mista'?.32:1.1); label(c,roster[id][2]); act(c,'reach');
@@ -107,6 +137,7 @@
   }
   P.finishSkills = c => {
     const a=c?.data.tech;
+    if(a?.raid && c.player.stand)c.player.stand.renderHidden=false;
     if(a?.copy)restore(c);
     if(a?.trance){a.trance.e.frozen=a.trance.frame;a.trance=null;}
   };
@@ -125,7 +156,7 @@
         }
         if(!C.valid())return;
         p.facing=dir;
-        await C.rush(1.35,{tick:.1,dmg:6,word:id==='giorno'?'MUDA':'ARI',reach:[0,60],depth:17,push:0,hitSfx:'punch'});
+        await C.rush(1.35,{tick:.1,dmg:6,word:id==='giorno'?'ムダムダ':'アリアリ',wordInterval:.32,reach:[0,60],depth:17,push:0,hitSfx:'punch'});
         if(C.valid()&&Math.abs(e.x-p.x)<62&&Math.abs(e.y-p.y)<18)hit(c,e,18,{sfxHit:'punch_heavy'});
         if(id==='giorno')S.mark('p5_muda_end');p.stand?.idle();break;
       }
@@ -137,18 +168,11 @@
       case 'abbacchio': {
         restore(c);a.copy={atlas:p.atlas,stand:p.standId,end:c.t+5};
         mark(c,'echo',p.x,p.y,.8,{dir:p.facing});p.atlas=e.atlas;p.setStand(e.standId);
-        p.stand?.summon({instant:true});p.play('pose');a.nextJ=0;copiedStrike(c);break;
+        p.stand?.summon({instant:true});p.play('pose');a.nextI=a.nextJ=0;break;
       }
-      case 'mista': {
-        act(c,'attack',1.35);
-        for(let i=0;i<7&&C.valid();i++){
-          const angle=Math.atan2(e.y-p.y,e.x-p.x)+(i%2?1:-1)*(.55+(i%3)*.14);
-          C.shoot({kind:'bullet',speed:156,dmg:13,homing:5,homingTarget:e,life:3,ang:angle,colour:'#ffe59d',push:0},{x:p.x+dir*7,y:p.y,z:20});
-          a.volley++;G.audio.sfx('gunshot',{vol:.6}); await C.wait(.13);
-        }break;
-      }
+      case 'mista': beginVolley(c,p,e);break;
       case 'fugo': act(c,'pose');cloud(c,true);break;
-      case 'narancia': a.raid={at:c.t,left:3};act(c,'attack',1.2);break;
+      case 'narancia': P.launchRaid(c,a);break;
       case 'trish': a.bounce={at:c.t,left:3};act(c,'pose',1);break;
     }
   }});
@@ -160,6 +184,8 @@
       while(a.trail.length>1&&a.trail[1].t<c.t-2.08)a.trail.shift();
     }
     if(a.copy&&c.t>=a.copy.end)restore(c);
+    tickVolleys(c,a);
+    if(e.magazine)e.magazine.rounds=e.magazine.rounds.filter(r=>c.t<r.start+2.28);
     for(const r of a.rounds) if(!r.from&&c.t>=r.start+2) {
       r.from={x:r.landed?.x??bound(c,r.shot.x),y:r.landed?.y??r.shot.y};r.shot.dead=true;
     }
@@ -167,18 +193,17 @@
     for(const q of a.clouds){
       if(c.t>=q.end)continue;
       if(q.follow){q.x=p.x;q.y=p.y;}else if(c.t-q.start<1.45)q.x=bound(c,q.x+q.dir*dt*80);
-      nearby(c,q.x,q.y,q.follow?44:31,16,t=>{
+      nearby(c,q.x,q.y,q.follow?52:32,q.follow?30:21,t=>{
         if(c.t>=q.next)hit(c,t,q.follow?9:7);
         if(q.follow){const side=Math.sign(t.x-p.x)||p.facing;G.world.move(t,side*100*dt,0);t.rootT=Math.max(t.rootT,.09);}
       });
       if(c.t>=q.next)q.next=c.t+.4;
     }
     a.clouds=a.clouds.filter(q=>q.end>c.t);
-    if(a.raid && c.t>=a.raid.at) {
-      const x=e.x,y=e.y; mark(c,'bomb',x,y,.75);
-      c.hazard({owner:p,side:'player',shape:'ellipse',x,y,rx:24,ry:14,warn:.35,dur:.2,dmg:26,guard:'none',once:true});
-      a.raid.at+=.55;if(--a.raid.left===0)a.raid=null;
-    }
+    P.flyRaid(c,a,dt,(x,y)=>{
+      nearby(c,x,y,24,15,t=>hit(c,t,26,{airBomb:true,sfxHit:'thud'}));
+      G.shake?.(2.2,.16);
+    });
     if(a.bounce&&c.t>=a.bounce.at) {
       const x=e.x;mark(c,'spring',x,e.y,.62);hit(c,e,20);G.world.move(e,(a.bounce.left%2?1:-1)*16,0);
       a.bounce.at+=.5;if(--a.bounce.left===0)a.bounce=null;

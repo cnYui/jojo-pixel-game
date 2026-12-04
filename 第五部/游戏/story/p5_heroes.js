@@ -3,15 +3,15 @@
 (function () {
   const G = window.G, P = G.P5;
   const rows = [
-    ['giorno',130,'goldexp','MUDA','#edc862'],
-    ['bucciarati',150,'stickyfingers','ARI','#b9c8ff'],
+    ['giorno',130,'goldexp','ムダムダ','#edc862'],
+    ['bucciarati',150,'stickyfingers','アリアリ','#b9c8ff'],
     ['abbacchio',135,'moodyblues',null,'#bca1df'],
     ['trish',125,'spicegirl',null,'#f4aabb'],
-    ['mista',120,'sexpistols','开火','#ffda81'],
-    ['narancia',120,'aerosmith','扫射','#f3a780'],
-    ['fugo',140,'purplehaze','紫烟','#c299ee'],
-    ['doppio',120,'kingcrimson','手刀','#f58cad'],
-    ['requiem',150,'requiem','MUDA','#ffe599'],
+    ['mista',120,'sexpistols','ズガッ','#ffda81'],
+    ['narancia',120,'aerosmith','シュバババ','#f3a780'],
+    ['fugo',140,'purplehaze','ジュウウ','#c299ee'],
+    ['doppio',120,'kingcrimson','ズガッ','#f58cad'],
+    ['requiem',150,'requiem','ムダムダ','#ffe599'],
   ];
   P.heroRows = rows;
   // 有效输出系数覆盖拳、弹体与必杀，防止多发子弹和毒雾越过统一结算。

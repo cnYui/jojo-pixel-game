@@ -251,7 +251,7 @@
       if (advancing) G.world.update(wdt);
     },
     drawWorld: g => G.world.draw(g),
-    drawUI(g) { if(G.world.fight?.spec.practice && !G.world.insert)G.P5.practiceHUD(g,G.world.fight); else {G.ui.draw(g); G.uiAch.drawToast(g);} },
+    drawUI(g) { if(G.world.fight?.spec.practice && !G.world.insert){G.uifx.draw(g);G.P5.practiceHUD(g,G.world.fight);} else {G.ui.draw(g); G.uiAch.drawToast(g);} },
     drawTop: g => G.ui.drawTop(g),
     hasPixel: () => G.world.hasPixel(), drawPixel: (P, layer) => G.world.drawPixel(P, layer),
     hasOver: () => G.world.hasOver(), drawOver: g => G.world.drawOver(g),

@@ -65,7 +65,7 @@
   }
   function resetTarget(c){
     const e=c.boss,p=c.player,a=c.data; e.hp=e.maxHp;p.hp=p.maxHp;
-    const ranged=['mista','narancia','bucciarati'].includes(c.spec.practice);
+    const ranged=['mista','narancia','bucciarati','abbacchio'].includes(c.spec.practice);
     e.x=ranged?205:174;e.y=151;p.x=ranged?97:143;p.y=151;p.facing=1;e.facing=-1;
     a.hits=0;a.damage=0;
   }
@@ -76,19 +76,24 @@
     await S.setStage(stage,{x:128,y:155,fade:false,music:'battle'});
     if(run!==G.runId)return;
     S.player.setStand(kit.standId); S.player.visible=true; G.fadeA=0;
+    const mirror=id==='abbacchio';
     await S.fight({id:'training_'+id,practice:id,p5Boss:true,arena:[8,312],lead,playerMinHp:1,energy:{start:100},losable:false,
       kitOverride:{[lead]:{...kit,special:P.heroSpecial(lead,kit.standId)}},
-      waves:[[{id:'practice_sale',cid:'sale',name:'沙雷',boss:true,hp:450,minHp:1,armor:true,x:184,y:155,
-        kit:{hp:450,speed:30,standId:'kraftwork',moves:[],copyName:'固定弹',copyMove:stone,
+      waves:[[{id:mirror?'practice_mista':'practice_sale',cid:mirror?'mista':'sale',name:mirror?'米斯达':'沙雷',boss:true,hp:450,minHp:1,armor:true,x:184,y:155,
+        kit:{hp:450,speed:30,standId:mirror?'sexpistols':'kraftwork',moves:[],copyMove:mirror?P.mistaMove:stone,
           brain(e,dt,c){
             const p=c.player;e.facing=p.x<e.x?-1:1;
             if(c.data.moving&&!e.rootT&&!e.stunT){
-              G.combat.walkTo(e,p.x-e.facing*23,p.y,dt,26);
-              if(c.t>=c.data.counterAt){stone(c,e,p);c.data.counterAt=c.t+3;}
+              const ranged=mirror||id==='narancia'||id==='mista';
+              const goal=ranged?212+53*Math.sin(c.t*1.45):p.x-e.facing*23;
+              G.combat.walkTo(e,goal,ranged?151+9*Math.sin(c.t*1.2):p.y,dt,ranged?65:26);
+              if(c.t>=c.data.counterAt){if(mirror){const key=['J','I','U'][c.data.counterStep++%3];e.kit.copyMove(c,e,p,key);}
+                else stone(c,e,p);
+                c.data.counterAt=c.t+(mirror?2:3);}
             }return true;
           }}}]],
       onWave(_s,_w,_actors,_attempt,c){
-        Object.assign(c.data,{hits:0,damage:0,moving:false,counterAt:2.6});resetTarget(c);
+        Object.assign(c.data,{hits:0,damage:0,moving:false,counterStep:0,counterAt:2.6});resetTarget(c);
         c.on('hit',({att,t,dmg})=>{if(att===c.player&&t===c.boss){c.data.hits++;c.data.damage+=dmg||0;}});
         c.on('special',()=>{c.data.last=P.roster[id][3];});
       },
@@ -110,11 +115,11 @@
     print(g,en[ids.indexOf(id)],164,9,color,12);txt(g,'那不勒斯港 · 训练场',164,23,muted);
     txt(g,'Q 换人',372,13,muted);txt(g,c.data.moving?'T 对练中':'T 固定靶',439,13,muted);txt(g,'R 复位',559,13,muted);
     rect(g,0,321,640,39,dark);rect(g,0,321,640,1,color);
-    txt(g,'J '+(id==='mista'?'手枪':id==='narancia'?'机枪':a.copy?'固定弹':'普攻')+'   I '+skill+'   U '+ult,15,328,paper);
+    txt(g,'J '+(id==='mista'?'手枪':id==='narancia'?'机枪':a.copy?'手枪':'普攻')+'   I '+(a.copy?P.roster.mista[2]:skill)+'   U '+(a.copy?P.roster.mista[3]:ult),15,328,paper);
     const status=a.trance?'幻境  '+Math.max(0,a.trance.end-c.t).toFixed(1)+' s':a.copy?'模仿  '+Math.max(0,a.copy.end-c.t).toFixed(1)+' s':a.labelUntil>c.t?a.label:'方向键移动   K 闪避   L 格挡';
     txt(g,status,15,345,color);
-    if(id==='mista'){for(let i=0;i<6;i++)rect(g,308+i*8,346,5,8,i<6-(a.rounds?.length||0)?'#ffd786':'#564850');}
-    if(e){txt(g,'沙雷',443,328,muted);rect(g,486,331,94,5,'#594352');rect(g,486,331,Math.ceil(94*e.hp/e.maxHp),5,color);
+    if(id==='mista'||a.copy){for(let i=0;i<6;i++)rect(g,308+i*8,346,5,8,i<6-(a.rounds?.length||0)?'#ffd786':'#564850');}
+    if(e){txt(g,e.name,443,328,muted);rect(g,486,331,94,5,'#594352');rect(g,486,331,Math.ceil(94*e.hp/e.maxHp),5,color);
       print(g,Math.ceil(e.hp)+'',588,328,paper,12);txt(g,'命中 '+c.data.hits+'   伤害 '+Math.round(c.data.damage),443,345,color);}
   };
   P.drawSkills=(g,c,cx,cy)=>{
@@ -140,21 +145,9 @@
         for(let i=0;i<3;i++)ring(x,y-i*(4+4*Math.sin(u*Math.PI)),19-i*3,4,'#f0a5be');
       } else if(m.type==='vine'){
         for(let i=-2;i<=2;i++){const h=(18+6*Math.cos(i))*Math.sin(Math.PI*u);line([[x,y],[x+i*5,y-h*.5],[x+i*8,y-h]],'#57744b',2);rect(g,x+i*8-2,y-h,5,2,'#b4d663');}
-      } else if(m.type==='bomb'){
-        if(u<.48){const yy=y-71+u*135;rect(g,x-2,yy,4,8,'#644440');rect(g,x-1,yy,2,3,'#ffbd65');}
-        else {const v=(u-.48)/.52;for(let k=0;k<9;k++){const ang=k*2.4;rect(g,x+Math.cos(ang)*v*22,y-4+Math.sin(ang)*v*14,4,4,v<.55?'#ffd884':'#e2865b');}}
       }
     }
-    for(const q of a.clouds){
-      const age=t-q.start,r=q.follow?39:28;
-      for(let i=0;i<23;i++){
-        const angle=i*2.4+age*.62,rad=r*(.35+.65*((i*7)%19)/18);
-        const x=q.x+Math.cos(angle)*rad,y=q.y-6-Math.abs(Math.sin(i*1.2+age*1.6))*17+Math.sin(angle)*6;
-        g.fillStyle=['#69438b88','#9470ae99','#c394c0a0'][i%3];
-        g.beginPath();g.ellipse(x,y,4+i%6,3+i%4,0,0,Math.PI*2);g.fill();
-        if(i%4===0)rect(g,x,y-6,2,2,'#e3bedc');
-      }
-    }
+    P.drawSkillAir(g,c,a);
     for(const r of a.rounds)if(r.from){
       const u=G.clamp((t-r.start-2)/.28,0,1);
       const x=r.from.x+(p.x-r.from.x)*u,y=r.from.y+(p.y-r.from.y)*u-18-13*Math.sin(Math.PI*u);
