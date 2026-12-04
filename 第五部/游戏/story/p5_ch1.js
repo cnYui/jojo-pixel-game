@@ -114,7 +114,9 @@
     // 仅此瞬间用剪影表现靠近，离开这一拍立即恢复彩色。
     S.player.tint = { color: '#190e24', k: 1 }; b.tint = { color: '#190e24', k: 1 };
     await S.walk(b, 139, 161, { speed: 35 }); S.emote(S.player, '……！', 1); S.mark('p5_sweat_silhouette');
-    await S.wait(.8); S.player.tint = null; b.tint = null; await S.walk(b, 198, 161, { speed: 50 });
+    await S.wait(.38);
+    await S.eyeStrip('bucciarati', { dur: .42 });
+    S.player.tint = null; b.tint = null; await S.walk(b, 198, 161, { speed: 50 });
     await S.say('bucciarati', '——这是撒谎的味道。', { expr: 'rage' });
     S.nameCard('bucciarati', { y: 100 }); S.standCard('stickyfingers', { y: 100 });
     await S.summon(b, { dur: .3 }); await S.summon(S.player, { dur: .3 });

@@ -39,7 +39,8 @@
     const ink=P.worldInk((at,t,g)=>{if(context&&G.world.fight===context)P.boss.draw(at,t,g,context);});
     try{
       const gauge=gauges[config.enemy];
-      const spec={id,arena:[12,G.world.stage.x1-4],lead,p5Boss:true,p5MaxHp:config.hp,checkpoint:true,music:'battle',after:'tension',gauge,
+      const vsPortrait=!trial&&G.p5Portraits.has(lead,'vs')&&G.p5Portraits.has(config.enemy,'vs')?config.enemy:null;
+      const spec={id,arena:[12,G.world.stage.x1-4],lead,p5Boss:true,p5MaxHp:config.hp,checkpoint:true,music:'battle',after:'tension',gauge,vsPortrait,
         losable:true,coverage:false,energy:{start:config.heroStand==='requiem'?100:38},waves:[[boss]],
         kitOverride:{[lead]:{...kit,special:P.heroSpecial(lead,config.heroStand)}},
         onWave(S2,_wi,_actors,_attempt,c){
@@ -102,6 +103,7 @@
         S.player.visible=true;S.mark(scene.id+'_scene');
         for(const [prop,x,y] of scene.props||[])S.spawn('prop:'+prop,x,y,{id:scene.id+'_'+prop});
         if(scene.apparition){S.spawn('prop:'+scene.apparition,228,157,{id:'campaign_apparition'});S.mark('p5_campaign_apparition');}
+        if(scene.eyeBeat)await S.eyeStrip(scene.eyeBeat,{dur:.42});
         await dialogue(S,scene.say);
         if(scene.explore)await explore(S,scene,width);
         if(scene.game&&!games[scene.id]?.won)await P.runGame(S,scene,{

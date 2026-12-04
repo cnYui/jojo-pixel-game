@@ -416,6 +416,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
   final.scenes.splice(final.scenes.indexOf(shadow)+1,0,{id:'final_g2',bg:'p5_colosseum_inner',game:'light',lead:'bucciarati',
     say:[['bucciarati','影子指向光的反面。我沿着自己的影子找，不能替别人做这一步。']]});
   const last=final.scenes.find(s=>s.id==='final_5');
+  last.eyeBeat='diavolo';
   final.scenes.splice(final.scenes.indexOf(last),0,{id:'final_g3',bg:'p5_colosseum_inner',game:'arrowChase',lead:'giorno',
     say:[['trish','他开始朝箭移动了。乔鲁诺，看落点，我来拦住他！']]});
   // 四场新增战斗的教学与战后信息各占单页，避免把必要躲法埋在长段落里。

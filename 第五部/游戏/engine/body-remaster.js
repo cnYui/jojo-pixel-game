@@ -10,9 +10,10 @@
   let active = null;
 
   function rangeAt(clip, age, loop) {
-    const length = clip.at(-1).until;
+    const last = clip[clip.length - 1];
+    const length = last.until;
     const time = loop ? ((age % length) + length) % length : Math.min(age, length);
-    return clip.find(frame => time < frame.until) || clip.at(-1);
+    return clip.find(frame => time < frame.until) || last;
   }
 
   function prepare(id) {
@@ -60,7 +61,7 @@
     if (!data || !data.atlas.ready()) return sourceDraw.call(this, context, logical, frame, x, y, options);
     const clip = data.clips[name];
     if (!clip?.length) return sourceDraw.call(this, context, logical, frame, x, y, options);
-    const length = clip.at(-1).until;
+    const length = clip[clip.length - 1].until;
     const originalFrames = this.frames(logical, options.skin);
     let elapsed = person.animT * person.animSpeed * 1000;
     if (active.ghost || person.frozen != null) elapsed = frame * length / Math.max(1, originalFrames);

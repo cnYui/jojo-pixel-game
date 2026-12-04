@@ -13,6 +13,7 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 BASE = HERE / 'build' / 'dist-audio'
 UPLOAD = HERE / 'upload'
+PORTRAIT_INDEX = 'engine/p5-portrait-index.js'
 PRECEDENT = Path(os.environ.get('JOJO_PLATFORM_PRECEDENT', r'D:\CodeWorkSpace\rusty-lake-promo\233-listing'))
 ARK = HERE
 # 爱奇艺产物只依赖本仓库的转向脚本；其他平台仍可显式指定旧工具目录。
@@ -121,6 +122,9 @@ def check_iq_files(files):
 def build(platform, base, upload, revision):
     files = {p.relative_to(base).as_posix(): p.read_bytes() for p in base.rglob('*') if p.is_file()}
     html = files['index.html'].decode('utf-8')
+    if PORTRAIT_INDEX in files and platform != 'xhs':
+        # 小红书的基础包要求静态登记脚本。其他包保留资源，按出场加载。
+        html = re.sub(r'(?m)^<script src="data/img_portrait_[a-z0-9_]+\.js"></script>\n', '', html)
     title = TITLE if platform == 'xhs' else FULL_TITLE
     html, n = re.subn(r'<title>[^<]*</title>', f'<title>{title}</title>', html)
     assert n == 1

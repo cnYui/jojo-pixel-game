@@ -184,7 +184,7 @@
     const id=form(c);if(!roster[id])return false;
     const p=c.player,e=c.boss,a=art(c);if(!e)return false;
     if(id==='abbacchio') {
-      if(!a.trail.length||c.t-a.trail.at(-1).t>=.048)a.trail.push({t:c.t,x:p.x,y:p.y,f:p.facing});
+      if(!a.trail.length||c.t-a.trail[a.trail.length-1].t>=.048)a.trail.push({t:c.t,x:p.x,y:p.y,f:p.facing});
       while(a.trail.length>1&&a.trail[1].t<c.t-2.08)a.trail.shift();
     }
     if(a.copy&&c.t>=a.copy.end)restore(c);

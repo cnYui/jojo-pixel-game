@@ -314,17 +314,22 @@
     },
 
     // ------------------------------------------------------------ VS 卡（规划 §4.1 = s10 slam）
-    vs(o = {}) {
+    async vs(o = {}) {
       const key = o.key;
-      if (o.attempt > 0 || o.skip) { this.vsTag(key); return Promise.resolve(); }
+      if (o.attempt > 0 || o.skip) { this.vsTag(key); return; }
+      const run = G.runId, fight = G.world.fight;
+      const enemy = typeof o.enemy === 'string' ? { cid: o.enemy } : o.enemy;
+      const en = Object.assign({ anim: 'idle', scale: 3, n: 1 }, enemy);
+      const [heroPortrait, enemyPortrait] = await Promise.all([
+        G.p5Portraits?.load(o.hero, 'vs'),
+        en.n === 1 ? G.p5Portraits?.load(en.portrait || en.cid, 'vs') : null,
+      ]);
+      if (run !== G.runId || fight !== G.world.fight) return;
       return task((res) => {
         const meta = (UI().vs || {})[key] || {};
         const colours = o.colours || meta.colours || ['#5a6a80', '#2a3040'];
-        let en = o.enemy;
-        if (typeof en === 'string') en = { cid: en };
-        en = Object.assign({ anim: 'idle', scale: 3, n: 1 }, en || {});
-        const v = { key, meta, colours, hero: o.hero, enemy: en, t: 0, pre: 0.26, res, phase: 'pre', seed: (hash(key ? key.length : 0, 3) * 97) | 0 };
-        v.hd = headOf(o.hero, hasHead(o.hero, 'angry') ? 'angry' : 'normal');
+        const v = { key, meta, colours, hero: o.hero, enemy: en, heroPortrait, enemyPortrait, t: 0, pre: 0.26, res, phase: 'pre', seed: (hash(key ? key.length : 0, 3) * 97) | 0 };
+        v.hd = v.heroPortrait || headOf(o.hero, hasHead(o.hero, 'angry') ? 'angry' : 'normal');
         let hit = 0.26;
         if (G.audio && G.audio.cue) { const c = G.audio.cue('sting_reveal', { vol: 0.5 }); if (c && c.hitIn != null) hit = c.hitIn; }
         else snd('sting_reveal', { vol: 0.5 });
@@ -338,16 +343,21 @@
     },
 
     // ------------------------------------------------------------ 必杀切入（玩家 0.92 s / 敌人 W6 0.6 s）
-    cutin(o = {}) {
+    async cutin(o = {}) {
       if (o.enemy) return this.enemyCutin(o);
+      const run = G.runId, fight = G.world.fight;
+      const cid = o.cid;
+      const portrait = typeof o.portrait === 'string' ? o.portrait : cid;
+      const hd = o.portrait === false ? null : await G.p5Portraits?.load(portrait, 'ultimate');
+      if (run !== G.runId || fight !== G.world.fight) return;
       return task((res) => {
-        const cid = o.cid;
         const stand = o.stand || standOf(cid);
         const sm = standMeta(stand) || {};
         const hero = (G.D && G.D.heroes && G.D.heroes[cid]) || {};
         const cols = o.colours || hero.burst || [mix(sm.aura || '#8060ff', '#000000', 0.6), mix(sm.aura || '#8060ff', '#000000', 0.25)];
         const c = { o, cid, stand, sm, cols, t: 0, dur: o.dur || 0.92, res, bg: o.bg || 'radial', title: o.title, seed: (cid || '').length + 5 };
-        c.hd = o.portrait === false ? null : headOf(typeof o.portrait === 'string' ? o.portrait : cid, o.expr || (hasHead(cid, 'angry') ? 'angry' : 'normal'));
+        c.portrait = hd;
+        c.hd = o.portrait === false ? null : c.portrait || headOf(portrait, o.expr || (hasHead(cid, 'angry') ? 'angry' : 'normal'));
         c.A = atlasOf(stand);
         c.edge = sm.card || '#ffffff';
         c.ins = setInsert({ draw: (wg) => this.drawCutinWorld(wg, c) });
@@ -357,13 +367,17 @@
         this.cut = c;
       });
     },
-    enemyCutin(o) {
+    async enemyCutin(o) {
+      const run = G.runId, fight = G.world.fight;
+      const portrait = await G.p5Portraits?.load(o.portrait || o.cid, 'ultimate');
+      if (run !== G.runId || fight !== G.world.fight) return;
       return task((res) => {
         const sm = standMeta(o.stand) || {};
         const base = sm.card || '#e04060';
         const cols = o.colours || [mix(base, '#000000', 0.35), mix(base, '#000000', 0.75)];
         const e = { o, cols, t: 0, dur: o.dur || 0.6, res, title: o.title, seed: 11 };
-        e.hd = headOf(o.portrait || o.cid, o.expr);
+        e.portrait = portrait;
+        e.hd = e.portrait || headOf(o.portrait || o.cid, o.expr);
         snd('sting_shock', { vol: 0.8 });
         if (G.shake) G.shake(3, 0.3);
         if (this.ecut) { const r = this.ecut.res; this.ecut = null; r(); }
@@ -397,10 +411,13 @@
       });
     },
     // ------------------------------------------------------------ 眼部条带（s18 shot_D）
-    eyeStrip(cid, o = {}) {
+    async eyeStrip(cid, o = {}) {
+      const run = G.runId, portrait = await G.p5Portraits?.load(cid, 'cinematic');
+      if (run !== G.runId) return;
       return task((res) => {
         const e = { cid, t: 0, dur: o.dur != null ? o.dur : 0.4, word: o.word || null, res, worded: false };
-        e.hd = headOf(cid, hasHead(cid, 'angry') ? 'angry' : 'normal');
+        e.portrait = portrait;
+        e.hd = e.portrait || headOf(cid, hasHead(cid, 'angry') ? 'angry' : 'normal');
         e.ins = setInsert({ draw: (wg) => this.drawEyeWorld(wg, e) });
         snd('glint', { vol: 0.7 });
         if (G.shake) G.shake(2, 0.15);
@@ -840,9 +857,12 @@
         if (G.px.line) { G.px.line(P, 0, 69, 320, 51, '#ffffff', 1, 2); G.px.line(P, 0, 139, 320, 121, '#ffffff', 1, 2); }
       });
       const s = ez(prog(u, 0, 0.09), 'out3');
-      // 敌人（×scale，朝左，白描边）
-      const en = v.enemy, A = atlasOf(en.cid);
-      if (A) {
+      // 双方肖像向中线看，未登记的敌人仍使用战斗立绘。
+      const en = v.enemy, A = v.enemyPortrait ? null : atlasOf(en.cid);
+      if (v.enemyPortrait) {
+        const hd = v.enemyPortrait;
+        drawHead(wg, hd, 0, Math.round(lerp(348, 244, s) - hd.w / 2), 91 - Math.round(hd.h / 2), 1, { flip: true, outline: '#ffffff', ow: 1 });
+      } else if (A) {
         const meta = G.D.chars[en.cid];
         const centre = meta && meta.pivot && meta.cell && meta.pivot[1] < meta.cell[1] * 0.75;
         const baseY = en.y != null ? en.y : (centre ? 96 : 176);
@@ -853,10 +873,12 @@
           A.draw(wg, en.anim, fr, Math.round(x), baseY, { scale: en.scale, flip: true, outline: '#ffffff' });
         }
       }
-      // 英雄头像 ×3（白描边，前 0.33 s 张嘴喊）
+      // 新肖像直接用原始像素尺寸，旧头像维持原缩放。
       if (v.hd) {
         const f = u < 0.33 ? Math.floor(u * 10) % 2 : 0;
-        drawHead(wg, v.hd, f, Math.round(lerp(-24, 56, s) - v.hd.w * 1.5), 96 - Math.round(v.hd.h * 1.5), 3, { outline: '#ffffff', ow: 1 });
+        const centerX = v.heroPortrait ? 76 : 56, centerY = v.heroPortrait ? 91 : 96;
+        const scale = v.heroPortrait ? 1 : 3;
+        drawHead(wg, v.hd, f, Math.round(lerp(-24, centerX, s) - v.hd.w * scale / 2), centerY - Math.round(v.hd.h * scale / 2), scale, { outline: '#ffffff', ow: 1 });
       }
     },
     // VS 卡：UI 层（VS 字 / 敌名 / 英文；预备的黑边收拢；退场斜切）
@@ -875,7 +897,9 @@
         const mark = UI().vs && UI().vs.mark;
         if (sc > 0.05 && imgOf(mark)) blit(g, imgOf(mark), 322 + sh, 142, { scale: Math.max(0.05, sc) });
         if (sc2 > 0.05) {
-          if (imgOf(m.name)) blit(g, imgOf(m.name), 322 + sh, 200, { scale: Math.max(0.05, sc2) });
+          const name = imgOf(m.name);
+          if (name) blit(g, name, 322 + sh, 200, { scale: Math.max(0.05, sc2) });
+          else if (v.enemy.name) f16().draw(g, v.enemy.name, 322 + sh, 191, '#fff4cf', { align: 'center', outline: '#24132c' });
           if (imgOf(m.en)) blit(g, imgOf(m.en), 322 + sh, 230, { alpha: clamp01(sc2) });
         }
         if (u < 0.05) { g.fillStyle = 'rgba(255,255,255,' + (0.5 * (1 - u / 0.05)).toFixed(3) + ')'; g.fillRect(0, 0, UW, UH); }
@@ -921,10 +945,10 @@
           for (let i = 0; i < 4; i++) fx('vines', P, 330, 30 + i * 36, 170 + i * 6, 60 + i * 24, t, 0, 0.3, { colour: 'purple', strands: 2, seed: i });
         });
       }
-      // 本人头像 ×4（左）
+      // 本人肖像居左，让替身入镜。
       if (c.hd) {
         const f = c.hd.imgs.length > 1 ? 1 : 0;
-        drawHead(g, c.hd, f, 20 - jx, 26 + jy, 4, { outline: '#ffffff', ow: 2 });
+        drawHead(g, c.hd, f, 20 - jx, (c.portrait ? 22 : 26) + jy, c.portrait ? 1 : 4, { outline: '#ffffff', ow: 2 });
       }
       return cv;
     },
@@ -989,7 +1013,10 @@
         fx('speedlines', P, t, { cx: 160, cy: 90, style: 'radial', n: 40, inner: 60, colour: 'white', alpha: 0.55, seed: e.seed });
       });
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
-      if (e.hd) drawHead(cg, e.hd, e.hd.imgs.length > 1 ? Math.floor(t * 8) % 2 : 0, 160 - e.hd.w * 2 + jx, 90 - e.hd.h * 2 + jy, 4, { outline: '#ffffff', ow: 2 });
+      if (e.hd) {
+        const s = e.portrait ? 1 : 4;
+        drawHead(cg, e.hd, e.hd.imgs.length > 1 ? Math.floor(t * 8) % 2 : 0, 160 - Math.round(e.hd.w * s / 2) + jx, 90 - Math.round(e.hd.h * s / 2) + jy, s, { outline: '#ffffff', ow: 2 });
+      }
       // 斜带：上沿 (0,44)→(320,30)，下沿 (0,150)→(320,136)；进出 0.08 s 斜切
       const inK = clamp01(t / 0.08), outK = clamp01((t - (e.dur - 0.08)) / 0.08);
       const top = (x) => 44 - 14 * x / WW, bot = (x) => 150 - 14 * x / WW;
@@ -1030,7 +1057,12 @@
         }
         fx('speedlines', P, t, { cx: 160, cy: 86, style: 'horizontal', n: 26, inner: 0, colour: '#8a7ab0', band: [b0, b1], alpha: 0.8 });
       });
-      if (e.hd) drawHead(wg, e.hd, e.hd.imgs.length > 1 ? 1 : 0, 160 - e.hd.w * 3, 87 - Math.round(e.hd.h * 13 / 32) * 6, 6);
+      if (e.portrait) {
+        const hd = e.portrait;
+        drawHead(wg, hd, 0, 160 - Math.round(hd.w / 2), 87 - Math.round(hd.h / 2), 1);
+      } else if (e.hd) {
+        drawHead(wg, e.hd, e.hd.imgs.length > 1 ? 1 : 0, 160 - e.hd.w * 3, 87 - Math.round(e.hd.h * 13 / 32) * 6, 6);
+      }
       wg.fillStyle = '#000'; wg.fillRect(0, 0, WW, b0); wg.fillRect(0, b1 + 1, WW, WH - b1 - 1);
       wg.fillStyle = '#fff'; wg.fillRect(0, b0 - 1, WW, 1); wg.fillRect(0, b1, WW, 1);
       withPx(wg, (P) => {

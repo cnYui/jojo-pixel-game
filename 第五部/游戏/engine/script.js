@@ -25,7 +25,7 @@
   function hasHeads(cid) {
     if (typeof cid !== 'string' || cid.indexOf(':') >= 0) return false;
     const c = G.D && G.D.chars && G.D.chars[cid];
-    return !!(c && c.heads && Object.keys(c.heads).length);
+    return G.p5Portraits?.has(cid, 'dialogue') || !!(c && c.heads && Object.keys(c.heads).length);
   }
   // 资源是否存在：cid / 'scene:xxx' / 'prop:xxx'
   function resExists(c) {

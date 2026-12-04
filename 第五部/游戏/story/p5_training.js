@@ -99,9 +99,9 @@
       },
       tick(c){
         const I=G.input, tap=I.tap;
-        if(I.hit('practiceReset')||tap&&tap.y<36&&tap.x>535){queueMicrotask(()=>G.startPractice(id));return;}
+        if(I.hit('practiceReset')||tap&&tap.y<36&&tap.x>535){Promise.resolve().then(()=>G.startPractice(id));return;}
         if(I.hit('practiceTarget')||tap&&tap.y<36&&tap.x>424&&tap.x<=535){c.data.moving=!c.data.moving;c.data.counterAt=c.t+1.5;}
-        if(I.hit('swap')||tap&&tap.y<36&&tap.x>=365&&tap.x<=424){queueMicrotask(()=>G.openPractice(ids.indexOf(id)));return;}
+        if(I.hit('swap')||tap&&tap.y<36&&tap.x>=365&&tap.x<=424){Promise.resolve().then(()=>G.openPractice(ids.indexOf(id)));return;}
         c.player.energy=100;c.player.hp=Math.max(1,c.player.hp);
         if(c.boss.hp<=1&&!c.data.refill)c.data.refill=c.t+1;
         if(c.data.refill&&c.t>=c.data.refill){c.boss.hp=c.boss.maxHp;c.data.refill=0;}
