@@ -339,6 +339,13 @@ class Ex:
         self.images[k] = im.copy()
         return k
 
+    def generated_img(self, name, size=None):
+        path = os.path.join(GAME, 'assets', 'bg_gpt', 'bg', self.key, name + '.png')
+        with Image.open(path) as image:
+            if size and image.size != size:
+                raise ValueError(f'{self.key}/{name} 尺寸 {image.size} 与场景所需 {size} 不符')
+            return self.img(name, image)
+
     def strip(self, name, frames):
         w = frames[0].width * len(frames)
         if w > STRIP_HARD_W:

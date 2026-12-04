@@ -500,6 +500,17 @@ class Build:
         e = self.img_index.get(key)
         return os.path.join(self.assets, *e["file"].split("/")) if e else None
 
+    def packaged_img_path(self, key):
+        path = self.img_path(key)
+        if path and key.startswith("bg/"):
+            replacement = os.path.join(self.assets, "bg_gpt", *key.split("/")) + ".png"
+            if os.path.isfile(replacement):
+                with Image.open(path) as old, Image.open(replacement) as new:
+                    if old.size != new.size:
+                        raise ValueError(f"{key} 的新图尺寸 {new.size} 与当前图层 {old.size} 不符")
+                return replacement
+        return path
+
     # ---------------------------------------------------------------- 缓存
     def cached(self, step, inputs):
         """输出（_meta\\<步>.json 和这一步登记的 PNG）都在、且比全部输入新 → 跳过。"""
@@ -1309,7 +1320,7 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
                 continue
             parts = []
             for key in keys:
-                fp = B.img_path(key)
+                fp = B.packaged_img_path(key)
                 if not fp or not os.path.exists(fp):
                     B.error(f"图片文件不见了：{key} → {fp}")
                     continue
@@ -1349,7 +1360,8 @@ def step_data(B):
     out = os.path.join(B.data, "data_meta.js")
     files = [B.img_path(k) for k in B.img_index]
     if (not B.force and os.path.exists(out) and os.path.exists(os.path.join(B.data, "img_core.js"))
-            and newest_mtime(metas + files + [os.path.join(B.registry, "packs.json"), os.path.abspath(__file__)])
+            and newest_mtime(metas + files + [os.path.join(B.assets, "bg_gpt"),
+                                             os.path.join(B.registry, "packs.json"), os.path.abspath(__file__)])
             <= os.path.getmtime(out)):
         B.cached_steps.append("data")
         print("  （缓存：输入没变，跳过）")
