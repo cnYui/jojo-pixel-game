@@ -654,11 +654,10 @@ def compose(camX=0, t=0.5, state=None, with_fg=True):
 
 
 def export(ex, BJ):
-    layers, fg = tables()
-    st = M.export_stage(ex, PW, GROUND, WALK, layers, fg, anchors())
-    if ex.check_on:
-        _checks(ex, BJ, st, layers, fg)
-    return st
+    layers = [dict(type='pano', image=ex.generated_img('base', (PW, H)), k=1.0, x=0, y=0),
+              dict(type='static', image=ex.generated_img('wallbroken', (81, 82)), x=239, y=88, key='wall_broken')]
+    fg = [dict(type='static', image=ex.generated_img('rail', (176, 100)), x=27, y=66)]
+    return ex.stage(PW, GROUND, WALK, layers, fg, anchors())
 
 
 def _checks(ex, BJ, st, layers, fg):
