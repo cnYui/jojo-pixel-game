@@ -83,10 +83,10 @@ def main():
     expect(all(k in bg for k in BA.BG_SPEC), "§3.14 D 其余 key 用兜底快照补齐")
     expect(sys.modules.get("build_audio") and sys.modules["build_audio"].CALLS == [["--force"]], "build_audio.run（桩）被调用，--force 透传")
     dj = os.path.join(root, "data")
-    expect(os.path.exists(os.path.join(dj, "img_core.js")) and os.path.exists(os.path.join(dj, "img_bg_common.js")),
-           "data 步写出 img_core.js、img_bg_common.js")
-    txt = open(os.path.join(dj, "img_bg_common.js"), encoding="utf-8").read()
-    expect('"bg/sky_day/far"' in txt and 'D.packKeys["bg_common"]' in txt, "背景图进了 bg_common 包、写了 packKeys")
+    expect(os.path.exists(os.path.join(dj, "img_core.js")) and os.path.exists(os.path.join(dj, "img_scene_sky_day.js")),
+           "data 步写出 img_core.js 和天空场景包")
+    txt = open(os.path.join(dj, "img_scene_sky_day.js"), encoding="utf-8").read()
+    expect('"bg/sky_day/far"' in txt and 'D.packKeys["scene_sky_day"]' in txt, "天空背景进入自身场景包并登记 packKeys")
     chk = B.load_meta("check", {})
     expect(any("grayfly" in e for e in chk.get("errors", [])), "check 把 grayfly 缺的 P0 动作（seated / down）报成错误（art 没跳过）")
     expect(not any("受保护目录" in e for e in chk.get("errors", [])), "受保护目录没被写")

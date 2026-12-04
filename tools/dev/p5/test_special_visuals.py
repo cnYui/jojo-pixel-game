@@ -64,7 +64,7 @@ with sync_playwright() as pw:
         page.evaluate('G.dbg.hold = true; G.cancelRun(); G.ui.reset(); G.world.insert = null')
         page.add_script_tag(path=str(HERE / 'specials.js'))
         page.evaluate('Specials.init()')
-        page.evaluate("G.res.loadPack('bg_ch1')")
+        page.evaluate("G.res.loadBg('hongkong_night')")
         page.evaluate("""G.setScene({
           name: 'world',
           update(dt, advancing, wdt) { G.ui.update(dt); if (advancing) G.world.update(wdt); },
