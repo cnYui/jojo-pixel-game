@@ -49,6 +49,7 @@ sys.dont_write_bytecode = True
 import importlib.util  # noqa: E402
 import math  # noqa: E402
 import os  # noqa: E402
+from pathlib import Path  # noqa: E402
 from functools import lru_cache  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -95,7 +96,6 @@ PAPILLAE = [80, 120, 160, 200, 240]          # 牙缝（牙龈乳头）
 CORNER = (290, 100)           # 嘴角：上下唇在这里合拢，往右张开一道楔形的唇缝
 LIPS_R = (79.0, 123.0)        # 唇缝在画面右沿（x 320）的上沿 / 下沿
 TH_C = (12.0, 122.0)          # 喉咙洞（椭圆）的中心
-TH_R = (36.0, 64.0)
 UV_X, UV_LEN = 20, 22         # 悬雍垂：x、长度
 DROOL_X = (120, 240)          # 口水挂在这两处牙龈乳头上（都在牙缝里，不挡剧情的牙）
 SPIT_C = (232, 104)           # key spit：嘴张开以后的嘴角
@@ -120,7 +120,6 @@ TONGUE = [(112, 42, 62), (134, 56, 76), (156, 72, 90), (176, 88, 104), (194, 104
 SOCK = [(22, 5, 13), (34, 8, 19), (52, 13, 27), (86, 26, 44)]                 # 牙槽：最深 → 朝光的内壁
 SPEC = (244, 182, 190)        # 湿亮的高光（带粉：不能白到像牙——背景不画牙，自检按“牙白”查）
 SALIVA = (232, 208, 218)
-VEIN = (72, 18, 44)
 BARN = [(214, 214, 200), (150, 150, 140), (60, 56, 60)]                       # 藤壶：亮 / 暗 / 口
 
 
@@ -276,119 +275,25 @@ def outside_img(bright=False):
 
 
 # ============================================================ 内壁 / 喉咙（wall）
-FOLDS = [(74, 66, 12, 4.2), (118, 128, 11, 3.6), (166, 158, 13, 4.4), (214, 224, 11, 3.6), (258, 250, 12, 4.2)]
-# 竖的软褶：(y 60 处 x, y 150 处 x, 半宽, 高)——宽而矮、间距不等，读起来是软的肉，不是一排柱子
-
-
-def cheek_rgb():
-    """颊黏膜：整体往外鼓（中间亮）+ 几道宽的软褶（光从右来：褶的右边亮）+ 一点起伏；贴着上下牙床、靠喉咙那头暗下去。
-    明暗只用中间几档：内壁是人物身后的底，要暗、要静。"""
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    z = 7.0 * np.sin(np.clip((yy - 58) / 92.0, 0, 1) * math.pi)
-    for i, (xa, xb, w_, amp) in enumerate(FOLDS):
-        u = np.clip((yy - 60) / 90.0, 0, 1)
-        cx = xa + (xb - xa) * u + 3.0 * np.sin(yy / 14.0 + i * 1.7)
-        z += amp * np.exp(-((xx - cx) / w_) ** 2)
-    z += (A._fbm(W, H, 9, seed=73) - 0.5) * 3.0
-    lam = lambert(z, (0.8, -0.15, 0.55), smooth=1.6)
-    u = np.clip((lam - 0.28) / 0.9, 0, 1)
-    ao = (0.4 + 0.6 * np.clip((yy - 64) / 24.0, 0, 1)) * (0.5 + 0.5 * np.clip((146 - yy) / 24.0, 0, 1))
-    ao *= 0.42 + 0.58 * np.clip((xx - 44) / 76.0, 0, 1)
-    q = quant(u * ao, len(CHEEK))
-    return np.array(CHEEK, np.uint8)[q], q, lam
-
-
-def throat_paint(rgb):
-    """喉咙洞：椭圆里径向变暗（中心最深），几圈软骨环在朝光的右半边亮一档。"""
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    d = np.sqrt(((xx - TH_C[0]) / TH_R[0]) ** 2 + ((yy - TH_C[1]) / TH_R[1]) ** 2)
-    inside = d < 1.0
-    q = quant(np.clip(d, 0, 1) ** 1.6, len(THROAT), dither=0.7)
-    ring = ((np.abs(d - 0.40) < 0.03) | (np.abs(d - 0.60) < 0.032) | (np.abs(d - 0.80) < 0.03)) & (xx > TH_C[0] - 2)
-    q = np.clip(q + ring.astype(int), 0, len(THROAT) - 1)
-    rgb[inside] = np.array(THROAT, np.uint8)[q][inside]
-    return inside
-
-
-def pillar(rgb, cxf, y0, y1, half, pal):
-    """一道腭弓（竖的肉柱）：中心线 x = cxf(y)，两头收细；横截面半圆柱，朝右（光）的一半亮，左沿描墨线。"""
-    bay = A._bayer(W, H)
-    n = len(pal)
-    for y in range(y0, y1 + 1):
-        u = (y - y0) / float(y1 - y0)
-        hw = half * (0.55 + 0.45 * math.sin(math.pi * u) ** 0.6)
-        cx = cxf(y)
-        for x in range(int(math.floor(cx - hw)), int(math.ceil(cx + hw)) + 1):
-            if not (0 <= x < W):
-                continue
-            s = (x - cx) / hw
-            if abs(s) > 1.0:
-                continue
-            v = 0.5 + 0.5 * s * 0.9 + 0.12 * math.sqrt(max(0.0, 1 - s * s))
-            k = int(np.clip(math.floor(v * (n - 1) + 0.5 + (bay[y, x] - 0.5) * 0.6), 0, n - 1))
-            rgb[y, x] = pal[k]
-            if s < -0.8:
-                rgb[y, x] = INK
+@lru_cache(maxsize=1)
+def wall_art():
+    art = Path(__file__).resolve().parents[2] / 'assets/bg_gpt/bg/seabed_mouth/wall.png'
+    with Image.open(art) as image:
+        if image.size != (W, H):
+            raise ValueError(f'海底巨嘴底图须为 {W}×{H}，实际为 {image.size}')
+        return image.convert('RGBA')
 
 
 @lru_cache(maxsize=1)
 def wall_img():
-    rgb, q, lam = cheek_rgb()
-    rgb = rgb.copy()
-    yy, xx = np.mgrid[0:H, 0:W]
-    # 湿的反光：褶子最朝光的地方顺着褶子竖着的几道短亮痕（不是满墙的小点——小点多了像星星 / 灰尘）
-    top = lam > np.percentile(lam[64:140, 60:280], 96)
-    spec = top & (yy > 74) & (yy < 132) & (xx > 70) & (xx < 284)
-    for (y, x) in zip(*np.nonzero(spec)):
-        if hash01(x // 2, y // 5, 51) < 0.22:
-            rgb[y, x] = CHEEK[-1] if hash01(x, y, 52) < 0.75 else SPEC
-    im = Image.fromarray(np.dstack([rgb, np.full((H, W), 255, np.uint8)]), 'RGBA')
-    d = ImageDraw.Draw(im)
-    # 咬合线（颊黏膜上一道淡淡的横棱）
-    for x in range(66, 282):
-        y = int(round(104 + 1.2 * math.sin(x / 21.0) + 0.6 * math.sin(x / 7.0)))
-        if hash01(x, 61) < 0.8:
-            c = tuple(int(v) for v in rgb[y, x])
-            px(d, x, y, mix(c, CHEEK[-2], 0.6))
-            px(d, x, y + 1, dk(c, 0.82))
-    # 血管：几根细细的、分叉的暗紫线（只在内壁上半，压得很淡）
-    for (x0, y0, L, ang, sd) in ((84, 78, 30, 0.35, 1), (150, 74, 26, -0.2, 2), (206, 80, 34, 0.25, 3),
-                                 (118, 120, 22, -0.3, 4), (242, 118, 20, 0.4, 5)):
-        x, y = float(x0), float(y0)
-        for k in range(L):
-            x += math.cos(ang + 0.5 * math.sin(k / 4.0 + sd))
-            y += math.sin(ang + 0.5 * math.sin(k / 4.0 + sd))
-            c = tuple(int(v) for v in rgb[int(y), int(x)])
-            px(d, int(x), int(y), mix(c, VEIN, 0.55))
-            if k == L // 2:                                        # 分一个小叉
-                bx, by = x, y
-                for j in range(L // 3):
-                    bx += math.cos(ang + 0.9)
-                    by += math.sin(ang + 0.9)
-                    c = tuple(int(v) for v in rgb[int(by), int(bx)])
-                    px(d, int(bx), int(by), mix(c, VEIN, 0.45))
-    rgb = np.array(im)[..., :3].copy()
-    # 喉咙 + 两道腭弓（后面那道暗、前面那道朝光的一侧亮）
-    throat_paint(rgb)
-    pillar(rgb, lambda y: 29 + 4 * math.sin(math.pi * (y - 76) / 86.0), 76, 162, 3.6,
-           [THROAT[2], CHEEK[1], CHEEK[2], CHEEK[3]])
-    pillar(rgb, lambda y: 42 + 6 * math.sin(math.pi * (y - 64) / 100.0), 64, 164, 5.2,
-           [GUM[1], GUM[2], GUM[3], GUM[4], GUM[5]])
-    # 唇缝外的海（嘴角往右的楔形；上下唇画在 jaw / lower 里，这里多铺几行让唇压住）
-    out = np.array(outside_img(False))[..., :3]
+    rgb = np.array(wall_art())
+    # 海水的边缘由咬合坐标裁切，确保张嘴时青色海水仍接在同一处。
+    outside = np.array(outside_img(False))
     for x in range(CORNER[0] - 1, W):
         y0 = int(math.floor(UES[x])) - 4
         y1 = int(math.ceil(LTS[x])) + 4
-        rgb[y0:y1, x] = out[y0:y1, x]
-    # 嘴角那一小段内壁收进去的折痕（暗）
-    for x in range(272, CORNER[0] + 1):
-        yc = (UES[x] + LTS[x]) / 2.0
-        hh = max(0.0, (LTS[x] - UES[x]) / 2.0 - 1)
-        for y in range(int(yc - hh), int(yc + hh) + 1):
-            k = 1.0 - abs(y - yc) / max(1.0, hh + 1)
-            if k > 0.55 and hash01(x, y, 71) < 0.9:
-                rgb[y, x] = THROAT[3] if k > 0.8 else CHEEK[1]
-    return Image.fromarray(np.dstack([rgb, np.full((H, W), 255, np.uint8)]), 'RGBA')
+        rgb[y0:y1, x] = outside[y0:y1, x]
+    return Image.fromarray(rgb, 'RGBA')
 
 
 # ============================================================ 上颚（jaw，pick）
@@ -462,6 +367,11 @@ def jaw_canvas():
             rgb[y + 1, x - 1] = BARN[1]                            # 光从右边（唇缝）来：右亮左暗
             rgb[y + 1, x] = BARN[0]
             rgb[y + 1, x + 1] = BARN[0]
+    # 新画的腭顶纹理随上颚下移。牙槽和轮廓的像素保持独立。
+    texture = np.asarray(wall_art())[:, :, :3]
+    rows = np.clip((yy[:, 0] * .78 + 7).astype(int), 0, H - 1)
+    mix_weight = np.clip((UE[None, :] - yy - 9) / 15, 0, 1)[..., None]
+    rgb = np.rint(rgb * (1 - mix_weight) + texture[rows] * mix_weight).astype(np.uint8)
     a = np.dstack([rgb, np.where(mask, 255, 0).astype(np.uint8)])
     return a
 
