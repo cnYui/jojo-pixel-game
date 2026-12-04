@@ -1036,11 +1036,25 @@ DARK_TINT = ('#12061c', 0.55)
 ORDER = ['sky', 'stars', 'moon', 'clouds'] + [n for (n, b) in FLOAT_BOXES] + \
         ['far', 'castle', 'floor', 'trap', 'ferris', 'near', 'horses', 'balloons'] + [n for (n, b) in LIGHT_BOXES] + \
         ['flag', 'dark']
+ART_LAYERS = {'sky': (0, 102), 'far': (28, 74), 'near': (48, 92)}
 
 
 @lru_cache(maxsize=1)
 def build():
-    return dict(sky=sky_img(), far=far_img(), floor=floor_img(), near=near_img())
+    art = os.path.join(os.path.dirname(HERE), '..', 'assets', 'bg_gpt', 'bg', 'dream_carnival')
+    layers = {'floor': floor_img()}
+    for name, (offset, height) in ART_LAYERS.items():
+        with Image.open(os.path.join(art, name + '.png')) as image:
+            if image.size != (W, height):
+                raise ValueError(f'梦境游乐场的 {name} 层应为 {W}×{height}，实际为 {image.size}')
+            sprite = image.convert('RGBA')
+            if not offset:
+                layers[name] = sprite
+                continue
+            layer = Image.new('RGBA', (W, H))
+            layer.alpha_composite(sprite, (0, offset))
+            layers[name] = layer
+    return layers
 
 
 def compose(camX=0, t=0.5, state=None):
@@ -1077,7 +1091,10 @@ def export(ex, BJ):
     for name in ORDER:
         if name == 'sky':
             layers.append(dict(type='static', image=ex.img('sky', R['sky']), x=0, y=0))
-        elif name in ('far', 'floor', 'near'):
+        elif name in ('far', 'near'):
+            y, height = ART_LAYERS[name]
+            layers.append(dict(type='static', image=ex.img(name, R[name].crop((0, y, W, y + height))), x=0, y=y))
+        elif name == 'floor':
             im, y = BJ.crop_rows(R[name])
             layers.append(dict(type='static', image=ex.img(name, im), x=0, y=y))
         elif name == 'clouds':
