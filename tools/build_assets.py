@@ -1241,7 +1241,7 @@ def probe_duration(path):
 
 # ====================================================================== data
 def runtime_pack(short):
-    return "core" if short == "core" else "bg_" + short
+    return short if short == "core" or short.startswith("portrait_") else "bg_" + short
 
 
 def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=None, write=True,
@@ -1285,6 +1285,8 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
             retired_packs.append(f"img_{name}.js")
     for bk, name in scene_packs.items():
         bgm[bk]["scenePack"] = name
+        packs[name] = {"file": f"{file_prefix}img_{name}.js"}
+    for name in sorted(n for n in groups if n.startswith("portrait_")):
         packs[name] = {"file": f"{file_prefix}img_{name}.js"}
     gd["packs"] = packs
     gd["ck"] = cm.get("ck", 1.0)          # 人物缩小系数（引擎里要按它调的几处常数：血条高度、招式前伸距离……）
@@ -1353,6 +1355,12 @@ def step_data(B):
     step = B.cur_step
     B.cur_step = "ui"
     register_title_ui(B)
+    B.cur_step = "q_portraits"
+    B.drop_step_images(B.cur_step)
+    for path in sorted(glob.glob(os.path.join(B.assets, "ui", "q_portraits", "*", "*.png"))):
+        cid = os.path.basename(os.path.dirname(path))
+        name = os.path.splitext(os.path.basename(path))[0]
+        B.reg_img(f"ui/q_portraits/{cid}/{name}", path, "portrait_" + cid)
     B.cur_step = step
     B.save_index()
     metas = [os.path.join(B.meta, n + ".json") for n in

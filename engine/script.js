@@ -242,6 +242,7 @@
       }
       delete o.actor;
       if (o.portrait === undefined && who && !hasHeads(who)) o.portrait = false;
+      if (o.portrait !== false && G.loadQPortrait) await G.loadQPortrait(typeof o.portrait === 'string' ? o.portrait : who);
       let talked = false;
       if (a && !a.hold && !a.script && !a.remove && (a.state === 'idle' || a.state == null) && a.atlas && fn(a.atlas, 'has') && a.atlas.has('talk')) {
         a.play('talk'); talked = true;

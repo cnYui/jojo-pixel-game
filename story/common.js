@@ -96,9 +96,10 @@
     const jy = p.jitter ? Math.round(Math.cos(t * 17 + (p.seed || 0)) * p.jitter) : 0;
     const x = (p.x || 0) + jx, y = (p.y || 0) + jy, sc = p.scale || 1;
     if (p.kind === 'head') {
-      const im = headImg(p.cid, p.expr, p.talk, t);
+      const high = p.portrait ? G.qPortrait?.(p.cid, p.portrait) : null;
+      const im = G.ready(high) ? high : headImg(p.cid, p.expr, p.talk, t);
       if (!im) return;
-      const [w, h] = headSize(p.cid, p.expr, im);
+      const [w, h] = im === high ? [32 * im.naturalWidth / im.naturalHeight, 32] : headSize(p.cid, p.expr, im);
       const dx = Math.round(x - w * sc / 2), dy = Math.round(y - h * sc / 2);
       wg.save();
       wg.imageSmoothingEnabled = false;
@@ -324,13 +325,16 @@
       });
       return h;
     },
-    // 〔特写·头像×4〕：32×32 头像 ×4 贴在 menace / radial 底上 + 放射集中线 + 1.5 px 抖 + 首帧冲击帧 + 推镜 1.0→1.1 + shake 2
+    // 已重画角色的特写使用独立大图，沿用原先的画面占位和演出节奏。
     async closeup4(S, o = {}) {
       o = Object.assign({ bg: 'menace', lines: true, dur: 1.2, impact: true, scale: 4 }, o);
       const parts = (o.heads || [{ cid: o.cid, expr: o.expr }]).map((hd, i, all) => ({
         kind: 'head', cid: hd.cid, expr: hd.expr, talk: hd.talk, scale: o.scale, jitter: 1.5, seed: i * 3,
+        portrait: !hd.expr || hd.expr === 'normal' || hd.expr === 'glare' ? 'versus' :
+          ['angry', 'rage', 'shock'].includes(hd.expr) ? 'cutin' : null,
         x: all.length > 1 ? 80 + i * 160 : 160, y: o.y || 92, flip: hd.flip,
       }));
+      await Promise.all(parts.map(p => p.portrait && G.loadQPortrait?.(p.cid)));
       const h = this.show(S, Object.assign({}, o, { parts }));
       if (o.impact) S.impact('invert', 1 / 24);
       S.shake(2, 0.25);
