@@ -792,21 +792,22 @@
       const b = this.barkBox, F = f16();
       const a = clamp01(Math.min(b.t * 7, (b.dur - b.t) * 5));
       if (a <= 0 || !F) return;
-      const hh = b.lines.length * 18 + 12;
+      const hh = Math.max(b.lines.length * 18 + 12, b.head ? 44 : 0);
       const x0 = Math.round((UW - b.w) / 2), y0 = UH - hh - 14;
       g.save();
       g.globalAlpha = a;
       this.box(g, x0, y0, x0 + b.w, y0 + hh, { fill: 'rgba(18,14,34,0.92)', border: GOLD });
       let tx = x0 + 10;
       if (b.head) {
-        const fw = b.hw, fh = Math.round(b.head.h * b.sc), cy = Math.round(y0 + (hh - fh) / 2);
-        g.save(); g.beginPath(); g.rect(x0 + 6, y0 + 4, fw + 2, hh - 8); g.clip();
-        if (G.ready(b.head.imgs[0])) g.drawImage(b.head.imgs[0], 0, 0, b.head.w, b.head.h, x0 + 7, cy, fw, fh);
-        g.restore();
-        tx = x0 + 12 + fw + 8;
+        const scale = Math.min(b.sc, (hh - 8) / b.head.h);
+        const fw = Math.round(b.head.w * scale), fh = Math.round(b.head.h * scale);
+        const cx = Math.round(x0 + 7 + (b.hw - fw) / 2), cy = Math.round(y0 + (hh - fh) / 2);
+        if (G.ready(b.head.imgs[0])) g.drawImage(b.head.imgs[0], 0, 0, b.head.w, b.head.h, cx, cy, fw, fh);
+        tx = x0 + 12 + b.hw + 8;
       }
       if (b.name) F.draw(g, b.name, tx, y0 - 13, b.color, { outline: '#140c18' });
-      b.lines.forEach((l, i) => F.draw(g, l, tx, y0 + 8 + i * 18, '#fff', { outline: '#000' }));
+      const textTop = y0 + Math.round((hh - b.lines.length * 18) / 2) + 2;
+      b.lines.forEach((l, i) => F.draw(g, l, tx, textTop + i * 18, '#fff', { outline: '#000' }));
       g.restore();
     },
     drawHint(g, h) {

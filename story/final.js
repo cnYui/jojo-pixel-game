@@ -499,6 +499,7 @@
     d.growing = phase === 1 && d.stops >= 2 && !G.flags.dioGrowth;
     d.growthStarted = false;
     e.mem.locked = true; e.atk = e.tele = null;
+    if (d.stops === 1) G.uifx.enemyCutin({ cid: 'dio', portrait: 'dio', stand: 'theworld', title: 'dio_ts', dur: .38 }).catch(G.cancelIgnore);
     G.time.stop(e, { tint: 'yellow', prewarn: true, burst: .4, dur: phase === 3 ? 2.4 : 1.2, resume: .36,
       sfx: 'timestop', music: 'tape', lines: { start: 'dio_ts', end: 'dio_resume' },
       grant: G.flags.dioGrowth ? { actor: p, sec: .5 } : null,

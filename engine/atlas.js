@@ -501,11 +501,29 @@
     dbgSet('missingHead', cid + ':' + e);
     return H.normal ? 'normal' : keys[0];
   }
+  function portraitPack(cid) {
+    if (typeof cid !== 'string') return null;
+    const name = 'portrait_' + cid;
+    return G.D?.packs?.[name] ? name : null;
+  }
+  G.loadQPortrait = (cid) => {
+    const pack = portraitPack(cid);
+    if (!pack) return Promise.resolve();
+    return G.runPromise((resolve, reject) => G.res.loadPack(pack).then(resolve, reject));
+  };
+  G.qPortrait = (cid, pose) => {
+    const key = `ui/q_portraits/${cid}/${pose}`;
+    return G.D?.img?.[key] ? G.image(key) : null;
+  };
   G.head = (cid, expr = 'normal') => {
     const m = headMeta(cid);
     if (!m) return null;
     const emo = headEmotion(m, cid, expr);
     if (!emo) return null;
+    if (emo === 'normal') {
+      const first = G.qPortrait(cid, 'dialogue0');
+      if (G.ready(first)) return [first, G.qPortrait(cid, 'dialogue1') || first];
+    }
     return m.heads[emo].map((k) => G.image(k));
   };
   G.headSize = (cid, expr = 'normal') => {
