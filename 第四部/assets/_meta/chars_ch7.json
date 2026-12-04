@@ -201,6 +201,18 @@
      "frames": 2,
      "fps": 8,
      "kind": "oneshot"
+    },
+    "box_jab": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
     }
    },
    "aliases": {},

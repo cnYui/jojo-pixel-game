@@ -226,7 +226,7 @@
     snd(m.sfxHit,{rate: m.sfxRate || 1,vol:m.sfxVol==null?1:m.sfxVol,x:t.x});
     if(m.hitSfx2)snd(m.hitSfx2.name,m.hitSfx2);
     if(m.hitFx)for(const e of m.hitFx)fxAt(e.name,Object.assign({x:t.x,y:midY(t)+4},e.kw),att,e.life);
-    if(m.shake)G.shake(...m.shake);if(m.bump && G.cam.bump)G.cam.bump(m.bump);word(m.word,t);
+    if(m.shake)G.shake(...m.shake);if(m.bump && G.cam.bump)G.cam.bump(m.bump);if(!m.wordInterval)word(m.word,t);
     if(att && !enemySide(att) && G.hud)G.hud.comboHit(att.rush ? kitOf(att).rush.word : m.word);
     if(!guarded && t.team!=='object'){poiseHit(t,m.poiseDmg==null ? slot==='special'?999:slot==='rush'?3:slot==='shot'?2:slot==='J3'||slot==='fin'?25:10 : m.poiseDmg);}
     const armor=t.armor || t.tele && CFG.armorTiers.includes(t.tele.tier) || t.atk && t.atkT<t.atk.active[1] && (t.atk.armor || t.atk.warn && CFG.armorTiers.includes(t.atk.warn.tier));
@@ -250,6 +250,7 @@
     }
     if(m.root && t.rootImmuneT<=0){t.rootT=t.boss && m.rootBoss!=null?m.rootBoss:m.root;t.rootImmuneT=t.rootT+(m.rootImmune || 1);t.rootBy=att;}
     if(m.burn){const b=m.burn,tick=b.tick||.5;t.burn=Object.assign({},b,{owner:att,tick,dps:b.dps==null?(b.dmg||4)/tick:b.dps,until:now()+(b.dur||tick*(b.n||2))+1e-6,_next:now()+tick});}
+    if(dmg)G.P5?.hitWord?.(ctx(),att,t,m);
     emit('hit',{att,t,move:m,dmg,guard:guarded,slot,rushHits:info.rushHits});if(t===W().player && dmg)emit('hurt',{att,move:m,dmg});
     if(min>0 && t.hp===min && (t.koStyle==='none' || c && c.spec.finish==='none'))emit('koBlocked',{e:t});
     if(t.hp<=0)ko(t,att);
@@ -260,7 +261,7 @@
     const m=normMove(id);if(m.warn && m.warn.tier==='W5'&&m.guard!=='parryOnly')m.guard='none';a.atk=m;a.atkId=typeof id==='string'?id:null;a.atkT=o.elapsed || 0;a._hitSet=new Set();a._window=-1;a._fired=new Set();a._lastEvery=0;
     a.tele=null;state(a,m.slot==='fin'?'rushEnd':'attack');play(a,m.body || 'cmd',{restart:true});
     // standPre：先摆一个蓄力姿势（白金之星上勾拳前先收拳），到 until 再换成正式的替身动作（moveTick）
-    if(a.stand && m.stand){const pre=m.standPre;a.stand.act(pre?pre.pose:m.stand,{dx:m.standDx,z:m.standZ,depth:m.standDepth,seq:pre?pre.seq:m.standSeq,dur:m.dur,len:m.vineLen,vineHold:m.vineHold});}
+    if(a.stand && m.stand){const pre=m.standPre;a.stand.act(pre?pre.pose:m.stand,{dx:m.standDx,z:m.standZ,depth:m.standDepth,seq:pre?pre.seq:m.standSeq,dur:m.dur,len:m.vineLen,vineHold:m.vineHold,legacyStand:m.legacyStand,legacySeq:m.legacySeq});}
     // 突刺类招式（波鲁纳雷夫 J3 贯穿突刺，规划 §3.3）：前冲时本体残影 + 横向速度线（判定结束就收）
     if(m.ghostDash)a.ghostOn=true;
     if(m.lines)fxAt('speedlines',{style:'horizontal',n:22,alpha:.7,band:[a.y-(G.cam.y||0)-52,a.y-(G.cam.y||0)+2],colour:m.accent||'#ffffff'},a,f(7));
@@ -322,13 +323,14 @@
   function stopRush(a) {
     if(!a || !a.rush)return;const k=kitOf(a).rush || {};cancelRush(a);if(a.state!=='rush')return;
     a.atk=null;a.ghostOn=false;state(a,'idle');if(a.anim===(k.body || 'cmd'))play(a,a.idleAnim || 'idle');
-    if(a.stand && a.stand.mode==='act' && a.stand.pose===(k.pose || 'rush'))a.stand.idle();
+    if(a.stand && a.stand.mode==='act' && (a.stand.pose===(k.pose || 'rush') || k.pose==='box_rush' && a.stand.pose==='rush'))a.stand.idle();
   }
   function rushTick(a,dt,auto) {
     const r=a.rush,k=kitOf(a).rush;if(!r || !k)return;r.t+=dt;r.tick-=dt;r.wordT-=dt;
     if(!auto && G.input.take('attack',CFG.comboBuf))r.end=r.t+CFG.rushSustain;
     if(r.chase>0){const st=Math.min(r.chase,4);W().move(a,(a.facing||1)*st,0);r.chase-=st;}
     if(r.tick<=0){r.tick+=k.tick || f(4);r.chase=Math.max(r.chase||0,chaseNeed(a,k));const m=Object.assign({slot:'rush',from:'body',energy:1,stop:f(1),sfxHit:k.hitSfx || 'punch',fxHit:'light',poiseDmg:3},k);
+      if(k.pose==='box_rush'){G.boxing.rushHit(a.stand,r.boxingBeat||0);r.boxingBeat=(r.boxingBeat||0)+1;}
       let n=0,tgt=null;if(k.shot){const sh=Object.assign({slot:'rush'},k.shot),org=shotOrigin(a,{from:'stand',shotAhead:k.shotAhead,shotZ:k.shotZ});org.z=hittableZ(sh,org.z);shoot(a,sh,org);}else for(const t of hitCheck(a,m)){hit(a,t,m,{first:true});n++;if(!tgt)tgt=t;}
       // 没有连打帧的替身每一跳重新出手（规划 §3.3：隐者之紫两根藤上下交替抽、愚者沙爪一下一下抓）
       if(k.relash && a.stand){r.lash=(r.lash||0)+1;a.stand.act(k.pose||'rush',{dx:k.standDx==null?16:k.standDx,hold:true,jitter:0,len:k.vineLen,vineHold:(k.tick||f(4))*.5,vineDy:r.lash%2?-8:4,seq:k.lashSeq});}
@@ -378,7 +380,8 @@
     if(w.combat && can && chords(a,k,dt))return;
     const deferKey=key=>Object.keys(k.chords||{}).some(name=>name.split('+').includes(key))&&i.fresh(key);
     if((w.combat||a.runnerDodge) && can && !deferKey('dodge') && i.take('dodge',.12) && a.dodgeCd<=0){dodge(a);return;}
-    if(w.combat && can && i.take('special',.12)){background(special(a));if(a.state==='special')return;}
+    if(w.combat && can && i.take('technique',.15) && G.P5?.technique?.(ctx()))return;
+    if(w.combat && can && i.take('special',.12)){if(G.P5?.copiedSpecial?.(ctx()))return;background(special(a));if(a.state==='special')return;}
     if(w.combat && can && !deferKey('guard') && !a.noGuard && i.isDown('guard')){
       if(a.state!=='guard'){a.atk=null;state(a,'guard');play(a,'guard');const gp=k.guard||{};if(a.stand)a.stand.act(gp.pose||'block',{hold:true,dx:gp.dx,z:gp.z,len:gp.vineLen});if(gp.fx)a._guardFx=fxAt(gp.fx.name,Object.assign({},gp.fx.kw),a,Infinity,{follow:a,dx:gp.fx.dx||10,dy:gp.fx.dy||0});}
       a.guardT+=dt;if(i.isDown('left'))a.facing=-1;if(i.isDown('right'))a.facing=1;
@@ -395,7 +398,7 @@
       return;
     }
     if(a.guardRelT>0)return;
-    if(!deferKey('attack') && i.take('attack',.12)){a.combo=0;startPlayerMove(a,k.combo && k.combo[0]);return;}
+    if(!deferKey('attack') && i.take('attack',.12)){if(w.combat && G.P5?.primary?.(a,ctx()))return;a.combo=0;startPlayerMove(a,k.combo && k.combo[0]);return;}
     let x=(i.isDown('right')?1:0)-(i.isDown('left')?1:0),y=(i.isDown('down')?1:0)-(i.isDown('up')?1:0);if(a.controlReverseUntil>now())x=-x;if(x || y){const d=Math.hypot(x,y);W().move(a,x/d*a.speed*dt,y/d*a.speed*.6*dt);if(x)a.facing=Math.sign(x);if(a.state!=='walk')state(a,'walk');play(a,'walk');}else if(a.state==='walk')idle(a);
     if(G.post && G.post.pulse)G.post.pulse('lowhp',w.combat && a.hp/a.maxHp<=CFG.lowHp);
   }
@@ -458,6 +461,7 @@
       if(s.homing && t){let delta=Math.atan2(t.y-s.y,t.x-s.x)-s.ang;delta=Math.atan2(Math.sin(delta),Math.cos(delta));s.ang+=clamp(delta,-s.homing*d,s.homing*d);s.vx=Math.cos(s.ang)*(s.speed ?? 160);s.vy=Math.sin(s.ang)*(s.speed ?? 160);}
       const x0=s.x,y0=s.y,sx0=s.bx!=null?s.bx:x0;s.bx=null;s.t+=d;
       if(s.curve){const xy=point(s.curve,clamp(s.t/(s.curveDur||1),0,1));s.x=xy[0];s.y=xy[1];s.ang=Math.atan2(s.y-y0,s.x-x0);}else{s.x+=s.vx*d;s.y+=s.vy*d;}
+      if(s.pathTail && d>0){s.pathTail.push([x0,y0]);if(s.pathTail.length>5)s.pathTail.shift();}
       s.z+=(s.vz || 0)*d;s._travel+=Math.hypot(s.x-x0,s.y-y0);s.life-=d;
       const ts=targets(s.owner || {team:s.side==='enemy'?'enemy':'player'});
       for(const t of ts){if(s.dead)break;
@@ -505,7 +509,18 @@
       stopAll:s=>valid()&&G.hitStopAll(s),shake:(a,d)=>valid()&&G.shake(a,d),word:(s,a)=>valid()&&word(s,a||p),stand:(s,o)=>valid()&&p.stand&&p.stand.act(s,o),sfx:(...a)=>valid()&&snd(...a),flash:(...a)=>valid()&&G.flash(...a),
       async rush(dur,o={}){if(!valid())return;const r=Object.assign({},kitOf(p).rush,o);if(p.stand)p.stand.act(r.pose||'rush',{z:r.standZ,depth:r.standDepth,hold:true,len:r.vineLen});
         const effect=rushFx(p,r,dur,o.visual);
-        try{for(let t=0;t<dur-1e-8&&valid();t+=r.tick||f(4)){if(r.dmg!==false){if(r.shot){const sh=Object.assign({},r.shot,{slot:'special',energy:0}),org=shotOrigin(p,{from:'stand',shotAhead:r.shotAhead,shotZ:r.shotZ});org.z=hittableZ(sh,org.z);shoot(p,sh,org);}else for(const a of hitCheck(p,Object.assign({from:'body',slot:'special'},r)))hit(p,a,Object.assign({},r,{slot:'special',energy:0,stop:f(1)}));}word(r.word,p);await this.wait(r.tick||f(4));}}
+        const tick=r.tick||f(4);
+        try{for(let t=0,beat=0;t<dur-1e-8&&valid();t+=tick,beat++){
+          if(r.pose==='box_rush')G.boxing.rushHit(p.stand,beat);
+          if(r.dmg!==false){
+            if(r.shot){
+              const sh=Object.assign({},r.shot,{slot:'special',energy:0}),org=shotOrigin(p,{from:'stand',shotAhead:r.shotAhead,shotZ:r.shotZ});
+              org.z=hittableZ(sh,org.z);shoot(p,sh,org);
+            }else for(const a of hitCheck(p,Object.assign({from:'body',slot:'special'},r)))hit(p,a,Object.assign({},r,{slot:'special',energy:0,stop:f(1)}));
+          }
+          if(!r.wordInterval)word(r.word,p);else if(t===0||Math.floor(t/r.wordInterval)>Math.floor((t-tick)/r.wordInterval))word(r.word,p,{scale:.8,rot:-8,dur:.42});
+          await this.wait(tick);
+        }}
         finally{if(!valid()&&effect)G.fx.kill(effect);}
       }
     };
@@ -517,7 +532,7 @@
     if(need)p.energy=0;p._specialCd=use.cd || 1;state(p,'special');p.iframe=999;
     // 角色自己的必杀：本体摆出招姿势（承太郎指人、乔瑟夫伸手放藤……kit.special.pose，默认逻辑名 special）；剧情专用 U 自己摆
     if(!(story && use===s))play(p,use.pose||'special');const old=W().cine;W().cine={by:p};emit('special',{who:p});
-    try{if(G.uifx && G.uifx.cutin)await Promise.race([G.uifx.cutin({cid:p.cid,portrait:p.cid,title:use.title || use.name,colours:use.colours,bg:use.bg,dur:CFG.cutin}),G.until(()=>run!==G.runId)]);if(run!==G.runId)return false;W().cine={by:'special-run',owner:p};const C=createC(p);if(story && use===s)await Promise.race([use.run(G.S,p,c,C),G.until(()=>run!==G.runId||ctx()!==c)]);else await Promise.race([use.run(p,C),G.until(()=>run!==G.runId||ctx()!==c)]);return true;}
+    try{if(G.uifx && G.uifx.cutin)await Promise.race([G.uifx.cutin({cid:p.cid,stand:p.standId,portrait:p.cid,title:use.title || use.name,skillText:use.skillText,colours:use.colours,bg:use.bg,dur:CFG.cutin}),G.until(()=>run!==G.runId)]);if(run!==G.runId)return false;W().cine={by:'special-run',owner:p};const C=createC(p);if(story && use===s)await Promise.race([use.run(G.S,p,c,C),G.until(()=>run!==G.runId||ctx()!==c)]);else await Promise.race([use.run(p,C),G.until(()=>run!==G.runId||ctx()!==c)]);return true;}
     catch(e){if(cancelled(e))return false;throw e;}
     finally {if(run===G.runId&&ctx()===c){p.iframe=Math.max(CFG.hurt.getupIframe,p.invuln || 0);if(!p.dead)idle(p);W().cine=old || null;}}
   }

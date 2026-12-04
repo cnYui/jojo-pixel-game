@@ -326,10 +326,10 @@
       T.npc('npc_hk_passer_b', 'woman', 860, 158, { talk: async S => { await S.say('npc_hk_passer_b', F().kite ? '谢谢你们帮孩子取下风筝。' : '孩子的风筝挂到霓虹招牌上了……'); } }),
     ];
     st.hotspots = [
-      hot('neon', 400, 60, '霓虹招牌', [], async (S, h, p) => sayBy(S, p, { jotaro: '……看不懂的字。原来是“当铺”。', _: '灯火通明的招牌。' }), async (S, h, p) => S.say(p.cid, '招牌在夜色里闪烁。')),
-      hot('shopwindow', 230, 120, '橱窗倒影', ['detail'], async S => S.say(S.player.cid, '灯火映在玻璃上。'), async (S, h, p) => {
+      hot('neon', 400, 60, '街边招牌', [], async (S, h, p) => S.say(p.cid, '转角上方挂着一排旧招牌。'), async (S, h, p) => S.say(p.cid, '漆掉了一些，还看得出是手写的字。')),
+      hot('shopwindow', 230, 120, '橱窗倒影', ['detail'], async S => S.say(S.player.cid, '对面的店招映在玻璃上。'), async (S, h, p) => {
         F().polSeen = true;
-        const view = T.show(S, { bg: 'hongkong_night', parts: [{ cid: 'polnareff', anim: 'idle', frame: 0, x: 180, y: 168, alpha: .45 }] });
+        const view = await T.showScene(S, { bg: 'hongkong_night', parts: [{ cid: 'polnareff', anim: 'idle', frame: 0, x: 180, y: 168, alpha: .45 }] });
         await S.say(p.cid, '……橱窗里，有个白头发的家伙一直跟着我们。'); view.close();
       }),
       hot('menu', 520, 120, '菜单板', [], async (S, h, p) => S.say(p.cid, '全是汉字。……我也只认得一半。'), async (S, h, p) => S.say(p.cid, '找老板点菜吧。')),
@@ -403,21 +403,14 @@
     if (G.party.rebuildFollow) G.party.rebuildFollow();
     F().dinnerDone = true; S.hint('往右走，去虎豹别墅。', 8);
   }
-  // 虎像 → 红色魔术师石像：背景里画的是一只大虎像（x 17–68、y 84–116，底座到 y 132），道具 mr_statue 帧 0 的小老虎和它对不上，不用。
-  //   雕刻时先在虎身上盖一块粗石（custom 道具，纵深 132：在所有走动的人后面），再把帧 1（24×40 的红色魔术师石像）立在底座上；碎了换帧 2。
+  // 雕刻时切换虎像所在背景区域，再在原底座显示红色魔术师石像。
   const garden = { carved: false };
-  const STONE = ['#262634', '#58586a', '#6c6c82'];
-  const tigerPatch = { type: 'custom', id: 'tiger_patch', x: 0, y: 0, depth: 132, cond: () => garden.carved, draw(g, ox, oy) {
-    for (let y = 83; y <= 117; y++) {
-      const j = ((y * 7) % 3) - 1;
-      const l = 15 + Math.max(0, 89 - y) * 4 + (y > 110 ? j : 0), r = 70 - Math.max(0, 86 - y) * 2 + j;
-      g.fillStyle = y <= 84 || y >= 117 ? STONE[0] : STONE[1]; g.fillRect(ox + l, oy + y, r - l + 1, 1);
-      g.fillStyle = STONE[0]; g.fillRect(ox + l, oy + y, 1, 1); g.fillRect(ox + r, oy + y, 1, 1);
-      if (y > 84 && y < 92) { g.fillStyle = STONE[2]; g.fillRect(ox + l + 2, oy + y, Math.max(0, (r - l) / 3) | 0, 1); }
-    }
-    g.fillStyle = STONE[0];   // 几道凿痕
-    for (const [x, y, h] of [[24, 96, 6], [33, 101, 5], [61, 93, 7], [66, 104, 6]]) g.fillRect(ox + x, oy + y, 1, h);
-  } };
+  const tigerPatch = { type: 'image', id: 'tiger_patch', image: 'bg/hk_garden_night/tiger_carved',
+    x: 7, y: 76, depth: 132, cond: () => garden.carved };
+  function placeGardenStatue(S) {
+    const statue = T.prop(S, 'mr_statue', 44, 133, { id: 'mr_statue', frame: 0, z: 34 });
+    if (statue) statue.visible = false;
+  }
   // 银色战车战的两样读招提示（地图像素层，只在 b02_chariot 里画）：
   //   ① 架剑光弧：他架剑时，替身身前一道银色竖弧、一点白光沿弧来回扫（剑在身前飞快地转）——“正面挡火”看得见；他出招 / 挨打时弧消失
   //   ② 石像诱饵（阶段 2、石像还没用过）：石像左边的站位处一个金色箭头 + 地上一排金点
@@ -450,7 +443,10 @@
     st.props = [goalArrow('hk_garden_ch1', () => (F().duel ? null : { x: 200, y: 150 })), tigerPatch,
       { type: 'pixel', id: 'chariot_view', x: 0, y: 0, draw: drawChariotView }];
     st.npcs = [T.npc('polnareff', 'pol_garden', 200, 150, { standId: 'chariot', talk: async () => { F().duel = true; } })];
-    st.hotspots = [['pagoda', 250, 104, '白塔', '七层塔。'], ['tiger', 44, 132, '虎像', '张着大嘴的老虎石像。'], ['lions', 90, 128, '金狮', '一对金狮子，镀金掉了一半。'], ['grotto', 160, 110, '彩绘假山洞', '洞里供着神像。']].map(([id, x, y, label, text]) => hot(id, x, y, label, [], async S => S.say(S.player.cid, text), async S => S.say(S.player.cid, text)));
+    st.hotspots = [['tiger', 44, 101, '虎像', '彩绘石虎伏在矮墙上。'],
+      ['waves', 132, 120, '波纹矮墙', '蓝绿的波浪沿着石地铺开。'],
+      ['grotto', 205, 110, '兽口石洞', '红色石阶通进张开的兽口。']]
+      .map(([id, x, y, label, text]) => hot(id, x, y, label, [], async S => S.say(S.player.cid, text), async S => S.say(S.player.cid, text)));
     st.onLook = async (S, p) => S.say(p.cid, p.cid === 'avdol' ? '这里只有我们和他。……没有埋伏。' : '这里是一对一决斗的地方。');
   }
   // ---------------------------------------------------------------- 第 2 战的布景 / 配置（剧情和星尘试炼共用同一份）
@@ -465,7 +461,7 @@
   // 读招提示按队长发给玩家：试炼里队长不一定是阿布德尔，所以走 s.hint
   const chariotTipTexts = tips => ({
     onWave: async (s, wi, es, attempt, ctx) => {
-      s.hint(attempt ? tips[(attempt - 1) % tips.length] : '他“架剑”（银边、剑竖在身前）时，正面的火会被劈开。按住 L 再按 J：从他脚下冒出地火！', 8);
+      s.hint(attempt ? tips[(attempt - 1) % tips.length] : '他“架剑”（银边、剑竖在身前）时，正面的火会被劈开。按 I：从他脚下冒出地火！', 8);
       // 剑之结界以后他打不死，只剩攒能量放 Special：地火命中额外 +8 能量（规划“地火柱照样有效，用来攒能量”；原来一发只有 2，要 25 发）
       ctx.on('hit', ({ att, move }) => { if (att === ctx.player && move && move.fromGround && ctx.boss && ctx.boss.phaseI >= 3) G.combat.gainEnergy(att, 8, 'pillar'); });
       // 第一次弹开他的剑：告诉玩家这就是追击的时机（他会空 0.7 s 不举剑）
@@ -476,12 +472,12 @@
       const s = G.S, b = ctx.boss, p = ctx.player, d = ctx.data;
       if (!b || !p) return;
       const ph = b.phaseI || 0;
-      if ((b.mem.cuts || 0) >= 1 && !d.cutTold && ph < 3) { d.cutTold = true; s.hint('火被劈开了！他架剑时别从正面放火：按住 L 再按 J 放地火，或者等他出招（头上冒「！」）时再打。', 8); }
+      if ((b.mem.cuts || 0) >= 1 && !d.cutTold && ph < 3) { d.cutTold = true; s.hint('火被劈开了！他架剑时别从正面放火：按 I 放地火，或者等他出招（头上冒「！」）时再打。', 8); }
       else if ((b.mem.parries || 0) >= 1 && !d.parryTold && ph < 3) { d.parryTold = true; s.hint('拳头被弹开了！架剑时正面打不进去。等他往后拉剑（「！」）时打断他，或者挡住三连刺再还手。', 8); }
       else if (p.hp <= p.maxHp * .35 && !d.lowTold) { d.lowTold = true; s.hint('撑住！三连刺按住 L 只漏一点血；看到红线就上下让开（K），他冲过头时转身打他。', 7); }
     },
   });
-  const chariotTips = ['银边 + 剑竖在身前 = 架剑：正面的火会被劈开、拳会被弹开。按住 L 再按 J：地火从他脚下冒出来，架剑也挡不住。',
+  const chariotTips = ['银边 + 剑竖在身前 = 架剑：正面的火会被劈开、拳会被弹开。按 I：地火从他脚下冒出来，架剑也挡不住。',
     '他头上冒「！」、往后拉剑的时候没在架剑：这时打他能打断。三连刺按 L 弹开任意一刺，他会僵住——连按 J 追击！',
     '突进刺会先拉红线：上下让开（K），他冲过头收不住剑，转身连按 J 打他。按住 L 挡三连刺只漏一点血。'];
   // o.trial：星尘试炼里不再靠阿布德尔的 U 收尾——去掉 minHp 保底、去掉 avdol 的 kitOverride，HP 打光即胜（4 段阶段保留），台词全跳过
@@ -498,11 +494,11 @@
           // 阶段回调的第一个参数 s 就是剧情接口：工厂化以后这个函数在闭包外，直接写 S 会抛 ReferenceError，石像雕刻整段过场（和后面的碎裂）丢掉
           const statue = s.actor('mr_statue');
           // 不把石像角色交给 combat：它会按“击倒”把石像打飞淡出；碎掉只换成帧 2
-          ctx.data.statue = { x: 44, y: 152, onBreak: () => { if (statue) statue.frozen = 2; s.sfx('glass_break'); s.fx('burst', { x: 44, y: 104, n: 14, speed: 90, gravity: 200, colours: ['#c8a070', '#8a6a48', '#e0c8a0'] }); } };
-          s.fx('fire_burst', { x: 44, y: 100, size: 18 }); s.sfx('fire_burst');
+          ctx.data.statue = { x: 44, y: 152, onBreak: () => { if (statue) statue.frozen = 2; s.sfx('glass_break'); s.fx('burst', { x: 44, y: 84, n: 14, speed: 90, gravity: 200, colours: ['#c8a070', '#8a6a48', '#e0c8a0'] }); } };
+          s.fx('fire_burst', { x: 44, y: 88, size: 18 }); s.sfx('fire_burst');
           // 试炼里队长不是阿布德尔，他就不会放火雕石像：这段过场不演，石像直接是雕好的（突进刺照样会先刺进石像）
-          if (!trial) for (let i = 0; i < 6; i++) { s.fx('slash_arc', { x: 36 + (i % 3) * 8, y: 92 + (i % 2) * 12, size: 18 }); s.sfx('slash', { seed: i % 2 }); await s.wait(.18); }
-          s.fx('dust', { x: 44, y: 116 }); s.sfxText('シュバババ', { x: 110, y: 170 });
+          if (!trial) for (let i = 0; i < 6; i++) { s.fx('slash_arc', { x: 36 + (i % 3) * 8, y: 81 + (i % 2) * 12, size: 18 }); s.sfx('slash', { seed: i % 2 }); await s.wait(.18); }
+          s.fx('dust', { x: 44, y: 99 }); s.sfxText('シュバババ', { x: 110, y: 170 });
           garden.carved = true; if (statue) { statue.frozen = 1; statue.visible = true; }
           if (!trial) await lines(s, [['polnareff', '瞧，你的替身像。'], ['avdol', '……雕得不错。']]);
           s.hint('站到石像左边（金色箭头处）：他的突进刺会先刺进石像，卡住的时候尽情打！', 8);
@@ -511,7 +507,7 @@
         { at: .2, set: trial ? null : { minHp: 1 }, run: async (s, e, ctx) => {
           s.fx('slash_arc', { x: e.x, y: e.y - 28, size: 28 }, { life: 2 });
           if (!trial) await lines(s, [['polnareff', '你的火，一丝也进不来！'], ['avdol', '……那就不从正面进去。']]);
-          s.hint(trial ? '他的剑之结界：正面的招都会被挡开，用破防的招和大招打。' : '他再也不会倒下：用地火（按住 L 再按 J）攒满能量，按 U——十字火焰风暴·Special 从地底下烧他！', 10);
+          s.hint(trial ? '他的剑之结界：正面的招都会被挡开，用破防的招和大招打。' : '他再也不会倒下：用地火（按 I）攒满能量，按 U——十字火焰风暴·Special 从地底下烧他！', 10);
         } },
       ] }, trial ? { actor: undefined, id: 'polnareff_e', cid: 'polnareff' } : {})]],
       onRetry: async () => {
@@ -585,8 +581,6 @@
   }
   G.STORY.ch1 = async S => {
     T.resetCounters(); S.party(crew, { leader: 'jotaro' });
-    // 落海那场的 sea_day 背景登记在第2章的图包里；第1章开头先把它载进来，不然海面是一片空底
-    await G.res.loadPack('bg_ch2');
     await S.chapterCard('ch1');
     await S.setStage('map_ch1', { x: 100, y: 160, music: 'travel' });
     await S.run(async s => { await s.route(['东京', '香港'], { vehicle: 'plane', day: 1, left: 50, cut: .6, view: { k: 1.9, x: 264, y: 66 } }); });
@@ -598,8 +592,7 @@
     S.hint('找大排档老板吃饭，然后沿街向右走。', 8);
     await S.until(() => F().garden && !S.busy);
     setupGarden(); await S.setStage('hk_garden_ch1', { x: 100, y: 160 });
-    // 站在背景虎像的底座上（脚点 y 133 在所有走动的人后面，z 17 画到底座顶 y 116）；雕刻前不显示
-    const statue = T.prop(S, 'mr_statue', 44, 133, { id: 'mr_statue', frame: 0, z: 17 }); if (statue) statue.visible = false;
+    placeGardenStatue(S);
     S.hint('与波鲁纳雷夫交谈，开始一对一决斗。', 8);
     await S.until(() => F().duel && !S.busy); await S.run(chariot);
     S.party(crew.concat('polnareff'), { leader: 'polnareff' });
@@ -624,7 +617,7 @@
   G.DEV.ch1Chariot = async S => {
     T.resetCounters(); S.party(crew, { leader: 'avdol' });
     setupGarden(); await S.setStage('hk_garden_ch1', { x: 100, y: 160, music: 'tension' });
-    const statue = T.prop(S, 'mr_statue', 44, 133, { id: 'mr_statue', frame: 0, z: 17 }); if (statue) statue.visible = false;
+    placeGardenStatue(S);
     await S.run(chariot);
   };
 
@@ -639,7 +632,7 @@
       if (o && o.trial) await S.setStage('hk_garden_ch1', { x: 100, y: 160, music: 'battle' });
       const st = G.world.stage;
       if (st) st.actors = st.actors.filter(a => a.id !== 'mr_statue');
-      const statue = T.prop(S, 'mr_statue', 44, 133, { id: 'mr_statue', frame: 0, z: 17 }); if (statue) statue.visible = false;
+      placeGardenStatue(S);
       G.world.snapCamera && G.world.snapCamera();
     },
     spec: o => chariotSpec(o),

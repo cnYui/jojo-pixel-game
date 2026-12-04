@@ -52,7 +52,7 @@
       tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', voice: 'ora_voice', word: 'ORA',
       fx: 'fists', fist: 'starplat', accent: '#d8c8ff', hitSfx: 'punch', finisher: 'SP_FIN',
     },
-    guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {},
+    guard: { pose: 'block' }, parry: { effect: 'reflect' }, dodge: {},
     special: { name: '欧拉欧拉', title: 'jotaro', bg: 'radial', colours: ['#5a2aa0', '#34146a', '#46208a'], run: spJotaro, pose: 'cmd' },
     explore: { pose: 'punch' }, grunt: 'grunt_jotaro',
   };
@@ -114,7 +114,7 @@
         stop: f(1), colour: '#50ff9a', slot: 'rush', reflect: true, accent: '#70ffb0' },
       tickSfx: 'emerald', tickSfxEvery: f(18), tickSfxRate: 1.2,
     },
-    guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'root', dur: f(30) }, dodge: {},
+    guard: { pose: 'block' }, parry: { effect: 'root', dur: f(30) }, dodge: {},
     special: { name: '绿宝石水花', title: 'kakyoin', bg: 'radial', colours: ['#1c6a40', '#0a3a20', '#2a8a50'], run: spKakyoin },
     explore: { pose: 'cast' }, grunt: 'grunt_kakyoin',
   };
@@ -165,7 +165,7 @@
       burn: { dmg: 4, n: 2, tick: 0.5 }, cuttable: true, slot: 'J3', word: 'ゴオッ', explodeFx: 18, poiseDmg: 25,
       sfxHit: 'fire_burst', fxHit: 'heavy', accent: '#ff9040', shake: [3, f(15)] },
   };
-  // 地火柱（guardAttack，按住 L 再按 J）：施法 12f；目标脚下冒火星 40f → 火柱 30f，伤 20，6f 全局，冷却 90f，fromGround
+  // 地火柱（技能键 I）：施法 12f；目标脚下冒火星 40f → 火柱 30f，伤 20，6f 全局，冷却 90f，fromGround
   //   替身照旧摆 cast（双手前推放火；punch_heavy 2026-10-10 起指向重拳帧，这里写明 cast，画面和以前一样）
   M.AV_PILLAR = {
     slot: 'guardAttack', body: 'cmd', stand: 'cast', standDx: 8, dur: f(12), active: [f(2), f(4)], melee: false,
@@ -195,7 +195,8 @@
       tickSfx: 'fire_burst', tickSfxEvery: f(18), tickSfxRate: 1.3, tickSfxVol: 0.5,
     },
     // L 火墙（规划 §3.3）：按住格挡时身前一道 fire(w 10, h 30, intensity .7)，松手 / 被打 / 出招就收（combat.state）
-    guard: { pose: 'block', fx: { name: 'fire', kw: { w: 10, h: 30, intensity: 0.7 }, dx: 16 } }, guardAttack: 'AV_PILLAR', chords: {},
+    guard: { pose: 'block', fx: { name: 'fire', kw: { w: 10, h: 30, intensity: 0.7 }, dx: 16 } },
+    technique: { name: '地火柱', move: 'AV_PILLAR' },
     parry: { effect: 'root', dur: f(40), fx: 'firerope' }, dodge: {},
     special: { name: '十字火焰风暴', title: 'avdol', bg: 'menace', colours: ['#5a1010', '#2a0608', '#a0301a'], run: spAvdol },
     explore: { pose: 'punch' }, grunt: 'grunt_avdol',
@@ -295,7 +296,7 @@
       tick: f(4), dmg: 4, push: 1, reach: [8, 60], depth: 12, loop: 'rapier_loop', voice: 'hora_voice', word: 'HORA',
       fx: 'thrust', accent: '#c8d8ff', hitSfx: 'slash', finisher: 'PN_FIN',
     },
-    guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {},
+    guard: { pose: 'block' }, parry: { effect: 'reflect' }, dodge: {},
     special: { name: '银色战车——卸甲', title: 'polnareff', bg: 'radial', colours: ['#28305a', '#141830', '#3a4a8a'], run: spPolnareff },
     explore: { pose: 'punch' }, grunt: 'grunt_polnareff',
   };
@@ -365,7 +366,7 @@
     //   本体摆 cmd_hold（joseph.vine_hold：手臂伸直握拳拽住藤蔓、轻微抖动的 2 帧循环）；以前写死 cmd，甩藤放完定在“收势”帧
     rush: { tick: f(6), dmg: 4, push: 1, reach: [8, 64], depth: 10, loop: null, voice: null, word: null, fx: 'vines',
       accent: '#d0a0ff', hitSfx: 'vine', finisher: 'JS_FIN', relash: true, vineLen: 54, hamon: true, body: 'cmd_hold' },
-    guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'root', dur: f(30) }, dodge: {},
+    guard: { pose: 'block' }, parry: { effect: 'root', dur: f(30) }, dodge: {},
     special: { name: '波纹疾走', title: 'joseph', bg: 'radial', colours: ['#20305a', '#101830', '#3050a0'], run: spJoseph },
     explore: { pose: 'punch' }, grunt: 'grunt_joseph',
   };
@@ -438,7 +439,7 @@
     rush: { tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 12, loop: null, voice: null, word: null, fx: 'sand',
       accent: '#e8c070', hitSfx: 'punch', finisher: 'IG_FIN', tickSfx: 'sand', tickSfxEvery: f(12),
       pose: 'claw', standDx: 18, relash: true, lashSeq: [[0, f(2)], [1, 99]] },
-    guard: { pose: 'wall', dx: 22 }, guardAttack: null, chords: {}, parry: { effect: 'sink', dur: f(30) }, dodge: { dist: 52 },
+    guard: { pose: 'wall', dx: 22 }, parry: { effect: 'sink', dur: f(30) }, dodge: { dist: 52 },
     special: { name: '愚者·沙之巨像', title: 'iggy', bg: 'radial', colours: ['#9a5420', '#6e3614', '#c08040'], run: spIggy },
     explore: { pose: 'idle' }, grunt: null,
   };

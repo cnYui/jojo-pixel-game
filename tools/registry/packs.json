@@ -10,9 +10,12 @@
   "common": {
     "bg": [
       "world_map",
-      "sky_day",
-      "sea_day"
+      "sky_day"
     ],
+    "music": []
+  },
+  "sea_day": {
+    "bg": ["sea_day"],
     "music": []
   },
   "prologue": {
@@ -56,7 +59,6 @@
   "ch2": {
     "bg": [
       "yacht_deck",
-      "sea_day",
       "underwater",
       "freighter_deck",
       "freighter_corridor",

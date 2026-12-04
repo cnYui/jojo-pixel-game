@@ -23,7 +23,7 @@
     if (W.fight !== ctx) return;
     const old = W.cine;
     W.cine = { by: 'p4-fight' };
-    try { await fn(); } catch (e) { if (!G.cancelled(e)) console.error(e); } finally { if (run === G.runId && W.fight === ctx) W.cine = old || null; }
+    try { return await fn(); } catch (e) { if (!G.cancelled(e)) console.error(e); } finally { if (run === G.runId && W.fight === ctx) W.cine = old || null; }
   }
   R.cine = cine;
 
@@ -85,20 +85,22 @@
   // 连打终结：甩出一页原稿
   M.HD_FIN = Object.assign({}, M.SP_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '唰！', sfxHit: 'card_flip' });
   M.HD_U_FIN = Object.assign({}, M.SP_U_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '天堂之门！' });
-  // 按住 L 按 J：对“变成书”的敌人写一行命令（方向键：上「不能攻击岸边露伴」6 s、前「往后飞」、下「睡觉」2 s；每场每条一次）
+  // 单按 I 后选择命令，每场每条一次。
   async function hdWrite(S, p, ctx) {
     const now = clk().world;
     const t = (ctx ? ctx.enemies() : []).filter((e) => e.mem && e.mem.bookUntil > now && Math.abs(e.x - p.x) < 70 && Math.abs(e.y - p.y) < 14)[0];
     if (!t) { S.emote(p, '……先把它翻开。', 0.9); return; }
     const used = (ctx.data.hdWritten = ctx.data.hdWritten || {});
-    const I = G.input;
-    let k = I.isDown('up') ? 'up' : I.isDown('down') ? 'down' : 'fwd';
-    if (used[k]) { S.emote(p, '这一条写过了。', 0.9); return; }
+    const choices = [['up','不能攻击岸边露伴'], ['fwd','往后飞'], ['down','睡觉']].filter(([key]) => !used[key]);
+    if (!choices.length) { S.emote(p, '这三条都写过了。', 0.9); return; }
+    const pick = await cine(ctx, () => G.ui.openMenu('天堂之门', [...choices.map(([, line]) => line), '取消'],
+      { escIndex: choices.length }));
+    if (!choices[pick] || G.world.fight !== ctx || t.hp <= 0) return;
+    const [k, line] = choices[pick];
     used[k] = true;
     p.play('write');
     if (p.stand) p.stand.act('write', { dx: 12, dur: 0.5 });
     S.sfx('card_flip', 0.8);
-    const line = { up: '不能攻击岸边露伴', fwd: '往后飞', down: '睡觉' }[k];
     S.emote(t, '「' + line + '」', 1.2, '#f0d070');
     if (k === 'up') { t.mem.noAtkUntil = now + 6; t.atk = null; t.tele = null; }
     else if (k === 'down') { t.stunT = Math.max(t.stunT || 0, 2); t.atk = null; t.tele = null; bookOn(t, 2); }
@@ -127,7 +129,7 @@
       tick: f(5), dmg: 3, push: 1, reach: [6, 50], depth: 10, loop: null, word: '唰', fx: 'fists', fist: 'heavensdoor',
       accent: '#ffe8a0', hitSfx: 'card_flip', finisher: 'HD_FIN',
     },
-    guard: { pose: 'block' }, guardAttack: null, chords: { 'guard+attack': { run: hdWrite } }, parry: { effect: 'reflect' }, dodge: {},
+    guard: { pose: 'block' }, technique: { name: '写命令', run: hdWrite }, parry: { effect: 'reflect' }, dodge: {},
     special: { name: '天堂之门', title: 'rohan', bg: 'radial', colours: ['#1e4a2a', '#0c2010', '#3a7a44'], run: spRohan, pose: 'point' },
     explore: { pose: 'point' }, grunt: null,
   };
@@ -642,7 +644,7 @@
     if (rat) { Object.assign(rat, { x: HILL.rat[0], y: HILL.rat[1] + 60, z: 60, alpha: 0, facing: -1, visible: true }); }
     if (d.h) d.h.close();
     d.h = scopeLayer(ctx);
-    S.hint('方向键移动准星，按住 L 屏住呼吸（准星不晃），J 开枪。只有两发！', 9);
+    S.hint('方向键移动准星，按 I 屏住呼吸（准星不晃），J 开枪。只有两发！', 9);
   }
   function hillTick(S, c, dt) {
     const d = c.data, I = G.input, p = player();
@@ -652,7 +654,8 @@
     if (I.isDown('left')) d.aimX -= sp * dt; if (I.isDown('right')) d.aimX += sp * dt;
     if (I.isDown('up')) d.aimY -= sp * 0.7 * dt; if (I.isDown('down')) d.aimY += sp * 0.7 * dt;
     d.aimX = G.clamp(d.aimX, HILL.cam - 150, HILL.cam + 150); d.aimY = G.clamp(d.aimY, 20, 172);
-    const holding = I.isDown('guard') && !d.breathOut && d.breath > 0;
+    if (I.hit('technique')) d.holdBreath = !d.holdBreath;
+    const holding = d.holdBreath && !d.breathOut && d.breath > 0;
     d.breath = G.clamp(d.breath + (holding ? -dt / 3 : dt / 4), 0, 1);
     if (d.breath <= 0) d.breathOut = true;
     if (d.breathOut && d.breath >= 0.5) d.breathOut = false;

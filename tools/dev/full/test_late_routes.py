@@ -77,7 +77,7 @@ EXTRA_JS = r'''(s) => {
   s.fx2 = {
     data: c ? prim(c.data) : null,
     p: p ? { bodyW: p.bodyW || 6, immune: !!(T.active && T.immune.has(p)), frozen: !!T.isFrozen(p),
-      hold: p._chordHold && p._chordHold['guard+dodge'] ? p._chordHold['guard+dodge'].t : 0 } : null,
+      hold: c?.data.hold || 0 } : null,
     e: e ? { x: e.x, y: e.y, z: e.z || 0, hp: e.hp, maxHp: e.maxHp, state: e.state, atkId: e.atk ? (e.atkId || null) : null,
       atkT: e.atkT || 0, perch: !!(e.mem && e.mem.perch), alpha: e.alpha,
       tele: e.tele ? { move: e.tele.move, t: e.tele.t, dur: e.tele.dur } : null,
@@ -715,11 +715,13 @@ class LateTester(playtest.Tester):
         if ts and ts.get('phase') in ('burst', 'stopped'):
             self.hold()
             return
-        # 第二段：HP 低于 35% 或 DIO 只剩 1 HP 时按住 L + K 三秒装死
+        # 第二段：满足血量条件后单按 I，等待装死动作完成。
         if phase == 2 and not d.get('playDead') and e:
             low = (s.get('hp') or 0) < .35 * (s.get('maxHp') or 1)
             if low or (e.get('hp') or 9) <= 1:
-                self.hold(['l', 'k'])
+                self.hold()
+                if not d.get('holding'):
+                    self.pulse('i')
                 if 'play_dead_hold' not in self.special:
                     self.special['play_dead_hold'] = True
                     self.page.wait_for_timeout(1500)

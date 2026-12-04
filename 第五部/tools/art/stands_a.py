@@ -1,7 +1,7 @@
 # 第五部替身（一）：主角团和老板的人形替身。黄金体验、钢链手指、忧郁蓝调、紫烟、辣妹、绯红之王、黄金体验镇魂曲。
 from stand5 import Stand, Pix
 
-GOLD = {'a': '#fff4b4', 'v': '#f2c844', 'V': '#c0861c', 'x': '#7c500e'}
+GOLD = {'a': '#fff7c0', 'v': '#ebd47c', 'V': '#ad8243', 'x': '#574329'}
 
 
 def pal(*ds, **kw):
@@ -25,33 +25,21 @@ def band_on(p, a, b, frac, wide, src, dst, r=4.0):
 
 # ====================================================================== 黄金体验
 GE_HEAD = """
-....kkkkk...
-..kkaaaavk..
-.kaavVVVvvk.
-.kavVaaVvvk.
-.kvVavvaVVk.
-.kvVvaaVVkk.
-.kvVVVVkaak.
-.kvVvkkaaaak
-..kVkUUaaUUk
-..kVkauaaauk
-...kkaaappk.
-.....kkkkk..
+.....kkkkkk....
+...kkiaaaaakk..
+..kiaavVVVvaak.
+.kiaaVvaavVvavk
+.kaavVvVVavVavk
+.kavvVVaavvVVvk
+.kaVVVVVVVvvvVk
+..kOkkkkkkkkkUk
+..kVMuUkVuuUUk.
+...kVVvaavaVpk.
+....kVvaOapUk..
+.....kVppUUk...
+......kkkkk....
 """
-GE_SHOUT = """
-....kkkkk...
-..kkaaaavk..
-.kaavVVVvvk.
-.kavVaaVvvk.
-.kvVavvaVVk.
-.kvVvaaVVkk.
-.kvVVVVkaak.
-.kvVvkkaaaak
-..kVkUUaaUUk
-..kVkauaaauk
-...kkaakkkk.
-.....kkppk..
-"""
+GE_SHOUT = GE_HEAD.replace('kVppUUk', 'kVkkpUk')
 
 
 def ge_torso_deco(p, cx, ty):
@@ -61,9 +49,11 @@ def ge_torso_deco(p, cx, ty):
     for yy in (ty + 3, ty + 6):
         for x0 in (-8, -3, 4):
             p.line([(cx + x0, yy), (cx + x0 + 2, yy)], 'O', only='iaoO')
+    p.line([(cx-6,ty+10),(cx-1,ty+17),(cx+1,ty+12),(cx+5,ty+9)], 'x', only='avV')
     for bx, by in ((-6, 8), (5, 7)):
-        knob(p, cx + bx, ty + by, 2.0, 'MuU')
-        p.px(cx + bx, ty + by, 'k')
+        knob(p, cx + bx, ty + by, 3.0, 'MuU')
+        p.line([(cx+bx,ty+by-1),(cx+bx+1,ty+by+1)], 'U')
+        p.px(cx+bx-1,ty+by+1,'k')
 
 
 def ge_pad(p, x, y, near):
@@ -101,39 +91,27 @@ def gold_experience():
                   q='#ccd4ec', z='#8c94bc', p='#c25870'),
               'avVx', GE_HEAD, GE_SHOUT, chest=(9.0, 6.0), waist=(7, 4.4, 18), arm=(3.0, 2.4, 2.5, 2.0), leg=(3.4, 2.5, 1.4),
               torso_deco=ge_torso_deco, pad=ge_pad, belt=ge_belt, arm_deco=ge_arm_deco, leg_deco=ge_leg_deco,
-              poses={'pose': pose})
+              poses={'pose': dict(pose, far=(8,3,18,6,10,16), near=(-8,3,-13,16,-15,24), legs=((3,19,9,28,14,24),(-3,19,-5,30,-3,38))), 'idle':dict(far=(8,3,16,7,10,14),near=(-8,3,-12,14,-13,21))})
     return S.sheet()
 
 
 # ====================================================================== 钢链手指
 SF_HEAD = """
-....kkkk....
-..kkbbBBkk..
-.kbbBByiBBk.
-.kbBBByiBnk.
-kbBBnnyynnk.
-kBBnkaayavk.
-kBnkaakyakk.
-kBnkeayaeak.
-.kBnkvvyvvk.
-.knnkvvyvk..
-..knkkvvkk..
-...kkkkkk...
+.....kkikk.....
+...kkbiyiBkk...
+..kbbBByiBBnk..
+.kbbBkiYikBBnk.
+.kbBnnyiyBBnnk.
+.kBnBBkYkBnnnk.
+.kBnnnnyBnnnnk.
+.kBnnkiiiknnnk.
+..knkaaeavaank.
+...kVvaavyayk..
+....kVvxvaVk...
+.....kvavvk....
+......kkkk.....
 """
-SF_SHOUT = """
-....kkkk....
-..kkbbBBkk..
-.kbbBByiBBk.
-.kbBBByiBnk.
-kbBBnnyynnk.
-kBBnkaayavk.
-kBnkaakyakk.
-kBnkeayaeak.
-.kBnkvvyvvk.
-.knnkvkkkk..
-..knkkvakk..
-...kkkkkk...
-"""
+SF_SHOUT = SF_HEAD.replace('kVvxvaVk', 'kVkkvaVk')
 
 
 def zipper(p, pts, only):
@@ -151,7 +129,10 @@ def sf_torso_deco(p, cx, ty):
     p.swap(chest, 'avVx', 'bBnN')
     zipper(p, [(cx, ty + 2), (cx, ty + 17)], 'avVxbBnN')
     zipper(p, [(cx - 8, ty + 2), (cx - 3, ty + 8)], 'bBnN')
-    knob(p, cx, ty + 3, 1.5, 'iyY')
+    knob(p, cx, ty + 3, 2, 'iyY')
+    p.paint(p.cap(cx,ty+8,cx,ty+18,1), 'iyY')
+    knob(p,cx,ty+19,2.8,'iyY')
+    p.px(cx,ty+19,'n')
     p.stamp("""
     .y.
     yiy
@@ -161,7 +142,8 @@ def sf_torso_deco(p, cx, ty):
 
 def sf_pad(p, x, y, near):
     knob(p, x, y, 4.4 if near else 3.8, 'bBn')
-    knob(p, x, y, 1.4, 'iyY')
+    for i in (-2, 0, 2):
+        p.line([(x-3,y+i),(x+3,y+i+1)],'a',only='bBn')
 
 
 def sf_belt(p, x, y, ph):

@@ -35,7 +35,7 @@
   const player = () => G.world.player;
   const member = (cid) => ((G.party && G.party.members) || []).find((a) => a.cid === cid) || null;
   const stun = (e, sec) => { e.atk = null; e.tele = null; e.stunT = sec; e._hurtDur = sec; e.state = 'hurt'; e.stateT = 0; e.play('hurt'); };
-  // 一次按键只认一次（剧情自己处理的键：修复的 L+J、客串的 U）
+  // 一次按键只认一次（剧情自己处理的键：修复的 按 I、客串的 U）
   const pressed = (d, key, name) => {
     const lp = G.input.lastPress(name);
     if (d[key] === undefined) { d[key] = lp; return false; }
@@ -149,7 +149,7 @@
     if (on) G.S.sfxText('融进铁架', e, { dur: 0.6 });
   };
 
-  // ---- 铆钉：J3 / 终结打碎，按住 L 按 J 修回去（碎铁顺着铁架飞回原处，把铁架里的丰大撞出来）
+  // ---- 铆钉：J3 / 终结打碎，按 I 修回去（碎铁顺着铁架飞回原处，把铁架里的丰大撞出来）
   function rivetsSetup(S, d) {
     for (const a of G.world.stage.actors) if (a.id && a.id.indexOf('tw_rv') === 0) a.remove = true;
     d.rivets = TW.rivets.map((x, i) => ({ x, y: TW.mid[2] - 2, broken: false, a: T().prop(S, 'rivet', x, TW.mid[2] - 2, { id: 'tw_rv' + i, frame: 0 }) }));
@@ -165,7 +165,7 @@
       T().setFrame(r.a, 1);
       S.sfx('metal_crunch', 0.8);
       S.fx('burst', { x: r.x, y: r.y - 4, n: 8, speed: 30, colours: ['#c8ccd8', '#6a7080'], gravity: 120, life: 0.6 });
-      if (!d.rivetTold) { d.rivetTold = true; S.hint('铆钉碎了。按住 L 再按 J：把碎铁修回去，顺着铁架撞他！', 6); }
+      if (!d.rivetTold) { d.rivetTold = true; S.hint('铆钉碎了。按 I：把碎铁修回去，顺着铁架撞他！', 6); }
       break;
     }
   }
@@ -262,7 +262,7 @@
     G.world.snapCamera();
     await S.say('josuke', '……腿松开了。轮到我了，丰大。', { expr: 'rage' });
     await S.say('toyohiro', '你打不中的！你的拳头会被铁塔弹回去！', { expr: 'rage' });
-    S.hint('他躲在铁架里：J3 打碎铆钉，按住 L 按 J 修回去。被弹回去的力气会打回他身上！', 8);
+    S.hint('他躲在铁架里：J3 打碎铆钉，按 I 修回去。被弹回去的力气会打回他身上！', 8);
     d.phase = 'C';
   }
 
@@ -271,8 +271,8 @@
     if (!p || !ty) return;
     if (d.phase === 'B') { if (!d.swing) slideTick(S, c, dt); return; }
     if (p.cid === 'josuke') rivetBreak(S, c, p);
-    // 按住 L 按 J：修复（只有仗助会修）
-    if (pressed(d, 'lpJ', 'attack') && p.cid === 'josuke' && p.state === 'guard') { cine(c, () => rivetFix(S, c)); return; }
+    // 按 I：修复（只有仗助会修）
+    if (pressed(d, 'lpFix', 'technique') && p.cid === 'josuke') { cine(c, () => rivetFix(S, c)); return; }
     // 未起隆的 U：变成磁铁，把铁架里的丰大吸出来（冷却 6 s）
     if (pressed(d, 'lpU', 'special') && p.cid === R.cid.mikitaka()) {
       if (ctxCd(d, 'mag', 6)) {
@@ -297,7 +297,7 @@
     if (d.phase === 'A' && ty.hp <= ty.maxHp * 0.4 && !d.toB) { d.toB = true; cine(c, () => toPhaseB(S, c)); return; }
     if (d.phase === 'C' && ty.hp <= 1 && !d.won) { d.won = true; S.mark('ch10_superfly_win'); }
     // 打铁塔被弹回来三次还没修过：提示一次
-    if ((d.reflects || 0) >= 3 && !d.reflTold && !d.fixDone) { d.reflTold = true; S.hint('打铁塔会被弹回来！J3 先打碎梁上的铆钉，再按住 L 按 J 修复', 7); }
+    if ((d.reflects || 0) >= 3 && !d.reflTold && !d.fixDone) { d.reflTold = true; S.hint('打铁塔会被弹回来！J3 先打碎梁上的铆钉，再按 I 修复', 7); }
   }
   function ctxCd(d, k, sec) {
     const now = G.clk.world;
@@ -429,7 +429,7 @@
   function yuyaHeal(S, c, p) {
     if (p.energy < 100) { S.emote(p, '能量还不够……', 0.8); return; }
     p.energy = 0;
-    cine(c, async () => {
+    return cine(c, async () => {
       const hs = p.stand;
       if (hs) S.standAct(p, 'reach', { dx: 18, z: 4, dur: 0.8 });
       S.sfx('sparkle', 0.8);
@@ -439,6 +439,7 @@
       await S.wait(0.6);
     });
   }
+  R.yuyaHeal = yuyaHeal;
   function hitFear(S, c) {
     c.on('hit', (e) => {
       const te = S.actor('terunosuke'), p = player();
@@ -548,7 +549,7 @@
     d.part = 3;
     pp.frame = 0;
     if (c.gauge) c.gauge.value = 0;
-    S.hint('他吓坏了，现在打得疼！打到底，再按住 L 按 J', 6);
+    S.hint('他吓坏了，现在打得疼！打到底，再按 I', 6);
   }
   async function finishBook(S, c) {
     const d = c.data, p = player(), te = S.actor('terunosuke');
@@ -571,7 +572,7 @@
     S.recall(p);
     S.state('shred', 1);
     await S.say('terunosuke', '碎、碎纸机还开着……！', { expr: 'shock' });
-    S.hint('按住 L 按 J：把他和碎纸一起修好', 10);
+    S.hint('按 I：把他和碎纸一起修好', 10);
     d.needFix = true;
   }
   async function bookFix(S, c) {
@@ -645,8 +646,7 @@
         }
         if (d.part === 3) {
           if (te.hp <= 1 && !d.finishing) { d.finishing = true; cine(c, () => finishBook(S, c)); return; }
-          if (d.needFix && pressed(d, 'lpJ2', 'attack') && p.state === 'guard') cine(c, () => bookFix(S, c));
-          else if (d.needFix) pressed(d, 'lpJ2', 'attack');
+          if (d.needFix && pressed(d, 'lpFix', 'technique')) cine(c, () => bookFix(S, c));
         }
       },
       endWhen: (c) => !!c.data.won,

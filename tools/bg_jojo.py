@@ -61,7 +61,7 @@ STRIP_HARD_W = 8192     # 超过就报错
 # §3.14 D 的 pack 列（tools\registry\packs.json 读不到时用）
 DEFAULT_PACK = {
     'title_pyramids': 'title',
-    'world_map': 'common', 'sky_day': 'common', 'sea_day': 'common',
+    'world_map': 'common', 'sky_day': 'common', 'sea_day': 'sea_day',
     'jail_cell': 'prologue', 'kujo_house_day': 'prologue', 'kujo_house_night': 'prologue',
     'kujo_house_morning': 'prologue', 'kujo_bedroom_dusk': 'prologue', 'school_gate': 'prologue',
     'school_infirmary': 'prologue', 'dusk_gate': 'prologue', 'tatami_top': 'prologue', 'school_stairs': 'prologue',

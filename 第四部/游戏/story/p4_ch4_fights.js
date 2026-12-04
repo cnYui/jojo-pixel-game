@@ -1,8 +1,8 @@
 // 第4章　杜王港 / 辣妹与透明宝宝：第 6 战三段（开发脚本 第四部/docs/第4章_开发脚本.md §3）。剧情节拍在 story/p4_ch4.js。
-//   段 A 空地（亿泰追电瓶摩托：按住 L 按 J 拉近 3 次 → 打坏摩托 → J3 削地面）
+//   段 A 空地（亿泰追电瓶摩托：按 I 拉近 3 次 → 打坏摩托 → J3 削地面）
 //   段 B 码头（仗助：辣妹在地下钻来钻去，康一报方位；J3 碎地 + 修成黏地卡住它；叉车轮胎夹住它崩进海里）
-//   段 C SPW 的船（亿泰：60 s 充电槽；E 盘问船员、L+J 削掉帽子看手指；辣妹扑乔瑟夫时 QTE 拉过来；音石明 HP 300）
-//   亿泰的招式组 K.okuyasu 归第2章（engine/p4_moves.js）：按住 L 按 J 拉近照用（段 A 摩托挂 onPulled 计数）；段 C 削帽子在这里自己判。
+//   段 C SPW 的船（亿泰：60 s 充电槽；E 盘问船员、按 I 削掉帽子看手指；辣妹扑乔瑟夫时 QTE 拉过来；音石明 HP 300）
+//   亿泰的招式组 K.okuyasu 归第2章（engine/p4_moves.js）：按 I 拉近照用（段 A 摩托挂 onPulled 计数）；段 C 削帽子在这里自己判。
 //   战斗里要停下来演的地方用 cine()（照序章 p4_pro_fights.js）。
 'use strict';
 (function () {
@@ -23,12 +23,12 @@
     W.cine = { by: 'p4-fight' };
     try { await fn(); } catch (e) { if (!G.cancelled(e)) console.error(e); } finally { if (run === G.runId && W.fight === ctx) W.cine = old || null; }
   }
-  // 按住 L 按 J（仗助的“修”）：上一帧以后又按了 J、而且正按着 L 在格挡
+  // 按 I（仗助的“修”）：上一帧以后又按了 J、而且正按着 L 在格挡
   function guardJ(d, p) {
-    const lp = G.input.lastPress('attack');
+    const lp = G.input.lastPress('technique');
     if (lp === d.lastAtkPress) return false;
     d.lastAtkPress = lp;
-    return !!p && (p.state === 'guard' || (p.atk && p.atk.slot === 'guardAttack'));
+    return !!p;
   }
   // 轰炸空间削过的黑缝（第2章 engine/p4_moves.js 注册的 erase_seam；没有就退回冲击圈）
   function seam(S, x, y, h = 30) {
@@ -84,11 +84,12 @@
   };
   M.RH_DASH_FAST = Object.assign({}, M.RH_DASH, { warn: { tier: 'W4', dur: 0.4, path: dashPath }, dur: 0.4 + 0.45, active: [0.4, 0.7] });
   // 地面上的快拳：W1 0.35 s，伤害 8
-  M.RH_PUNCH = {
+  const rhPunch = {
     slot: 'enemy', body: 'punch', warn: { tier: 'W1', dur: 0.35 }, dur: 0.35 + f(20), active: [0.35, 0.35 + f(6)], from: 'body', reach: [4, 36], depth: 10,
     dmg: 8, push: 8, guard: 'normal', sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#ffd040',
   };
-  M.RH_PUNCH_FAST = Object.assign({}, M.RH_PUNCH, { warn: { tier: 'W1', dur: 0.25 }, dur: 0.25 + f(20), active: [0.25, 0.25 + f(6)] });
+  M.RH_PUNCH = G.boxing.move(rhPunch, 'box_jab', true);
+  M.RH_PUNCH_FAST = G.boxing.move({ ...rhPunch, warn: { tier: 'W1', dur: .25 }, dur: .25 + f(20), active: [.25, .25 + f(6)] }, 'box_cross', true);
   // 音石明：吉他抡砸（W1 0.45 s，10）、余电电击（W4 0.5 s，8，身前 140 px 一条线）
   M.OT_GUITAR = {
     slot: 'enemy', body: 'guitar', warn: { tier: 'W1', dur: 0.45 }, dur: 0.45 + f(22), active: [0.45, 0.45 + f(6)], from: 'body', reach: [4, 40], depth: 10,
@@ -137,7 +138,7 @@
       return false;
     });
     chargeBar(() => S.actor('rhcp_bike'), () => d.charge);
-    // 亿泰按住 L 按 J 拉近（第2章的 TH_PULL：面前 120 px 内最近的敌人）：拉到一次记一次
+    // 亿泰按 I 拉近（第2章的 TH_PULL：面前 120 px 内最近的敌人）：拉到一次记一次
     e.onPulled = (a) => {
       const b = e;
       if (d.bikeDown || d.pulls >= 3) return;
@@ -154,8 +155,8 @@
         S.hint('电瓶没电了！把摩托打坏（HP 120）', 6);
       }
     };
-    d.lastAtkPress = G.input.lastPress('attack');
-    S.hint('面朝摩托，按住 L 再按 J：轰炸空间削掉中间的空间，把摩托拉过来（120 px 以内）', 8);
+    d.lastAtkPress = G.input.lastPress('technique');
+    S.hint('面朝摩托，按 I：轰炸空间削掉中间的空间，把摩托拉过来（120 px 以内）', 8);
   }
   function bikeTick(S, c, dt) {
     const d = c.data, p = player(), e = S.actor('rhcp_bike');
@@ -332,7 +333,7 @@
   }
   function harborSetup(S, ctx) {
     const d = ctx.data;
-    d.charge = 100; d.rubbles = []; d.stickies = []; d.lastAtkPress = G.input.lastPress('attack');
+    d.charge = 100; d.rubbles = []; d.stickies = []; d.lastAtkPress = G.input.lastPress('technique');
     for (const a of G.world.stage.actors) if (a.id && (a.id.indexOf('hb_rub') === 0 || a.id.indexOf('hb_stk') === 0)) a.remove = true;
     S.state('forklift', 0); S.state('tyre', 0);
     const e = S.actor('rhcp');
@@ -343,7 +344,7 @@
       const r = S.actor('rhcp');
       if (r && ev.t === r && r.mem.stuck > 0) S.sfxText('×1.5', r, { dur: 0.4 });
     });
-    S.hint('它在地下钻来钻去：听康一报方位！J3 打碎地面，按住 L 按 J 把碎块修成黏地，等它钻出来卡住', 9);
+    S.hint('它在地下钻来钻去：听康一报方位！J3 打碎地面，按 I 把碎块修成黏地，等它钻出来卡住', 9);
   }
   function harborTick(S, c, dt) {
     const d = c.data, p = player(), e = S.actor('rhcp'), ko = S.actor('koichi');
@@ -373,10 +374,10 @@
         d.rubbles.push({ x: rx, y: ry, t: 4, a: ra });
         S.fx('crack', { x: rx, y: ry - 2, size: 14 }, { life: 1.0 });
         S.sfx('clay_crumble', 0.6);
-        if (!d.rubTold) { d.rubTold = true; S.hint('地面碎了！站在碎块旁边按住 L 按 J：修成黏地', 5); }
+        if (!d.rubTold) { d.rubTold = true; S.hint('地面碎了！站在碎块旁边按 I：修成黏地', 5); }
       }
     }
-    // 按住 L 按 J：修碎块 → 黏地；收尾时修轮胎
+    // 按 I：修碎块 → 黏地；收尾时修轮胎
     if (guardJ(d, p)) {
       if (d.final === 'tyre_out' || d.final === 'tyre_open') {
         if (Math.abs(p.x - HB.tyre[0]) < 62 && Math.abs(p.y - HB.tyre[1]) < 18) {
@@ -468,7 +469,7 @@
     S.fx('burst', { x: HB.tyre[0], y: HB.tyre[1] - 6, n: 12, speed: 40, colours: ['#2a2a30', '#5a5e6a'], gravity: 160, life: 0.6 });
     S.shake(3, 0.3);
     S.mark('b06b_tyre');
-    S.hint('它从轮胎裂口探出来的时候：按住 L 按 J，修复轮胎！', 8);
+    S.hint('它从轮胎裂口探出来的时候：按 I，修复轮胎！', 8);
   }
   async function closeTyre(S, c) {
     const d = c.data, e = S.actor('rhcp'), p = player();
@@ -551,7 +552,7 @@
   };
   function shipSetup(S, ctx) {
     const d = ctx.data;
-    d.lastAtkPress = G.input.lastPress('attack');
+    d.lastAtkPress = G.input.lastPress('technique');
     d.asked = {};
     for (const a of G.world.stage.actors) if (a.id && a.id.indexOf('sh_') === 0) a.remove = true;
     S.state('gen', 0);
@@ -564,7 +565,7 @@
     r.shadow = false; r.visible = false;
     const genAt = { x: SH.gen[0], y: SH.gen[1], z: 0, visible: true, alpha: 1, headY: () => SH.gen[1] - 34 };
     chargeBar(() => { const rr = S.actor('sh_rhcp'); return rr && rr.visible ? rr : genAt; }, () => (ctx.gauge ? ctx.gauge.value : 0));
-    S.hint('辣妹在船上的发电机里充电！走到船员旁边按 E 盘问，按住 L 按 J 削掉他们的帽子', 9);
+    S.hint('辣妹在船上的发电机里充电！走到船员旁边按 E 盘问，按 I 削掉他们的帽子', 9);
   }
   async function capOff(S, c, cm) {
     const d = c.data, p = player();
@@ -607,7 +608,7 @@
     S.filter('vignette', 0.4, { colour: '#ffe060', inner: 0.6 });
     await S.say('rhcp', '电力满格！老头子，你的命归我了！', { expr: 'smile' });
     if (jo && r) S.walk(r, jo.x - 30, jo.y, { speed: 160, anim: 'dash' }).catch(G.cancelIgnore);
-    const res = await S.press({ key: 'attack', window: 1.2, label: '按住 L 按 J：把乔瑟夫拉过来！' });
+    const res = await S.press({ key: 'technique', window: 1.2, label: '按 I：把乔瑟夫拉过来！' });
     S.filter('vignette', null);
     if (res === 'miss') {
       if (jo) { zap(S, jo.x - 20, jo.y - 20, jo.x, jo.y - 20, 0.5); jo.play('hurt'); }
@@ -630,13 +631,13 @@
     S.state('gen', 0);
     if (jo) jo.play('idle');
     d.lunging = false;
-    if (!d.found) S.hint('它还会再来！快找出混在船员里的本体（E 盘问，L+J 削帽子）', 7);
+    if (!d.found) S.hint('它还会再来！快找出混在船员里的本体（E 盘问，按 I 削帽子）', 7);
     else S.hint('打倒音石明！', 4);
   }
   function shipTick(S, c, dt) {
     const d = c.data, p = player();
     if (!p) return;
-    // 按住 L 按 J：削掉离亿泰最近的船员的帽子（120 px 内；音石明现身以后照常是拉近）
+    // 按 I：削掉离亿泰最近的船员的帽子（120 px 内；音石明现身以后照常是拉近）
     if (guardJ(d, p) && !d.found && !d.lunging) {
       let best = null, bd = 121;
       for (const [cid] of SH.crew) { const cm = S.actor('sh_' + cid); if (cm && !cm.mem.capOff) { const dd = Math.abs(cm.x - p.x) + Math.abs(cm.y - p.y); if (dd < bd) { bd = dd; best = cm; } } }
@@ -661,7 +662,7 @@
           S.face(best, p);
           await S.say(best.cid, lines[1][(k - 1) % 2], { name: lines[0], actor: best });
           if (key === 'crew_oto' && k === 1) await S.say(OKU(), '（……这家伙，帽子压得好低。）');
-          if (d.askN === 2 && !d.capHint) { d.capHint = true; S.hint('问不出什么……按住 L 按 J：削掉帽子看看他们的手！', 6); }
+          if (d.askN === 2 && !d.capHint) { d.capHint = true; S.hint('问不出什么……按 I：削掉帽子看看他们的手！', 6); }
         });
       }
     }

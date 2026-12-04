@@ -184,6 +184,11 @@
     frameIndex() {
       const at = this.atlasFor(this.anim);
       if (this.frozen != null) return Math.max(0, Math.min(at.frames(this.anim, this.skin) - 1, this.frozen | 0));
+      if (this.atk?.bodySeq && this.anim === this.atk.body) {
+        const frame = this.atk.bodySeq.find(([, until]) => this.atkT < until);
+        return frame ? frame[0] : 0;
+      }
+      if (this.tele && G.MOVES[this.tele.move]?.bodySeq) return 0;
       return at.frameAt(this.anim, this.animT, this.animSpeed, this.skin);
     }
     animDone() { return this.atlasFor(this.anim).done(this.anim, this.animT, this.animSpeed, this.skin); }
@@ -315,7 +320,7 @@
     const sc = o.scale || 1, pad = 12;
     const hx = Math.ceil(Math.max(at.px, at.cw - at.px) * sc) + pad, up = Math.ceil(at.py * sc) + pad, dn = Math.ceil((at.ch - at.py) * sc) + pad;
     const W = hx * 2, H = up + dn;
-    if (!sqCv || sqCv.width < W || sqCv.height < H) sqCv = G.mkCanvas(Math.max(W, sqCv ? sqCv.width : 0), Math.max(H, sqCv ? sqCv.height : 0));
+    if (!sqCv || sqCv.width < W || sqCv.height < H) sqCv = G.mkCanvas(Math.max(W, sqCv ? sqCv.width : 0), Math.max(H, sqCv ? sqCv.height : 0), true);
     const tg = sqCv.g;
     tg.setTransform(1, 0, 0, 1, 0, 0);
     tg.globalAlpha = 1;
@@ -344,7 +349,7 @@
     let c = shadowCache.get(w);
     if (c) return c;
     const h = Math.max(2, Math.round(w * 0.28));
-    c = G.mkCanvas(w, h);
+    c = G.mkCanvas(w, h, true);
     const g = c.g || c.getContext('2d');
     const id = g.createImageData(w, h), u = new Uint32Array(id.data.buffer);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

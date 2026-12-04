@@ -46,7 +46,7 @@
   const txt = (g, s, x, y, col, size, align, out) => P4().text(g, s, x, y, col, size || 12, align || 'left', out === undefined ? '#130b20' : out);
 
   // ================================================================ 康一：段 1 用第2章的 ACT1（J 射拟声字），只给字弹加一个“飞到头冒火星”（好知道打到门口没有）；
-  //   ACT2 派生 K.koichi_act2：J 尾巴抽打（前方 10–58 px，6 / 6 / 10），声音陷阱在战斗 tick 里（按住 L 再按 J）
+  //   ACT2 派生 K.koichi_act2：J 尾巴抽打（前方 10–58 px，6 / 6 / 10），声音陷阱在战斗 tick 里（按 I）
   const fizzleShot = (m) => Object.assign({}, m, { shot: Object.assign({}, m.shot, { fizzle: { name: 'sparkles', kw: { n: 3, radius: 5, colour: '#9cf0c0', period: 0.3 }, life: 0.25 } }) });
   M.EC3_J1 = fizzleShot(M.EC_J1);
   M.EC3_J2 = fizzleShot(M.EC_J2);
@@ -307,8 +307,20 @@
     S.standAct(p, 'cast', { dx: 6, z: 2, dur: 0.4 });
     S.sfx('pop', 0.7);
     S.sfxText(TRAPS[kind], { wx: p.x, wy: p.y - 4, wz: 0 }, { dur: 0.5 });
-    if (!d.trapTold) { d.trapTold = true; S.hint('贴好了。把由花子引过来踩上去！（「轰」炸、「滋」烫、「啪嘤」弹开）', 6); }
+    if (!d.trapTold) {
+      d.trapTold = true;
+      S.hint(c.spec.practice ? '贴好了。用 T 开启对练，把对手引过来踩上去。' :
+        '贴好了。把由花子引过来踩上去！（「轰」炸、「滋」烫、「啪嘤」弹开）', 6);
+    }
   }
+  C3.placePracticeTrap = placeTrap;
+  C3.tickPracticeTraps = c => {
+    c.data.traps = (c.data.traps || []).filter(tr => c.t - tr.t < 8);
+    const target = c.boss;
+    if (!target || target.hp <= 0) return;
+    const tr = c.data.traps.find(q => Math.abs(q.x - target.x) < 12 && Math.abs(q.y - target.y) < 8);
+    if (tr) trapFire(tr, target, false);
+  };
   function trapFire(tr, yk, onKoichi) {
     const c = G.world.fight, d = c ? c.data : null, S = S0(), p = player();
     if (!d || !yk) return;
@@ -346,7 +358,7 @@
     S.mark('b05b_scalp');
     await S.say('koichi', '回音往发丝上贴了「滋」……烧断了！', { expr: 'shock' });
     await S.say('yukako', '……康一君，你真的变了呢。', { expr: 'rage' });
-    S.hint('J 尾巴抽打　按住 L 再按 J：在脚下贴字陷阱　K 闪避', 7);
+    S.hint('J 尾巴抽打　按 I：在脚下贴字陷阱　K 闪避', 7);
   }
   function seal(S, c, n) {
     const st = G.world.stage, key = ['hair_window', 'hair_stairs', 'hair_door'][n - 1];
@@ -363,7 +375,7 @@
     Object.assign(p, { x: 170, y: 158, facing: -1 });
     if (yk) { Object.assign(yk, { x: 96, y: 156, facing: 1, skin: null }); }
     S.state('hair_window', 0); S.state('hair_stairs', 0); S.state('hair_door', 0); S.state('hair_walls', 1);
-    d.tether = true; d.pullT = 0; d.sealT = 0; d.seals = 0; d.traps = []; d.lastAtk = G.input.lastPress('attack');
+    d.tether = true; d.pullT = 0; d.sealT = 0; d.seals = 0; d.traps = []; d.lastAtk = G.input.lastPress('technique');
     d.hpMark = yk ? yk.hp : 900; d.markT = 0; d.kTold = false;
     d.ov = fightOverlay(c, (g) => drawLD(g, c), 0);
     S.mark('b05b_start');
@@ -417,11 +429,11 @@
         S.sfxText('扯！', p, { dur: 0.5 });
       }
     }
-    // 按住 L 再按 J：贴字陷阱
-    const lp = G.input.lastPress('attack');
+    // 按 I：贴字陷阱
+    const lp = G.input.lastPress('technique');
     if (lp !== d.lastAtk) {
       d.lastAtk = lp;
-      if (p.state === 'guard') placeTrap(S, c);
+      placeTrap(S, c);
     }
     // 陷阱过期 / 被踩
     d.traps = (d.traps || []).filter((q) => c.t - q.t < 8);

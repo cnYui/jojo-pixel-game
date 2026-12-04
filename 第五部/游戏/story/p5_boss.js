@@ -81,7 +81,8 @@
           if(!dt||!c||e.atk||e.tele||e.rootT>0||e.untargetable||c.data.grab)return true;
           e.facing=c.player.x>=e.x?1:-1;
           // 小脚缩小时停靠距离随双方比例下降，远程射程独立于人物缩放。
-          G.AI.approach(e,c.player,(config.enemy==='sale'?95:['mista','narancia'].includes(config.lead)?75:18)*Math.min(e.scale||1,c.player.scale||1),dt);
+          const ranged = ['mista','narancia'].includes(c.spec.trial ? c.player.cid : config.lead);
+          G.AI.approach(e,c.player,(config.enemy==='sale'?95:ranged?75:18)*Math.min(e.scale||1,c.player.scale||1),dt);
           if(c.t>=(c.data.next||0)){
             if(B.cast(c,moves[(c.data.cycle||0)%moves.length])){
               c.data.cycle=(c.data.cycle||0)+1;c.data.next=c.t+(config.intervals||B.tunedIntervals[c.id]||B.intervals)[e.phaseI||0];
@@ -98,11 +99,11 @@
       nextMechanism:c.t+5,baseScale:p.scale||1,baseSpeed:p.speed,mirrors:[94,241,384],stones:[],queue:[]});
     c.on('hurt',({move})=>{
       if(config.enemy==='formaggio' && move.tag==='p5_razor'){
-        const k=Math.max(.65,(d.shrink||1)-.12);d.shrink=k;p.scale=d.baseScale*k;p.speed=d.baseSpeed*k;
+        const k=Math.max(.65,(d.shrink||1)-.12);d.shrink=k;c.player.scale=d.baseScale*k;c.player.speed=d.baseSpeed*k;
       }
     });
     c.on('hit',({att,t,slot})=>{
-      if(att===p&&t===e&&slot==='shot')d.shotHits=(d.shotHits||0)+1;
+      if(att===c.player&&t===e&&slot==='shot')d.shotHits=(d.shotHits||0)+1;
     });
     e.untargetable=false;e.alpha=1;
   };

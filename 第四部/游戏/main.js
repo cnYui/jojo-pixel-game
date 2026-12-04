@@ -35,7 +35,7 @@
   let menuTask = 0, transitioning = false;
   const text = (g, s, x, y, col = '#fff4d6', size = 16, align = 'left') => G['f' + size].draw(g, s, x, y, col, { align, outline: '#130b20' });
   async function controls() {
-    await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 疯狂钻石修复（对着坏掉的东西）。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；能量满了按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
+    await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 疯狂钻石修复（对着坏掉的东西）。\n战斗：J 三连与连打；K 闪避；L 格挡。\n看准命中前按 L 弹反；I 技能；能量满了按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
   }
   async function hairBook() {
     await G.ui.notice({ title: '东方仗助 发型记录', text: G.P4.hair.pageText() });
@@ -82,11 +82,17 @@
   }
   async function titleMenu(token, route) {
     if (route === 'chapters') { const idx = await chapterMenu(); if (idx != null) { await G.playFrom(idx); return; } }
+    if (route === 'trial' && G.P4.modes.unlocked()) {
+      const squad = await G.P4.modes.select(true);
+      if (squad) { await G.playTrial(squad); return; }
+    }
     while (token === menuTask && G.scene === titleScene) {
       const opts = [], actions = [];
       const add = (s, f) => { opts.push(s); actions.push(f); };
       if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
       add('从序章开始', () => G.playFrom(0)); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
+      add('训练场', () => G.openPractice());
+      add('钻石试炼', async () => { const squad = await G.P4.modes.menu(); if (squad) await G.playTrial(squad); });
       add('操作说明', controls); add('发型记录', hairBook); add('设置', settings);
       add(G.p4Ach.label(), () => G.p4Ach.openPage());
       const i = await G.ui.openMenu('', opts, { horizontal: true, hit: titleMenuHit });
@@ -125,22 +131,30 @@
   let titleRays;
   function drawTitleRays(g, t) {
     if (!titleRays) {
-      const c = G.mkCanvas(320, 180), pixels = c.g.createImageData(320, 180);
-      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angles: [], base: [], light: [] };
-      // 距离、光晕和抖动不随时间变，缓存后每帧只旋转条带，保持原型的逐像素效果。
+      const c = G.mkCanvas(320, 180, true), pixels = c.g.createImageData(320, 180), n = 320 * 180;
+      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angle: new Float32Array(n), lit: new Uint32Array(n), dim: new Uint32Array(n), step: -1, env: false };
+      // 距离、光晕和抖动不随时间变：每个像素亮、暗两种颜色先算好，之后只判断落在哪条光带上。
+      const shade = v => titlePurple[Math.max(0, Math.min(5, Math.floor(v)))];
       for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {
         const r = Math.hypot(x - 160, y - 70), i = y * 320 + x;
-        titleRays.angles[i] = Math.atan2(y - 70, x - 160);
-        titleRays.base[i] = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
-        titleRays.light[i] = 1.6 * Math.max(0, 1 - r / 210);
+        const base = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
+        // 加偶数 1000 让取整的参数恒为正，奇偶性不变
+        titleRays.angle[i] = Math.atan2(y - 70, x - 160) / (Math.PI / 10) + 1000;
+        titleRays.lit[i] = shade(base + 1.6 * Math.max(0, 1 - r / 210));
+        titleRays.dim[i] = shade(base);
       }
     }
     const b = titleRays;
-    for (let i = 0; i < b.colors.length; i++) {
-      const band = ((Math.floor((b.angles[i] + t * .12) / (Math.PI / 10)) % 2) + 2) % 2;
-      b.colors[i] = titlePurple[Math.max(0, Math.min(5, Math.floor(b.base[i] + (band === 0 ? b.light[i] : 0))))];
+    // 光带转得慢，每秒重画 10 次就够；其余帧直接贴缓存（含半透明远景），低端机才跟得上。
+    const step = Math.floor(t * 10), env = G.ready(G.image('ui/title_a/env'));
+    if (step !== b.step || env !== b.env) {
+      b.step = step; b.env = env;
+      const off = step / 10 * .12 / (Math.PI / 10), { angle, lit, dim, colors } = b;
+      for (let i = 0; i < colors.length; i++) colors[i] = ((angle[i] + off) | 0) & 1 ? dim[i] : lit[i];
+      b.c.g.putImageData(b.pixels, 0, 0);
+      titleImage(b.c.g, 'env', 0, 0, 1, .45);
     }
-    b.c.g.putImageData(b.pixels, 0, 0); g.drawImage(b.c, 0, 0);
+    g.drawImage(b.c, 0, 0);
   }
   function drawTitleMenu(g, m) {
     const items = titleMenuLayout(m);
@@ -165,7 +179,6 @@
     drawWorld(g) {
       const t = G.clk.ui;
       drawTitleRays(g, t);
-      titleImage(g, 'env', 0, 0, 1, .45);
       for (let i = 0; i < 46; i++) {
         const x = (i * 53 + Math.floor(Math.sin(i * 7.3 + t) * 3)) % 320;
         const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
@@ -207,21 +220,28 @@
     hasOver: () => G.world.hasOver(), drawOver: g => G.world.drawOver(g),
   };
   async function pause() {
+    if (G.P4.modes.practice) { await G.openPractice(G.P4.modes.practice); return; }
     // 暂停后世界不再更新，连打停在半空、拳声循环却照响（暂停菜单里一直是连打声）：先把主控的连打收掉
     if (G.world.player && G.combat && G.combat.stopRush) G.combat.stopRush(G.world.player);
     gameScene.frozen = true;
     for (;;) {
-      const i = await G.ui.openMenu('暂停', ['继续', '发型记录', '操作说明', '设置', G.p4Ach.label(), '返回标题'], { escIndex: 0 });
+      const trial = !!G.P4.modes.run;
+      const i = await G.ui.openMenu('暂停', ['继续', '发型记录', '操作说明', '设置', G.p4Ach.label(),
+        trial ? '放弃试炼（本轮作废）' : '返回标题'], { escIndex: 0 });
       if (i === 0) break;
       if (i === 1) await hairBook();
       if (i === 2) await controls();
       if (i === 3) await settings();
       if (i === 4) await G.p4Ach.openPage();
-      if (i === 5) { await G.goTitle(); break; }
+      if (i === 5) {
+        if (trial && await G.ui.openMenu('放弃试炼？', ['取消', '放弃'], { escIndex: 0 }) !== 1) continue;
+        await G.goTitle(); break;
+      }
     }
     gameScene.frozen = false;
   }
   function reset() {
+    G.P4.modes.practice = null; G.P4.modes.run = null;
     // 回标题 / 换章会把整个世界丢掉：谁身上还挂着连打，拳声循环的句柄跟着丢，就在标题画面里一直响。先记下场景，世界清空后再收
     const oldStage = G.world.stage;
     G.cancelRun(); G.S.busy = false; G.S.cardOn = false; G.S.ambient(null); G.S._filters.clear(); G.ui.reset(); G.party.reset(); G.post.clear(); G.fx.clear();
@@ -241,20 +261,31 @@
     G.audio.music(G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
     const token = ++menuTask; titleMenu(token, route).catch(showError);
   };
-  // 一章的地图常借别章的背景（学校走廊、商店街、杜王大酒店……），背景图按章分包，只载 bg_<本章> 会缺图。
-  //   按地图 id 的后缀（_pro / _chN / _fin）找出这一章的地图，看它们的背景在哪个包里，一起载入；
-  //   剧情里中途换的背景（地图 id 对不上的）在 G.STORY.chN.packs 里补，比如 ['bg_ch2']
-  const SUFFIX = { prologue: '_pro', final: '_fin' };
-  function chapterPacks(c) {
-    const suf = SUFFIX[c.key] || '_' + c.key, want = new Set((c.run && c.run.packs) || []);
-    const packs = (G.D && G.D.packs) || {};
-    for (const st of Object.values(G.STAGES || {})) {
-      if (!st || !st.id || !st.id.endsWith(suf) || typeof st.bg !== 'string') continue;
-      for (const [name, p] of Object.entries(packs)) if (p.bg && p.bg.indexOf(st.bg) >= 0) want.add(name);
+  G.openPractice = async key => {
+    menuTask++; reset(); G.curChapter = null;
+    const cid = await G.P4.modes.select(false, key);
+    if (cid) await G.startPractice(cid);
+    else await G.goTitle();
+  };
+  G.startPractice = async cid => {
+    menuTask++; reset(); G.curChapter = null; G.setScene(gameScene);
+    const id = G.runId;
+    try { await G.P4.modes.playPractice(G.S, cid); } catch (e) { if (id === G.runId) showError(e); }
+  };
+  G.playTrial = async squad => {
+    if (transitioning || !G.P4.modes.unlocked()) return;
+    for (;;) {
+      transitioning = true; menuTask++; reset(); G.curChapter = null; G.setScene(gameScene);
+      const id = G.runId;
+      try {
+        const result = await G.P4.modes.play(G.S, squad);
+        if (id !== G.runId) return;
+        if (result === 'restart') continue;
+        await G.goTitle(result === 'squad' ? 'trial' : undefined); return;
+      } catch (e) { if (id === G.runId) showError(e); return; }
+      finally { transitioning = false; }
     }
-    want.delete('bg_common'); want.delete('bg_' + c.key);
-    return [...want];
-  }
+  };
   G.playFrom = async idx => {
     const c = G.CHAPTERS[idx];
     if (transitioning || !c || !c.run) return;
@@ -262,8 +293,7 @@
     G.setScene(gameScene); G.fadeA = 1;
     const id = G.runId;
     try {
-      G.audio.stopMusic(.8); await G.res.loadPack('bg_common'); await G.res.loadPack('bg_' + c.key);
-      for (const p of chapterPacks(c)) await G.res.loadPack(p);
+      G.audio.stopMusic(.8);
       G.audio.releaseExcept(c.music); G.audio.prefetch(c.music.slice(0, 2)); transitioning = false;
       await c.run(G.S);
       if (id !== G.runId) return;

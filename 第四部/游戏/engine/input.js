@@ -12,6 +12,7 @@
     KeyL: 'guard', KeyC: 'guard',
     KeyU: 'special', KeyV: 'special',
     KeyQ: 'swap', Tab: 'swap',
+    KeyI: 'technique', KeyR: 'practiceReset', KeyT: 'practiceTarget',
     Digit1: 'lead1', Digit2: 'lead2', Digit3: 'lead3', Digit4: 'lead4', Digit5: 'lead5', Digit6: 'lead6',
     Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', KeyE: 'ok',
     Escape: 'pause', KeyP: 'pause',

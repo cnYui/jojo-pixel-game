@@ -149,7 +149,7 @@ async function main() {
     assert(bot.finished && end.scene === 'title', '应完成所选章节并回标题');
     const marks = new Set(report.marks.map(m => m.mark)), expected = [];
     if (!chapter || chapter === 'prologue') expected.push('p5_map_stamp', 'p5_echoes_card', 'p5_taxi_freeze', 'p5_taxi_win', 'p5_banknote', 'p5_goldexp_card', 'p5_frog_hop', 'p5_prologue_end');
-    if (!chapter || chapter === 'ch1') expected.push('p5_life_unneeded', 'p5_life_vine', 'p5_life_frog', 'p5_life_butterfly', 'p5_ch1_talk_passer_m', 'p5_ch1_talk_passer_f', 'p5_luca_cry', 'p5_luca_attack', 'p5_luca_reflect', 'p5_luca_down', 'p5_funicular_station', 'p5_bucciarati_cards', 'p5_zip_punch', 'p5_zip_dive', 'p5_zip_reappear', 'p5_ch1_1_win', 'p5_tracking_fly', 'p5_zip_hole', 'p5_zip_ankle', 'p5_sense_overload', 'p5_sense_recovered', 'p5_ch1_2_win', 'p5_harbor_alliance', 'p5_ch1_end');
+    if (!chapter || chapter === 'ch1') expected.push('p5_life_unneeded', 'p5_life_vine', 'p5_life_frog', 'p5_life_butterfly', 'p5_ch1_talk_passer_m', 'p5_ch1_talk_passer_f', 'p5_luca_cry', 'p5_luca_attack', 'p5_luca_reflect', 'p5_luca_down', 'p5_funicular_station', 'p5_bucciarati_cards', 'p5_zip_punch', 'p5_zip_dive', 'p5_zip_reappear', 'p5_ch1_1_win', 'p5_tracking_fly', 'p5_zip_hole', 'p5_zip_ankle', 'p5_muda_start', 'p5_muda_end', 'p5_ch1_2_win', 'p5_harbor_alliance', 'p5_ch1_end');
     for (const mark of expected) assert(marks.has(mark), '缺关键节拍 ' + mark);
     if (!recording) {
       for (const id of new Set(report.fights.map(f => f.id).filter(id => !id.startsWith('b_p5_')))) {
@@ -168,8 +168,8 @@ async function main() {
       const one = report.fights.filter(f => f.id === 'b_ch1_1');
       assert(report.marks.some(m => m.mark === 'p5_ch1_1_win' && m.bossHp === 288) && one.filter(f => f.bossHp != null).every(f => f.bossHp >= 288), '车厢40%转场');
       assert(report.marks.some(m => m.mark === 'p5_ch1_2_win' && m.bossHp === 0), '广场击败布加拉提');
-      const start = report.marks.find(m => m.mark === 'p5_sense_overload'), stop = report.marks.find(m => m.mark === 'p5_sense_recovered');
-      assert(stop.t - start.t >= 3 && stop.t - start.t < 4, '感觉失控持续三秒');
+      const start = report.marks.find(m => m.mark === 'p5_muda_start'), stop = report.marks.find(m => m.mark === 'p5_muda_end');
+      assert(stop.t > start.t, '黄金体验连拳有起手和收招');
     }
     if (!chapter) {
       const episodes = await page.evaluate(() => Object.entries(G.P5_EPISODES).map(([key, ep]) => ({

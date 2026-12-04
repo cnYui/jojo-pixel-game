@@ -20,13 +20,11 @@ module.exports=async(page,base,check,gameUrl)=>{
     const x=320-(ws.reduce((a,b)=>a+b,0)+26*(ws.length-1))/2;
     return{x:x+ws[0]+26+ws[1]/2,y:327};
   });
-  await tapUI(chapterPoint.x,chapterPoint.y);
-  check('点底部另一项先选中',await page.evaluate(()=>G.ui.menu?.horizontal&&G.ui.menu.idx===1));
   await tapUI(320,200);
-  check('点空白保留标题菜单和选择',await page.evaluate(()=>G.ui.menu?.horizontal&&G.ui.menu.idx===1));
+  check('点空白保留标题菜单和选择',await page.evaluate(()=>G.ui.menu?.horizontal&&G.ui.menu.idx===0));
   await tapUI(chapterPoint.x,chapterPoint.y);
   await page.waitForFunction(()=>G.ui.menu?.title?.startsWith('选择章节'));
-  check('再次点所选项确认且子菜单仍竖排',await page.evaluate(()=>!G.ui.menu.horizontal));
+  check('点一下底部菜单项就进入且子菜单仍竖排',await page.evaluate(()=>!G.ui.menu.horizontal));
   await page.keyboard.press('Escape');await page.waitForFunction(()=>G.ui.menu?.horizontal);
   for(const [scene,type]of [['ch8_g1','phone'],['ch8_g2','rubbing'],['final_g1','runner']]){
     await page.goto(url);await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2);

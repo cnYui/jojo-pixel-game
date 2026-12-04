@@ -36,9 +36,6 @@
   ST.dream_fin = base('dream_fin', 'afterlife_dream', 320, { music: null, state: { fade: 0 } });
   ST.alley_fin = base('alley_fin', 'ghost_alley_cold', 640, { music: 'sad' });
   ST.harbor_fin = base('harbor_fin', 'morioh_harbor_late', 960, { music: 'title', state: { ship: 1 } });
-  // 换背景用到的变体（ghost_alley_dawn）也在本章的包里：main.js 只看地图 id 的背景，这里补上
-  const PACKS = ['bg_final'];
-
   // 日历地图：本章一枚图钉（住宅区），红章换成本章的「1999年7月16日」；尾声再盖一次「1999年夏末」
   P4().CAL.final = { pins: [{ at: 'fin_home', label: '杜王町·住宅区' }] };
   P4().CAL.final_late = { pins: [] };
@@ -260,6 +257,7 @@
   // 亿泰的梦（段 D 中途，R.okuyasuBack 调）：一片白，远处有光，形兆背对着光
   R().dream = async function (S) {
     const kc = C('keicho'), oc = C('okuyasu');
+    await S.loadBg('afterlife_dream');
     S.sfx('sparkle', 0.6);
     S.flash(0.5, 1, '#ffffff');
     const parts = [
@@ -674,7 +672,6 @@
     }, { keepLocked: true });
     P4().clearOverlays();
   };
-  G.STORY.final.packs = PACKS;
   // 整章测试（tools/dev/p4_play.js）对照的剧情标记
   G.STORY.final.marks = ['fin_calendar', 'fin_corner', 'fin_name', 'fin_rohan_alive', 'b19a_start', 'b19a_cat', 'b19a_okuyasu_down',
     'fin_hayato_bomb', 'fin_heal', 'fin_house', 'b19b_ash', 'b19b_done', 'b19c_vase', 'b19c_shard_hit', 'b19c_lighter', 'b19c_phone',

@@ -301,6 +301,10 @@
     //         draw(wg, t) 额外画, shake, letterbox }
     // 插入画面里自己控制画的顺序时用（o.draw 里先画背景件、再画前景件）：零件格式同 parts
     part(wg, p, t) { drawPart(wg, p, t); },
+    async showScene(S, o) {
+      await S.loadBg(o.bg);
+      return this.show(S, o);
+    },
     show(S, o = {}) {
       const parts = o.parts || [];
       const h = {
@@ -503,6 +507,7 @@
     // ---------------------------------------------------------------- 旅行地图（S.route 的实现，报告 09 §2.6）
     //   stops = ['东京', '香港']；o = { vehicle, day, dur: 2.0, history, left（右上「距离期限：还剩 N 天」）, cut（飞机只走到这个进度就切镜）, view: { k, x, y } }
     async route(S, stops, o = {}) {
+      await S.loadBg('world_map');
       o = Object.assign({ vehicle: 'plane', dur: 2.0, t0: 0.35, t1: 1.7 }, o);
       const W = G.world;
       const cut = o.cut != null ? o.cut : 1;
@@ -580,6 +585,7 @@
     },
     // 拔肉芽整段（含失败重来时乔瑟夫的那句）
     async pluck(S) {
+      await S.loadBg('tatami_top');
       return S.pluck({
         draw: (wg, q) => G.TPL.pluckDraw(wg, q),
         onReset: () => { S.sfx('heartbeat', 0.8); S.hint('乔瑟夫：「别慌！再来一次！」', 2.0); },

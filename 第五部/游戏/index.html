@@ -61,6 +61,8 @@
   .tc-btn i { font-style: normal; font-weight: 700; font-size: max(10px, calc(var(--d) * .19)); margin-top: calc(var(--d) * .04); opacity: .95; text-shadow: 0 0 3px rgba(0, 0, 0, .85); }
   .tc-btn.on { background: var(--c); transform: scale(.93); }
   .tc-btn.on b, .tc-btn.on i { color: #1a1020; }
+  .tc-i { --s: .82; --x: -0.15; --y: -1.7; --c: #c3a5ec; }
+  body.p5-selection #tc { display:none; }
   .tc-j { --s: 1.2;  --x: .92;  --y: .32;  --c: #ff7a6a; }
   .tc-k { --s: 1;    --x: 0;    --y: -.6;  --c: #6ab8ff; }
   .tc-l { --s: 1;    --x: -.95; --y: .32;  --c: #7ad88a; }
@@ -122,6 +124,7 @@
     <div class="tc-part tc-btn tc-k" data-key="dodge"><b>K</b><i>闪避</i></div>
     <div class="tc-part tc-btn tc-e" data-key="ok"><b>E</b><i>调查</i></div>
     <div class="tc-part tc-btn tc-j" data-key="attack"><b>J</b><i>出拳</i></div>
+    <div class="tc-part tc-btn tc-i tc-off" data-key="technique"><b>I</b><i>技能</i></div>
     <div class="tc-part tc-btn tc-u" data-key="special"><b>U</b><i>必杀</i></div>
   </div>
   <div id="tc-swap" class="tc-part tc-sys" data-key="swap">
@@ -187,6 +190,12 @@
 <script src="story/p5_ep_08_final.js"></script>
 <script src="story/p5_campaign.js"></script>
 <script src="story/p5_achievements.js"></script>
+<script src="story/p5_techniques.js"></script>
+<script src="story/p5_battle_fx.js"></script>
+<script src="story/p5_training.js"></script>
+<script src="story/p5_trial.js"></script>
+<script src="data/body-remaster.js"></script>
+<script src="engine/body-remaster.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

@@ -2800,11 +2800,11 @@
    "image": "chars/goldexp",
    "cell": [
     59,
-    44
+    48
    ],
    "pivot": [
     21,
-    43
+    44
    ],
    "animations": {
     "idle": {
@@ -2842,6 +2842,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -2907,7 +2937,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 43,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -2917,11 +2947,11 @@
    "image": "chars/stickyfingers",
    "cell": [
     59,
-    44
+    48
    ],
    "pivot": [
     21,
-    43
+    44
    ],
    "animations": {
     "idle": {
@@ -2959,6 +2989,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -3024,7 +3084,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 43,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3034,11 +3094,11 @@
    "image": "chars/moodyblues",
    "cell": [
     66,
-    44
+    49
    ],
    "pivot": [
     28,
-    43
+    45
    ],
    "animations": {
     "idle": {
@@ -3081,6 +3141,36 @@
      "row": 6,
      "frames": 3,
      "fps": 6,
+     "kind": "loop"
+    },
+    "box_jab": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 10,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 11,
+     "frames": 6,
+     "fps": 24,
      "kind": "loop"
     }
    },
@@ -3147,7 +3237,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 44,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3156,11 +3246,11 @@
    "name": "性感手枪",
    "image": "chars/sexpistols",
    "cell": [
-    69,
+    70,
     58
    ],
    "pivot": [
-    28,
+    29,
     57
    ],
    "animations": {
@@ -3249,7 +3339,7 @@
     "fist": "attack",
     "float": "idle"
    },
-   "top": 51,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3361,11 +3451,11 @@
    "image": "chars/purplehaze",
    "cell": [
     60,
-    43
+    50
    ],
    "pivot": [
     22,
-    41
+    46
    ],
    "animations": {
     "idle": {
@@ -3403,6 +3493,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -3468,7 +3588,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 39,
+   "top": 42,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3478,7 +3598,7 @@
    "image": "chars/spicegirl",
    "cell": [
     58,
-    44
+    47
    ],
    "pivot": [
     20,
@@ -3520,6 +3640,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -3595,7 +3745,7 @@
    "image": "chars/requiem",
    "cell": [
     64,
-    50
+    52
    ],
    "pivot": [
     26,
@@ -3642,6 +3792,36 @@
      "row": 6,
      "frames": 3,
      "fps": 8,
+     "kind": "loop"
+    },
+    "box_jab": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 10,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 11,
+     "frames": 6,
+     "fps": 24,
      "kind": "loop"
     }
    },
@@ -3718,7 +3898,7 @@
    "image": "chars/kingcrimson",
    "cell": [
     59,
-    44
+    47
    ],
    "pivot": [
     21,
@@ -3760,6 +3940,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},

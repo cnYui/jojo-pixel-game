@@ -97,7 +97,7 @@
     const key = im.src.length + ':' + im.src.slice(-24) + color;
     let c = silCache.get(key);
     if (c) return c;
-    c = G.mkCanvas(im.naturalWidth, im.naturalHeight);
+    c = G.mkCanvas(im.naturalWidth, im.naturalHeight, true);
     c.g.drawImage(im, 0, 0);
     c.g.globalCompositeOperation = 'source-in';
     c.g.fillStyle = color; c.g.fillRect(0, 0, c.width, c.height);
@@ -948,6 +948,15 @@
     // 必杀切入：UI 层（招式名大字 + 暗色斜条）
     drawCutUI(g, c) {
       const t = c.t;
+      if (c.o.skillText) {
+        if (t < .12) return;
+        const word = G.f16.bake(c.o.skillText, '#fff2cb', {outline:'#25132c'});
+        g.save(); g.globalAlpha=clamp01((c.dur-t)/.12);
+        g.fillStyle='#231428';g.fillRect(0,273,640,60);
+        g.fillStyle=c.edge;g.fillRect(0,273,640,2);
+        g.drawImage(word,Math.round(320-word.width),287,word.width*2,word.height*2);g.restore();
+        return;
+      }
       const m = c.title ? (UI().specials || {})[c.title] : null;
       if (c.title && !m && G.dbg && G.dbg.missingImg && !c.noted) { c.noted = true; G.dbg.missingImg.add('ui/special/' + c.title); }
       const im = imgOf(m);

@@ -86,14 +86,14 @@
     id: 'sea_ch1', bg: 'sea_day', x0: 0, x1: 320, yMin: 150, yMax: 176, camX: 0, music: null,
     props: [], npcs: [], hotspots: [], triggers: [], obstacles: [],
   };
-  // 香港夜街：地图宽 960（近景层 640 循环），ground 154，可走 y 150–176
+  // 香港街景：地图宽 960，可走 y 150–176。
   ST.hk_street_ch1 = {
     id: 'hk_street_ch1', bg: 'hongkong_night', x0: 0, x1: 960, yMin: 150, yMax: 176, camX: 0, music: 'daily',
     ambient: { name: 'crowd_loop', vol: 0.3 },
     props: [], npcs: [], hotspots: [], triggers: [], obstacles: walls(8, 952, 960),
   };
   ST.hk_street_ch1b = Object.assign({}, ST.hk_street_ch1, { id: 'hk_street_ch1b', music: 'travel', npcs: [], hotspots: [], triggers: [], props: [] });
-  // 虎豹别墅（夜）：ground 150，可走 y 140–176；虎像在 (44,132)（第 2 战会被雕成红色魔术师）
+  // 虎豹别墅决斗场：可走 y 140–176；左侧虎像会在第 2 战被雕成红色魔术师。
   ST.hk_garden_ch1 = {
     id: 'hk_garden_ch1', bg: 'hk_garden_night', x0: 0, x1: 320, yMin: 140, yMax: 176, camX: 0, music: 'tension',
     props: [], npcs: [], hotspots: [], triggers: [], obstacles: walls(12, 308),

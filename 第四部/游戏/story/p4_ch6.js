@@ -715,5 +715,4 @@
     'ch6_quarrel', 'b09a_start', 'b09b_start', 'b09_pipe_fixed', 'b09_drunk', 'b09_apology', 'b09_tear', 'ch6_makeup', 'ch6_bags', 'ch6_shed',
     'ch6_hanger', 'b10_start', 'b10_coin_bomb', 'b10_crawl', 'b10_window', 'b10c_start', 'ch6_button', 'ch6_reimi_again', 'ch6_clue_button',
     'ch6_passby', 'ch6_tbc'];
-  G.STORY.ch6.packs = ['bg_prologue'];
 })();

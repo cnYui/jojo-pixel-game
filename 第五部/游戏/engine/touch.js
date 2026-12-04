@@ -32,13 +32,13 @@
   };
   const el = {
     pad: $('tc-pad'), j: root.querySelector('.tc-j'), k: root.querySelector('.tc-k'), l: root.querySelector('.tc-l'),
-    e: root.querySelector('.tc-e'), u: root.querySelector('.tc-u'), swap: $('tc-swap'), pause: $('tc-pause'), full: $('tc-full'),
+    i: root.querySelector('.tc-i'), e: root.querySelector('.tc-e'), u: root.querySelector('.tc-u'), swap: $('tc-swap'), pause: $('tc-pause'), full: $('tc-full'),
   };
   const releasers = [];
   const upHooks = [];       // document 上兜底收到的抬起 / 取消，交给各按钮和方向盘自己认领
 
   // 每个按钮自己记着哪几根手指按着它：方向盘 + 出拳 + 闪避同时按没问题
-  [el.j, el.k, el.l, el.e, el.u, el.swap, el.pause].forEach((b) => {
+  [el.j, el.k, el.l, el.e, el.i, el.u, el.swap, el.pause].forEach((b) => {
     if (!b) return;
     const a = b.dataset.key, ids = new Set(), src = 'tc:' + a;
     b.addEventListener('pointerdown', (e) => {
@@ -219,6 +219,7 @@
       if (!uReady) show.u = 0.4;
       if (!(W && W.fight && W.fight.swap)) show.swap = 0;
     }
+    show.i = c === 'combat' && G.P5?.roster?.[W?.player?.cid] ? 1 : 0;
     T.ctx = c;
     for (const n in show) apply(n, show[n]);
     if (c !== lastCtx || c === 'late') {

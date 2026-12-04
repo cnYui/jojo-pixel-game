@@ -26,12 +26,12 @@
   // 世界坐标 → UI 层（640×360）坐标
   const w2u = (x, y, z) => (G.cam && G.cam.w2u ? G.cam.w2u(x, y, z || 0) : { x: x * 2, y: y * 2 });
   const setDown = (a, sec) => { a.atk = null; a.tele = null; a.state = 'down'; a.stateT = 0; a.downT = sec; a.play('down'); };
-  // “按住 L 按 J”：这一帧有没有新按下的 J，而且人在格挡
+  // “按 I”：这一帧有没有新按下的 J，而且人在格挡
   function fixPress(d, p) {
-    const lp = G.input.lastPress('attack');
+    const lp = G.input.lastPress('technique');
     if (lp === d.lastAtkPress) return false;
     d.lastAtkPress = lp;
-    return p.cid === 'josuke' && p.state === 'guard';
+    return p.cid === 'josuke';
   }
 
   // =====================================================================================================================
@@ -168,7 +168,7 @@
           if (low) { d.won = true; e.atk = null; e.tele = null; return; }
           hitEnemy(e, 60, { min: 1, down: 2, sfx: 'thud' });
           e.mem.chain = null;
-          if (!d.potHitTold) { d.potHitTold = true; S.hint('砸中了！花盆用完了就站到架子前，按住 L 按 J 修好', 5); }
+          if (!d.potHitTold) { d.potHitTold = true; S.hint('砸中了！花盆用完了就站到架子前，按 I 修好', 5); }
         } else {
           // 没闪开：砸在仗助背上
           G.combat.hit(null, p, { slot: 'enemy', dmg: 10, push: 12, guard: 'none', sfxHit: 'thud', fxHit: 'light' });
@@ -196,7 +196,7 @@
       }
     }
     if (d.bricks) d.bricks = d.bricks.filter((b) => !b.done);
-    // 修花盆：花盆架前按住 L 按 J
+    // 修花盆：花盆架前按 I
     if (fixPress(d, p) && Math.abs(p.x - Y1.rack[0]) <= 28 && Math.abs(p.y - Y1.rack[1]) <= 20) {
       const n = (G.world.stage.state || {}).pots_gone || 0;
       if (n > 0) {
@@ -214,7 +214,7 @@
       S.hint('站到亿泰和花盆架中间（地上亮虚线），等他拉你的时候按 K', 8);
     }
     if (low && !d.lowTold) { d.lowTold = true; S.emote(e, '可、可恶……！', 1.2); }
-    if (potsLeft() <= 0 && !d.emptyTold) { d.emptyTold = true; S.hint('花盆都碎了：站到花盆架前，按住 L 按 J 修好', 6); }
+    if (potsLeft() <= 0 && !d.emptyTold) { d.emptyTold = true; S.hint('花盆都碎了：站到花盆架前，按 I 修好', 6); }
     d.aligned = aligned(e, p, d);
   }
   // 地上的东西：拉近的黑缝、削的空间裂纹、花盆连线的虚线（画在 UI 层，按世界坐标换算）
@@ -280,7 +280,7 @@
         e.mem.gap = 1.2;
         S2.state('pots_gone', 0);
         p.x = Y1.jo[0]; p.y = Y1.jo[1]; p.facing = 1;
-        ctx.data.lastAtkPress = G.input.lastPress('attack');
+        ctx.data.lastAtkPress = G.input.lastPress('technique');
         if (fx1H) fx1H.close();
         fx1H = okOverlay();
         S2.hint('削（裂纹）不能挡：按 K 闪开。地上出现黑缝也按 K', 7);
@@ -594,12 +594,12 @@
         d.koTold = true;
         cine(c, async () => {
           await S.say('koichi', '仗助君，地上的碎片！……你的替身，不是能把东西修好吗？', { expr: 'shock' });
-          S.hint('站到导弹碎片旁边，按住 L 按 J：修好的导弹会按原路飞回去', 8);
+          S.hint('站到导弹碎片旁边，按 I：修好的导弹会按原路飞回去', 8);
         });
       }
     }
     swatMissiles(S, c, (x, y) => { if (ph === 3) addDebris(S, c, x, y); });
-    // 修碎片：碎片 20 px 内按住 L 按 J → 导弹飞回去打形兆
+    // 修碎片：碎片 20 px 内按 I → 导弹飞回去打形兆
     if (fixPress(d, p)) {
       const db = (d.debris || []).filter((q) => !q.gone).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
       if (db && Math.abs(db.x - p.x) <= 22 && Math.abs(db.y - p.y) <= 12) fixDebris(S, c, db);
@@ -680,7 +680,7 @@
         const kc = S2.actor('keicho'), p = player();
         if (kc) { kc.play('point'); kc.shadow = false; }
         p.x = H2.jo[0]; p.y = H2.jo[1]; p.facing = 1;
-        ctx.data.lastAtkPress = G.input.lastPress('attack');
+        ctx.data.lastAtkPress = G.input.lastPress('technique');
         ctx.data.ph = 1;
         placeMines(ctx, 6, 170, 420);
         onSnipeHit(ctx);

@@ -305,7 +305,7 @@
     await S.wait(.8);
     for (const cid of TEAM_A) { const a = S.actor(cid); if (a) { a.visible = false; a.alpha = 1; a.y = y0; } }
     // 小岛插入：两个泰伦斯
-    const v = T.show(S, { bg: 'redsea_island', parts: [
+    const v = await T.showScene(S, { bg: 'redsea_island', parts: [
       { kind: 'sprite', cid: 'telence', anim: 'idle', x: 120, y: 168, scale: 2 },
       { kind: 'sprite', cid: 'telence', anim: 'walk', x: 214, y: 168, scale: 2 }] });
     await S.wait(1.4);
@@ -421,6 +421,7 @@
     L.text(g, s.inning >= 3 && !s.delegated ? '第 3 局：按 Q，把手柄交给藤蔓！' : 'J / E 投球', 320, 320, '#ffe3a0', 'center');
   }
   async function baseball(S) {
+    await S.loadBg('crt_baseball');
     party(S, ['jotaro', 'joseph'], 'jotaro');
     let delegated = false;
     for (let attempt = 0; attempt < 4; attempt++) {

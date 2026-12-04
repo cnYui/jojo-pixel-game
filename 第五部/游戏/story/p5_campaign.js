@@ -17,7 +17,7 @@
     zucchero:'起伏痕迹处按 J 挑出软机器；别让它在甲板下等太久。',
     sale:'射击半空定住的石子，借反弹击中工艺品。',
     formaggio:'被剃刀划中会缩小；追着雷达光点扫射，逼出鼠群里的小脚。',
-    illuso:'到发光镜子前按 J 打碎镜面；紫烟区域也会伤到自己。',
+    illuso:'到发光镜子前按 J 打碎镜面；I 放出毒雾，U 用毒雾护住自己。',
     prosciutto:'衰老满槽会减速掉血，靠近冰块按 E 降温。',
     pesci:'钓线穿过整条纵深，横向离开；被钩住时连按 J 挣线。',
     babyface:'绕开立方块；藏进物件时，攻击会移动的那个。',
@@ -30,15 +30,16 @@
     prosciutto:{label:'衰老',value:0,max:100,color:'#caafd5',meter:'age'},
     cioccolata:{label:'霉菌',value:0,max:100,color:'#a1c96b',meter:'mold'},
   };
-  async function battle(S,config,id){
-    const lead=config.lead||'giorno',kit=P.heroKit(lead,config.heroStand);
+  async function battle(S,config,id,trial){
+    const lead=trial?.lead||config.lead||'giorno',kit=P.heroKit(lead,trial ? S.player.standId : config.heroStand);
     const boss=P.boss.make(config,id);let context;
     const fighter=S.player,stage=G.world.stage,oldMax=fighter.maxHp; fighter.maxHp=kit.hp;
-    if(config.heroStand)S.player.setStand(config.heroStand);
+    if(!trial&&config.heroStand==='requiem') G.store.set('p5-stand-arrow',true);
+    if(!trial&&config.heroStand)S.player.setStand(config.heroStand);
     const ink=P.worldInk((at,t,g)=>{if(context&&G.world.fight===context)P.boss.draw(at,t,g,context);});
     try{
       const gauge=gauges[config.enemy];
-      await S.fight({id,arena:[12,G.world.stage.x1-4],lead,p5Boss:true,p5MaxHp:config.hp,checkpoint:true,music:'battle',after:'tension',gauge,
+      const spec={id,arena:[12,G.world.stage.x1-4],lead,p5Boss:true,p5MaxHp:config.hp,checkpoint:true,music:'battle',after:'tension',gauge,
         losable:true,coverage:false,energy:{start:config.heroStand==='requiem'?100:38},waves:[[boss]],
         kitOverride:{[lead]:{...kit,special:P.heroSpecial(lead,config.heroStand)}},
         onWave(S2,_wi,_actors,_attempt,c){
@@ -48,13 +49,15 @@
         },
         onPhase(_S,_e,_phase,_attempt,c){return P.boss.phase(c);},
         tick(c,dt){P.boss.tick(c,dt);if(gauge)c.gauge.value=c.data[gauge.meter];},testHint:c=>P.boss.hint(c),
-        endWhen:id==='b_p5_ch7_4'?c=>c.boss?.hp<=c.boss.maxHp*.45:undefined,
-      });
+        endWhen:!trial&&id==='b_p5_ch7_4'?c=>c.boss?.hp<=c.boss.maxHp*.45:undefined,
+      };
+      await S.fight(trial ? trial.wrap(spec) : spec);
       G.combat.stopRush(S.player);S.recall(S.player);S.mark(id+'_win');await S.wait(.45);
     }finally{
-      ink.close();fighter.dmgOut=1;stage.p5Backdrop=null;fighter.maxHp=oldMax;if(config.heroStand&&fighter.cid===lead)fighter.setStand(G.KITS[lead].standId);
+      ink.close();fighter.dmgOut=1;stage.p5Backdrop=null;fighter.maxHp=oldMax;if(!trial&&config.heroStand&&fighter.cid===lead)fighter.setStand(G.KITS[lead].standId);
     }
   }
+  P.campaignBattle = battle;
   async function dialogue(S,cues){for(const [who,text,expr]of cues||[]){
     if(who)await S.say(who,text,{pos:'top',expr:expr||'normal'});else await S.narrate(text,{pos:'top'});
   }}

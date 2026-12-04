@@ -8,25 +8,27 @@ DIGITS = {1: ('.k.', 'kk.', '.k.', '.k.', 'kkk'), 2: ('kkk', '..k', 'kkk', 'k..'
 
 # ====================================================================== 性感手枪：六个金色小家伙，编号 1 2 3 5 6 7（没有 4）
 PISTOL = """
-......k......
-.....kak.....
-....kayyk....
-...kayyyyk...
-..kayiiiyyk..
-..kyyiiiyyk..
-..kyyiiiyYk..
-..kyyiiiyYk..
-..kyyiiiyYk..
-..kywwywwYk..
-..kywekweYk..
-..kyyyyyyyk..
-..kYkrrrkYk..
-...kYkkkYk...
-.kkykYYYkykk.
-.kykkyyykkyk.
-..k.kykyk.k..
-....kk.kk....
-"""
+..........kk.
+........kayk.
+......kaayYk.
+.....kayyiYk.
+....kayiiiYk.
+...kayiiiiYk.
+..kayiiiiiYk.
+..kyyiiiyYYk.
+..kyyyyyyYYk.
+..kwwkykwwYk.
+..kweykyweYk.
+..kYyyYyyyYk.
+...kYkrrwkYk.
+....kYYYYkk..
+.kkyyykyyykk.
+kyYk.yyyk.yyK
+.kk.kyYk..kk.
+...kykkYk....
+..kyk..kYkk..
+.kYYk...kkYk.
+""".replace('K','k')
 SPEC_PAL = dict(a='#fff8c8', i='#ffe884', y='#f0bc30', Y='#b4780c', w='#ffffff', e='#201020', r='#d83048', m='#fff0a0',
                 o='#ff8c20', s='#c8ccd8', S='#7c8298')
 
@@ -48,7 +50,7 @@ def pistol(p, x, y, n, mouth=False, lean=0):
     p.stamp('\n'.join(g), x, y)
 
 
-HOME = [(2, 8, 1), (18, 4, 2), (35, 8, 3), (7, 30, 5), (23, 27, 6), (40, 30, 7)]
+HOME = [(0, 10, 1), (15, 5, 2), (34, 11, 3), (8, 27, 5), (23, 33, 6), (40, 28, 7)]
 
 
 def sp_idle(ph):
@@ -96,7 +98,7 @@ def sex_pistols():
 
 
 # ====================================================================== 航空史密斯：小型螺旋桨战斗机
-AERO_PAL = dict(a='#a8e0ff', v='#4c94e4', V='#2858a8', x='#16346c', w='#ffffff', q='#c8d4e8', z='#7884a4', y='#ffd43c',
+AERO_PAL = dict(a='#ff9c87', v='#eb454e', V='#ae2340', x='#561937', w='#ffffff', q='#c8d4e8', z='#7884a4', y='#ffd43c',
                 Y='#b4840c', r='#e83844', R='#8c1828', c='#8cf4f0', C='#2c9ca8', g='#58606c', G='#2c303c', f='#fff4a0', o='#ff8c20')
 
 

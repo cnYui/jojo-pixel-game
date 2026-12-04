@@ -28,7 +28,7 @@ fs.mkdirSync(OUT, { recursive: true });
     await page.waitForFunction(() => G.ui.menu && G.ui.menu.t >= 0.6 && !G.fadeA);
     await page.screenshot({ path: path.join(OUT, 'title_morioh_menu.png') });
   }
-  // 借第 N 章的位置跑一个只摆背景的“章节”：playFrom 会先加载 bg_common 和 bg_<章节>
+  // 借第 N 章的位置跑一个只摆背景的“章节”，每个目标通过 setStage 载入。
   const list = await page.evaluate(async ({ CH, keys }) => {
     const idx = G.CHAPTERS.findIndex((c) => c.key === CH);
     const bg = G.D.bg;

@@ -279,7 +279,7 @@
     S.fx('burst', { x: LR.wall[0], y: 120, n: 14, speed: 34, colours: ['#d8c8a8', '#a08060'], gravity: 120, life: 0.8 });
     S.fx('smoke', { x: LR.wall[0], y: 112, colour: '#f4f8fc', loop: true, rise: 30, t1: 1.6, life: 1.4 }, { life: 2.2 });
     S.shake(3, 0.3);
-    S.hint('墙上开了洞，水汽散出去了（−50）。可雨会飘进来：它能顺着雨丝从洞口钻进来！按住 L 按 J 修好墙', 7);
+    S.hint('墙上开了洞，水汽散出去了（−50）。可雨会飘进来：它能顺着雨丝从洞口钻进来！按 I 修好墙', 7);
   }
   function fixThing(S, c, what) {
     const d = c.data, p = player();
@@ -367,7 +367,7 @@
     aquaProps(S);
     if (gloveH) { gloveH.close(); gloveH = null; }
     d.vapor = ctx.gauge ? ctx.gauge.value : 30;
-    d.humT = 6; d.entryCd = 3; d.lastAtkPress = G.input.lastPress('attack');
+    d.humT = 6; d.entryCd = 3; d.lastAtkPress = G.input.lastPress('technique');
     S.state('fog', d.vapor / 100);
     const jt = member('jotaro4');
     if (jt) { jt.dmgOut = 0.8; jt.energy = 0; }
@@ -399,11 +399,11 @@
       if (!d.humBroken && Math.abs(p.x - LR.hum[0]) <= 46 && Math.abs(p.y - LR.hum[1]) <= 14 && p.facing < 0) breakHum(S, c);
       else if (!d.wallOpen && Math.abs(p.x - LR.wall[0]) <= 30 && p.y <= 152) openWall(S, c);
     }
-    // 按住 L 按 J：修墙 / 修加湿器（只有仗助会修）
-    const lp = G.input.lastPress('attack');
+    // 按 I：修墙 / 修加湿器（只有仗助会修）
+    const lp = G.input.lastPress('technique');
     if (lp !== d.lastAtkPress) {
       d.lastAtkPress = lp;
-      if (p.cid === 'josuke' && p.state === 'guard') {
+      if (p.cid === 'josuke') {
         if (d.wallOpen && Math.abs(p.x - LR.wall[0]) <= 36 && p.y <= 156) fixThing(S, c, 'wall');
         else if (d.humBroken && Math.abs(p.x - LR.hum[0]) <= 46 && Math.abs(p.y - LR.hum[1]) <= 16) fixThing(S, c, 'hum');
       }

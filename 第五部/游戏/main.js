@@ -75,7 +75,7 @@
   let menuTask = 0, transitioning = false;
   const text = (g, s, x, y, col = '#fff4d6', size = 16, align = 'left') => G['f' + size].draw(g, s, x, y, col, { align, outline: '#130b20' });
   async function controls() {
-    await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 黄金体验赋予生命。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；能量满了按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
+    await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 黄金体验赋予生命。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；I 技能，能量满按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
   }
   async function settings() {
     let idx = 0;
@@ -122,6 +122,10 @@
   }
   async function titleMenu(token, route) {
     if (route === 'chapters') { const idx = await chapterMenu(); if (idx != null) { await G.playFrom(idx); return; } }
+    if (route === 'trial' && G.P5.trial.unlocked()) {
+      const squad = await G.P5.trial.select();
+      if (squad) { await G.playTrial(squad); return; }
+    }
     while (token === menuTask && G.scene === titleScene) {
       const opts = [], actions = [];
       const add = (s, f) => { opts.push(s); actions.push(f); };
@@ -129,6 +133,8 @@
       if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
       else if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
       add('从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
+      add('训练场', () => G.openPractice());
+      add('黄金试炼', async () => { const squad = await G.P5.trial.menu(); if (squad) await G.playTrial(squad); });
       add('操作说明', controls); add('设置', settings);
       add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
       const i = await G.ui.openMenu('', opts, { horizontal: true, hit: titleMenuHit });
@@ -138,13 +144,20 @@
   }
   // 绘制和触控共用文字宽度，避免有继续存档时菜单增项导致点击错位。
   function titleMenuLayout(m) {
-    const widths = m.options.map(s => G.f16.width(s)), gap = 26;
-    let x = 320 - (widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;
-    return widths.map(w => { const item = { x, w }; x += w + gap; return item; });
+    let size = 16, widths = m.options.map(s => G.f16.width(s));
+    if (widths.reduce((sum, width) => sum + width, 0) + 12 * (widths.length - 1) > 600) {
+      size = 12; widths = m.options.map(s => G.f12.width(s));
+    }
+    const sum = widths.reduce((total, width) => total + width, 0);
+    const gap = G.clamp(Math.floor((600 - sum) / Math.max(1, widths.length - 1)), 12, 24);
+    let x = 320 - (sum + gap * (widths.length - 1)) / 2;
+    return widths.map(w => { const item = { x, w, size }; x += w + gap; return item; });
   }
   function titleMenuHit(t, m) {
     if (t.y < 315 || t.y >= 339) return -1;
-    return titleMenuLayout(m).findIndex(({ x, w }) => t.x >= x - 17 && t.x < x + w + 9);
+    const items = titleMenuLayout(m);
+    return items.findIndex(({ x, w }, i) => t.x >= (i ? (items[i - 1].x + items[i - 1].w + x) / 2 : x - 17) &&
+      t.x < (i + 1 < items.length ? (x + w + items[i + 1].x) / 2 : x + w + 9));
   }
   function titleImage(g, name, x, y, scale = 1, alpha = 1, centered = false) {
     // 整数倍保留原图笔画粗细，描边避免亮背景吞掉浅色标题，无需暗底衬。
@@ -161,44 +174,53 @@
   let titleRays;
   function drawTitleRays(g, t) {
     if (!titleRays) {
-      const c = G.mkCanvas(320, 180), pixels = c.g.createImageData(320, 180);
-      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angles: [], base: [], light: [] };
-      // 距离、光晕和抖动不随时间变，缓存后每帧只旋转条带，保持原型的逐像素效果。
+      const c = G.mkCanvas(320, 180, true), pixels = c.g.createImageData(320, 180), n = 320 * 180;
+      titleRays = { c, pixels, colors: new Uint32Array(pixels.data.buffer), angle: new Float32Array(n), lit: new Uint32Array(n), dim: new Uint32Array(n), step: -1, rome: false };
+      // 距离、光晕和抖动不随时间变：每个像素亮、暗两种颜色先算好，之后只判断落在哪条光带上。
+      const shade = v => titlePurple[Math.max(0, Math.min(5, Math.floor(v)))];
       for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {
         const r = Math.hypot(x - 160, y - 70), i = y * 320 + x;
-        titleRays.angles[i] = Math.atan2(y - 70, x - 160);
-        titleRays.base[i] = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
-        titleRays.light[i] = 1.6 * Math.max(0, 1 - r / 210);
+        const base = .9 + y / 180 * .9 + 2.4 * Math.exp(-r / 38) + titleBayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
+        // 加偶数 1000 让取整的参数恒为正，奇偶性不变
+        titleRays.angle[i] = Math.atan2(y - 70, x - 160) / (Math.PI / 10) + 1000;
+        titleRays.lit[i] = shade(base + 1.6 * Math.max(0, 1 - r / 210));
+        titleRays.dim[i] = shade(base);
       }
     }
     const b = titleRays;
-    for (let i = 0; i < b.colors.length; i++) {
-      const band = ((Math.floor((b.angles[i] + t * .12) / (Math.PI / 10)) % 2) + 2) % 2;
-      b.colors[i] = titlePurple[Math.max(0, Math.min(5, Math.floor(b.base[i] + (band === 0 ? b.light[i] : 0))))];
+    // 光带转得慢，每秒重画 10 次就够；其余帧直接贴缓存（含半透明的罗马远景），低端机才跟得上。
+    const step = Math.floor(t * 10), rome = G.ready(G.image('ui/title5/rome'));
+    if (step !== b.step || rome !== b.rome) {
+      b.step = step; b.rome = rome;
+      const off = step / 10 * .12 / (Math.PI / 10), { angle, lit, dim, colors } = b;
+      for (let i = 0; i < colors.length; i++) colors[i] = ((angle[i] + off) | 0) & 1 ? dim[i] : lit[i];
+      b.c.g.putImageData(b.pixels, 0, 0);
+      titleImage(b.c.g, 'rome', 0, 0, 1, .45);
     }
-    b.c.g.putImageData(b.pixels, 0, 0); g.drawImage(b.c, 0, 0);
+    g.drawImage(b.c, 0, 0);
   }
   function drawTitleMenu(g, m) {
     const items = titleMenuLayout(m);
     g.fillStyle = '#0e0618'; g.fillRect(0, 312, 640, 30);
     g.fillStyle = '#c88a2a'; g.fillRect(0, 312, 640, 2); g.fillRect(0, 340, 640, 2);
     g.fillStyle = '#5a3018'; g.fillRect(0, 314, 640, 1); g.fillRect(0, 339, 640, 1);
-    items.forEach(({ x, w }, i) => {
+    items.forEach(({ x, w, size }, i) => {
       const on = i === m.idx;
       if (on) {
         titleImage(g, 'ladybug', x - 9, 320, 1, 1, true);
         g.fillStyle = '#f2c94c'; g.fillRect(x, 335, w, 2);
       }
-      text(g, m.options[i], x, 318, on ? '#ffe070' : '#cbb8e8');
+      text(g, m.options[i], x, size === 12 ? 320 : 318, on ? '#ffe070' : '#cbb8e8', size);
     });
   }
+  // 打包到平台时网页标题是“黄金之风像素剧场…”，取“黄金之风”之后的部分；本地开发版标题不匹配，保持原样
+  const listed = (/^黄金之风(像素剧场.*)$/.exec(document.title) || [])[1] || null;
   const titleScene = {
     name: 'title', frozen: false,
     update(dt) { G.ui.update(dt); },
     drawWorld(g) {
       const t = G.clk.ui;
       drawTitleRays(g, t);
-      titleImage(g, 'rome', 0, 0, 1, .45);
       for (let i = 0; i < 46; i++) {
         const x = (i * 53 + Math.floor(Math.sin(i * 7.3 + t) * 3)) % 320;
         const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
@@ -214,13 +236,18 @@
         titleImage(g, 'go', x, y + Math.round(Math.sin(t * 3 + k) * 3), 1, .55 + .45 * Math.abs(Math.sin(t * 2 + k)));
       }
       if (['logo_sub', 'logo_main', 'logo_en'].every(name => G.ready(G.image('ui/title5/' + name)))) {
-        titleImage(g, 'logo_sub', 320, 14, 1, 1, true);
-        titleImage(g, 'logo_main', 320, 40, 1, 1, true);
+        // 平台包要求游戏内名字和提审名一字不差：网页标题带平台名时，主标题下接它的后半截，不再显示别的名字
+        const y = listed ? 10 : 40;
+        if (!listed) titleImage(g, 'logo_sub', 320, 14, 1, 1, true);
+        titleImage(g, 'logo_main', 320, y, 1, 1, true);
         const half = G.image('ui/title5/logo_main').width / 2;
-        titleImage(g, 'ladybug', 320 - half - 34, 52, 3, 1, true);
-        titleImage(g, 'ladybug', 320 + half + 34, 52, 3, 1, true);
-        titleImage(g, 'logo_en', 320, 114, 1, 1, true);
-      } else text(g, 'JoJo的奇妙冒险　黄金之风', 320, 55, '#ffe070', 16, 'center');
+        titleImage(g, 'ladybug', 320 - half - 34, y + 12, 3, 1, true);
+        titleImage(g, 'ladybug', 320 + half + 34, y + 12, 3, 1, true);
+        if (listed) {
+          const c = G.f16.bake(listed, '#ffe070', { outline: '#130b20', shadow: '#130b20' });
+          g.drawImage(c, Math.round(320 - c.width), 82, c.width * 2, c.height * 2);
+        } else titleImage(g, 'logo_en', 320, 114, 1, 1, true);
+      } else text(g, listed ? '黄金之风' + listed : 'JoJo的奇妙冒险　黄金之风', 320, 55, '#ffe070', 16, 'center');
       if (G.ui.menu && G.ui.menu.horizontal) drawTitleMenu(g, G.ui.menu);
       G.f12.draw(g, '同人游戏，免费体验。角色版权归原作者。', 320, 345, '#8a78a8', { align: 'center' });
       if (progress.clear) text(g, '★', 610, 14, '#ffe040');
@@ -237,25 +264,32 @@
       if (advancing) G.world.update(wdt);
     },
     drawWorld: g => G.world.draw(g),
-    drawUI(g) { G.ui.draw(g); G.uiAch.drawToast(g); },
+    drawUI(g) { if(G.world.fight?.spec.practice && !G.world.insert){G.uifx.draw(g);G.P5.practiceHUD(g,G.world.fight);} else {G.ui.draw(g); G.uiAch.drawToast(g);} },
     drawTop: g => G.ui.drawTop(g),
     hasPixel: () => G.world.hasPixel(), drawPixel: (P, layer) => G.world.drawPixel(P, layer),
     hasOver: () => G.world.hasOver(), drawOver: g => G.world.drawOver(g),
   };
   async function pause() {
+    if(G.world.fight?.spec.practice){await G.openPractice(Object.keys(G.P5.roster).indexOf(G.world.fight.spec.practice));return;}
     // 暂停后世界不再更新，连打停在半空、拳声循环却照响（暂停菜单里一直是连打声）：先把主控的连打收掉
     if (G.world.player && G.combat && G.combat.stopRush) G.combat.stopRush(G.world.player);
     gameScene.frozen = true;
     for (;;) {
-      const i = await G.ui.openMenu('暂停', ['继续', '操作说明', '设置', '返回标题'], { escIndex: 0 });
+      const trial = !!G.P5.trial.run;
+      const i = await G.ui.openMenu('暂停', ['继续', '操作说明', '设置', trial ? '放弃试炼（本轮作废）' : '返回标题'], { escIndex: 0 });
       if (i === 0) break;
       if (i === 1) await controls();
       if (i === 2) await settings();
-      if (i === 3) { await G.goTitle(); break; }
+      if (i === 3) {
+        if (trial && await G.ui.openMenu('放弃试炼？', ['取消', '放弃'], { escIndex: 0 }) !== 1) continue;
+        await G.goTitle(); break;
+      }
     }
     gameScene.frozen = false;
   }
   function reset() {
+    G.P5.trial.run = null;
+    G.P5.finishSkills(G.world.fight);
     // 回标题 / 换章会把整个世界丢掉：谁身上还挂着连打，拳声循环的句柄跟着丢，就在标题画面里一直响。先记下场景，世界清空后再收
     const oldStage = G.world.stage;
     G.cancelRun(); G.S.busy = false; G.S.cardOn = false; G.S.ambient(null); G.S._filters.clear(); G.ui.reset(); G.party.reset(); G.post.clear(); G.fx.clear();
@@ -270,10 +304,33 @@
     if (oldStage && G.combat && G.combat.stopRush) for (const a of oldStage.actors) G.combat.stopRush(a);
     gameScene.frozen = false;
   }
+  G.openPractice = async index => {
+    menuTask++; reset(); G.curChapter=null; G.P5.selectPractice(index);
+  };
+  G.startPractice = async id => {
+    if (!G.P5.roster[id] || id==='requiem' && !G.P5.arrowFound()) return;
+    menuTask++; reset(); G.curChapter=null; G.setScene(gameScene);
+    try { await G.P5.playPractice(id); } catch(e){showError(e);}
+  };
   G.goTitle = async route => {
     reset(); G.curChapter = null; G.setScene(titleScene);
     G.audio.music(G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
     const token = ++menuTask; titleMenu(token, route).catch(showError);
+  };
+  G.playTrial = async squad => {
+    if (transitioning || !G.P5.trial.unlocked()) return;
+    for (;;) {
+      transitioning = true; menuTask++; reset(); G.curChapter = null; G.setScene(gameScene);
+      const id = G.runId;
+      try {
+        const result = await G.P5.trial.play(G.S, squad);
+        if (id !== G.runId) return;
+        if (result === 'restart') continue;
+        await G.goTitle(result === 'squad' ? 'trial' : undefined);
+        return;
+      } catch (e) { if (id === G.runId) showError(e); return; }
+      finally { transitioning = false; }
+    }
   };
   // 一章的地图常借别章的背景（学校走廊、商店街、杜王大酒店……），背景图按章分包，只载 bg_<本章> 会缺图。
   //   按地图 id 的后缀（_pro / _chN / _fin）找出这一章的地图，看它们的背景在哪个包里，一起载入；

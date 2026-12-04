@@ -29,7 +29,6 @@ SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirna
 if SRC not in sys.path:
     sys.path.insert(0, SRC)
 
-import numpy as np
 from PIL import Image, ImageDraw
 from engine import bg_asia as A
 from engine.core import hash01, hrange, mix, gradient, paste
@@ -399,45 +398,16 @@ def render(t):
 
 
 def export(ex, BJ):
-    base = render(0.0)
+    # 保留旧背景 key，剧情和试炼仍能共用原来的场地标识。
+    art = os.path.join(BJ.GAME, 'assets', 'bg_gpt', 'bg', ex.key)
+    with Image.open(os.path.join(art, 'static.png')) as source:
+        base = source.convert('RGBA')
+    with Image.open(os.path.join(art, 'tiger_carved.png')) as source:
+        carved = source.convert('RGBA')
+    if base.size != (W, H) or carved.size != (68, 28):
+        raise ValueError('虎豹别墅底图或雕刻贴图的尺寸与场景坐标不符')
     layers = [dict(type='static', image=ex.img('static', base))]
-    layers.append(ex.bake('lanterns', LANTERN_BOX, LANTERN_N, LANTERN_FPS, render))
-    birds = []
-    bird = A._new(5, 2)
-    ImageDraw.Draw(bird).line((0, 1, 2, 0, 4, 1), fill=C((40, 40, 50)))
-    kb = ex.img('bird', bird)
-    for i in range(2):
-        by = round(30 + i * 12 + math.sin(i) * 2)
-        bx0 = (i * 90) % 380 - 30
-        birds.append(dict(image=kb, x0=round(bx0 - 2 + 100, 3), y=by, vx=14.0, k=0))
-    layers.append(dict(type='clouds', span=440, clouds=birds))
-    anchors = dict(tiger=[44, 132], pagoda=[250, 104], lions=[[80, 118], [100, 118]], stone_lions=[[212, 118], [288, 118]],
-                   stairs=[226, 104, 274, 129], balustrade=[0, 112, W, 131], grotto=[0, 52, 198, 112], shrine=[160, 92],
-                   lanterns=[[x, 112] for x in LANTERNS], arena_x=[16, 304])
-    st = ex.stage(320, 150, (140, 176), layers, anchors=anchors)
-    if ex.check_on:
-        ex.checked('虎豹别墅 底图不透明', int((np.array(base)[..., 3] != 255).sum()))
-        for t in (0.0, 0.5, 1.0, 2.25):
-            ex.checked('虎豹别墅 t=%.2f 导出 vs 直接绘制（y≥60，鸟在 y 28–46）' % t,
-                       BJ.ndiff(BJ.ref_render(st, ex.images, 0, t), render(t), box=(0, 60, W, H)))
-        # 虎像全在 tigerPatch 里（雕成红色魔术师时整只被粗石盖住）：有虎 / 没虎两张图在 y < 117 的差异只能落在补丁里
-        a = np.asarray(static(True).convert('RGB'), np.int16)
-        b = np.asarray(static(False).convert('RGB'), np.int16)
-        diff = np.abs(a - b).max(-1) > 0
-        out = 0
-        for y in range(0, PATCH_Y[1]):
-            xs = np.nonzero(diff[y])[0]
-            if not len(xs):
-                continue
-            if y < PATCH_Y[0]:
-                out += len(xs)
-                continue
-            l, r = patch_span(y)
-            out += int(((xs < l) | (xs > r)).sum())
-        ex.checked('虎豹别墅 虎像（y<117）全在剧情 tigerPatch 里（露在外面的像素）', out)
-        bad = 0
-        bad += not (abs(anchors['pagoda'][0] - 250) <= 0)
-        bad += not (abs((80 + 100) / 2 - 90) <= 4)            # 金狮调查点 (90,128)
-        bad += not (abs(160 - 160) <= 4)                      # 彩绘假山洞 (160,110)：中间大龛 x 160
-        ex.checked('虎豹别墅 剧情调查点位置对得上（不满足的条数）', int(bad))
-    return st
+    ex.img('tiger_carved', carved)
+    anchors = dict(tiger=[44, 101], stairs=[180, 90, 232, 122], grotto=[205, 89],
+                   waves=[132, 120], arena_x=[16, 304])
+    return ex.stage(320, 150, (140, 176), layers, anchors=anchors)

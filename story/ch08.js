@@ -298,7 +298,7 @@
     await S.say('joseph', '阿布德尔！……可恶，谁都不能动了！', { expr: 'shock' });
     await S.say('jotaro', '……老头子，你别出声。');
     // 远处的沙丘上：拄拐杖的人跪坐着、耳朵贴着拐杖
-    const ws = T.show(S, { bg: 'desert_day', letterbox: 20, parts: [
+    const ws = await T.showScene(S, { bg: 'desert_day', letterbox: 20, parts: [
       { kind: 'sprite', cid: 'ndoul', anim: 'idle', x: 210, y: 152, scale: 2 }] });
     S.sfx('cane_tap', .8);
     await S.wait(.35);

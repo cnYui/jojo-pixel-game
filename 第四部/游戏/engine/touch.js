@@ -32,13 +32,13 @@
   };
   const el = {
     pad: $('tc-pad'), j: root.querySelector('.tc-j'), k: root.querySelector('.tc-k'), l: root.querySelector('.tc-l'),
-    e: root.querySelector('.tc-e'), u: root.querySelector('.tc-u'), swap: $('tc-swap'), pause: $('tc-pause'), full: $('tc-full'),
+    i: root.querySelector('.tc-i'), e: root.querySelector('.tc-e'), u: root.querySelector('.tc-u'), swap: $('tc-swap'), pause: $('tc-pause'), full: $('tc-full'),
   };
   const releasers = [];
   const upHooks = [];       // document 上兜底收到的抬起 / 取消，交给各按钮和方向盘自己认领
 
   // 每个按钮自己记着哪几根手指按着它：方向盘 + 出拳 + 闪避同时按没问题
-  [el.j, el.k, el.l, el.e, el.u, el.swap, el.pause].forEach((b) => {
+  [el.j, el.k, el.l, el.i, el.e, el.u, el.swap, el.pause].forEach((b) => {
     if (!b) return;
     const a = b.dataset.key, ids = new Set(), src = 'tc:' + a;
     b.addEventListener('pointerdown', (e) => {
@@ -168,7 +168,7 @@
     return G.world && G.world.combat ? 'combat' : 'explore';
   }
   // qte 场景按当前小游戏的玩法决定亮哪些钮：拔 / 瞄准要方向盘 + J（按住）；press 类要的是剧情指定的那个键（J / K / L / U）；其余连按 / 看时机只要 J
-  const KEY_BTN = { attack: 'j', dodge: 'k', guard: 'l', special: 'u' };
+  const KEY_BTN = { attack: 'j', dodge: 'k', guard: 'l', special: 'u', technique: 'i' };
   function qteShow(q) {
     const show = { pad: 0, j: 0, k: 0, l: 0, u: 0, e: 1, swap: 0, pause: 1 };
     const t = q && q.type;
@@ -203,6 +203,10 @@
       for (const n of ['pad', 'j', 'k', 'l', 'u', 'e', 'swap']) show[n] = lateTouch.buttons.includes(n) ? 1 : 0;
     }
     const W = G.world;
+    const skillName = c === 'combat' && W?.player &&
+      (G.P4.chapterSkill?.(W.fight,W.player.cid) || G.combat.kitOf(W.player).technique?.name);
+    if (c !== 'qte') show.i = skillName ? 1 : 0;
+    el.i.querySelector('i').textContent = skillName || '技能';
     let uReady = false, uGold = false;
     if (c === 'title' && G.scene.mode && G.scene.mode !== 'main') show.pause = 1;      // 选章节 / 说明页里，暂停钮 = 返回
     if (c === 'explore') {

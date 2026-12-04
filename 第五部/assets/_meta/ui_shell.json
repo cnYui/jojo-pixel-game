@@ -81,6 +81,16 @@
    "image": "ui/sfx/p5_chop",
    "w": 64,
    "h": 34
+  },
+  "ムダムダ": {
+   "image": "ui/sfx/p5_muda_kana",
+   "w": 105,
+   "h": 29
+  },
+  "アリアリ": {
+   "image": "ui/sfx/p5_ari_kana",
+   "w": 96,
+   "h": 29
   }
  }
 }

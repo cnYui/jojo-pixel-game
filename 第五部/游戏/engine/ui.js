@@ -391,10 +391,9 @@
       if (I.tap) {
         if (m.horizontal) {
           const item = m.hit ? m.hit(I.tap, m) : -1;
-          // 点另一项先选中，再点已选项确认；空白只消耗点击，避免退出标题菜单。
-          if (Number.isInteger(item) && item >= 0 && item < n) {
-            if (m.idx !== item) { m.idx = item; I.consumeOk(); snd('menu_move', { vol: .5 }); }
-          } else I.consumeOk();
+          // 点哪项就进哪项：原来第一下只移高亮，233 审核员以为点不动（2026-11-30 被拒）。空白只消耗点击，避免退出标题菜单。
+          if (Number.isInteger(item) && item >= 0 && item < n) m.idx = item;
+          else I.consumeOk();
         } else {
           const L = this.menuLayout(m), t = I.tap;
           const row = Math.floor((t.y - (L.oy - 4)) / 26);

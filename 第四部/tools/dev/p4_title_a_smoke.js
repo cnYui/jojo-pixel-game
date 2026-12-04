@@ -117,15 +117,12 @@ async function point(page, label) {
     const phone = await browser.newPage({ viewport: { width: 1280, height: 720 }, hasTouch: true, isMobile: true }); observe(phone);
     await phone.goto(url + '?touch=1'); await ready(phone);
     const p = await point(phone, '选择章节');
-    await phone.touchscreen.tap(p.x, p.y);
-    await phone.waitForFunction(i => G.ui.menu && G.ui.menu.horizontal && G.ui.menu.idx === i, p.i);
-    await phone.waitForTimeout(150);
-    assert.equal(await phone.evaluate(() => G.scene.name), 'title');
-    await phone.touchscreen.tap(640, 300); await phone.waitForTimeout(100);
-    assert.equal(await phone.evaluate(() => G.ui.menu.idx), p.i);
+    const idx = await phone.evaluate(() => G.ui.menu.idx);
+    await phone.touchscreen.tap(640, 300); await phone.waitForTimeout(150);
+    assert.deepEqual(await phone.evaluate(() => [G.scene.name, G.ui.menu.horizontal, G.ui.menu.idx]), ['title', true, idx]);
     await phone.touchscreen.tap(p.x, p.y);
     await phone.waitForFunction(() => G.ui.menu && /^选择章节/.test(G.ui.menu.title));
-    checks.push('真实触屏先选中再确认、点空白保留当前菜单');
+    checks.push('真实触屏点一下标题菜单项就进入、点空白保留当前菜单');
     // 长继续文案只在选中时显示；不改原 options，入口仍使用原索引。
     await pc.evaluate(() => G.goTitle()); await ready(pc);
     const detail = await pc.evaluate(() => {

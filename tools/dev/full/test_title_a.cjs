@@ -67,9 +67,9 @@ function check(name, ok, detail) {
     ({ page, context } = await open({ full: true }));
     const fullState = await state(page), info = await drawInfo(page);
     const achievementIds = await page.evaluate(() => G.ach.list().map(d => d.id));
-    check('localStorage 全通关存档展示全部九项', fullState.options.length === 9 && ['挑战','收藏','存档','星尘试炼','设置'].every(s => fullState.options.includes(s)) && fullState.options[0].startsWith('重温：'), fullState);
+    check('localStorage 全通关存档展示全部十项', fullState.options.length === 10 && ['训练场','挑战','收藏','存档','星尘试炼','设置'].every(s => fullState.options.includes(s)) && fullState.options[0].startsWith('重温：'), fullState);
     const menuText = info.texts.filter(t => t.y === 318);
-    check('横排全部文字与徽记均在600宽内且不重叠', menuText.length === 9 && menuText[0].x - 16 >= 0 && menuText.every((t,i) => t.x >= 20 && t.x + t.w <= 620 && (!i || t.x >= menuText[i-1].x + menuText[i-1].w + 12)), menuText);
+    check('横排全部文字与徽记均在600宽内且不重叠', menuText.length === 10 && menuText[0].x - 16 >= 0 && menuText.every((t,i) => t.x >= 20 && t.x + t.w <= 620 && (!i || t.x >= menuText[i-1].x + menuText[i-1].w + 12)), menuText);
     check('继续重温短名与完整提示、成就紧凑格式', menuText[0].s === '重温' && info.texts.some(t => t.y === 296 && t.s === fullState.options[0]) && menuText.some(t => /^成就 \d+\/\d+$/.test(t.s)), info.texts);
     check('全部项目触区与文字对应', info.regions.every((r,i) => r.xs.length > 0 && r.xs.includes(Math.round(menuText[i].x + menuText[i].w/2))), info.regions.map(r => ({ s:r.s, min:r.xs[0], max:r.xs.at(-1) })));
     check('保留通关星号', info.texts.some(t => t.s === '★' && t.x === 610), info.texts);
@@ -77,7 +77,7 @@ function check(name, ok, detail) {
     await context.close();
     ({ page, context } = await open({ resume: true }));
     const resumeInfo = await drawInfo(page);
-    check('继续存档也展示全部九项并保留完整章节提示', (await state(page)).options.length === 9 && resumeInfo.texts.some(t => t.y === 318 && t.s === '继续') && resumeInfo.texts.some(t => t.y === 296 && t.s.startsWith('继续：')), await state(page));
+    check('继续存档也展示全部十项并保留完整章节提示', (await state(page)).options.length === 10 && resumeInfo.texts.some(t => t.y === 318 && t.s === '继续') && resumeInfo.texts.some(t => t.y === 296 && t.s.startsWith('继续：')), await state(page));
     await page.screenshot({ path: path.join(out, '03_title_all_items.png') });
     // 成就仅压缩空格，不属于章节长说明，不重复增加提示行。
     const achIndex = (await state(page)).options.findIndex(s => s.startsWith('成就'));
@@ -115,13 +115,11 @@ function check(name, ok, detail) {
       await page.touchscreen.tap(box.x + x/640*box.width, box.y + 326/360*box.height);
       await page.waitForTimeout(180);
     };
-    await tapItem(1);
-    check('触屏第一次点击只选中', (await state(page)).horizontal && (await state(page)).idx === 1, await state(page));
     await page.touchscreen.tap(640, 400); await page.waitForTimeout(150);
-    check('触屏点空白保留当前选择和菜单', (await state(page)).horizontal && (await state(page)).idx === 1, await state(page));
+    check('触屏点空白保留当前选择和菜单', (await state(page)).horizontal && (await state(page)).idx === 0, await state(page));
     await tapItem(1);
     await page.waitForFunction(() => G.ui.menu && G.ui.menu.title === '选择章节　1 / 3');
-    check('触屏再次点击已选项确认，子菜单保持竖排', !(await state(page)).horizontal, await state(page));
+    check('触屏点一下标题菜单项就进入，子菜单保持竖排', !(await state(page)).horizontal, await state(page));
     await context.close();
 
     ({ page, context } = await open({ demo: true }));

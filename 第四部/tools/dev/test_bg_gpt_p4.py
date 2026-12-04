@@ -29,6 +29,14 @@ def save_raw(scene, target):
     raw.save(target)
 
 
+def seed_title(assets):
+    title = assets / 'ui/title_a'
+    title.mkdir(parents=True)
+    pixel = Image.new('RGBA', (1, 1), (32, 40, 48, 255))
+    for name in ('logo_main', 'logo_sub', 'logo_en', 'go', 'emblem', 'env'):
+        pixel.save(title / f'{name}.png')
+
+
 class PipelineTests(unittest.TestCase):
     def test_overlay_crop_mask_offset_and_size_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -82,11 +90,12 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(report['overlays']['missing'], ['demo__closed'])
             self.assertEqual(report['retained_overlays'], {'demo': ['bg/demo/closed']})
             data = root / 'data'
+            seed_title(assets)
             with patch.multiple(build.L, ASSETS=str(assets), META=str(assets / '_meta')), \
                  patch.object(build, 'DATA', str(data)), patch.object(sys, 'argv', ['build_p4.py', '--no-font']), \
                  redirect_stdout(StringIO()):
                 build.main()
-            pack = build.read_pack(data / 'img_bg_prologue.js')
+            pack = build.read_pack(data / 'img_scene_demo.js')
             self.assertEqual(base64.b64decode(pack['bg/demo/open'].split(',')[1]), (output / 'bg/demo/open.png').read_bytes())
             self.assertEqual(base64.b64decode(pack['bg/demo/closed'].split(',')[1]), (assets / 'bg/demo/closed.png').read_bytes())
             # 损坏或移除可选层时只撤下该层，完整背景继续启用。
@@ -199,14 +208,16 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(report['outputs'], sorted(f'bg/demo/{n}.png' for n, _ in names))
             self.assertEqual(report['retained_overlays'], {'demo': ['bg/demo/spark']})
             data = root / 'data'
+            seed_title(assets)
             with patch.multiple(build.L, ASSETS=str(assets), META=str(assets / '_meta')), \
                  patch.object(build, 'DATA', str(data)), patch.object(sys, 'argv', ['build_p4.py', '--no-font']), \
                  redirect_stdout(StringIO()):
                 build.main()
-            pack = build.read_pack(data / 'img_bg_prologue.js')
+            pack = build.read_pack(data / 'img_scene_demo.js')
             runtime = build.read_gd(data / 'data_meta.js')['bg']
             self.assertFalse(any(l['type'] == 'clouds' for l in pipe.layers(runtime['demo'])))
-            self.assertEqual(runtime['untouched'], spec['untouched'])
+            self.assertEqual(runtime['untouched'], dict(spec['untouched'], scenePack='scene_untouched'))
+            self.assertEqual(set(pack), build.background_keys(runtime['demo']))
             self.assertEqual(build.generated_background(spec['demo']), spec['demo'])
             self.assertEqual(sum(l['type'] == 'clouds' for l in pipe.layers(spec['demo'])), 3)
             for name, _ in names:
@@ -223,7 +234,8 @@ class PipelineTests(unittest.TestCase):
                  patch.object(build, 'DATA', str(data)), patch.object(sys, 'argv', ['build_p4.py', '--no-font']), \
                  redirect_stdout(StringIO()):
                 build.main()
-            self.assertEqual(build.read_gd(data / 'data_meta.js')['bg'], spec)
+            restored = build.read_gd(data / 'data_meta.js')['bg']
+            self.assertEqual(restored, {key: dict(value, scenePack=f'scene_{key}') for key, value in spec.items()})
             (src / 'raw/demo__lit.png').write_bytes(b'incomplete PNG')
             self.assertIn('demo', pipe.run(src, assets=assets, output=output)['errors'])
             self.assertEqual(list(output.rglob('*.png')), [])

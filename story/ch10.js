@@ -165,7 +165,7 @@
   // ================================================================ 回合 3：扑克（冷汗 0–100，连看两手判负重来这一手）
   async function poker(S) {
     const st = { sweat: 0, looks: 0, bluff: false, pot: 0, hand: 0, reveal: false, glow: 0 };
-    const ins = T.show(S, { bg: 'poker_table', draw(g) { drawPoker(g, st); } });
+    const ins = await T.showScene(S, { bg: 'poker_table', draw(g) { drawPoker(g, st); } });
     S.insertUI(g => L.hud(g, ['赌局 · 扑克　第 ' + (st.hand + 1) + ' 手', '冷汗 ' + st.sweat]));
     try {
       for (;;) {
@@ -208,7 +208,7 @@
   // 开牌：5 张散牌翻开、筹码裂开、两道光飞回
   async function pokerReveal(S) {
     const st = { sweat: 100, pot: 0, reveal: true, glow: 0 };
-    const ins = T.show(S, { bg: 'poker_table', draw(g) { drawPoker(g, st); } });
+    const ins = await T.showScene(S, { bg: 'poker_table', draw(g) { drawPoker(g, st); } });
     try {
       S.sfx('card_flip', .8);
       await S.wait(.6);
@@ -731,7 +731,7 @@
   // 找馆推理：三题选项顺序随机，全对才圈城北；答错红圈画到别处，可以回来看
   async function mapQuiz(S) {
     const st = { circle: null, cardLit: 0 };
-    const ins = T.show(S, { bg: 'cairo_map', draw(g) {
+    const ins = await T.showScene(S, { bg: 'cairo_map', draw(g) {
       const names = [['north', '城北'], ['south', '城南'], ['old_town', '老城'], ['west_bank', '西岸']];
       for (const [k, label] of names) { const p = CM(k); M.text(g, label, p[0] - 8, p[1] - 5, '#3b2a1e'); }
       // 右边三张线索卡（照片 / 羽毛 / 鼻子），在纸外的桌面上
@@ -967,7 +967,7 @@
       ig.remove = true;
     }
     // 插入：暮色里的大宅剪影（第 11 章的远景，压暗）
-    const h = T.show(S, { bg: 'mansion_exterior', letterbox: 16, draw(g) {
+    const h = await T.showScene(S, { bg: 'mansion_exterior', letterbox: 16, draw(g) {
       g.fillStyle = 'rgba(12,10,22,.55)'; g.fillRect(0, 0, 640, 360);
     } });
     S.music('ominous');
@@ -975,7 +975,7 @@
     S.mark('ch10_mansion_glimpse');
     await S.narrate('……尖顶。铁栏杆。');
     // 尼罗河边：一个孩子蹲下来给伊奇包前腿（白绷带像素）
-    const b = T.show(S, { bg: 'cairo_day', letterbox: 16, parts: [
+    const b = await T.showScene(S, { bg: 'cairo_day', letterbox: 16, parts: [
       { kind: 'sprite', cid: 'iggy', anim: 'down', x: 190, y: 168, scale: 2 },
       { kind: 'sprite', cid: 'npc_kid', anim: 'idle', x: 150, y: 166, scale: 2, flip: true }], draw(g) {
       g.fillStyle = '#eef2f8'; g.fillRect(200, 158, 10, 4);

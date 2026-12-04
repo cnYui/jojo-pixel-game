@@ -227,26 +227,26 @@
   }
 
   function drawUI(g) {
-    const F16 = F16(), F12 = F12();
-    if (!F16 || !A()) return;
+    const bigF = F16(), smallF = F12();   // 别和上面的取字库函数重名，否则成就页每帧抛错
+    if (!bigF || !A()) return;
     g.imageSmoothingEnabled = false;
     // 整页底色（世界层在后面，压暗一点让字看得清）
     g.fillStyle = 'rgba(8,6,18,0.82)';
     g.fillRect(0, 0, UW, UH);
     const s = A().summary();
-    F16.draw(g, '成就', 24, 8, GOLD, { outline: '#1a1020' });
+    bigF.draw(g, '成就', 24, 8, GOLD, { outline: '#1a1020' });
     const title = '已解锁 ' + s.got + ' / ' + s.total;
     const pts = '成就点 ' + s.pts + ' / ' + s.ptsTotal;
-    F12.draw(g, pts, 628, 12, '#ffd9a0', { align: 'right', outline: '#140c18' });
-    F16.draw(g, title, 628 - F12.width(pts) - 18, 8, GOLD, { align: 'right', outline: '#1a1020' });
+    smallF.draw(g, pts, 628, 12, '#ffd9a0', { align: 'right', outline: '#140c18' });
+    bigF.draw(g, title, 628 - smallF.width(pts) - 18, 8, GOLD, { align: 'right', outline: '#1a1020' });
     g.fillStyle = 'rgba(255,233,168,0.3)'; g.fillRect(24, 30, 604, 1);
     // 页签
     let x = 24;
     TABS.forEach(([key, name], i) => {
-      const w = tabWidth(F16, i), on = i === page.tab;
+      const w = tabWidth(bigF, i), on = i === page.tab;
       if (on) { g.fillStyle = SEL; g.fillRect(x, 34, w, 22); }
       g.fillStyle = on ? GOLD : 'rgba(200,196,216,0.5)'; g.fillRect(x, 34, w, on ? 2 : 1);
-      F16.draw(g, name, x + w / 2, 38, on ? '#fff4d6' : '#9a93a8', { align: 'center', outline: on ? '#140c18' : null });
+      bigF.draw(g, name, x + w / 2, 38, on ? '#fff4d6' : '#9a93a8', { align: 'center', outline: on ? '#140c18' : null });
       x += w + 8;
     });
     g.fillStyle = 'rgba(255,233,168,0.3)'; g.fillRect(24, 58, 604, 1);
@@ -262,7 +262,7 @@
       drawRow(g, d, i, LIST_Y + r * ROW_H);
     }
     g.restore();
-    if (!list.length) F16.draw(g, '这里还没有成就。', UW / 2, LIST_Y + 40, '#8a8498', { align: 'center' });
+    if (!list.length) bigF.draw(g, '这里还没有成就。', UW / 2, LIST_Y + 40, '#8a8498', { align: 'center' });
     // 滚动条
     if (list.length > ROWS) {
       const barH = Math.max(16, Math.round(H * ROWS / list.length));
@@ -271,35 +271,35 @@
       g.fillStyle = 'rgba(255,233,168,0.6)'; g.fillRect(628, barY, 4, barH);
     }
     // 底部操作提示
-    F12.draw(g, G.touch && G.touch.on ? '点页签切换　上下滑动　左上返回' : '↑↓ 选择　←→ / Q·E 切页签　Esc 返回', 320, 342, '#9a93a8', { align: 'center' });
+    smallF.draw(g, G.touch && G.touch.on ? '点页签切换　上下滑动　左上返回' : '↑↓ 选择　←→ / Q·E 切页签　Esc 返回', 320, 342, '#9a93a8', { align: 'center' });
     // 左上「返回」（触屏按下；键鼠也能点）
     g.fillStyle = 'rgba(20,16,34,0.7)'; g.fillRect(22, 4, 74, 22);
     g.fillStyle = 'rgba(255,233,168,0.5)'; g.fillRect(22, 4, 74, 1); g.fillRect(22, 25, 74, 1);
-    F12.draw(g, '← 返回', 30, 8, '#c8c4d8');
+    smallF.draw(g, '← 返回', 30, 8, '#c8c4d8');
   }
 
   function drawRow(g, d, i, y) {
-    const F16 = F16(), F12 = F12();
+    const bigF = F16(), smallF = F12();   // 别和上面的取字库函数重名，否则成就页每帧抛错
     const got = A().at(d.id) > 0, sel = i === page.sel;
     if (sel) { g.fillStyle = SEL; g.fillRect(22, y + 1, 600, ROW_H - 3); g.fillStyle = GOLD; g.fillRect(22, y + 1, 3, ROW_H - 3); }
     icon(g, d, 32, y + 3, got);
     const nameCol = got ? '#fff4d6' : 'rgba(200,196,216,0.55)';
     const name = !got && d.hidden ? '？？？' : d.name;
     const desc = !got && d.hidden && d.hint ? d.hint : d.desc;
-    F16.draw(g, fit(F16, name, 300), 68, y + 2, nameCol, { outline: '#140c18' });
-    F12.draw(g, fit(F12, desc || '', 296), 68, y + 19, got ? '#c8c4d8' : 'rgba(160,155,180,0.7)');
+    bigF.draw(g, fit(bigF, name, 300), 68, y + 2, nameCol, { outline: '#140c18' });
+    smallF.draw(g, fit(smallF, desc || '', 296), 68, y + 19, got ? '#c8c4d8' : 'rgba(160,155,180,0.7)');
     // 右边：等级 / 进度 / 日期
     const tierS = TIER_NAME[d.tier] || '';
     const tc = tierColor(d.tier);
-    F12.draw(g, tierS, 566, y + 6, got ? tc : 'rgba(150,146,170,0.6)', { align: 'right', outline: '#140c18' });
-    if (got) F12.draw(g, '★ ' + fmtDate(A().dateOf(d.id)), 620, y + 6, '#9ad88a', { align: 'right' });
+    smallF.draw(g, tierS, 566, y + 6, got ? tc : 'rgba(150,146,170,0.6)', { align: 'right', outline: '#140c18' });
+    if (got) smallF.draw(g, '★ ' + fmtDate(A().dateOf(d.id)), 620, y + 6, '#9ad88a', { align: 'right' });
     else if (d.goal > 0) {
       const n = Math.min(d.goal, curProgress(d));
-      F12.draw(g, '进度 ' + n + ' / ' + d.goal, 620, y + 20, 'rgba(200,196,216,0.75)', { align: 'right' });
+      smallF.draw(g, '进度 ' + n + ' / ' + d.goal, 620, y + 20, 'rgba(200,196,216,0.75)', { align: 'right' });
       const bw = 110, bx = 620 - bw - 4;
       g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(bx, y + 24, bw, 3);
       g.fillStyle = tc; g.fillRect(bx, y + 24, Math.round(bw * clamp01(n / d.goal)), 3);
-    } else F12.draw(g, '未解锁', 620, y + 20, 'rgba(150,146,170,0.6)', { align: 'right' });
+    } else smallF.draw(g, '未解锁', 620, y + 20, 'rgba(150,146,170,0.6)', { align: 'right' });
   }
 
   // 有 goal 的成就现在到哪一步了：按成就自己的计数键取（没有计数的就按存档里数出来的值）

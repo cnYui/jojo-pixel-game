@@ -165,7 +165,7 @@ class Ch1Tester(playtest.Tester):
 
     def chariot(self, s):
         """银色战车，按“普通玩家”的打法（每个预警晚 REACT 秒才反应）：
-        架剑（光弧 / 银边）时站在 55–120 px 按住 L 再按 J 放地火；他头上冒「！」时贴身来得及就打断，来不及就在第一刺前
+        架剑（光弧 / 银边）时站在 55–120 px 单按 I 放地火；他头上冒「！」时贴身来得及就打断，来不及就在第一刺前
         新按下 L（弹反机会，弹不到也在格挡），挡到第三刺结束马上松开还手；红线（突进刺）上下让开，他冲过头收招时贴上去打；
         他挨打 / 被弹开 / 卡住（open）时连按 J 打满三下接连打。阶段 2 站到石像左边引他刺石像；阶段 3 只打真身；
         阶段 4 地火 + 弹反攒能量，满了按 U。全部经键盘；只读快照和 Boss 的公开状态（预警剩余、出招进度）。"""
@@ -297,9 +297,9 @@ class Ch1Tester(playtest.Tester):
             return
         if not self.face(s, toward):
             return
-        self.hold(['l'])
+        self.hold()
         if now >= mem.get('pillarAt', 0):
-            self.pulse('j')
+            self.pulse('i')
             mem['pillarAt'] = now + 1.55
 
     def face(self, s, facing):

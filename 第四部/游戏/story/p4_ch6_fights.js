@@ -346,7 +346,7 @@
   function bugsClear(d) { for (const b of d.bugs || []) b.a.remove = true; d.bugs = []; }
 
   // =====================================================================================================================
-  // 第 9 战段 1 外墙（b09a_wall）：四层。同一层 28 px 内按 J 把队友抛上一层；队长在上层、队友在正下面一层，按住 L 按 J 拉上来
+  // 第 9 战段 1 外墙（b09a_wall）：四层。同一层 28 px 内按 J 把队友抛上一层；队长在上层、队友在正下面一层，按 I 拉上来
   // =====================================================================================================================
   const WL = { arena: [16, 292], josuke: 120, oku: 152, sg: 250 };
   function wallInit(S, c) {
@@ -381,9 +381,9 @@
     const lp = G.input.lastPress('attack');
     const pressed = lp !== d.lastJ;
     d.lastJ = lp;
-    if (!pt || !pressed) return;
+    if (!pt) return;
     const dx = Math.abs(pt.x - p.x);
-    if (p.state === 'guard' && pt.lvl === p.lvl - 1 && dx <= 28) {
+    if (G.input.hit('technique') && pt.lvl === p.lvl - 1 && dx <= 28) {
       cine(c, async () => {
         S.emote(p, '抓紧！', 0.9);
         await lift(S, c, pt, pt.lvl, p.lvl, 'pull');
@@ -391,12 +391,12 @@
       });
       return;
     }
-    if (p.state !== 'guard' && pt.lvl === p.lvl && pt.lvl < 3 && dx <= 28) {
+    if (pressed && pt.lvl === p.lvl && pt.lvl < 3 && dx <= 28) {
       cine(c, async () => {
         S.emote(p, '上去！', 0.9);
         p.atk = null; p.state = 'idle'; p.play('idle');
         await lift(S, c, pt, pt.lvl, pt.lvl + 1, 'throw');
-        S.hint('Q 换成上面的人；站到下面那人头顶，按住 L 再按 J 拉他上来', 6);
+        S.hint('Q 换成上面的人；站到下面那人头顶，按 I 拉他上来', 6);
       });
     }
   }
@@ -430,7 +430,7 @@
   };
 
   // =====================================================================================================================
-  // 第 9 战段 2 楼顶（b09b_roof）：两栋楼之间只剩水管（446–536，人锁在 y 148），前面一段断了就修（仗助按住 L 按 J）
+  // 第 9 战段 2 楼顶（b09b_roof）：两栋楼之间只剩水管（446–536，人锁在 y 148），前面一段断了就修（仗助按 I）
   // =====================================================================================================================
   const RF = { arena: [330, 632], pipe: [446, 536], pipeY: 148, segs: [[454, 472], [472, 490], [490, 508], [508, 526]], goal: 586, sg: [600, 150] };
   function roofInit(S, c) {
@@ -442,7 +442,7 @@
     if (jo) Object.assign(jo, { x: 350, y: 156, facing: 1 });
     if (ok) Object.assign(ok, { x: 372, y: 164, facing: 1, visible: true });
     d.lastJ = G.input.lastPress('attack');
-    S.hint('走水管过去（→）。断了的那段：仗助按住 L 再按 J 修好', 7);
+    S.hint('走水管过去（→）。断了的那段：仗助按 I 修好', 7);
   }
   function roofTick(S, c, dt) {
     const d = c.data, p = player();
@@ -458,17 +458,16 @@
         S.state('brk' + (i + 1), 1);
         S.sfx('metal_crunch', 0.7);
         S.sfxText('咔嚓', { wx: (s[0] + s[1]) / 2, wy: RF.pipeY, wz: 6 }, { dur: 0.6 });
-        if (i === 0) S.hint('丰收把前面那段水管咬断了！仗助：按住 L 再按 J 修好', 6);
+        if (i === 0) S.hint('丰收把前面那段水管咬断了！仗助：按 I 修好', 6);
       }
       if (d.cut[i] && !d.fixed[i] && p.x > s[0] - 3) p.x = s[0] - 3;
     }
-    const lp = G.input.lastPress('attack'), pressed = lp !== d.lastJ;
-    d.lastJ = lp;
+    const pressed = G.input.hit('technique');
     const i = d.cut.findIndex((v, k) => v && !d.fixed[k]);
     if (i >= 0 && Math.abs(p.x - (RF.segs[i][0] - 3)) <= 22) {
       if (p.cid !== 'josuke') {
         if (d.okuTold !== i) { d.okuTold = i; S.emote(p, '……我修不了，换仗助！', 1.6); S.hint('亿泰只会削，不会修：Q 换成仗助', 5); }
-      } else if (pressed && p.state === 'guard') {
+      } else if (pressed) {
         d.fixed[i] = true;
         S.state('brk' + (i + 1), 0);
         S.standAct(p, 'reach', { dx: 16, z: 4, dur: 0.5 });

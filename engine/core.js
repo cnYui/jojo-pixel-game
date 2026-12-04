@@ -437,8 +437,10 @@
     const fit = s < 2;                        // 窗口太小（物理宽 < 640）
     s = Math.max(2, s);
     G.scale = s;
-    if (G.screen.width !== G.W * s) G.screen.width = G.W * s;   // 位图：严格整数倍
-    if (G.screen.height !== G.H * s) G.screen.height = G.H * s;
+    // 位图固定开到 UI 层原生的 640×360，放大交给 CSS（pixelated）：按屏幕物理像素开到 1920×1080 时，
+    // 软件渲染的低端安卓每帧要多填 9 倍像素，是卡顿主因
+    if (G.screen.width !== G.UW) G.screen.width = G.UW;
+    if (G.screen.height !== G.UH) G.screen.height = G.UH;
     let cssW = (G.W * s) / dpr, cssH = (G.H * s) / dpr;
     if (fit) { const k = Math.min(innerWidth / cssW, innerHeight / cssH); cssW *= k; cssH *= k; }   // 极小窗口才非整数缩小
     G.screen.style.width = cssW + 'px';

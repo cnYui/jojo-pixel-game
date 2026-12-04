@@ -35,7 +35,7 @@
       document.head.appendChild(el);
     });
   }
-  // packs[*].file：data 模式下是相对游戏根目录的 "data/img_bg_x.js"；fixture 模式下已经是相对本页的
+  // 正式包的地址相对游戏根目录，夹具的地址相对本页。
   function packUrl(file) { return SRC === 'fixture' ? file : GAME_ROOT + file; }
 
   function decodeKey(key) {
@@ -68,21 +68,30 @@
     if (!core.length) err('packKeys.core 为空');
     if (!D.packsLoaded.core) err('packsLoaded.core 不是 true');
     out.info.coreKeys = core.length;
+    if (Object.values(D.bg).some(st => st.scenePack) && core.some(key => key.startsWith('bg/'))) {
+      err('正式包的 core 中仍有场景背景');
+    }
     let dec = 0, fail = 0, maxW = 0, maxH = 0;
     await Promise.all(core.map(k => decodeKey(k).then(im => { dec++; maxW = Math.max(maxW, im.naturalWidth); maxH = Math.max(maxH, im.naturalHeight); })
       .catch(e => { fail++; err('decode 失败 ' + k + '：' + e.message); })));
     out.info.coreDecoded = dec; out.info.coreMax = [maxW, maxH];
     log(`img_core：${dec} 张 decode 成功，${fail} 张失败，最大 ${maxW}×${maxH}`);
     // 背景包
-    const bgPacks = Object.keys(D.packs).filter(n => n !== 'core');
+    const bgPacks = Object.keys(D.packs).filter(n => n !== 'core' && D.packs[n].file);
     out.info.bgPacks = {};
     const loadedFiles = new Set();
     for (const name of bgPacks) {
       const p = D.packs[name];
-      if (!name.startsWith('bg_')) err('包名没有 bg_ 前缀：' + name);
+      if (!name.startsWith('bg_') && !name.startsWith('scene_')) err('背景包名无效：' + name);
       if (!D.packsLoaded[name] && !loadedFiles.has(p.file)) { await loadScript(packUrl(p.file)); loadedFiles.add(p.file); }
       if (!D.packsLoaded[name]) { err(name + ' 加载后 packsLoaded 不是 true'); continue; }
       const keys = D.packKeys[name] || [];
+      if (name.startsWith('scene_')) {
+        const scene = name.slice('scene_'.length);
+        if (D.bg[scene]?.scenePack !== name || !keys.length || keys.some(key => !key.startsWith(`bg/${scene}/`))) {
+          err(name + ' 混入了其它场景或缺少本场景素材');
+        }
+      }
       let ok = 0;
       await Promise.all(keys.map(k => decodeKey(k).then(() => ok++).catch(e => err('decode 失败 ' + k + '：' + e.message))));
       for (const bk of (p.bg || [])) {
@@ -92,6 +101,9 @@
       }
       out.info.bgPacks[name] = { keys: keys.length, decoded: ok, bg: (p.bg || []).length };
       log(`${name}：${ok}/${keys.length} 张，背景 ${(p.bg || []).length} 个`);
+    }
+    for (const [scene, st] of Object.entries(D.bg)) {
+      if (st.scenePack && !D.packsLoaded[st.scenePack]) err(scene + ' 的独立场景包未加载');
     }
     // 元数据里引用的每个 key 都在 img 里
     const refs = walkKeys({ chars: D.chars, props: D.props, scene: D.scene, bg: D.bg, ui: D.ui, font: D.font, fxtex: D.fxtex }, new Set());

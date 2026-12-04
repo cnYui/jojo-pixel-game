@@ -315,7 +315,7 @@
     const sc = o.scale || 1, pad = 12;
     const hx = Math.ceil(Math.max(at.px, at.cw - at.px) * sc) + pad, up = Math.ceil(at.py * sc) + pad, dn = Math.ceil((at.ch - at.py) * sc) + pad;
     const W = hx * 2, H = up + dn;
-    if (!sqCv || sqCv.width < W || sqCv.height < H) sqCv = G.mkCanvas(Math.max(W, sqCv ? sqCv.width : 0), Math.max(H, sqCv ? sqCv.height : 0));
+    if (!sqCv || sqCv.width < W || sqCv.height < H) sqCv = G.mkCanvas(Math.max(W, sqCv ? sqCv.width : 0), Math.max(H, sqCv ? sqCv.height : 0), true);
     const tg = sqCv.g;
     tg.setTransform(1, 0, 0, 1, 0, 0);
     tg.globalAlpha = 1;
@@ -344,7 +344,7 @@
     let c = shadowCache.get(w);
     if (c) return c;
     const h = Math.max(2, Math.round(w * 0.28));
-    c = G.mkCanvas(w, h);
+    c = G.mkCanvas(w, h, true);
     const g = c.g || c.getContext('2d');
     const id = g.createImageData(w, h), u = new Uint32Array(id.data.buffer);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -532,7 +532,7 @@
       for (const a of st.actors) {
         if (a.remove) continue;
         // 时停和局部顿帧暂停个人计时，避免恢复时无敌或控制效果已经耗尽。
-        if (frozenOf(a)) { paused.add(a); continue; }
+        if (frozenOf(a) || this.fight?.data.tech?.trance?.e === a) { paused.add(a); continue; }
         if (a.stopT > 0) { a.stopT = Math.max(0, a.stopT - dt); paused.add(a); continue; }
         if (a.flash > 0) a.flash = Math.max(0, a.flash - dt * 7);
         if (a.invuln > 0) a.invuln = Math.max(0, a.invuln - dt);
@@ -839,6 +839,7 @@
       st.bg.draw(g, camX, t, st);
       // 机关贴合背景绘制，避免镜面和地面光斑盖住人物。
       if (st.p5Backdrop) st.p5Backdrop(g, camX, camY, t);
+      if (this.fight) G.P5?.drawSkillGround?.(g,this.fight,camX,camY);
       const imm = overOn() ? G.time.immune : null;
       // 影子
       const op = g.globalCompositeOperation;
@@ -854,6 +855,7 @@
       const f = imm ? (a) => !imm.has(a) : () => true;
       this._collect(g, camX, camY, f, false);
       if (st.def.fgDepth == null) st.bg.drawFg(g, camX, t, st);
+      if(this.fight) G.P5?.drawSkills?.(g,this.fight,camX,camY);
     },
     hasPixel() { return !!(this.stage || this.insert); },
     drawPixel(P, layer) {

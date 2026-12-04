@@ -185,10 +185,10 @@
     if(cfg.enemy==='secco')e.dmgMul=()=>c.t<d.exposedUntil?1.8:1;
     if(cfg.enemy==='cioccolata')e.dmgMul=()=>d.mold<35?1.3:1;
     if(final(c)){
-      e.dmgMul=()=>c.t<d.counterUntil?0:1.25;
+      e.dmgMul=()=>!d.tech?.trance && c.t<d.counterUntil?0:1.25;
       // 只在红光实亮的窗口反打；红光前的提示允许收手，不惩罚预警阶段。
       e.onHitBy=(_who,att)=>{
-        if(att!==c.player||c.t>=d.counterUntil)return;
+        if(att!==c.player||d.tech?.trance||c.t>=d.counterUntil)return;
         if(c.t>=d.counterNext){d.counterNext=c.t+.8;G.S.mark('p5_epitaph_punish');
           B.rect(c,{x0:c.player.x-20,x1:c.player.x+20,y0:c.player.y-7,y1:c.player.y+7,warn:.65,dur:.16,dmg:18});}
         return 'evade';
@@ -275,7 +275,7 @@
     }
     if(d.mechanism==='secco')P.panel(g,d.hidden?'潜地循声：松开方向，站稳一秒引它露头。':'塞可露头！趁它听不清时近身。',16,70,608);
     if(final(c)){
-      const label=e.phaseI===0?'时间删除：看残影，落地立刻 K 换道。':e.phaseI===1?(d.counterWarn?'墓志铭预警：红光即将亮起，准备停手。':c.t<d.counterUntil?'红光反击！停手闪避，熄灭后再攻。':'红光已熄灭，抓紧破绽。'):'镇魂曲已觉醒，J 连打，满能量 U 归零。';
+      const label=e.phaseI===0?'时间删除：看残影，落地立刻 K 换道。':e.phaseI===1?(d.counterWarn?'墓志铭预警：红光即将亮起，准备停手。':c.t<d.counterUntil?'红光反击！停手闪避，熄灭后再攻。':'红光已熄灭，抓紧破绽。'):'镇魂曲已觉醒，J 连打，满能量 U 使敌人陷入五秒幻境。';
       P.panel(g,label,16,70,608);
       if(c.t<d.counterUntil)at(e.x,e.y,k=>{k.fillStyle='#ff335566';k.fillRect(-23,-52,46,53);});
     }

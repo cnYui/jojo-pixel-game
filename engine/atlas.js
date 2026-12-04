@@ -263,7 +263,7 @@
       if (c) return c;
       const im = this.img();
       if (!G.ready(im)) return null;
-      c = G.mkCanvas(im.width, im.height);
+      c = G.mkCanvas(im.width, im.height, true);
       const g = c.g || c.getContext('2d');
       g.drawImage(im, 0, 0);
       g.globalCompositeOperation = 'source-in';

@@ -31,7 +31,7 @@ JS = r"""async ([keys]) => {
     const spec = G.D.bg[k];
     if (!spec) { out[k] = { err: 'no spec' }; continue; }
     const pk = packOf(k);
-    if (pk && !G.res.loaded(pk)) await G.res.loadPack(pk);
+    if (pk) await G.res.loadBg(k);
     const bg = new G.Background(spec);
     const W = spec.w || spec.width || 320;
     const cams = W > 320 ? [0, Math.round((W - 320) / 2), W - 320] : [0];

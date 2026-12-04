@@ -888,23 +888,20 @@
   }
   async function fightBast(S, o = STORY) {
     const sock = LT('socket_stand'), mx = LT('mariah'), pf = RP('platform'), tk = RP('tracks'), railBand = RP('rail_band');
-    // 试炼可能不带乔瑟夫 / 阿布德尔：两人不齐就没有 J＋L 合击，改成打光血条即胜
+    // 试炼可能不带乔瑟夫和阿布德尔两人，队伍不齐时可以打光血条获胜。
     const both = !o.trial || !!(G.party.get('joseph') && G.party.get('avdol'));
-    // 合击 J＋L：登记成引擎原生组合键（不占 U）。条件满足才真正出 JA_MAGNET_CLAP（它的 onStart
-    // 会喊「合击！」、撒废铁、结束战斗）；不满足时照脚本让她闪开（拟声字「嘻嘻～」）。
-    // 注意不能写在 tick 里用 I.chord() 自己读：updatePlayer 先结算 chords 再 take('attack')，
-    // tick 里先 take 会把按键吃掉，合击永远按不出来（章末 clap 检查失败）。
-    const clapChord = { run(S2, a, c2) {
+    // 合击沿用招式的命中窗口。未满足条件时提示站位。
+    const clapSkill = { name: '合击', run(S2, a, c2) {
       const e = c2 && c2.boss;
       if (!e) return;
       if (c2.data && c2.data.clap) { c2.data.clapDone = true; F().ch9Clap = true; G.combat.startMove(a, 'JA_MAGNET_CLAP'); }
-      else { S2.word('嘻嘻～', e); S2.hint('先打到半血，再分站她左右，J＋L 合击。', 4); }
+      else { S2.word('嘻嘻～', e); S2.hint('先打到半血，再分站她左右，按 I 合击。', 4); }
     } };
     const spec = {
       id: 'b19_bast', lead: 'joseph', swap: true, allies: ['avdol'], bench: 'hide',
       vs: 'bast', music: 'battle_egypt', par: 120, dmgScale: .6, losable: true, playerMinHp: 0,
       arena: [0, G.STAGES.luxor_ch9.x1], coverage: false,
-      kitOverride: both ? Object.fromEntries(['joseph', 'avdol'].map(cid => [cid, { chords: { 'attack+guard': clapChord } }])) : {},
+      kitOverride: both ? Object.fromEntries(['joseph', 'avdol'].map(cid => [cid, { technique: clapSkill }])) : {},
       // 老板是地图上的那个 NPC（actor 复用同一个对象，重试时身份不变）
       waves: [[{ actor: 'c9_mariah', cid: 'mariah', boss: true, hp: 1300, minHp: both ? 650 : 0, poiseMax: 60, x: mx[0], y: footY('luxor_ch9', mx[1]), brain: mariahBrain }]],
       tick(c, dt) { bastTick(S, c, dt, railBand, o, both); },
@@ -982,7 +979,7 @@
     if (!d.magnets) return;    // 重试的第一帧 c.data 刚被清空，UI 还在旧闭包上画一帧
     const mate = G.party.get(p.cid === 'joseph' ? 'avdol' : 'joseph');
     const rows = ['磁化　乔瑟夫 ' + Math.floor(d.magnets.joseph) + '%　阿布德尔 ' + Math.floor(d.magnets.avdol) + '%',
-      d.clap ? '现在！J＋L 一起按，两人把她夹住！' : '打到半血后两人分站她左右，J＋L 合击'];
+      d.clap ? '现在！按 I，两人把她夹住！' : '打到半血后两人分站她左右，按 I 合击'];
     if (d.phase === 'rail') rows.push('火车来时离开铁轨（Q 换人）');
     M.hud(g, rows, 44);
     // 方向提示：屏幕边缘的箭头（3 s）
@@ -1086,9 +1083,7 @@
       S.bark(mate ? mate.cid : other, isRight ? '她在右边！→' : '← 她在左边！', { dur: 3 });
     }
     // ---- 合击：玛丽亚 HP ≤ 50%、两人分站她左右、距离 ≤ 120、她在中线 ±14
-    //   按键走引擎原生 chords（spec.kitOverride 里登记 'attack+guard' → JA_MAGNET_CLAP）：
-    //   updatePlayer 先结算 chords 再 take('attack')，在这里自己 I.chord() 会把按键吃掉，
-    //   合击就永远触发不了（章末 clap 检查会失败）。这里只负责判定条件 + 提示。
+    //   这里更新近身夹击窗口，技能键由战斗输入层处理。
     const half = e.hp <= e.maxHp * .5 + .5;
     if (both) {
       // 玛丽亚为躲玩家会瞬移到玩家另一侧，同伴（引擎的 updateAlly）只从自己那一侧靠近 ——
@@ -1104,10 +1099,10 @@
       }
       d.clap = !!(half && mate && (p.x - e.x) * (mate.x - e.x) < 0 && Math.abs(p.x - mate.x) <= 120 && Math.abs((p.x + mate.x) / 2 - e.x) <= 14);
       // 她一直在跑、同伴也在跟：条件真正同时成立往往只有几帧，玩家（和自动测试的下一帧轮询）来不及按。
-      //   成立过一次就留 2.5 s 的窗口，期间 J＋L 都算数（JA_MAGNET_CLAP 的 onStart 先读 c.data.clap）
+      //   夹击条件成立即留 2.5 秒的出招窗口。
       if (d.clap) d.clapUntil = c.t + 2.5;
       d.clap = d.clap || c.t < (d.clapUntil || 0);
-      if (d.clap && !d.prompt) { d.prompt = true; S.hint('现在！J＋L 合击！', 4); }
+      if (d.clap && !d.prompt) { d.prompt = true; S.hint('现在！按 I 合击！', 4); }
       if (!d.clap) d.prompt = false;
       // 合击真的按出来了才记旗标（JA_MAGNET_CLAP.onStart 自己 c.end()，这里只读招式 id）
       if (p.atk && p.atkId === 'JA_MAGNET_CLAP' && !d.clapDone) { d.clapDone = true; F().ch9Clap = true; }
@@ -1285,7 +1280,7 @@
         e.facing = -1;
         pixelOnce('c9_house', P => drawHouse(P, c, HS));
         M.ui(S, g => M.hud(g, ['年龄 ' + Math.ceil(c.data.age) + ' 岁　伏击 ' + c.data.ambush + '/2',
-          c.data.hidden ? '躲好了：等他背对你走近，K＋J 偷袭！' : 'E 躲进藏身处（鱼缸最好），避开他的斧头'], 44));
+          c.data.hidden ? '躲好了：等他背对你走近，按 I 偷袭！' : 'E 躲进藏身处（鱼缸最好），避开他的斧头'], 44));
         S.hint('E 躲进藏身处（鱼缸最好）；他砍过来之前先躲好。', 8);
       });
     } finally {
@@ -1336,7 +1331,7 @@
         if (near) {
           d.hidden = near.key;
           p.x = near.x; p.y = footY('house_ch9', 160);
-          if (near.key === 'aquarium' && !d.aqTip) { d.aqTip = true; S.hint('他背对鱼缸走近时，K＋J 偷袭！', 6); }
+          if (near.key === 'aquarium' && !d.aqTip) { d.aqTip = true; S.hint('他背对鱼缸走近时，按 I 偷袭！', 6); }
         }
       }
     }

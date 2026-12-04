@@ -233,7 +233,7 @@
       const parts = [{ kind: 'sprite', cid: 'jotaro', anim: 'hurt', x: cx, y: cy + 10, scale: .5 },
         { kind: 'sprite', cid: 'rubbersoul', anim: 'hurt', x: cx + 7, y: cy + 10, scale: .5 }];
       let splashOn = false, splashT0 = null;
-      const h = T.show(S, { bg: 'cable_view', bgState: { win: 1 }, parts, draw: (wg, t) => {
+      const h = await T.showScene(S, { bg: 'cable_view', bgState: { win: 1 }, parts, draw: (wg, t) => {
         if (!splashOn) return;
         if (splashT0 == null) splashT0 = t;
         const k = Math.min(1, (t - splashT0) / .5), hgt = Math.round(26 * Math.sin(k * Math.PI));

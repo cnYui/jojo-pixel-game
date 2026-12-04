@@ -90,8 +90,10 @@
   px.begin = function (ctx) {
     if (px.cur) throw new Error('G.px.begin: pixel session already open');
     const c = ctx.canvas, w = c.width, h = c.height;
-    const img = ctx.getImageData(0, 0, w, h);
-    const P = { u32: new Uint32Array(img.data.buffer), w, h, img, ctx };
+    // 整幅读回在安卓 WebView 上要等 GPU，很贵：到第一次真的碰像素时才读，一帧没人画像素就既不读也不写回
+    let img = null, u32 = null;
+    const load = () => { if (!img) { img = ctx.getImageData(0, 0, w, h); u32 = new Uint32Array(img.data.buffer); } };
+    const P = { w, h, ctx, get u32() { load(); return u32; }, get img() { load(); return img; }, get dirty() { return img !== null; } };
     px.cur = P;
     return P;
   };
@@ -99,7 +101,7 @@
     const P = px.cur;
     if (!P) return;
     px.cur = null;
-    P.ctx.putImageData(P.img, 0, 0);
+    if (P.dirty) P.ctx.putImageData(P.img, 0, 0);
   };
   // 离屏缓冲当会话用（测试、缓存计算）：{u32, w, h}
   px.buffer = (w, h) => ({ u32: new Uint32Array(w * h), w, h });

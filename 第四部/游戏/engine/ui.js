@@ -126,7 +126,7 @@
     const F = f16();
     F.draw(g, label, x + s / 2, y + (on ? 4 : 3), '#1a1020', { align: 'center' });
   }
-  const KEYCAP = { attack: 'J', dodge: 'K', guard: 'L', special: 'U', ok: 'E' };
+  const KEYCAP = { attack: 'J', dodge: 'K', guard: 'L', special: 'U', technique: 'I', ok: 'E' };
 
   // ---------------------------------------------------------------- QTE 默认参数（技术约定 §4.10.1）
   const QDEF = {
@@ -142,7 +142,7 @@
     },
     aim: { label: '按住方向键稳住！', time: 6, need: 3, r: 10, drift: 18, jitter: 1 },
   };
-  const PRESS_LABEL = { guard: 'L！', dodge: 'K！', attack: 'J！', special: 'U！' };
+  const PRESS_LABEL = { guard: 'L！', dodge: 'K！', attack: 'J！', technique: 'I！', special: 'U！' };
 
   // 注意：技术约定 §4.10.1 的字段表里同时有状态 notice 和方法 notice(o)，一个名字放不下两样——
   // 方法保留 G.ui.notice(o)（S.notice 转调它），状态放 G.ui.noticeBox；快照请用 G.ui.state()（下面）
@@ -396,10 +396,9 @@
       if (I.tap) {
         if (m.horizontal) {
           const item = m.hit ? m.hit(I.tap, m) : -1;
-          // 点另一项先选中，再点已选项确认；空白只消耗点击，避免退出标题菜单。
-          if (Number.isInteger(item) && item >= 0 && item < n) {
-            if (m.idx !== item) { m.idx = item; I.consumeOk(); snd('menu_move', { vol: .5 }); }
-          } else I.consumeOk();
+          // 点哪项就进哪项：原来第一下只移高亮，玩家和审核员以为点不动。空白只消耗点击，避免退出标题菜单。
+          if (Number.isInteger(item) && item >= 0 && item < n) m.idx = item;
+          else I.consumeOk();
         } else {
           const L = this.menuLayout(m), t = I.tap;
           const row = Math.floor((t.y - (L.oy - 4)) / 26);
