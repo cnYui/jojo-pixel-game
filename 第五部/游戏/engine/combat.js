@@ -261,7 +261,7 @@
     const m=normMove(id);if(m.warn && m.warn.tier==='W5'&&m.guard!=='parryOnly')m.guard='none';a.atk=m;a.atkId=typeof id==='string'?id:null;a.atkT=o.elapsed || 0;a._hitSet=new Set();a._window=-1;a._fired=new Set();a._lastEvery=0;
     a.tele=null;state(a,m.slot==='fin'?'rushEnd':'attack');play(a,m.body || 'cmd',{restart:true});
     // standPre：先摆一个蓄力姿势（白金之星上勾拳前先收拳），到 until 再换成正式的替身动作（moveTick）
-    if(a.stand && m.stand){const pre=m.standPre;a.stand.act(pre?pre.pose:m.stand,{dx:m.standDx,z:m.standZ,depth:m.standDepth,seq:pre?pre.seq:m.standSeq,dur:m.dur,len:m.vineLen,vineHold:m.vineHold});}
+    if(a.stand && m.stand){const pre=m.standPre;a.stand.act(pre?pre.pose:m.stand,{dx:m.standDx,z:m.standZ,depth:m.standDepth,seq:pre?pre.seq:m.standSeq,dur:m.dur,len:m.vineLen,vineHold:m.vineHold,legacyStand:m.legacyStand,legacySeq:m.legacySeq});}
     // 突刺类招式（波鲁纳雷夫 J3 贯穿突刺，规划 §3.3）：前冲时本体残影 + 横向速度线（判定结束就收）
     if(m.ghostDash)a.ghostOn=true;
     if(m.lines)fxAt('speedlines',{style:'horizontal',n:22,alpha:.7,band:[a.y-(G.cam.y||0)-52,a.y-(G.cam.y||0)+2],colour:m.accent||'#ffffff'},a,f(7));
@@ -323,13 +323,14 @@
   function stopRush(a) {
     if(!a || !a.rush)return;const k=kitOf(a).rush || {};cancelRush(a);if(a.state!=='rush')return;
     a.atk=null;a.ghostOn=false;state(a,'idle');if(a.anim===(k.body || 'cmd'))play(a,a.idleAnim || 'idle');
-    if(a.stand && a.stand.mode==='act' && a.stand.pose===(k.pose || 'rush'))a.stand.idle();
+    if(a.stand && a.stand.mode==='act' && (a.stand.pose===(k.pose || 'rush') || k.pose==='box_rush' && a.stand.pose==='rush'))a.stand.idle();
   }
   function rushTick(a,dt,auto) {
     const r=a.rush,k=kitOf(a).rush;if(!r || !k)return;r.t+=dt;r.tick-=dt;r.wordT-=dt;
     if(!auto && G.input.take('attack',CFG.comboBuf))r.end=r.t+CFG.rushSustain;
     if(r.chase>0){const st=Math.min(r.chase,4);W().move(a,(a.facing||1)*st,0);r.chase-=st;}
     if(r.tick<=0){r.tick+=k.tick || f(4);r.chase=Math.max(r.chase||0,chaseNeed(a,k));const m=Object.assign({slot:'rush',from:'body',energy:1,stop:f(1),sfxHit:k.hitSfx || 'punch',fxHit:'light',poiseDmg:3},k);
+      if(k.pose==='box_rush'){G.boxing.rushHit(a.stand,r.boxingBeat||0);r.boxingBeat=(r.boxingBeat||0)+1;}
       let n=0,tgt=null;if(k.shot){const sh=Object.assign({slot:'rush'},k.shot),org=shotOrigin(a,{from:'stand',shotAhead:k.shotAhead,shotZ:k.shotZ});org.z=hittableZ(sh,org.z);shoot(a,sh,org);}else for(const t of hitCheck(a,m)){hit(a,t,m,{first:true});n++;if(!tgt)tgt=t;}
       // 没有连打帧的替身每一跳重新出手（规划 §3.3：隐者之紫两根藤上下交替抽、愚者沙爪一下一下抓）
       if(k.relash && a.stand){r.lash=(r.lash||0)+1;a.stand.act(k.pose||'rush',{dx:k.standDx==null?16:k.standDx,hold:true,jitter:0,len:k.vineLen,vineHold:(k.tick||f(4))*.5,vineDy:r.lash%2?-8:4,seq:k.lashSeq});}
@@ -508,7 +509,18 @@
       stopAll:s=>valid()&&G.hitStopAll(s),shake:(a,d)=>valid()&&G.shake(a,d),word:(s,a)=>valid()&&word(s,a||p),stand:(s,o)=>valid()&&p.stand&&p.stand.act(s,o),sfx:(...a)=>valid()&&snd(...a),flash:(...a)=>valid()&&G.flash(...a),
       async rush(dur,o={}){if(!valid())return;const r=Object.assign({},kitOf(p).rush,o);if(p.stand)p.stand.act(r.pose||'rush',{z:r.standZ,depth:r.standDepth,hold:true,len:r.vineLen});
         const effect=rushFx(p,r,dur,o.visual);
-        try{for(let t=0;t<dur-1e-8&&valid();t+=r.tick||f(4)){if(r.dmg!==false){if(r.shot){const sh=Object.assign({},r.shot,{slot:'special',energy:0}),org=shotOrigin(p,{from:'stand',shotAhead:r.shotAhead,shotZ:r.shotZ});org.z=hittableZ(sh,org.z);shoot(p,sh,org);}else for(const a of hitCheck(p,Object.assign({from:'body',slot:'special'},r)))hit(p,a,Object.assign({},r,{slot:'special',energy:0,stop:f(1)}));}if(!r.wordInterval)word(r.word,p);else if(t===0||Math.floor(t/r.wordInterval)>Math.floor((t-(r.tick||f(4)))/r.wordInterval))word(r.word,p,{scale:.8,rot:-8,dur:.42});await this.wait(r.tick||f(4));}}
+        const tick=r.tick||f(4);
+        try{for(let t=0,beat=0;t<dur-1e-8&&valid();t+=tick,beat++){
+          if(r.pose==='box_rush')G.boxing.rushHit(p.stand,beat);
+          if(r.dmg!==false){
+            if(r.shot){
+              const sh=Object.assign({},r.shot,{slot:'special',energy:0}),org=shotOrigin(p,{from:'stand',shotAhead:r.shotAhead,shotZ:r.shotZ});
+              org.z=hittableZ(sh,org.z);shoot(p,sh,org);
+            }else for(const a of hitCheck(p,Object.assign({from:'body',slot:'special'},r)))hit(p,a,Object.assign({},r,{slot:'special',energy:0,stop:f(1)}));
+          }
+          if(!r.wordInterval)word(r.word,p);else if(t===0||Math.floor(t/r.wordInterval)>Math.floor((t-tick)/r.wordInterval))word(r.word,p,{scale:.8,rot:-8,dur:.42});
+          await this.wait(tick);
+        }}
         finally{if(!valid()&&effect)G.fx.kill(effect);}
       }
     };

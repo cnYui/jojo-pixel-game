@@ -80,7 +80,18 @@
       const D = G.D;
       return this.preloadKeys(D && D.packKeys ? D.packKeys[name] : null, onProgress);
     },
-    // 按需加载图片包（'core' 或 'bg_<短名>'）：已加载 → 不再插脚本（只补一遍解码，已解码的图立刻过）；否则插 <script> 再解码这个包的全部图片
+    loadBg(key) {
+      const bg = G.D && G.D.bg && G.D.bg[key];
+      return bg ? this.loadPack(bg.scenePack || 'bg_' + bg.pack) : Promise.resolve();
+    },
+    loadChapterCard(key) {
+      const packs = G.D && G.D.packs;
+      const name = 'card_' + key;
+      if (packs && packs[name]) return this.loadPack(name);
+      const legacy = 'bg_' + key;
+      return packs && packs[legacy] ? this.loadPack(legacy) : Promise.resolve();
+    },
+    // 按需插入资源包，已加载的包只补解码。同一个脚本正在加载时复用其 Promise。
     loadPack(name) {
       const D = G.D;
       if (!D) return Promise.reject(new Error('GAME_DATA 没加载'));

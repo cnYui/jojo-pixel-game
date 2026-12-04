@@ -301,7 +301,7 @@
    "image": "chars/rhcp",
    "cell": [
     36,
-    32
+    33
    ],
    "pivot": [
     17,
@@ -343,6 +343,18 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
     }
    },
    "aliases": {},

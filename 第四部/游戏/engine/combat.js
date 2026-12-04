@@ -329,6 +329,7 @@
     if(!auto && G.input.take('attack',CFG.comboBuf))r.end=r.t+CFG.rushSustain;
     if(r.chase>0){const st=Math.min(r.chase,4);W().move(a,(a.facing||1)*st,0);r.chase-=st;}
     if(r.tick<=0){r.tick+=k.tick || f(4);r.chase=Math.max(r.chase||0,chaseNeed(a,k));const m=Object.assign({slot:'rush',from:'body',energy:1,stop:f(1),sfxHit:k.hitSfx || 'punch',fxHit:'light',poiseDmg:3},k);
+      if(k.pose==='box_rush'){G.boxing.rushHit(a.stand,r.boxingBeat||0);r.boxingBeat=(r.boxingBeat||0)+1;}
       let n=0,tgt=null;if(k.shot){const sh=Object.assign({slot:'rush'},k.shot),org=shotOrigin(a,{from:'stand',shotAhead:k.shotAhead,shotZ:k.shotZ});org.z=hittableZ(sh,org.z);shoot(a,sh,org);}else for(const t of hitCheck(a,m)){hit(a,t,m,{first:true});n++;if(!tgt)tgt=t;}
       // 没有连打帧的替身每一跳重新出手（规划 §3.3：隐者之紫两根藤上下交替抽、愚者沙爪一下一下抓）
       if(k.relash && a.stand){r.lash=(r.lash||0)+1;a.stand.act(k.pose||'rush',{dx:k.standDx==null?16:k.standDx,hold:true,jitter:0,len:k.vineLen,vineHold:(k.tick||f(4))*.5,vineDy:r.lash%2?-8:4,seq:k.lashSeq});}
@@ -375,6 +376,14 @@
     if(w.cine)return;
     if(!w.combat && (!w.free || G.ui && G.ui.blocking && G.ui.blocking()))return;
     const m=a.atk,can=!m || a.atkT>=(m.cancel==null?m.active[1]:m.cancel);
+    if(w.combat && can && k.technique && !G.P4.chapterSkill?.(ctx(),a.cid) && i.take('technique',.12)){
+      const skill=k.technique;
+      if(skill.run)background(skill.run(G.S,a,ctx(),createC(a)));
+      else if(now()>=(a._techniqueNext || 0)){
+        a._techniqueNext=now()+(getMove(skill.move)?.cd || 0);startPlayerMove(a,skill.move);
+      }
+      return;
+    }
     if(w.combat && can && chords(a,k,dt))return;
     const deferKey=key=>Object.keys(k.chords||{}).some(name=>name.split('+').includes(key))&&i.fresh(key);
     if(w.combat && can && !deferKey('dodge') && i.take('dodge',.12) && a.dodgeCd<=0){dodge(a);return;}
@@ -505,7 +514,18 @@
       stopAll:s=>valid()&&G.hitStopAll(s),shake:(a,d)=>valid()&&G.shake(a,d),word:(s,a)=>valid()&&word(s,a||p),stand:(s,o)=>valid()&&p.stand&&p.stand.act(s,o),sfx:(...a)=>valid()&&snd(...a),flash:(...a)=>valid()&&G.flash(...a),
       async rush(dur,o={}){if(!valid())return;const r=Object.assign({},kitOf(p).rush,o);if(p.stand)p.stand.act(r.pose||'rush',{z:r.standZ,depth:r.standDepth,hold:true,len:r.vineLen});
         const effect=rushFx(p,r,dur,o.visual);
-        try{for(let t=0;t<dur-1e-8&&valid();t+=r.tick||f(4)){if(r.dmg!==false){if(r.shot){const sh=Object.assign({},r.shot,{slot:'special',energy:0}),org=shotOrigin(p,{from:'stand',shotAhead:r.shotAhead,shotZ:r.shotZ});org.z=hittableZ(sh,org.z);shoot(p,sh,org);}else for(const a of hitCheck(p,Object.assign({from:'body',slot:'special'},r)))hit(p,a,Object.assign({},r,{slot:'special',energy:0,stop:f(1)}));}word(r.word,p);await this.wait(r.tick||f(4));}}
+        const tick=r.tick||f(4);
+        try{for(let t=0,beat=0;t<dur-1e-8&&valid();t+=tick,beat++){
+          if(r.pose==='box_rush')G.boxing.rushHit(p.stand,beat);
+          if(r.dmg!==false){
+            if(r.shot){
+              const sh=Object.assign({},r.shot,{slot:'special',energy:0}),org=shotOrigin(p,{from:'stand',shotAhead:r.shotAhead,shotZ:r.shotZ});
+              org.z=hittableZ(sh,org.z);shoot(p,sh,org);
+            }else for(const a of hitCheck(p,Object.assign({from:'body',slot:'special'},r)))hit(p,a,Object.assign({},r,{slot:'special',energy:0,stop:f(1)}));
+          }
+          word(r.word,p);
+          await this.wait(tick);
+        }}
         finally{if(!valid()&&effect)G.fx.kill(effect);}
       }
     };

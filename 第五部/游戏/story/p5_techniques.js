@@ -130,15 +130,15 @@
     }
     G.audio.sfx('whoosh',{vol:.52});return true;
   };
-  function restore(c) {
-    const a=art(c),p=c.player;
+  function restore(c, p=c.player) {
+    const a=art(c);
     if(!a.copy)return;
     p.atlas=a.copy.atlas;p.setStand(a.copy.stand);p.stand?.summon({instant:true});p.play('idle');a.copy=null;
   }
-  P.finishSkills = c => {
+  P.finishSkills = (c, player=c?.player) => {
     const a=c?.data.tech;
-    if(a?.raid && c.player.stand)c.player.stand.renderHidden=false;
-    if(a?.copy)restore(c);
+    if(a?.raid && player?.stand)player.stand.renderHidden=false;
+    if(a?.copy)restore(c,player);
     if(a?.trance){a.trance.e.frozen=a.trance.frame;a.trance=null;}
   };
   P.teamSpecial = id => ({need:100,prompt:'U '+roster[id][3],skillText:roster[id][3],colours:['#251b35',roster[id][4]],async run(S,p,c,C) {
@@ -157,7 +157,11 @@
         if(!C.valid())return;
         p.facing=dir;
         await C.rush(1.35,{tick:.1,dmg:6,word:id==='giorno'?'ムダムダ':'アリアリ',wordInterval:.32,reach:[0,60],depth:17,push:0,hitSfx:'punch'});
-        if(C.valid()&&Math.abs(e.x-p.x)<62&&Math.abs(e.y-p.y)<18)hit(c,e,18,{sfxHit:'punch_heavy'});
+        if(!C.valid())return;
+        C.stand('box_finish',{dx:20,seq:[[1,.08],[2,.17],[3,99]]});
+        if(Math.abs(e.x-p.x)<62&&Math.abs(e.y-p.y)<18)hit(c,e,18,{sfxHit:'punch_heavy'});
+        await C.wait(.22);
+        if(!C.valid())return;
         if(id==='giorno')S.mark('p5_muda_end');p.stand?.idle();break;
       }
       case 'requiem': {

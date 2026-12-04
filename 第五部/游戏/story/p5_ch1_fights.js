@@ -2,15 +2,16 @@
 'use strict';
 (function () {
   const G = window.G, R = G.P5CH1 = {};
-  for (const slot of ['J1', 'J2', 'J3', 'FIN']) G.MOVES['P5_GE_' + slot] = Object.assign({}, G.MOVES['SP_' + slot], {
+  for (const [slot, pose] of [['J1','box_jab'], ['J2','box_cross'], ['J3','box_upper'], ['FIN','box_finish']]) G.MOVES['P5_GE_' + slot] = G.boxing.move({ ...G.MOVES['SP_' + slot],
     word: slot === 'J3' || slot === 'FIN' ? 'MUDA!' : null, accent: '#edc862', push: slot === 'FIN' ? 12 : 3, launch: null,
-  });
+  }, pose);
   Object.assign(G.KITS.giorno, {
     combo: ['P5_GE_J1', 'P5_GE_J2', 'P5_GE_J3'],
-    rush: { tick: 4 / 60, dmg: 4, push: 0, reach: [0, 52], depth: 12, word: 'MUDA', hitSfx: 'punch', finisher: 'P5_GE_FIN' },
+    rush: { tick: 4 / 60, dmg: 4, push: 0, reach: [0, 52], depth: 12, word: 'MUDA', hitSfx: 'punch', finisher: 'P5_GE_FIN', pose: 'box_rush' },
     guard: { pose: 'block' }, dodge: {}, parry: {},
   });
-  G.MOVES.P5_SF_J = { slot: 'enemy', body: 'attack', stand: 'rush', standDx: 12,
+  G.MOVES.P5_SF_J = { slot: 'enemy', body: 'attack', stand: 'box_rush', standDx: 12,
+    standSeq: [[0,.08],[1,.125],[2,.16],[3,.18],[4,.24],[5,.32],[0,.36],[1,.42],[2,.52],[0,99]],
     dur: .72, active: [.08, .48], every: .18, hits: 3, reach: [0, 48], depth: 12,
     dmg: 7, push: 2, guard: 'normal', sfx: 'whoosh', sfxHit: 'punch', warn: { tier: 'W1', dur: .35 } };
   G.KITS.p5_bucciarati = { hp: 140, speed: 54, standId: 'stickyfingers', koStyle: 'none', moves: [],
@@ -28,7 +29,7 @@
       }
       return true;
     } };
-  R.fight = async (S, phase) => {
+  R.fight = async (S, phase, trial) => {
     const second = phase === 2, id = 'b_ch1_' + phase, arena = second ? [150, 550] : [20, 300];
     let context;
     const ink = G.P5.worldInk((at, t, g) => {
@@ -48,10 +49,10 @@
       });
     });
     try {
-      const res = await S.fight({ id, arena, lead: 'giorno', swap: false, music: 'battle', after: null,
+      const spec = { id, arena, lead: 'giorno', swap: false, music: 'battle', after: null,
         checkpoint: true, onPhase: (_S, e, i, a, c) => { c.player.hp = Math.min(c.player.maxHp,c.player.hp+Math.round(c.player.maxHp*.25)); }, losable: true, coverage: false, energy: { start: second ? 100 : 0 }, vs: id,
-        waves: [[{ kit: 'p5_bucciarati', cid: 'bucciarati', actor: 'bucciarati', id: 'bucciarati', name: '布加拉提',
-          x: second ? 380 : 218, y: 161, hp: second ? 760 : 720, minHp: second ? 0 : 288, boss: true, phases: (second ? [.6,.3] : [.4]).map(at => ({at,checkpoint:true})) }]],
+        waves: [[{ kit: 'p5_bucciarati', cid: 'bucciarati', actor: trial ? undefined : 'bucciarati', id: trial ? 'trial_bucciarati' : 'bucciarati', name: '布加拉提',
+          x: second ? 380 : 218, y: 161, hp: second ? 760 : 720, minHp: second || trial ? 0 : 288, boss: true, phases: (second ? [.6,.3] : [.4]).map(at => ({at,checkpoint:true})) }]],
         onWave: async (S2, wave, actors, attempt, c) => {
           context = c;
           const e = actors[0];
@@ -98,16 +99,17 @@
           else if (ankle) { d.ankles++; S.mark('p5_zip_ankle'); }
           else { d.zips++; S.mark('p5_zip_punch'); }
         },
-        endWhen: c => !second && c.boss && c.boss.hp <= 288,
+        endWhen: c => !trial && !second && c.boss && c.boss.hp <= 288,
         testHint: c => ({ phase, bossHp: c.boss?.hp, bossX: c.boss?.x, bossY: c.boss?.y,
           ...c.data, hazards: G.world.hazards.filter(h => !h.dead).map(h => ({ x0: h.x0, x1: h.x1, y0: h.y0, y1: h.y1, phase: h.phase, left: h.warn - h.t })) }),
-      });
+      };
+      const res = await S.fight(trial ? trial.wrap(spec) : spec);
       G.combat.stopRush(S.player); S.recall(S.player);
       G.flags['p5Ch1Fight' + phase] = res.attempts;
       S.mark('p5_ch1_' + phase + '_win'); await S.wait(.6);
     } finally {
       ink.close(); G.world.slow = 1;
-      const e = S.actor('bucciarati');
+      const e = S.actor(trial ? 'trial_bucciarati' : 'bucciarati');
       if (e) Object.assign(e, { alpha: 1, hidden: false, untargetable: false, ghostOn: false, slowK: 1 });
     }
   };

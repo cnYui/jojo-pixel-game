@@ -114,7 +114,7 @@
     // o = { dx: 14, z: 4, dur: null, seq: null, hold: false, depth: 'front', jitter: 0 }；hidden 时自动快召（0.12 s、rise 4）
     act(pose, o = {}) {
       if (this.mode === 'hidden' || this.mode === 'recall') this.summon({ dur: 0.12, rise: 4, sfx: o.sfx });
-      const base = pose === 'rush' ? { dx: 16, z: 4, jitter: 1 } : pose === 'block' ? { dx: 12, z: 3 } : {};
+      const base = pose === 'rush' || pose === 'box_rush' ? { dx: 16, z: 4, jitter: 1 } : pose === 'block' ? { dx: 12, z: 3 } : {};
       const p = Object.assign({ dx: 14, z: 4, dur: null, seq: null, hold: false, depth: 'front', jitter: 0 }, base);
       // 值为 undefined 的键不覆盖默认值：combat 出招时传 { dx: m.standDx }，招式没写 standDx 就是 undefined，
       // 以前会让替身 x 变成 NaN 且再也回不来（火柱之后红色魔术师消失、法皇射出的宝石 x 为 NaN）
@@ -148,7 +148,9 @@
     frame() {
       if (this.frameOverride != null) return this.frameOverride;
       if (this.seq && this.seq.length) {
-        for (const [fr, until] of this.seq) if (this.poseT < until) return fr;
+        const attack = this.owner.atk;
+        const t = this.pose?.startsWith('box_') && this.seq === attack?.standSeq ? this.owner.atkT : this.poseT;
+        for (const [fr, until] of this.seq) if (t < until) return fr;
         return this.seq[this.seq.length - 1][0];
       }
       return this.atlas ? this.atlas.frameAt(this.pose, this.poseT, 1, this.skin) : 0;
@@ -304,5 +306,15 @@
     }
     dispose() { this.hide(); }
   }
+  G.boxing = {
+    move(move, pose, body = false) {
+      const [first, last] = move.active;
+      const frames = [[0, first], [1, last + 1 / 60], [2, Math.min(move.dur, last + .09)], [3, 99]];
+      return { ...move, ...(body ? { body: pose, bodySeq: frames } : { stand: pose, standSeq: frames, standPre: undefined, standSeqs: undefined }) };
+    },
+    rushHit(stand, beat) {
+      if (stand?.pose === 'box_rush') stand.poseT = ((beat % 2 ? 4 : 1) + .01) / 24;
+    },
+  };
   G.Stand = Stand;
 })();

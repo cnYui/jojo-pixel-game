@@ -10,10 +10,10 @@
   const CD = '#ffb0d8', CD2 = '#ff70c0';
 
   // ======================================================================= 东方仗助 · 疯狂钻石
-  M.CD_J1 = Object.assign({}, M.SP_J1, { accent: CD });
-  M.CD_J2 = Object.assign({}, M.SP_J2, { accent: CD });
-  M.CD_J3 = Object.assign({}, M.SP_J3, { accent: CD, word: 'DORA!' });
-  M.CD_FIN = Object.assign({}, M.SP_FIN, { accent: CD2, word: 'DORA!!' });
+  M.CD_J1 = G.boxing.move({ ...M.SP_J1, accent: CD }, 'box_jab');
+  M.CD_J2 = G.boxing.move({ ...M.SP_J2, accent: CD }, 'box_cross');
+  M.CD_J3 = G.boxing.move({ ...M.SP_J3, accent: CD, word: 'DORA!' }, 'box_upper');
+  M.CD_FIN = G.boxing.move({ ...M.SP_FIN, accent: CD2, word: 'DORA!!' }, 'box_finish');
   M.CD_U_FIN = Object.assign({}, M.SP_U_FIN, { accent: CD2, word: 'DORA!!!' });
   K.josuke = {
     hp: 130, speed: 66, standId: 'crazyd',
@@ -21,7 +21,7 @@
     // 喊声（ora_voice）是承太郎的声音，仗助不配；连打的拳声循环照用
     rush: {
       tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', word: 'DORA',
-      fx: 'fists', fist: 'crazyd', accent: '#ffc8e4', hitSfx: 'punch', finisher: 'CD_FIN',
+      fx: 'fists', fist: 'crazyd', accent: '#ffc8e4', hitSfx: 'punch', finisher: 'CD_FIN', pose: 'box_rush',
     },
     guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {},
     special: { name: '多拉拉拉拉', title: 'josuke', bg: 'radial', colours: ['#6a1a4a', '#3a0a28', '#a8306e'], run: spJosuke, pose: 'cmd' },
@@ -32,10 +32,10 @@
     const t = C.target(180);
     C.aim(t);
     if (t) await C.dash(t.x - p.facing * 30, t.y, f(8));
-    C.stand('rush', { dx: 16, jitter: 1 });
+    C.stand('box_rush', { dx: 16, jitter: 1 });
     await C.rush(f(60), { dmg: 15, tick: f(12), reach: [6, 56], depth: 12, word: 'DORA', wordEvery: f(14),
       visual: { reach: 42, spread: 34, rate: 45, scale: 1.35, big: 0.3 } });
-    C.stand('punch', { dx: 20, seq: [[2, 99]] });
+    C.stand('box_finish', { dx: 20, seq: [[1, f(6)], [2, f(14)], [3, 99]] });
     const hit = C.hitArea(C.front(0, 64, 14), 'CD_U_FIN');
     if (hit.length) {
       C.fx('shockwave', { x: hit[0].x, y: hit[0].y - 24, r_max: 64, dur: 0.4, colour: '#ffd0e8' });
@@ -88,8 +88,8 @@
   //   K「削步」：削掉面前的空间瞬移 64 px，代替普通闪避，无敌帧一样；U：切入 → 连削三次，每次先拉近再削，最后一下削掉它脚下的地面让它摔倒。
   //   各章的情境招（削地面露出电缆、削掉空气炸弹、把猫草拉开……）写在各章自己的战斗文件里（kitOverride / 道具的 onPulled）
   const TH = '#8cb6ff', TH2 = '#3462d0';
-  M.TH_J1 = Object.assign({}, M.SP_J1, { accent: TH });
-  M.TH_J2 = Object.assign({}, M.SP_J2, { accent: TH });
+  M.TH_J1 = G.boxing.move({ ...M.SP_J1, accent: TH }, 'box_jab');
+  M.TH_J2 = G.boxing.move({ ...M.SP_J2, accent: TH }, 'box_cross');
   const SEAM_FX = (dx, h) => [{ name: 'erase_seam', dx, kw: { h, dur: 1 }, life: 1 }];
   M.TH_J3 = {
     slot: 'J3', body: 'cmd', stand: 'erase', standSeq: [[0, f(8)], [1, f(16)], [2, 99]], standDx: 22, dur: f(30), active: [f(9), f(13)],
@@ -158,9 +158,9 @@
     combo: ['TH_J1', 'TH_J2', 'TH_J3'],
     rush: {
       tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', word: null,
-      fx: 'fists', fist: 'thehand', accent: '#a8c8ff', hitSfx: 'punch', finisher: 'TH_FIN',
+      fx: 'fists', fist: 'thehand', accent: '#a8c8ff', hitSfx: 'punch', finisher: 'TH_FIN', pose: 'box_rush',
     },
-    guard: { pose: 'block' }, guardAttack: 'TH_PULL', chords: {}, parry: { effect: 'reflect' },
+    guard: { pose: 'block' }, technique: { name: '拉近', move: 'TH_PULL' }, parry: { effect: 'reflect' },
     dodge: { dist: 64, dur: f(5), iframe: f(10), cd: f(30), onStart: eraseStep },
     special: { name: '轰炸空间', title: 'okuyasu', bg: 'radial', colours: ['#1c3a8a', '#0a1430', '#3462d0'], run: spOkuyasu, pose: 'cmd' },
     explore: { pose: 'erase' }, grunt: 'grunt_jotaro',

@@ -454,5 +454,4 @@
   G.STORY.ch9.marks = ['ch9_alien', 'ch9_sneaker', 'ch9_join', 'ch9_parlor', 'b_dice_start', 'b_dice_win', 'ch9_dice_talk', 'ch9_fire',
     'ch9_tunnel', 'ch9_room', 'b14a_rohan', 'b14a_exit', 'b14b_start', 'b14b_truck', 'ch9_corridor', 'ch9_door304',
     'ch9_yuya', 'b14c_start', 'ch9_yuya_down', 'ch9_yuya_fix', 'ch9_attic', 'ch9_lamp', 'ch9_cat', 'ch9_hide', 'ch9_father', 'ch9_tbc'];
-  G.STORY.ch9.packs = ['bg_prologue'];
 })();

@@ -126,7 +126,7 @@
     const F = f16();
     F.draw(g, label, x + s / 2, y + (on ? 4 : 3), '#1a1020', { align: 'center' });
   }
-  const KEYCAP = { attack: 'J', dodge: 'K', guard: 'L', special: 'U', ok: 'E' };
+  const KEYCAP = { attack: 'J', dodge: 'K', guard: 'L', special: 'U', technique: 'I', ok: 'E' };
 
   // ---------------------------------------------------------------- QTE 默认参数（技术约定 §4.10.1）
   const QDEF = {
@@ -142,7 +142,7 @@
     },
     aim: { label: '按住方向键稳住！', time: 6, need: 3, r: 10, drift: 18, jitter: 1 },
   };
-  const PRESS_LABEL = { guard: 'L！', dodge: 'K！', attack: 'J！', special: 'U！' };
+  const PRESS_LABEL = { guard: 'L！', dodge: 'K！', attack: 'J！', technique: 'I！', special: 'U！' };
 
   // 注意：技术约定 §4.10.1 的字段表里同时有状态 notice 和方法 notice(o)，一个名字放不下两样——
   // 方法保留 G.ui.notice(o)（S.notice 转调它），状态放 G.ui.noticeBox；快照请用 G.ui.state()（下面）

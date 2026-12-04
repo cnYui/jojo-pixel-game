@@ -72,7 +72,7 @@
     } } };
   for (const [i, dmg] of [6, 6, 10].entries()) M['KID_J' + (i + 1)] = Object.assign({}, M.SP_J1, { body: 'punch', stand: null,
     dmg, slot: 'J' + (i + 1), from: 'body', reach: [0, 30], step: 2 });
-  K.polnareff_kid = { hp: 100, speed: 70, combo: ['KID_J1', 'KID_J2', 'KID_J3'], chords: { 'dodge+attack': 'KIDPOL_AMBUSH' },
+  K.polnareff_kid = { hp: 100, speed: 70, combo: ['KID_J1', 'KID_J2', 'KID_J3'], technique: { name: '伏击', move: 'KIDPOL_AMBUSH' },
     special: null, dodge: {}, onHitBy: () => null };
   K.jotaro_kid = { hp: 130, speed: 64, combo: ['KID_J1', 'KID_J2', 'KID_J3'], special: null, dodge: {} };
   M.JA_MAGNET_CLAP = { slot: 'fin', body: 'cmd', stand: null, dur: .5, active: [0, .1], dmg: 0,
@@ -80,6 +80,6 @@
       if (!a || !e) return;
       if ((c.data && c.data.clap) || (e.hp <= e.maxHp * .5 && (p.x - e.x) * (a.x - e.x) < 0 && Math.abs(p.x - a.x) <= 120 && Math.abs((p.x + a.x) / 2 - e.x) <= 10)) {
         G.S.word('合击！', e); G.S.fx('magnet_junk', { x: e.x, y: e.y - 20, n: 20 }); c.end();
-      } else G.S.hint('先打到半血，再分站她的左右，J＋L 合击。', 5);
+      } else G.S.hint('先打到半血，再分站她的左右，按 I 合击。', 5);
     } };
 })();

@@ -45,28 +45,28 @@
     return p.atkT >= a.active[0] && p.atkT <= a.active[1] + f(2) ? a : null;
   };
   R.swingNow = swingNow;
-  // 按住 L 的同时按了 J（照序章修墙的写法：看 lastPress 有没有变）
-  function guardJ(d, p) {
-    const lp = G.input.lastPress('attack');
-    if (lp === d.lastAtkPress) return false;
-    d.lastAtkPress = lp;
-    return !!p && (p.state === 'guard' || G.input.isDown('guard'));
+  // 按 I（照序章修墙的写法：看 lastPress 有没有变）
+  function techniquePress(d, p) {
+    const lp = G.input.lastPress('technique');
+    if (lp === d.lastTechnique) return false;
+    d.lastTechnique = lp;
+    return !!p;
   }
   // E：自由按的确认键（战斗里 E 只做剧情里的事）
   function eHit() { if (G.input.hit('ok')) { G.input.consume('ok'); return true; } return false; }
 
   // ================================================================ 亿泰 · 轰炸空间（终章暂代 kit：数值照仗助，伤害略高、走速慢一点）
   const HAND = '#8ab0ff', HAND2 = '#4a70d0';
-  M.TH_J1 = Object.assign({}, M.SP_J1, { accent: HAND });
-  M.TH_J2 = Object.assign({}, M.SP_J2, { accent: HAND });
-  M.TH_J3 = Object.assign({}, M.SP_J3, { accent: HAND2, dmg: 22, guard: 'pierce', word: '削！' });
-  M.TH_FIN = Object.assign({}, M.SP_FIN, { accent: HAND2, word: '削！！' });
-  M.TH_U_FIN = Object.assign({}, M.SP_U_FIN, { accent: HAND2, word: '削掉！！' });
+  M.FIN_TH_J1 = G.boxing.move({ ...M.SP_J1, accent: HAND }, 'box_jab');
+  M.FIN_TH_J2 = G.boxing.move({ ...M.SP_J2, accent: HAND }, 'box_cross');
+  M.FIN_TH_J3 = Object.assign({}, M.SP_J3, { accent: HAND2, dmg: 22, guard: 'pierce', word: '削！' });
+  M.FIN_TH_FIN = Object.assign({}, M.SP_FIN, { accent: HAND2, word: '削！！' });
+  M.FIN_TH_U_FIN = Object.assign({}, M.SP_U_FIN, { accent: HAND2, word: '削掉！！' });
   K.fin_okuyasu = {
     hp: 140, speed: 62, standId: 'fin_thehand',
-    combo: ['TH_J1', 'TH_J2', 'TH_J3'],
+    combo: ['FIN_TH_J1', 'FIN_TH_J2', 'FIN_TH_J3'],
     rush: { tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', word: 'ORA', fx: 'fists', fist: 'fin_thehand',
-      accent: '#c8e0f2', hitSfx: 'punch', finisher: 'TH_FIN' },
+      accent: '#c8e0f2', hitSfx: 'punch', finisher: 'FIN_TH_FIN', pose: 'box_rush' },
     guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {},
     special: { name: '削掉吧', title: 'fin_okuyasu', bg: 'radial', colours: ['#1a2a5a', '#0a1230', '#2c4a9a'], run: spOkuyasu, pose: 'cmd' },
     explore: { pose: 'punch' }, grunt: 'grunt_jotaro',
@@ -78,7 +78,7 @@
       if (t) { t.x = p.x + p.facing * 30; t.y = p.y; }
       G.audio.sfx('void_eat', { vol: 0.8 });
       C.stand('punch', { dx: 22, seq: [[2, 99]] });
-      const hit = C.hitArea(C.front(0, 60, 14), 'TH_U_FIN');
+      const hit = C.hitArea(C.front(0, 60, 14), 'FIN_TH_U_FIN');
       if (hit.length) C.shake(4, f(12));
       await C.wait(0.3);
     }
@@ -87,12 +87,12 @@
 
   // ================================================================ 吉良吉影 · 杀手皇后（敌方）
   //   冲拳：杀手皇后往前一扑（预警 0.45 s）。触爆：杀手皇后摸一下地面，那里亮一圈粉光，2 s 后炸（ctx.data.addBomb 由各段的 tick 管）
-  M.KQ_PUNCH = {
+  M.KQ_PUNCH = G.boxing.move({
     slot: 'enemy', body: 'point', stand: 'punch', standSeq: [[1, f(3)], [2, 99]], standDx: 18,
     warn: { tier: 'W1', dur: 0.45 }, dur: 0.45 + f(26), active: [0.45, 0.45 + f(10)],
     melee: false, dash: { dist: 56, time: f(9), w: 8 }, dmg: 14, push: 14, guard: 'normal',
     sfx: 'whoosh', sfxHit: 'punch_heavy', fxHit: 'light', accent: '#f4b8cc', shake: [1, f(6)],
-  };
+  }, 'box_jab');
   M.KQ_TOUCH = {
     slot: 'enemy', body: 'point', stand: 'punch', standSeq: [[2, 99]], standDx: 14,
     warn: { tier: 'W1', dur: 0.35 }, dur: 0.35 + f(30), active: [0.35, 0.35 + f(4)], melee: false, dmg: 0, guard: 'normal',
@@ -443,8 +443,8 @@
     if (sh) sh.remove = true;
     await S.say(R.cast('kira'), '（窗外）……扔一片玻璃？无聊。', { expr: 'smile' });
     d.st = 2;
-    d.lastAtkPress = G.input.lastPress('attack');
-    S.hint('那片玻璃上沾着你的血。按住 L 按 J：把碎片修回来！', 8);
+    d.lastTechnique = G.input.lastPress('technique');
+    S.hint('那片玻璃上沾着你的血。按 I：把碎片修回来！', 8);
   }
   async function cFix(S, ctx) {
     const p = player(), d = ctx.data;
@@ -533,7 +533,7 @@
     } else if (d.st === 1) {
       if (Math.abs(p.x - EH.vase) <= 30 && eHit()) run(cThrow);
     } else if (d.st === 2) {
-      if (guardJ(d, p)) run(cFix);
+      if (techniquePress(d, p)) run(cFix);
     } else if (d.st === 3) {
       const hy = S.actor(R.cast('hayato'));
       if (hy && Math.abs(p.x - hy.x) <= 30 && Math.abs(p.y - hy.y) <= 14 && eHit()) run(cLighter);
@@ -569,7 +569,7 @@
   function dSetup(S, ctx, kira) {
     closeSeg();
     const d = ctx.data;
-    d.shieldOff = 0; d.shieldBreak = 0; d.bubT = 2; d.pullCd = 0; d.lastAtkPress = G.input.lastPress('attack');
+    d.shieldOff = 0; d.shieldBreak = 0; d.bubT = 2; d.pullCd = 0; d.lastTechnique = G.input.lastPress('technique');
     d.back = !!R.okuBack;
     kira.minHp = 1;
     // 重来时亿泰已经回来了：他不在开战时的队伍快照里，引擎不会替他复位，这里自己来
@@ -631,7 +631,7 @@
     S.standCard(R.card('standcards', 'fin_thehand'), { y: 100 });
     S.leadable(oc, true);
     G.party.locked = false;
-    S.hint('按 Q 换成亿泰：他的削能削掉空气弹；按住 L 按 J 把猫草从杀手皇后身边拉开', 8);
+    S.hint('按 Q 换成亿泰：他的削能削掉空气弹；按 I 把猫草从杀手皇后身边拉开', 8);
   }
   async function pullCat(S, ctx) {
     const d = ctx.data, p = player(), kira = S.actor('kira');
@@ -662,9 +662,9 @@
         if (!b.dead && Math.abs(b.x - p.x) <= 26 && Math.abs(b.y - p.y) <= 10) { d.busy = true; cine(ctx, async () => { await okuyasuBack(S, ctx, b); d.busy = false; }); return; }
       }
     }
-    // 亿泰：按住 L 按 J，把猫草拉开
+    // 亿泰：按 I，把猫草拉开
     const isOku = p.cid === R.cast('okuyasu');
-    if (guardJ(d, p) && isOku && !d.busy) {
+    if (techniquePress(d, p) && isOku && !d.busy) {
       if (d.pullCd > 0) S.emote(p, '再等等……', 0.8);
       else if (Math.abs(kira.x - p.x) <= 140 && Math.abs(kira.y - p.y) <= 20) { d.pullCd = 6; d.busy = true; cine(ctx, async () => { await pullCat(S, ctx); d.busy = false; }); }
       else S.emote(p, '太远了！', 0.8);

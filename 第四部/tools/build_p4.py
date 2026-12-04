@@ -65,6 +65,16 @@ def background_layers(spec):
         yield from background_layers(layer)
 
 
+def background_keys(spec):
+    keys = set()
+    for layer in background_layers(spec):
+        for item in [layer, *layer.get('clouds', []), *layer.get('signs', [])]:
+            if item.get('image'):
+                keys.add(item['image'])
+        keys.update(layer.get('images', []))
+    return keys
+
+
 def generated_background(spec, baked_clouds=False):
     # 只改运行时副本，原元数据保留，撤回生图时自动恢复程序云。
     result = dict(spec)
@@ -101,7 +111,12 @@ def main():
     cm, pm, uim = parts('chars', cm), parts('props', pm), parts('ui', uim)
 
     gd = dict(v=1, built=time.strftime('%Y-%m-%dT%H:%M:%S'), img={}, packsLoaded={}, packKeys={})
+    scene_keys = {key: background_keys(spec) for key, spec in bgm.items()}
+    bg_keys = set().union(*scene_keys.values())
     groups = {'core': []}
+    for key, spec in bgm.items():
+        spec['scenePack'] = f'scene_{key}'
+        groups[spec['scenePack']] = []
     # 1) 第三部通用部件
     for k, uri in p3img.items():
         if any(k == p or k.startswith(p) for p in P3_REUSE):
@@ -115,11 +130,11 @@ def main():
         key = rel[:-4]
         pack = 'core'
         if key.startswith('bg/'):
-            bk = key.split('/')[1]
-            pack = 'bg_' + (bgm.get(bk, {}).get('pack') or 'prologue')
+            if key not in bg_keys:
+                continue
+            pack = None
         elif key.startswith('ui/chapter/'):
-            # 篇章卡（640×360，一张二十来 KB）跟着那一章的背景包走：开章时 playFrom 先载 bg_<章>，开机不用把 13 张都载上
-            pack = 'bg_' + key.split('/')[2]
+            pack = 'card_' + key.split('/')[2]
         # 流水线只输出清单内的图层，整屏开关变体也必须沿用对应替换图。
         replacement = os.path.join(L.ASSETS, 'bg_gpt', *rel.split('/'))
         source = replacement if key.startswith('bg/') and os.path.isfile(replacement) else fp
@@ -128,7 +143,13 @@ def main():
         for g in groups.values():
             if key in g:
                 g.remove(key)
-        groups.setdefault(pack, []).append(key)
+        if pack:
+            groups.setdefault(pack, []).append(key)
+    for bg, keys in scene_keys.items():
+        missing = keys.difference(gd['img'])
+        if missing:
+            raise RuntimeError(f'{bg} 缺少背景图片：' + ', '.join(sorted(missing)))
+        groups[bgm[bg]['scenePack']] = sorted(keys)
     # 标题属于启动预载包，缺少任一素材时停止构建，避免发布包只剩文字兜底。
     title_keys = {'ui/title_a/' + name for name in ('logo_main', 'logo_sub', 'logo_en', 'go', 'emblem', 'env')}
     if not title_keys.issubset(groups['core']):
@@ -166,14 +187,10 @@ def main():
     gd['video'] = {}
     # 4) 分包
     packs = {'core': {'file': 'data/img_core.js'}}
-    shorts = sorted({(st.get('pack') or 'prologue') for st in bgm.values()} | {'common', 'title', 'prologue'}
-                    | {g[3:] for g in groups if g.startswith('bg_')})
-    for short in shorts:
-        packs['bg_' + short] = {'file': f'data/img_bg_{short}.js',
-                                'bg': sorted(k for k, st in bgm.items() if (st.get('pack') or 'prologue') == short)}
-        groups.setdefault('bg_' + short, [])
-    packs['bg_title']['music'] = ['title']
-    packs['bg_prologue']['music'] = ['daily', 'tension', 'battle', 'sad', 'victory']
+    for pack in sorted(groups.keys() - {'core'}):
+        packs[pack] = {'file': f'data/img_{pack}.js'}
+    for key, spec in bgm.items():
+        packs[spec['scenePack']]['bg'] = [key]
     gd['packs'] = packs
     # 用户指定的标题曲是商业歌曲，只在本地用：显式加 --include-user-audio 才登记（默认构建的 data_meta 里没有它，
     #   提交上去的生成文件不会指向仓库里没有的 title_song.js）
@@ -211,9 +228,10 @@ def main():
         write_text(os.path.join(DATA, fname), js)
         sizes[fname] = len(js.encode('utf-8'))
     # 旧的、已经不用的背景包删掉
-    for fp in glob.glob(os.path.join(DATA, 'img_bg_*.js')):
-        if os.path.basename(fp)[4:-3] not in groups:
-            os.remove(fp)
+    for pattern in ('img_bg_*.js', 'img_scene_*.js', 'img_card_*.js'):
+        for fp in glob.glob(os.path.join(DATA, pattern)):
+            if os.path.basename(fp)[4:-3] not in groups:
+                os.remove(fp)
     for k, v in sorted(sizes.items()):
         print(f'  {k:28s} {v / 1024:8.1f} KB')
     print('图片', len(gd['img']), '张；角色', len(gd['chars']), '；背景', len(bgm))

@@ -825,96 +825,17 @@ def world_still(lit=True):
 
 
 def export(ex, BJ):
-    R = layers_raw()
-    rows = H - 153
-    st_img = R['sky'].copy()
-    a = np.array(st_img).astype(np.float32)
-    yy = np.arange(rows, dtype=np.float32)
-    street = np.zeros((rows, W, 3), np.float32)
-    street[:] = np.array((22, 18, 34), np.float32)
-    street += (yy / rows * 12)[:, None, None]
-    street[(yy.astype(int) % 4 == 3)] *= 0.8
-    a[153:, :, :3] = street
-    st_img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
-    layers = [dict(type='static', image=ex.img('sky', st_img))]
-    layers.append(dict(type='clouds', span=760, clouds=[dict(image=ex.img('plane', plane_img()), x0=520.0, y=15,
-                                                              vx=-9.0, k=0.05)]))
-    for name, k, vx in (('far', 0.25, -0.5), ('mid', 0.6, 0.0), ('near', 1.0, 0.0)):
-        cim, y = BJ.crop_rows(R[name])
-        L = dict(type='wrap', image=ex.img(name, cim), period=HK_W, k=k, y=y)
-        if vx:
-            L['vx'] = vx
-        layers.append(L)
-    sim, sy = BJ.crop_rows(R['street'])
-    layers.append(dict(type='pano', image=ex.img('street', sim), x=0, y=sy, k=1.0))
-    layers.append(ex.bake('steam', STEAM_BOX, STEAM_N, STEAM_FPS, steam_frame, screen=False, k=1.0))
-    layers.append(ex.bake('barber_pole', POLE_BOX, POLE_N, POLE_FPS, pole_frame, screen=False, k=1.0))
-    signs = []
-    for i, s in enumerate(SIGNS):
-        x0, y0, _, _ = sign_box(s)
-        signs.append(dict(image=ex.img('neon%02d' % i, neon_img(i, True)), x=x0 - SIGN_PAD, y=y0 - SIGN_PAD,
-                          flick=bool(s[6]), seed=i + 1))
-    layers.append(dict(type='neon', signs=signs, k=1.0))
-    # 倒影源图：整条 960（近景 + 街面 + 亮霓虹）减 30；period 960 = 世界坐标（镜头 0–640 时列号不越界）
-    comp = world_still(True)
-    ca = np.array(comp).astype(np.float32)
-    ca[..., :3] = np.maximum(ca[..., :3] - 30, 0)
-    ca[..., 3] = 255
-    refl = Image.fromarray(ca.astype(np.uint8), 'RGBA').crop((0, 96, WORLD, 153))
-    layers.append(dict(type='reflect', image=ex.img('reflect_src', refl), y=153, n=rows, a0=0.62, a1=0.27,
-                       period=WORLD, k=1.0, blend='lighter', srcY=96, amp=1.8, rk=1.3, freq=6.0, wet=0.8))
-    road = new(40, 1)
-    ImageDraw.Draw(road).line((0, 0, 16, 0), fill=C((170, 150, 60)))
-    layers.append(dict(type='wrap', image=ex.img('road', BJ.tile_to(road, 40, 40 + W)), period=40, k=1.0, y=170))
-    shop = None
-    for x, w, k in shopfronts():
-        if x + 6 <= 230 <= x + w - 6:
-            shop = [x + 6, 112, x + w - 6, 146]
-    anchors = dict(curb=152, shopwindow=shop, alleys=[list(g) for g in GAPS],
-                   alleys2=[[g0 + HK_W, g1 + HK_W] for g0, g1 in GAPS if g0 + HK_W < WORLD],
-                   neon=[[sign_box(s)[0] + (sign_box(s)[2] - sign_box(s)[0]) // 2,
-                          sign_box(s)[1] + (sign_box(s)[3] - sign_box(s)[1]) // 2] for s in SIGNS],
-                   period=HK_W, walk_x=[0, WORLD], pawn_sign=list(sign_box(SIGNS[6])), menu=list(MENU_BOX),
-                   stall=list(STALL_BOX), canopy=list(CANOPY), newsstand=list(NEWS_BOX), fortune=list(FORTUNE_BOX),
-                   kite_sign=list(sign_box(SIGNS[14])), lamps=list(LAMPS), harbor_sign=list(HARBOR_SIGN))
-    st = ex.stage(WORLD, 154, (150, 176), layers, anchors=anchors)
-    if ex.check_on:
-        ex.checked('香港 天空底图不透明', int((np.array(st_img)[..., 3] != 255).sum()))
-        # 导出层 vs 直接用整幅原图拼（验证裁行 / 世界坐标 / 帧条位置），不比 clouds / reflect（公式同原片）
-        only = ('static', 'wrap', 'pano', 'strip', 'neon')
-        for camX in (0, 230, 400, 520, 640):
-            for t in (0.0, 1.25):
-                want = Image.new('RGBA', (W, H), (0, 0, 0, 255))
-                want.alpha_composite(st_img)
-                for name, k, vx in (('far', 0.25, -0.5), ('mid', 0.6, 0.0), ('near', 1.0, 0.0)):
-                    o = int(math.floor(camX * k + t * vx)) % HK_W
-                    want.alpha_composite(_tile(R[name], HK_W * 2).crop((o, 0, o + W, H)))
-                want.alpha_composite(R['street'].crop((camX, 0, camX + W, H)))
-                for fn in (steam_frame, pole_frame):
-                    want.alpha_composite(fn(t).crop((camX, 0, camX + W, H)))
-                for i, s in enumerate(SIGNS):
-                    x0, y0, _, _ = sign_box(s)
-                    paste(want, neon_img(i, True), x0 - SIGN_PAD - camX, y0 - SIGN_PAD)
-                rd = ImageDraw.Draw(want)
-                for x in range(-(camX % 40), W, 40):
-                    rd.line((x, 170, x + 16, 170), fill=C((170, 150, 60)))
-                got = BJ.ref_render(st, ex.images, camX, t, only=only)
-                ex.checked('香港 camX=%d t=%.2f 导出 vs 整幅直接拼' % (camX, t), BJ.ndiff(got, want, box=(0, 0, W, 153))
-                           + BJ.ndiff(got, want, box=(0, 170, W, 171)))
-        # 剧情坐标对得上（ch01.js 不改）：每条不满足记 1
-        bad = 0
-        px0, py0, px1, py1 = sign_box(SIGNS[6])
-        bad += not (px0 <= 400 <= px1 and py0 <= 60 <= py1)                      # 霓虹招牌 (400,60) = 當舖
-        bad += not (shop == [205, 112, 230, 146])                               # 橱窗 anchors 没变
-        bad += not (MENU_BOX[0] <= 520 <= MENU_BOX[2] and MENU_BOX[1] <= 120 <= MENU_BOX[3])
-        bad += not (NEWS_BOX[0] <= 643 and 677 <= NEWS_BOX[2])                  # tv 道具 x 643–677 落在报摊前
-        kx0, ky0, kx1, ky1 = sign_box(SIGNS[14])
-        bad += not (kx0 <= 856 and 864 <= kx1 and 62 <= ky0 <= 70)             # kite 道具 y 62–70 挂在招牌上沿
-        bad += not (CANOPY[0] <= 476 and 572 <= CANOPY[2])                      # 两张桌（476–572）在棚下
-        bad += not (STALL_BOX[0] <= 590 and 626 <= STALL_BOX[2])                 # 老板 590 / 626 在档口前
-        bad += not (FORTUNE_BOX[0] <= 760 <= FORTUNE_BOX[2])
-        ex.checked('香港 剧情调查点 / 道具位置和画面对得上（不满足的条数）', int(bad))
-    return st
+    # 动画里的街景是白天，地图长度、可走带和道具位置沿用现有关卡。
+    art = os.path.join(BJ.GAME, 'assets', 'bg_gpt', 'bg', ex.key, 'city_day.png')
+    with Image.open(art) as source:
+        street = source.convert('RGBA')
+    if street.size != (WORLD, H):
+        raise ValueError('香港街景尺寸与滚动地图不符')
+    layers = [dict(type='pano', image=ex.img('city_day', street), k=1.0)]
+    anchors = dict(curb=152, shopwindow=[160, 102, 294, 146],
+                   menu=[458, 78, 570, 129], stall=[438, 73, 629, 146],
+                   newsstand=[646, 70, 786, 146], walk_x=[0, WORLD])
+    return ex.stage(WORLD, 154, (150, 176), layers, anchors=anchors)
 
 
 # ---------------------------------------------------------------- 单独预览

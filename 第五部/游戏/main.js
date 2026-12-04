@@ -122,6 +122,10 @@
   }
   async function titleMenu(token, route) {
     if (route === 'chapters') { const idx = await chapterMenu(); if (idx != null) { await G.playFrom(idx); return; } }
+    if (route === 'trial' && G.P5.trial.unlocked()) {
+      const squad = await G.P5.trial.select();
+      if (squad) { await G.playTrial(squad); return; }
+    }
     while (token === menuTask && G.scene === titleScene) {
       const opts = [], actions = [];
       const add = (s, f) => { opts.push(s); actions.push(f); };
@@ -129,7 +133,9 @@
       if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
       else if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
       add('从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
-      add('训练场', () => G.openPractice()); add('操作说明', controls); add('设置', settings);
+      add('训练场', () => G.openPractice());
+      add('黄金试炼', async () => { const squad = await G.P5.trial.menu(); if (squad) await G.playTrial(squad); });
+      add('操作说明', controls); add('设置', settings);
       add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
       const i = await G.ui.openMenu('', opts, { horizontal: true, hit: titleMenuHit });
       if (token !== menuTask) return;
@@ -138,13 +144,20 @@
   }
   // 绘制和触控共用文字宽度，避免有继续存档时菜单增项导致点击错位。
   function titleMenuLayout(m) {
-    const widths = m.options.map(s => G.f16.width(s)), gap = m.options.length > 6 ? 11 : 20;
-    let x = 320 - (widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2;
-    return widths.map(w => { const item = { x, w }; x += w + gap; return item; });
+    let size = 16, widths = m.options.map(s => G.f16.width(s));
+    if (widths.reduce((sum, width) => sum + width, 0) + 12 * (widths.length - 1) > 600) {
+      size = 12; widths = m.options.map(s => G.f12.width(s));
+    }
+    const sum = widths.reduce((total, width) => total + width, 0);
+    const gap = G.clamp(Math.floor((600 - sum) / Math.max(1, widths.length - 1)), 12, 24);
+    let x = 320 - (sum + gap * (widths.length - 1)) / 2;
+    return widths.map(w => { const item = { x, w, size }; x += w + gap; return item; });
   }
   function titleMenuHit(t, m) {
     if (t.y < 315 || t.y >= 339) return -1;
-    return titleMenuLayout(m).findIndex(({ x, w }) => t.x >= x - 17 && t.x < x + w + 9);
+    const items = titleMenuLayout(m);
+    return items.findIndex(({ x, w }, i) => t.x >= (i ? (items[i - 1].x + items[i - 1].w + x) / 2 : x - 17) &&
+      t.x < (i + 1 < items.length ? (x + w + items[i + 1].x) / 2 : x + w + 9));
   }
   function titleImage(g, name, x, y, scale = 1, alpha = 1, centered = false) {
     // 整数倍保留原图笔画粗细，描边避免亮背景吞掉浅色标题，无需暗底衬。
@@ -191,13 +204,13 @@
     g.fillStyle = '#0e0618'; g.fillRect(0, 312, 640, 30);
     g.fillStyle = '#c88a2a'; g.fillRect(0, 312, 640, 2); g.fillRect(0, 340, 640, 2);
     g.fillStyle = '#5a3018'; g.fillRect(0, 314, 640, 1); g.fillRect(0, 339, 640, 1);
-    items.forEach(({ x, w }, i) => {
+    items.forEach(({ x, w, size }, i) => {
       const on = i === m.idx;
       if (on) {
         titleImage(g, 'ladybug', x - 9, 320, 1, 1, true);
         g.fillStyle = '#f2c94c'; g.fillRect(x, 335, w, 2);
       }
-      text(g, m.options[i], x, 318, on ? '#ffe070' : '#cbb8e8');
+      text(g, m.options[i], x, size === 12 ? 320 : 318, on ? '#ffe070' : '#cbb8e8', size);
     });
   }
   // 打包到平台时网页标题是“黄金之风像素剧场…”，取“黄金之风”之后的部分；本地开发版标题不匹配，保持原样
@@ -262,15 +275,20 @@
     if (G.world.player && G.combat && G.combat.stopRush) G.combat.stopRush(G.world.player);
     gameScene.frozen = true;
     for (;;) {
-      const i = await G.ui.openMenu('暂停', ['继续', '操作说明', '设置', '返回标题'], { escIndex: 0 });
+      const trial = !!G.P5.trial.run;
+      const i = await G.ui.openMenu('暂停', ['继续', '操作说明', '设置', trial ? '放弃试炼（本轮作废）' : '返回标题'], { escIndex: 0 });
       if (i === 0) break;
       if (i === 1) await controls();
       if (i === 2) await settings();
-      if (i === 3) { await G.goTitle(); break; }
+      if (i === 3) {
+        if (trial && await G.ui.openMenu('放弃试炼？', ['取消', '放弃'], { escIndex: 0 }) !== 1) continue;
+        await G.goTitle(); break;
+      }
     }
     gameScene.frozen = false;
   }
   function reset() {
+    G.P5.trial.run = null;
     G.P5.finishSkills(G.world.fight);
     // 回标题 / 换章会把整个世界丢掉：谁身上还挂着连打，拳声循环的句柄跟着丢，就在标题画面里一直响。先记下场景，世界清空后再收
     const oldStage = G.world.stage;
@@ -286,7 +304,7 @@
     if (oldStage && G.combat && G.combat.stopRush) for (const a of oldStage.actors) G.combat.stopRush(a);
     gameScene.frozen = false;
   }
-  G.openPractice = async (index=0) => {
+  G.openPractice = async index => {
     menuTask++; reset(); G.curChapter=null; G.P5.selectPractice(index);
   };
   G.startPractice = async id => {
@@ -298,6 +316,21 @@
     reset(); G.curChapter = null; G.setScene(titleScene);
     G.audio.music(G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
     const token = ++menuTask; titleMenu(token, route).catch(showError);
+  };
+  G.playTrial = async squad => {
+    if (transitioning || !G.P5.trial.unlocked()) return;
+    for (;;) {
+      transitioning = true; menuTask++; reset(); G.curChapter = null; G.setScene(gameScene);
+      const id = G.runId;
+      try {
+        const result = await G.P5.trial.play(G.S, squad);
+        if (id !== G.runId) return;
+        if (result === 'restart') continue;
+        await G.goTitle(result === 'squad' ? 'trial' : undefined);
+        return;
+      } catch (e) { if (id === G.runId) showError(e); return; }
+      finally { transitioning = false; }
+    }
   };
   // 一章的地图常借别章的背景（学校走廊、商店街、杜王大酒店……），背景图按章分包，只载 bg_<本章> 会缺图。
   //   按地图 id 的后缀（_pro / _chN / _fin）找出这一章的地图，看它们的背景在哪个包里，一起载入；

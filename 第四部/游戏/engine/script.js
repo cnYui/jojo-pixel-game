@@ -18,6 +18,7 @@
     return o[k](...args);
   }
   const P = (v) => Promise.resolve(v);
+  const asset = (promise) => task((resolve, reject) => { P(promise).then(resolve, reject); });
   const clk = () => (G.clk ? G.clk : { ui: 0, world: 0, flow: 0 });
   const touchOn = () => !!(G.touch && G.touch.on);
 
@@ -196,6 +197,7 @@
     location(key, o = {}) { return call('uifx', 'location', [key, o], undefined); },
     title(key, o = {}) { return P(call('uifx', 'title', [key, o], undefined)); },
     async chapterCard(key, o = {}) {
+      if (fn(G.res, 'loadChapterCard')) await asset(G.res.loadChapterCard(key));
       this.cardOn = true;
       try { await P(call('uifx', 'chapterCard', [key, o], undefined)); } finally { this.cardOn = false; }
     },
@@ -366,18 +368,14 @@
       await G.until(() => a.remove || (fn(a, 'animDone') && a.animDone()) || clk().world - t0 > (o.max || 3));
       if (!o.keep && !a.remove) { a.hold = false; a.play(a.idleAnim || 'idle'); }
     },
+    loadBg(key) { return fn(G.res, 'loadBg') ? asset(G.res.loadBg(key)) : P(); },
     // 换地图：自动带上队伍（G.party.carryList()）；o = { x, y, facing, fade, music, bg（同一张地图换背景变体）, ambient }
     async setStage(id, o = {}) {
       let def = typeof id === 'string' ? G.STAGES[id] : id;
       if (!def) { missing('STAGES.' + id); return; }
       if (o.bg) def = Object.assign({}, def, { bg: o.bg });
       if (o.fade !== false) await G.fade(1, o.fadeDur || 0.35);
-      // 背景按“第一次登记的章节”分包：在别的章节包里（underwater、mansion_hall、redsea_island…）就先补载，
-      //   不然这张地图一片黑（从章节选择直接进、或本章用到别章背景时都会碰到）
-      const bgm = def.bg && G.D && G.D.bg ? G.D.bg[def.bg] : null;
-      if (bgm && bgm.pack && G.res && fn(G.res, 'loaded') && !G.res.loaded('bg_' + bgm.pack)) {
-        try { await G.res.loadPack('bg_' + bgm.pack); } catch (e) { console.error(e); }
-      }
+      if (def.bg) await this.loadBg(def.bg);
       const W = G.world;
       W.zoom = null; W._zoomTok = (W._zoomTok || 0) + 1;   // 换图时还在跑的推拉镜作废
       if (W.insert) this.insert(null);

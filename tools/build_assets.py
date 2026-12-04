@@ -169,7 +169,7 @@ BG_SPEC = {
     "title_pyramids": dict(pack="title", fn="pyramids", kw=dict(time="sunrise"), w=320, walk=[148, 178], pri="P0"),
     "world_map": dict(pack="common", fn="world_map", kw={}, w=320, walk=[140, 176], pri="P0"),
     "sky_day": dict(pack="common", fn="sky_day", kw={}, w=320, walk=[140, 176], pri="P0"),
-    "sea_day": dict(pack="common", fn="sea_day", kw=dict(island=True), w=320, walk=[140, 176], pri="P0"),
+    "sea_day": dict(pack="sea_day", fn="sea_day", kw=dict(island=True), w=320, walk=[140, 176], pri="P0"),
     "jail_cell": dict(pack="prologue", fn="jail_cell", kw={}, w=320, walk=[122, 138], pri="P0"),
     "kujo_house_day": dict(pack="prologue", fn="kujo_house", kw=dict(variant="day"), w=320, walk=[148, 176], pri="P0"),
     "kujo_house_night": dict(pack="prologue", fn="kujo_house", kw=dict(variant="night"), w=320, walk=[148, 176], pri="P0"),
@@ -190,7 +190,8 @@ BG_SPEC = {
 
 DEFAULT_PACKS = {
     "title": {"bg": ["title_pyramids"], "music": ["title"]},
-    "common": {"bg": ["world_map", "sky_day", "sea_day"], "music": []},
+    "common": {"bg": ["world_map", "sky_day"], "music": []},
+    "sea_day": {"bg": ["sea_day"], "music": []},
     "prologue": {"bg": ["jail_cell", "kujo_house_day", "kujo_house_night", "kujo_house_morning",
                         "kujo_bedroom_dusk", "school_gate", "school_infirmary", "dusk_gate", "tatami_top"],
                  "music": []},
@@ -939,6 +940,7 @@ def _salvage_stages(B, stages):
 
 def step_bg(B):
     inputs = [os.path.join(HERE, "bg_jojo.py"), os.path.join(HERE, "bg_new"), os.path.join(B.registry, "packs.json"),
+              os.path.join(B.assets, "bg_gpt"),
               os.path.join(SRC, "engine", "bg_asia.py"), os.path.join(SRC, "engine", "bg_egypt.py")]
     if B.cached("bg", inputs):
         return
@@ -1240,25 +1242,39 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
     bgm = B.load_meta("bg", {}) or {}
     packs_reg = packs_override if packs_override is not None else B.packs()
     gd = dict(v=1, built=time.strftime("%Y-%m-%dT%H:%M:%S"), img={}, packsLoaded={}, packKeys={})
-    # 图片分包：背景图片跟着 bg.<key>.pack 走（防止配方模块 save_png 时给错包名）
+    # 正式包为每个场景单独分包，测试夹具仍使用合并包。
+    split_scenes = write and packs_override is None and not B.fixture_mode
+    scene_packs = {}
     groups = {}
     for key, e in sorted(B.img_index.items()):
         pack = e.get("pack") or "core"
         if key.startswith("bg/"):
             bk = key.split("/")[1]
+            if split_scenes and bk in bgm:
+                name = scene_packs.setdefault(bk, "scene_" + bk)
+                groups.setdefault(name, []).append(key)
+                continue
             if bk in bgm and bgm[bk].get("pack"):
                 pack = bgm[bk]["pack"]
         rp = runtime_pack(pack)
         groups.setdefault(rp, []).append(key)
     shorts = set(packs_reg) | {st.get("pack") for st in bgm.values() if st.get("pack")}
     packs = {"core": {"file": file_prefix + "img_core.js"}}
+    retired_packs = []
     for short in sorted(s for s in shorts if s and s != "core"):
-        p = dict(file=f"{file_prefix}img_bg_{short}.js",
-                 bg=sorted([k for k, st in bgm.items() if st.get("pack") == short]))
+        name = "bg_" + short
+        p = dict(bg=sorted(k for k, st in bgm.items() if st.get("pack") == short))
         if isinstance(packs_reg.get(short), dict) and packs_reg[short].get("music") is not None:
             p["music"] = list(packs_reg[short]["music"])
-        packs["bg_" + short] = p
-        groups.setdefault("bg_" + short, [])
+        packs[name] = p
+        if not split_scenes or groups.get(name):
+            p["file"] = f"{file_prefix}img_{name}.js"
+            groups.setdefault(name, [])
+        else:
+            retired_packs.append(f"img_{name}.js")
+    for bk, name in scene_packs.items():
+        bgm[bk]["scenePack"] = name
+        packs[name] = {"file": f"{file_prefix}img_{name}.js"}
     gd["packs"] = packs
     gd["ck"] = cm.get("ck", 1.0)          # 人物缩小系数（引擎里要按它调的几处常数：血条高度、招式前伸距离……）
     gd["chars"] = cm.get("chars", {})
@@ -1307,6 +1323,10 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
                   + tail + "})();\n")
             write_text(os.path.join(data_dir, fname), js)
             sizes[fname] = len(js.encode("utf-8"))
+        for fname in retired_packs:
+            path = os.path.join(data_dir, fname)
+            if os.path.isfile(path):
+                os.remove(path)
     return gd, sizes
 
 
@@ -1342,7 +1362,7 @@ def step_data(B):
         print(f"  {f:28s} {n / 1e6:7.2f} MB")
         if f == "img_core.js" and n > 12e6:
             B.warn(f"img_core.js {n / 1e6:.1f} MB > 12 MB（手机加载慢）")
-        if f.startswith("img_bg_") and n > 8e6:
+        if f.startswith(("img_bg_", "img_scene_")) and n > 8e6:
             B.warn(f"{f} {n / 1e6:.1f} MB > 8 MB（手机加载慢）")
     print(f"  合计 {tot / 1e6:.2f} MB")
 
@@ -1522,9 +1542,11 @@ def step_check(B, snap0):
         txt = open(os.path.join(B.data, "img_core.js"), encoding="utf-8").read()
         if 'D.packKeys["core"]' not in txt:
             errs.append("img_core.js 没写 packKeys.core")
-    for short in B.packs():
-        if not os.path.exists(os.path.join(B.data, f"img_bg_{short}.js")):
-            errs.append(f"data\\img_bg_{short}.js 不存在")
+    bg_files = (f"img_bg_{short}.js" for short in B.packs()) if B.fixture_mode else (
+        f"img_scene_{key}.js" for key in bgm)
+    for filename in bg_files:
+        if not os.path.isfile(os.path.join(B.data, filename)):
+            errs.append(f"data\\{filename} 不存在")
 
     B.todo = todo
     B.save_meta("check", dict(errors=errs, todo=todo, warnings=[m for _s, m in B.warnings],

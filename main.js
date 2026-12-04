@@ -68,7 +68,7 @@
   let menuTask = 0, transitioning = false;
   const text = (g, s, x, y, col = '#fff4d6', size = 16, align = 'left') => G['f' + size].draw(g, s, x, y, col, { align, outline: '#130b20' });
   async function controls() {
-    await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查，U 替身调查，J 亮替身。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
+    await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查，U 替身调查，J 亮替身。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；I 技能；U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
   }
   async function settings() {
     let idx = 0;
@@ -179,6 +179,7 @@
       // 继续 = 玩到的最远一章；最远那章已经打完（体验版打完最后一章、或打穿终章）就改叫“重温”，免得以为后面还有
       if (G.progress.max > 0) { const m = G.progress.max; add((G.progress.isDone(m) ? '重温：' : '继续：') + G.CHAPTERS[m].title, () => G.playFrom(m)); }
       add('从序章开始', () => G.playFrom(0)); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
+      add('训练场', () => G.openPractice());
       // 2026-10-18 玩法加量（story\extras.js）：打赢过替身战才出现「挑战」，有纪念品登记了才出现「收藏」
       if (G.EXTRA && G.EXTRA.challengesOpen().length) add('挑战', async () => { const def = await G.EXTRA.challengeMenu(); if (def) await G.playChallenge(def); });
       // 星尘试炼（story\trial.js）：体验版 Boss 不全，整项不显示；没打穿终章也显示，点开给一句提示让人知道有这回事
@@ -310,13 +311,19 @@
     update(dt, advancing, wdt) {
       G.ui.update(dt);
       if (G.input.hit('pause') && !G.ui.menu && !G.ui.qte) { G.input.consume('pause'); pause().catch(showError); }
-      if (advancing) { G.progress.tick(dt); G.world.update(wdt); }    // 暂停 / 顿帧时不算游玩时长
+      if (advancing) {
+        if (!G.PRACTICE.active) G.progress.tick(dt);
+        G.world.update(wdt);
+      }
     },
-    drawWorld: g => G.world.draw(g), drawUI: g => G.ui.draw(g), drawTop: g => G.ui.drawTop(g),
+    drawWorld: g => G.world.draw(g),
+    drawUI(g) { const fight = G.world.fight; if (fight?.spec.practice) G.PRACTICE.hud(g, fight); else G.ui.draw(g); },
+    drawTop: g => G.ui.drawTop(g),
     hasPixel: () => G.world.hasPixel(), drawPixel: (P, layer) => G.world.drawPixel(P, layer),
     hasOver: () => G.world.hasOver(), drawOver: g => G.world.drawOver(g),
   };
   async function pause() {
+    if (G.PRACTICE.active) { await G.openPractice(G.PRACTICE.active); return; }
     gameScene.frozen = true;
     for (;;) {
       const trial = !!(G.TRIAL && G.TRIAL.active);
@@ -336,6 +343,7 @@
     gameScene.frozen = false;
   }
   function reset() {
+    G.PRACTICE.active = null;
     G.cancelRun(); G.S.busy = false; G.S.cardOn = false; G.S.ambient(null); G.audio.stopLoops(.1); G.S._filters.clear(); G.ui.reset(); G.party.reset(); G.post.clear(); G.fx.clear();
     if (G.time && G.time.clear) G.time.clear();
     G.world.insert = null; G.world.cine = null; G.world.stage = null; G.world.player = null; G.world.fight = null;
@@ -347,6 +355,13 @@
     if (G.TRIAL && G.TRIAL.reset) G.TRIAL.reset();    // 回标题 / 换场景时把试炼的 active 和本轮记录清掉
     gameScene.frozen = false;
   }
+  G.openPractice = async key => {
+    menuTask++; reset(); G.curChapter = null; G.PRACTICE.select(key);
+  };
+  G.startPractice = async key => {
+    menuTask++; reset(); G.curChapter = null; G.setScene(gameScene);
+    try { await G.PRACTICE.play(key); } catch (e) { showError(e); }
+  };
   G.goTitle = async route => {
     reset(); G.curChapter = null; G.setScene(titleScene);
     // 公开包没有用户标题曲，沿用仓库内的芯片音乐。
@@ -433,7 +448,6 @@
     const storeReady = G.store.hydrate();
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
-    await G.res.loadPack('bg_title');
     await storeReady;
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }

@@ -184,6 +184,11 @@
     frameIndex() {
       const at = this.atlasFor(this.anim);
       if (this.frozen != null) return Math.max(0, Math.min(at.frames(this.anim, this.skin) - 1, this.frozen | 0));
+      if (this.atk?.bodySeq && this.anim === this.atk.body) {
+        const frame = this.atk.bodySeq.find(([, until]) => this.atkT < until);
+        return frame ? frame[0] : 0;
+      }
+      if (this.tele && G.MOVES[this.tele.move]?.bodySeq) return 0;
       return at.frameAt(this.anim, this.animT, this.animSpeed, this.skin);
     }
     animDone() { return this.atlasFor(this.anim).done(this.anim, this.animT, this.animSpeed, this.skin); }

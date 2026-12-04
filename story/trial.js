@@ -616,12 +616,8 @@
             try { res = await G.ads.watch('trial_revive'); }   // 广告最长可能 120 s，按约定不自己加超时
             catch (e) { res = { success: false, technical: true, reason: 'exception' }; }
             if (res && res.success) { revived = true; break; }
-            if (res && res.technical) {      // 技术原因播不出来：不让玩家吃亏，免费复活
-              await G.ui.notice({ text: '广告暂时无法播放，本次免费复活' });
-              revived = true; break;
-            }
-            // 玩家关掉 / 跳过，或正在播另一个广告：回菜单重选，不复活也不记失败。
-            await G.ui.notice({ text: '广告没有看完，没有复活' });
+            // 播放失败或未看完均保留本轮结算菜单，完整播放才复活。
+            await G.ui.notice({ text: '本次广告未完成，队伍未复活。' });
           }
         } else {
           choice = await G.ui.openMenu(null, ['重新开始', '重新编队', '回到标题'], { idx: 0, escIndex: 1 });

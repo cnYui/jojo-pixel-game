@@ -2800,7 +2800,7 @@
    "image": "chars/goldexp",
    "cell": [
     59,
-    47
+    48
    ],
    "pivot": [
     21,
@@ -2842,6 +2842,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -2917,7 +2947,7 @@
    "image": "chars/stickyfingers",
    "cell": [
     59,
-    45
+    48
    ],
    "pivot": [
     21,
@@ -2959,6 +2989,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -3034,7 +3094,7 @@
    "image": "chars/moodyblues",
    "cell": [
     66,
-    46
+    49
    ],
    "pivot": [
     28,
@@ -3081,6 +3141,36 @@
      "row": 6,
      "frames": 3,
      "fps": 6,
+     "kind": "loop"
+    },
+    "box_jab": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 10,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 11,
+     "frames": 6,
+     "fps": 24,
      "kind": "loop"
     }
    },
@@ -3361,11 +3451,11 @@
    "image": "chars/purplehaze",
    "cell": [
     60,
-    45
+    50
    ],
    "pivot": [
     22,
-    43
+    46
    ],
    "animations": {
     "idle": {
@@ -3403,6 +3493,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -3478,7 +3598,7 @@
    "image": "chars/spicegirl",
    "cell": [
     58,
-    44
+    47
    ],
    "pivot": [
     20,
@@ -3520,6 +3640,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -3595,7 +3745,7 @@
    "image": "chars/requiem",
    "cell": [
     64,
-    50
+    52
    ],
    "pivot": [
     26,
@@ -3642,6 +3792,36 @@
      "row": 6,
      "frames": 3,
      "fps": 8,
+     "kind": "loop"
+    },
+    "box_jab": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 10,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 11,
+     "frames": 6,
+     "fps": 24,
      "kind": "loop"
     }
    },
@@ -3718,7 +3898,7 @@
    "image": "chars/kingcrimson",
    "cell": [
     59,
-    44
+    47
    ],
    "pivot": [
     21,
@@ -3760,6 +3940,36 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
     }
    },
    "aliases": {},

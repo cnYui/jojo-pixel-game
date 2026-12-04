@@ -14,8 +14,8 @@
     const at=G.atlas(id); at.draw(g,action,at.frameAt(action,G.clk.ui),x,y,{scale:k,flip});
   }
   function tile(i){return {x:18+(i%4)*153,y:54+Math.floor(i/4)*122,w:145,h:114};}
-  P.selectPractice = (initial=0) => {
-    let cursor=Math.max(0,initial), locked=false;
+  P.selectPractice = (initial) => {
+    let cursor=initial ?? (P.arrowFound() ? ids.indexOf('requiem') : 0), locked=false;
     function select(i){
       if(i===7&&!P.arrowFound()){locked=true;cursor=i;return;}
       G.startPractice(ids[i]);

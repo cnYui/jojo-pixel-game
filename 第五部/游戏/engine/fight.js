@@ -82,7 +82,7 @@
     const tick=dt=>{
       if(!active())return true;if(!W.combat||W.cine||phaseBusy||outcome)return false;
       const held = G.P5?.skillTick?.(c,dt);
-      if(spec.tick && (!held || spec.practice))spec.tick(c,dt);
+      if(spec.tick && (!held || spec.practice || spec.trial))spec.tick(c,dt,held);
       if(W.player.hp<=0&&spec.losable||spec.vip&&actor(spec.vip)&&actor(spec.vip).hp<=0||spec.failWhen&&spec.failWhen(c)){c.fail();return false;}
       if(spec.endWhen&&spec.endWhen(c)||spec.survive&&c.t>=spec.survive){c.end();return false;}
       if(G.hud.timer){G.hud.timer.t=c.t;G.hud.timer.left=Math.max(0,G.hud.timer.until-c.t);}
@@ -118,7 +118,7 @@
         }
         if(!active())break;
         if(!spec.waves.length){W.combat=true;await guard(G.until(()=>outcome));if(!active())break;lost=outcome==='lose';}
-        if(lost){if(await failed())continue;break;}
+        if(lost){if(spec.trial){result='failed';break;}if(await failed())continue;break;}
         const finishes=c.enemies().map(e=>e._finishing).filter(Boolean);if(finishes.length)await guard(Promise.all(finishes));if(!active())break;
         result='win';if(typeof spec.after==='function')await guard(spec.after(S,c.enemies(),attempt,c));else if(spec.after)G.audio.music(spec.after,.5);break;
       }
@@ -133,10 +133,13 @@
       }
       listeners.clear();const i=W.ticks.indexOf(tick);if(i>=0)W.ticks.splice(i,1);
     }
-    if(result!=='win'){if(run===G.runId&&G.goTitle)await G.goTitle();const e=new Error('战斗已经取消，剧情不能继续');e.name='RunCancelled';throw e;}
-    if(run===G.runId && G.ach && G.ach.enabled)
+    if(result!=='win'){
+      if(spec.trial&&result==='failed'){const e=new Error(c.failText||'试炼失败');e.name='TrialFailed';throw e;}
+      if(run===G.runId&&G.goTitle)await G.goTitle();const e=new Error('战斗已经取消，剧情不能继续');e.name='RunCancelled';throw e;
+    }
+    if(!spec.trial && run===G.runId && G.ach && G.ach.enabled)
       G.ach.battleWon(spec.id,{attempt,assist,hurt,parry,losable:spec.losable,freezes:c.data.freezes});
-    if(G.P5) (G.P5.battleResults ||= []).push({id:spec.id,bossMaxHp:spec.p5MaxHp||raw.waves?.[0]?.[0]?.hp,seconds:G.clk.ui-attemptStart,totalSeconds:G.clk.ui-fightStart,retries:attempt,assist,hp:W.player.hp,result});
+    if(!spec.trial && G.P5) (G.P5.battleResults ||= []).push({id:spec.id,bossMaxHp:spec.p5MaxHp||raw.waves?.[0]?.[0]?.hp,seconds:G.clk.ui-attemptStart,totalSeconds:G.clk.ui-fightStart,retries:attempt,assist,hp:W.player.hp,result});
     return {result,attempts:attempt+1};
   };
 })();

@@ -39,7 +39,7 @@
       on(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);return ()=>listeners.get(type)&&listeners.get(type).delete(fn);},
       emit(type,data){
         for(const fn of listeners.get(type)||[])fn(data,this);
-        G.p4Ach.combatEvent(type,data);
+        if(!spec.trial&&!spec.practice)G.p4Ach.combatEvent(type,data);
       },
       end(){outcome='win';},fail(text){this.failText=text;outcome='lose';}
     };
@@ -112,7 +112,7 @@
         }
         if(!active())break;
         if(!spec.waves.length){W.combat=true;await guard(G.until(()=>outcome));if(!active())break;lost=outcome==='lose';}
-        if(lost){if(await failed())continue;break;}
+        if(lost){if(spec.trial){result='failed';break;}if(await failed())continue;break;}
         const finishes=c.enemies().map(e=>e._finishing).filter(Boolean);if(finishes.length)await guard(Promise.all(finishes));if(!active())break;
         result='win';if(typeof spec.after==='function')await guard(spec.after(S,c.enemies(),attempt,c));else if(spec.after)G.audio.music(spec.after,.5);break;
       }
@@ -126,8 +126,11 @@
       }
       listeners.clear();const i=W.ticks.indexOf(tick);if(i>=0)W.ticks.splice(i,1);
     }
-    if(result!=='win'){if(run===G.runId&&G.goTitle)await G.goTitle();const e=new Error('战斗已经取消，剧情不能继续');e.name='RunCancelled';throw e;}
-    if(run===G.runId)G.p4Ach.fightWon(spec.id);
+    if(result!=='win'){
+      if(spec.trial&&result==='failed'){const e=new Error(c.failText||'试炼失败');e.name='TrialFailed';throw e;}
+      if(run===G.runId&&G.goTitle)await G.goTitle();const e=new Error('战斗已经取消，剧情不能继续');e.name='RunCancelled';throw e;
+    }
+    if(run===G.runId&&!spec.trial&&!spec.practice)G.p4Ach.fightWon(spec.id);
     return {result,attempts:attempt+1};
   };
 })();

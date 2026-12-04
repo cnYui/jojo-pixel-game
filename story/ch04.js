@@ -187,7 +187,7 @@
     }
     return J.base('b07_hangedman', 'polnareff', [24, 296], {
       vs: 'emperor_hangedman', music: 'battle', allies: ['kakyoin'], bench: 'hide', gauge: { label: '光路截击', max: 3, value: 0 },
-      kitOverride: { polnareff: { chords: { 'dodge+attack': 'PO_SAND_KICK' } } },
+      kitOverride: { polnareff: { technique: { name: '踢沙', move: 'PO_SAND_KICK' } } },
       waves: [[{ actor: 'hangedman', kit: { hp: 3, speed: 0, moves: [], brain: () => true, dmgMul: () => 0 }, boss: true, hp: 3, untargetable: true, x: 48, y: 160, alpha: 0 }]],
       onWave: async (S, i, es, a, c) => {
         if (G.world.stage.id !== 'alley_ch4') { c.spec.arena = [24, 296]; await J.transfer(c, 'alley_ch4', 150, 48); rehide(c); }
@@ -229,8 +229,8 @@
         }
         d.draw = (P, ctx) => drawHanged(P, d, ctx);
         // 提示框压在画面最下面，正好盖住水洼（y 172）和人的脚，所以从 12 s 缩到 7 s，并且保持一行
-        S.hint(a > 0 ? '碎镜窗、K+J 踢沙、避开水洼；光路出现按 J。'
-          : '倒吊人藏在倒影里！连按 J 碎镜窗、K+J 踢沙、避开水洼，等光路按 J。', 7);
+        S.hint(a > 0 ? '碎镜窗、I 踢沙、避开水洼；光路出现按 J。'
+          : '倒吊人藏在倒影里！连按 J 碎镜窗、I 踢沙、避开水洼，等光路按 J。', 7);
       },
       tick(c, dt) {
         const d = c.data, p = c.player;

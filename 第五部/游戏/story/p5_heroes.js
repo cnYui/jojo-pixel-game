@@ -20,7 +20,7 @@
     const ranged = cid === 'mista' || cid === 'narancia';
     const combo = ['J1','J2','J3'].map((slot,i) => {
       const key = 'P5_H_' + cid + '_' + slot;
-      G.MOVES[key] = Object.assign({}, G.MOVES['SP_' + slot], {
+      const move = Object.assign({}, G.MOVES['SP_' + slot], {
         word: i === 2 ? word : null, accent, push: 0, launch: null,
         reach: [0,cid === 'bucciarati' ? 60 : 52],
         dmg: cid === 'fugo' ? [18,18,30][i] : [10,10,18][i],
@@ -28,16 +28,18 @@
       }, ranged ? {melee:false, dmg:0, stand:'rush', fireAt: [.08,.15,.22],
         shot:{kind:'bullet',speed:300,dmg:cid === 'mista' ? 4 : 3, range:260,
           colour:accent,hitR:[4,7,18],push:0}, stopAll:0, step:0} : {});
+      G.MOVES[key] = ranged ? move : G.boxing.move(move, ['box_jab','box_cross','box_upper'][i]);
       return key;
     });
     const fin = 'P5_H_' + cid + '_FIN';
-    G.MOVES[fin] = Object.assign({},G.MOVES.SP_FIN,{word,accent,push:0,launch:null});
+    const finisher = { ...G.MOVES.SP_FIN, word, accent, push:0, launch:null };
+    G.MOVES[fin] = ranged ? finisher : G.boxing.move(finisher, 'box_finish');
     G.KITS[cid] = { hp, speed:cid === 'narancia' ? 72.6 : 66, standId, combo,
       guard:{pose:'block'},parry:{effect:'reflect'},dodge:cid === 'bucciarati' ? {dist:72} : {},
       rush:{tick:ranged ? .12 : 4/60,dmg:cid === 'requiem' ? 6 : cid === 'fugo' ? 5 : 4,
         push:0,reach:[0,cid === 'bucciarati' ? 60 : 52],depth:12,word,accent,
         hitSfx:'punch',finisher:fin,...(ranged ? {chase:false,shot:{kind:'bullet',speed:300,
-          dmg:cid === 'mista' ? 4 : 4,range:260,colour:accent,push:0,hitR:[4,7,18]}} : {})},
+          dmg:cid === 'mista' ? 4 : 4,range:260,colour:accent,push:0,hitR:[4,7,18]}} : {pose:'box_rush'})},
     };
   }
   P.heroKit = (lead,stand) => G.KITS[stand === 'requiem' ? 'requiem' : lead];

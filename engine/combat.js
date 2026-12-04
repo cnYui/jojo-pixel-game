@@ -381,14 +381,18 @@
     if(w.cine)return;
     if(!w.combat && (!w.free || G.ui && G.ui.blocking && G.ui.blocking()))return;
     const m=a.atk,can=!m || a.atkT>=(m.cancel==null?m.active[1]:m.cancel);
-    if(w.combat && can && chords(a,k,dt))return;
-    const deferKey=key=>Object.keys(k.chords||{}).some(name=>name.split('+').includes(key))&&i.fresh(key);
-    if(w.combat && can && !deferKey('dodge') && i.take('dodge',.12) && a.dodgeCd<=0){dodge(a);return;}
+    if(w.combat && can && k.technique && i.take('technique',.12) && now()>=(a._techniqueNext || 0)){
+      const skill=k.technique, move=skill.move && getMove(skill.move);
+      if(move){a._techniqueNext=now()+(move.cd || 0);startPlayerMove(a,skill.move);}
+      else if(skill.run)background(skill.run(G.S,a,ctx(),createC(a)));
+      return;
+    }
+    if(w.combat && can && i.take('dodge',.12) && a.dodgeCd<=0){dodge(a);return;}
     if(w.combat && can && i.take('special',.12)){background(special(a));if(a.state==='special')return;}
-    if(w.combat && can && !deferKey('guard') && i.isDown('guard')){
+    if(w.combat && can && i.isDown('guard')){
       if(a.state!=='guard'){a.atk=null;state(a,'guard');play(a,'guard');const gp=k.guard||{};if(a.stand)a.stand.act(gp.pose||'block',{hold:true,dx:gp.dx,z:gp.z,len:gp.vineLen});if(gp.fx)a._guardFx=fxAt(gp.fx.name,Object.assign({},gp.fx.kw),a,Infinity,{follow:a,dx:gp.fx.dx||10,dy:gp.fx.dy||0});}
       a.guardT+=dt;if(i.isDown('left'))a.facing=-1;if(i.isDown('right'))a.facing=1;
-      if(k.guardAttack && i.take('attack',.12) && now()>=(a._guardAttackNext || 0)){const gm=getMove(k.guardAttack);a._guardAttackNext=now()+(gm.cd || 0);startMove(a,k.guardAttack);}return;
+      return;
     }
     if(a.state==='guard'){idle(a);a.guardRelT=CFG.guard.releaseLock;return;}
     if(a.state==='rush'){rushTick(a,dt,false);return;}
@@ -401,16 +405,9 @@
       return;
     }
     if(a.guardRelT>0)return;
-    if(!deferKey('attack') && i.take('attack',.12)){a.combo=0;startPlayerMove(a,k.combo && k.combo[0]);return;}
+    if(i.take('attack',.12)){a.combo=0;startPlayerMove(a,k.combo && k.combo[0]);return;}
     let x=(i.isDown('right')?1:0)-(i.isDown('left')?1:0),y=(i.isDown('down')?1:0)-(i.isDown('up')?1:0);if(a.controlReverseUntil>now())x=-x;if(x || y){const d=Math.hypot(x,y);W().move(a,x/d*a.speed*dt,y/d*a.speed*.6*dt);if(x)a.facing=Math.sign(x);if(a.state!=='walk')state(a,'walk');play(a,'walk');}else if(a.state==='walk')idle(a);
     if(G.post && G.post.pulse)G.post.pulse('lowhp',w.combat && a.hp/a.maxHp<=CFG.lowHp);
-  }
-  function chords(a,k,dt){
-    const i=G.input; a._chordHold=a._chordHold||{};
-    for(const [name,action] of Object.entries(k.chords||{})){const keys=name.split('+');if(keys.length!==2)continue;
-      if(typeof action==='object'&&action.hold){const held=keys.every(key=>i.isDown(key));const v=a._chordHold[name]||{t:0,done:false};a._chordHold[name]=v;if(!held){v.t=0;v.done=false;continue;}v.t+=dt;if(v.t>=action.hold&&!v.done){v.done=true;background(action.run(G.S,a,ctx(),createC(a)));}return true;}
-      if(i.chord(...keys)){if(typeof action==='string')startPlayerMove(a,action);else if(action.run)background(action.run(G.S,a,ctx(),createC(a)));return true;}
-    }return false;
   }
   function startPlayerMove(a,id){if(!id)return;a._attackStart=now();a._rushRequest=false;startMove(a,id);}
   function targetOf(a){const c=ctx(),fn=a.targetPick || kitOf(a).targetPick;let t=fn?fn(a,c):null;if(Array.isArray(t))t=t.reduce((b,x)=>!b || Math.hypot(x.x-a.x,x.y-a.y)<Math.hypot(b.x-a.x,b.y-a.y)?x:b,null);return alive(t)?t:enemySide(a)?W().player:targets(a).sort((x,y)=>Math.abs(x.x-a.x)-Math.abs(y.x-a.x))[0];}

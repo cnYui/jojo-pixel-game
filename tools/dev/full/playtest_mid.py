@@ -286,15 +286,6 @@ class MidTester(playtest.Tester):
         self.act_mem[key] = now
         return False
 
-    def chord(self, a, b):
-        """组合键：两个键在同一帧里按下（K+J 扬沙 / 伏击，J+L 合击）。"""
-        self.hold()
-        self.page.keyboard.down(a)
-        self.page.keyboard.down(b)
-        self.page.wait_for_timeout(40)
-        self.page.keyboard.up(a)
-        self.page.keyboard.up(b)
-
     def in_hz(self, z, x, y, pad=0):
         if z.get('shape') == 'ellipse':
             rx, ry = (z.get('rx') or 10) + pad, (z.get('ry') or 8) + pad * .5
@@ -795,6 +786,11 @@ class MidTester(playtest.Tester):
         px, py = s.get('px') or 0, s.get('py') or 0
         if h.get('phase'):
             return self.jgeil(s)
+        if not self.coverage.get('b07_hangedman', {}).get('dodge') and not s.get('dodgeCd') and not s.get('playerAtk'):
+            # 开场用一次方向闪避脱离起点，随后再按枪口红线做防御。
+            self.hold(['ArrowRight' if px < 160 else 'ArrowLeft'])
+            self.pulse('k')
+            return
         if h.get('intercept'):
             self.hold()
             self.pulse('j')
@@ -828,7 +824,8 @@ class MidTester(playtest.Tester):
         open_eye = any((r.get('closedUntil') or 0) <= (s.get('fightT') or 0) + 1.5 and abs(r.get('x', 0) - px) < 56 for r in eyes)
         coin_in = h.get('coinIn') or 99
         if open_eye and not self.pressed_recently('sand', 1.2):
-            self.chord('k', 'j')
+            self.hold()
+            self.pulse('i')
             mem['sand'] = mem.get('sand', 0) + 1
             return
         self.hold()
@@ -1486,7 +1483,8 @@ class MidTester(playtest.Tester):
         if self.defend_mid(s, prefer='dodge'):
             return
         if h.get('clap'):
-            self.chord('j', 'l')
+            self.hold()
+            self.pulse('i')
             return
         mate = next((m for m in self.m.get('members') or [] if m['cid'] != s.get('leader') and m['cid'] in ('joseph', 'avdol')), None)
         half = (b.get('hp') or 0) <= (b.get('mhp') or 1) * .5 + 1
@@ -1527,7 +1525,8 @@ class MidTester(playtest.Tester):
             self.pulse('e')   # 出来躲斧头
             return
         if behind and not self.pressed_recently('ambush', .8):
-            self.chord('k', 'j')
+            self.hold()
+            self.pulse('i')
             return
         self.hold()
 

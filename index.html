@@ -29,6 +29,7 @@
   #tc { --b: 56px; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 20; display: none; pointer-events: none;
         font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; color: #fff4d6; }
   body.tc-on #tc { display: block; }
+  body.practice-selection #tc { display: none; }
   .tc-part { position: absolute; pointer-events: auto; touch-action: none; opacity: .62;
              transition: opacity .15s, transform .06s; -webkit-tap-highlight-color: transparent; }
   .tc-part.tc-dim { opacity: .3; }
@@ -62,6 +63,7 @@
   .tc-btn.on b, .tc-btn.on i { color: #1a1020; }
   .tc-j { --s: 1.2;  --x: .92;  --y: .32;  --c: #ff7a6a; }
   .tc-k { --s: 1;    --x: 0;    --y: -.6;  --c: #6ab8ff; }
+  .tc-i { --s: .82; --x: -.15; --y: -1.7; --c: #c3a5ec; }
   .tc-l { --s: 1;    --x: -.95; --y: .32;  --c: #7ad88a; }
   .tc-e { --s: .92;  --x: 0;    --y: 1.2;  --c: #ffd34a; }
   .tc-u { --s: .95;  --x: 1.0;  --y: -.82; --c: #c08aff; }
@@ -118,6 +120,7 @@
   <div id="tc-btns">
     <div class="tc-part tc-btn tc-l" data-key="guard"><b>L</b><i>格挡</i></div>
     <div class="tc-part tc-btn tc-k" data-key="dodge"><b>K</b><i>闪避</i></div>
+    <div class="tc-part tc-btn tc-i tc-off" data-key="technique"><b>I</b><i>技能</i></div>
     <div class="tc-part tc-btn tc-e" data-key="ok"><b>E</b><i>调查</i></div>
     <div class="tc-part tc-btn tc-j" data-key="attack"><b>J</b><i>出拳</i></div>
     <div class="tc-part tc-btn tc-u" data-key="special"><b>U</b><i>必杀</i></div>
@@ -196,7 +199,10 @@
 <script src="story/final.js"></script>
 <!-- 星尘试炼：关卡工厂登记在各章文件里，所以排在 final.js 之后、main.js 之前 -->
 <script src="story/trial.js"></script>
+<script src="story/practice.js"></script>
 <script src="story/trial_stages.js"></script>
+<script src="data/body-remaster.js"></script>
+<script src="engine/body-remaster.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

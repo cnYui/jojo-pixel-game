@@ -729,9 +729,9 @@
     await S.say('josuke', '……全接住了啊。那正好。', { expr: 'smile' });
     d.shards = true;
     sf.mem.hold = false;
-    S.hint('按住 L 按 J：修复！', 10);
+    S.hint('按 I：修复！', 10);
   }
-  // 按住 L 按 J：碎片在表面手里拼回酒瓶，把木头右手夹断
+  // 按 I：碎片在表面手里拼回酒瓶，把木头右手夹断
   async function trapHand(S, c) {
     const d = c.data, jo = S.actor('josuke'), sf = S.actor('surface');
     S.hint(null);
@@ -785,7 +785,7 @@
       sf.facing = -1;
       Object.assign(sf.mem, { gap: 1.0, open: 0, ctrl: false, hold: false, counter: 0, lastAtk: null });
     }
-    d.lastAtk = G.input.lastPress('attack');
+    d.lastAtk = G.input.lastPress('technique');
     S.hint('表面躲得太快，现在一下都打不中。用 J3 打碎老酒铺门口的啤酒箱！', 8);
   }
   function tickB(S, c, dt) {
@@ -799,14 +799,14 @@
         if (dx >= -6 && dx <= 48 && Math.abs(p.y - SB.crates[1]) <= 12) { cine(c, () => shardsFly(S, c)); return; }
       }
       if (!d.crateTold && c.t > 25) { d.crateTold = true; S.hint('仗助走到啤酒箱（老酒铺门口）旁边，面朝它打出 J3（J 连按三下）', 7); }
-      d.lastAtk = G.input.lastPress('attack');
+      d.lastAtk = G.input.lastPress('technique');
       return;
     }
     if (!d.trap) {
-      const lp = G.input.lastPress('attack');
+      const lp = G.input.lastPress('technique');
       if (lp !== d.lastAtk) {
         d.lastAtk = lp;
-        if (p.cid === 'josuke' && p.state === 'guard') { d.trap = true; cine(c, () => trapHand(S, c)); return; }
+        if (p.cid === 'josuke') { d.trap = true; cine(c, () => trapHand(S, c)); return; }
       }
       if (p.cid !== 'josuke' && !d.swapTold) { d.swapTold = true; S.hint('修复要仗助来：按 Q 换回仗助', 4); }
     }

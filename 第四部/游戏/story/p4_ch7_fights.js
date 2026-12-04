@@ -34,8 +34,8 @@
   // 爆炸的击退都压在 24 以下：引擎里 push ≥ 24 会打出倒地（down），康一的图没有倒地动作
   const E3 = '#7af0b8';
   //   出拳的是 ACT3，康一本人站着指挥（body 'idle'：康一的图只有 idle / walk / bow，没有出拳的身体动作）
-  M.E3_J1 = Object.assign({}, M.SP_J1, { body: 'idle', dmg: 4, accent: E3, poiseDmg: 4 });
-  M.E3_J2 = Object.assign({}, M.SP_J2, { body: 'idle', dmg: 4, accent: E3, poiseDmg: 4 });
+  M.E3_J1 = G.boxing.move({ ...M.SP_J1, body: 'idle', dmg: 4, accent: E3, poiseDmg: 4 }, 'box_jab');
+  M.E3_J2 = G.boxing.move({ ...M.SP_J2, body: 'idle', dmg: 4, accent: E3, poiseDmg: 4 }, 'box_cross');
   M.E3_J3 = Object.assign({}, M.SP_J3, { body: 'idle', dmg: 6, accent: E3, word: null, launch: null, push: 10, poiseDmg: 10 });
   // 照分章约定从 ACT2（第3章）/ ACT1（第2章）派生：闪避、格挡、替身调查沿用，换掉招式和替身
   K.koichi_act3 = Object.assign({}, K.koichi_act2 || K.koichi || {}, {
@@ -69,8 +69,8 @@
     melee: false, dash: { dist: 40, time: f(8), w: 8 }, dmg, push: 14, guard: 'normal',
     sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#f0a8d8', shake: [1, f(6)],
   });
-  M.KQ_JAB = kqJab(0.4, 8);
-  M.KQ_JAB2 = kqJab(0.3, 10);
+  M.KQ_JAB = G.boxing.move(kqJab(0.4, 8), 'box_jab');
+  M.KQ_JAB2 = G.boxing.move(kqJab(0.3, 10), 'box_cross');
   K.e_kira = {
     hp: 600, speed: 52, moves: ['KQ_JAB', 'KQ_JAB2'], koStyle: 'none', idle: 'idle',
     brain(e, dt, ctx) {
@@ -215,13 +215,13 @@
     const d = c.data, ko = member('koichi');
     heatsInit(S, c);
     d.cigCd = 0; d.timeline = [[8, 'heat_car'], [18, 'heat_vend'], [28, 'heat_truck']];
-    d.lastGuardJ = G.input.lastPress('attack');
+    d.lastGuardJ = G.input.lastPress('technique');
     if (ko) { ko.x = A.koichi[0]; ko.y = A.koichi[1]; ko.facing = 1; ko.hold = true; ko.state = 'idle'; ko.play('hurt'); }
     const sha = S.actor('sha');
     if (sha) { sha.mem.cool = 1.2; }
     c.on('hit', (e) => { if (shaOnHit(S, c, e)) return; });
     c.on('special', () => { G.defer(1.6, () => { if (G.world.fight === c && !d.tsTold) { d.tsTold = true; S.emote(player(), '……连时停都打不坏。', 1.6); } }, 'world'); });
-    S.hint('枯萎穿心攻击冲着康一去了！J 把它打开（打不坏）　按住 L 按 J：弹烟头引开它', 8);
+    S.hint('枯萎穿心攻击冲着康一去了！J 把它打开（打不坏）　按 I：弹烟头引开它', 8);
   }
   function aTick(S, c, dt) {
     const d = c.data, p = player(), ko = member('koichi');
@@ -231,9 +231,9 @@
       if (c.t >= t && !d['tl_' + key]) { d['tl_' + key] = true; const h = d.heats.find((x) => x.key === key); if (h) heatOn(S, c, h, 12); }
     }
     heatTick(S, c, dt);
-    // 按住 L 按 J：弹烟头
-    const lp = G.input.lastPress('attack');
-    if (lp !== d.lastGuardJ) { d.lastGuardJ = lp; if (p.state === 'guard') throwCig(S, c); }
+    // 按 I：弹烟头
+    const lp = G.input.lastPress('technique');
+    if (lp !== d.lastGuardJ) { d.lastGuardJ = lp; throwCig(S, c); }
     shaTick(S, c, dt, [p], ko);
     // 坦克离康一近了：提示一次
     const sha = S.actor('sha');

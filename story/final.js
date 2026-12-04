@@ -601,7 +601,7 @@
       await S.say('dio', '心跳真的停了……那就彻底结束吧。');
       await S.say('dio', '用你的头，给这场旅行画上句号。');
       S.mark('fin_pol_stab');
-      v = T.show(S, { bg: 'cairo_street_night', parts: [{ cid: 'chariot', anim: 'punch', x: 140, y: 167, scale: 2 }, { cid: 'dio', anim: 'hurt', x: 193, y: 162, scale: 2 }],
+      v = await T.showScene(S, { bg: 'cairo_street_night', parts: [{ cid: 'chariot', anim: 'punch', x: 140, y: 167, scale: 2 }, { cid: 'dio', anim: 'hurt', x: 193, y: 162, scale: 2 }],
         draw(g) { g.fillStyle = '#fff9ba'; g.fillRect(168, 72, 3, 20); } });
       S.sfx('glint'); S.sfx('stab', .8); await S.wait(.45, 'ui'); v.close(); v = null;
       await S.say('polnareff', '赶上了！');
@@ -623,7 +623,7 @@
     d.roller = true; G.time.clear(); d.stop = null;
     S.mark('fin_roller');
     await S.title('roadroller'); S.sfx('roadroller');
-    const v = T.show(S, { bg: 'cairo_street_night', draw(g, t) {
+    const v = await T.showScene(S, { bg: 'cairo_street_night', draw(g, t) {
       g.fillStyle = '#09060dbb'; g.fillRect(70, 145, 180, 10);
       T.sprite(g, 'prop:roadroller', 'idle', Math.min(2, Math.floor(t * 2)), 160, 72 + Math.min(60, t * 55), { scale: 2 });
       T.sprite(g, 'jotaro', 'cmd', 0, 160, 175, { scale: 2 });
@@ -660,10 +660,9 @@
   // DIO 三段的配置：剧情（dioFight）和试炼（DioAllSrc）共用一份。
   //   trial 时只跳过开场台词；觉醒 / 装死 / 压路机 / 最终对冲这些机制演出保留（台词很短，是机制的一部分）。
   function dioSpec(o, phase) {
-    const kitOverride = phase === 2 ? { jotaro: { chords: { 'guard+dodge': { hold: 3, run(s, p, c) {
-      if (canPlayDead(c)) L.task(c, () => playDead(c));
-      else { const held = p._chordHold['guard+dodge']; held.t = 0; held.done = false; }
-    } } } } } : phase === 3 ? { jotaro: { special: G.SPTW.storyU } } : {};
+    const kitOverride = phase === 2 ? { jotaro: { technique: { name: '装死', run(s, p, c) {
+      if (canPlayDead(c) && !c.data.holding) { c.data.holding = true; p.hold = true; }
+    } } } } : phase === 3 ? { jotaro: { special: G.SPTW.storyU } } : {};
     // 试炼整轮把承太郎的 kit 换成了 SPTW；段 1/2 的 U 必须显式换回欧拉欧拉（这一关不套 TRIAL.kitOverride）。
     //   kitOverride 只能覆盖 kitOf，改不了 p.kit，所以 combat.special 仍会把这份 special 当“剧情型”调用；
     //   这里补一层 (S,p,c,C) 适配，并补回剧情型分支会跳过的出招姿势。
@@ -696,7 +695,7 @@
         });
         s.insertUI(g => L.hud(g, phase === 1 ? ['DIO · 第1段', '黄光一闪就按住 L——停止的时间里挨的打会少很多', '时停中精准格挡无效',
             G.flags.dioGrowth ? '停止的时间里，可以动半秒！' : null]
-          : phase === 2 ? ['DIO · 第2段', '时停里能动的半秒：J 弹开一侧飞刀', '刀阵飞来时面朝 DIO 按住 L', 'HP 低于 35%：按住 L + K 三秒装死', '杂志挡刀 ' + c.data.magazines + ' / 3',
+          : phase === 2 ? ['DIO · 第2段', '时停里能动的半秒：J 弹开一侧飞刀', '刀阵飞来时面朝 DIO 按住 L', 'HP 低于 35%：按 I 装死，等待三秒', '杂志挡刀 ' + c.data.magazines + ' / 3',
             canPlayDead(c) ? '停止心跳 ' + c.data.hold.toFixed(1) + ' / 3 秒' : null]
           : ['DIO · 第3段', '能量满按 U：白金之星·世界', '压路机和最后一拳：连按 J']));
       },
@@ -705,16 +704,19 @@
         stopTick(c, dt, phase);
         if (d.counterUntil && c.t >= d.counterUntil) { p.dmgOut = 1; d.counterUntil = 0; }
         if (phase === 2 && !d.playDead) {
-          const held = p._chordHold && p._chordHold['guard+dodge'];
-          if (held && !canPlayDead(c)) { held.t = 0; held.done = false; }
-          d.hold = held ? Math.min(3, held.t) : 0;
-          // 正在“停止心跳”：承太郎倒在地上，DIO 不出新招、不发动时停，只慢慢走近确认；松手就恢复。
+          if (d.holding && !canPlayDead(c)) { d.holding = false; p.hold = false; }
+          d.hold = d.holding ? Math.min(3, d.hold + dt) : 0;
+          // 单按 I 后自动屏息，DIO 停手并走近确认。
           if (d.hold > 0) {
             if (!d.holdLock) { d.holdLock = true; e.mem.locked = true; e.tele = null; p.play('down'); G.dbg.ev('dio_play_dead_hold'); }
             if (!e.atk && !e.mem.dash) { const side = p.x >= e.x ? -1 : 1; G.combat.walkTo(e, p.x + side * 34, p.y, dt, 24); }
+            if (d.hold >= 3) {
+              d.holding = false; p.hold = false;
+              L.task(c, () => playDead(c)); return;
+            }
           } else if (d.holdLock) { d.holdLock = false; if (!G.time.active) e.mem.locked = false; if (p.anim === 'down') p.play('idle'); }
           // DIO 只会被打到 1 HP；玩家一直没掉到 35% 以下时也要能进装死（波鲁纳雷夫的一剑是这一段的收尾），提示一次。
-          if (e.hp <= 1 && !d.deadHint) { d.deadHint = true; S.hint('DIO 不会就这样倒下……停止心跳引他靠近：按住 L + K 三秒', 6); }
+          if (e.hp <= 1 && !d.deadHint) { d.deadHint = true; S.hint('DIO 不会就这样倒下……停止心跳引他靠近：按 I 装死', 6); }
         }
         if (phase === 3 && !d.roller && (e.hp / e.maxHp <= .7 || c.t >= 12)) { L.task(c, () => roadroller(c)); return; }
         if (phase === 3 && d.roller && !d.final && e.hp / e.maxHp <= .15) { L.task(c, () => finalClash(c)); return; }
