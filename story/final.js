@@ -101,8 +101,8 @@
       }, (g, s) => {
         T.drawBg(g, bg, s.t);
         const p = steps[Math.min(s.step, steps.length - 1)];
-        T.sprite(g, 'polnareff', 'walk', Math.floor(s.t * 8) % 4, p[0], p[1]);
-        T.sprite(g, 'dio', 'idle', 0, landing[0], landing[1], { alpha: .7, flip: true });
+        T.sprite(g, 'polnareff', 'walk', Math.floor(s.t * 8) % 4, p[0], p[1], { bodyTime: s.t });
+        T.sprite(g, 'dio', 'idle', 0, landing[0], landing[1], { alpha: .7, flip: true, bodyTime: s.t });
         if (s.flash > 0) { g.fillStyle = '#9a9ca4aa'; g.fillRect(0, 0, 320, 180); }
       }, (g, s) => L.label(g, '爬上楼梯　' + s.step + ' / 15', '按住 → 或 ↑ 往上爬'));
     } finally {

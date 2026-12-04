@@ -52,9 +52,11 @@
     if (!fn(G, 'atlas')) return;
     const A = G.atlas(ref);
     if (!A || !fn(A, 'draw')) return;
+    const ax = Math.round(x), ay = Math.round(y);
+    if (Number.isFinite(o.bodyTime) && G.drawRemasteredBody?.(wg, ref, A, anim || 'idle', ax, ay, o)) return;
     let f = frame;
     if (f == null && fn(A, 'frameAt')) f = A.frameAt(anim || 'idle', o.t || 0);
-    A.draw(wg, anim || 'idle', f || 0, Math.round(x), Math.round(y), o);
+    A.draw(wg, anim || 'idle', f || 0, ax, ay, o);
   }
   const bgCache = {};
   function bgObj(key) {
