@@ -42,6 +42,13 @@
 
   const sourceActorDraw = G.Actor.prototype.draw;
   const sourceDrawGhosts = G.Actor.prototype.drawGhosts;
+  function paintBody(id, data, name, clip, elapsed, top, context, x, y, options, ghost) {
+    const current = rangeAt(clip, elapsed, name !== 'dodge');
+    const scale = (options.scale || 1) * top / data.heightPx;
+    observed.set(id + ':' + name, { frame: current.column, row: current.row, flip: !!options.flip, scale, ghost });
+    return sourceDraw.call(data.atlas, context, current.row, current.column, x, y, { ...options, scale });
+  }
+
   G.Actor.prototype.draw = function (...args) {
     const outer = active;
     active = { person: this, ghost: false };
@@ -67,13 +74,17 @@
     else if (name === 'dodge' && person.state === 'dodge' && person._dodge?.dur > 0) {
       elapsed = person._dodge.t / person._dodge.dur * length;
     }
-    const current = rangeAt(clip, elapsed, name !== 'dodge');
     // 新画布的 52px 只代表原画规格。每部实机继续使用原先的逻辑身高与缩放。
-    const ratio = person.topPx() / data.heightPx;
-    const scale = (options.scale || 1) * ratio;
-    observed.set(person.cid + ':' + name, { frame: current.column, row: current.row,
-      flip: !!options.flip, scale, ghost: active.ghost });
-    return sourceDraw.call(data.atlas, context, current.row, current.column, x, y, { ...options, scale });
+    return paintBody(person.cid, data, name, clip, elapsed, person.topPx(), context, x, y, options, active.ghost);
+  };
+  // 小游戏的普通本体动作可显式复用图集；专用演出仍由调用方传给原图集。
+  G.drawRemasteredBody = (context, id, atlas, logical, x, y, options) => {
+    const name = aliases[logical];
+    const data = name && prepare(id);
+    const clip = data?.clips[name];
+    if (!clip?.length || !data.atlas.ready()) return false;
+    paintBody(id, data, name, clip, options.bodyTime * 1000, atlas.topPx(), context, x, y, options, false);
+    return true;
   };
   window.JOJO_BODY_PREVIEW = {
     ready(id) { return !!prepare(id)?.atlas.ready(); },

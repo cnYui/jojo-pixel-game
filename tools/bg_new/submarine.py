@@ -62,6 +62,7 @@ import importlib.util  # noqa: E402
 import math  # noqa: E402
 import os  # noqa: E402
 from functools import lru_cache  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), '源码')
@@ -1429,13 +1430,27 @@ def port_glass(d, cx, cy, f):
 
 @lru_cache(maxsize=1)
 def near_img():
-    return P.opaque(lit(albedo(True)))
+    near = near_bare().copy()
+    # 调查物件仍按剧情的世界坐标绘制，让女教皇变形时准确盖住同一个物件。
+    objects = Image.new('RGBA', (PW, H))
+    draw_objects(ImageDraw.Draw(objects))
+    pixels = np.array(objects)
+    pixels[..., :3] = np.clip(pixels[..., :3] * light_mult(), 8, 255).astype(np.uint8)
+    near.alpha_composite(Image.fromarray(pixels, 'RGBA'))
+    glass = ImageDraw.Draw(near)
+    for cx, cy in PORTS:
+        port_glass(glass, cx, cy, -1)
+    return near
 
 
 @lru_cache(maxsize=1)
 def near_bare():
-    """不画 12 件金属的版本（只给自检用）。"""
-    return lit(albedo(False))
+    """潜艇舱体只含底图，活动部件按锚点另行绘制。"""
+    art = Path(__file__).resolve().parents[2] / 'assets/bg_gpt/bg/submarine/near.png'
+    with Image.open(art) as image:
+        if image.size != (PW, H):
+            raise ValueError(f'潜艇底图须为 {PW}×{H}，实际为 {image.size}')
+        return image.convert('RGBA')
 
 
 # ============================================================ 会动的（strip）
