@@ -348,15 +348,16 @@
     async cutin(o = {}) {
       if (o.enemy) return this.enemyCutin(o);
       const portraitId = typeof o.portrait === 'string' ? o.portrait : o.cid;
-      if (o.portrait !== false) await G.loadQPortrait?.(portraitId);
+      const stand = o.stand || standOf(o.cid);
+      await Promise.all([o.portrait !== false && G.loadQPortrait?.(portraitId), G.loadQPortrait?.(stand)]);
       return task((res) => {
         const cid = o.cid;
-        const stand = o.stand || standOf(cid);
         const sm = standMeta(stand) || {};
         const hero = (G.D && G.D.heroes && G.D.heroes[cid]) || {};
         const cols = o.colours || hero.burst || [mix(sm.aura || '#8060ff', '#000000', 0.6), mix(sm.aura || '#8060ff', '#000000', 0.25)];
         const c = { o, cid, stand, sm, cols, t: 0, dur: o.dur || 0.92, res, bg: o.bg || 'radial', title: o.title, seed: (cid || '').length + 5 };
         c.hd = o.portrait === false ? null : portraitOf(portraitId, 'cutin') || headOf(portraitId, o.expr || (hasHead(cid, 'angry') ? 'angry' : 'normal'));
+        c.standHd = portraitOf(stand, 'cutin');
         c.A = atlasOf(stand);
         c.edge = sm.card || '#ffffff';
         c.ins = setInsert({ draw: (wg) => this.drawCutinWorld(wg, c) });
@@ -368,13 +369,14 @@
     },
     async enemyCutin(o) {
       const portraitId = o.portrait || o.cid;
-      await G.loadQPortrait?.(portraitId);
+      await Promise.all([G.loadQPortrait?.(portraitId), G.loadQPortrait?.(o.stand)]);
       return task((res) => {
         const sm = standMeta(o.stand) || {};
         const base = sm.card || '#e04060';
         const cols = o.colours || [mix(base, '#000000', 0.35), mix(base, '#000000', 0.75)];
         const e = { o, cols, t: 0, dur: o.dur || 0.6, res, title: o.title, seed: 11 };
         e.hd = portraitOf(portraitId, 'cutin') || headOf(portraitId, o.expr);
+        e.standHd = portraitOf(o.stand, 'cutin');
         snd('sting_shock', { vol: 0.8 });
         if (G.shake) G.shake(3, 0.3);
         if (this.ecut) { const r = this.ecut.res; this.ecut = null; r(); }
@@ -925,7 +927,9 @@
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
       // 替身 ×4（右，朝左，带光环 grow 2）
       const A = c.A, sm = c.sm || {};
-      if (A && sm.kind !== 'vine') {
+      if (c.standHd) {
+        drawHead(g, c.standHd, 0, 176 + jx, 29 + jy, 4 / c.standHd.density, { outline: c.edge, ow: 2 });
+      } else if (A && sm.kind !== 'vine') {
         const aura = { color: sm.aura || '#c080ff', alpha: 0.55, grow: 2, jitter: true, t };
         if (atlasHas(A, 'portrait')) A.draw(g, 'portrait', atlasFrame(A, 'portrait', t), 238 + jx, 182 + jy, { scale: 4, flip: true, aura });
         else {
@@ -998,8 +1002,14 @@
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
       if (e.hd) {
         const scale = 4 / (e.hd.density || 1);
+        const cx = e.standHd ? 83 : 160;
         drawHead(cg, e.hd, e.hd.imgs.length > 1 ? Math.floor(t * 8) % 2 : 0,
-          160 - e.hd.w * scale / 2 + jx, 90 - e.hd.h * scale / 2 + jy, scale, { outline: '#ffffff', ow: 2 });
+          cx - e.hd.w * scale / 2 + jx, 90 - e.hd.h * scale / 2 + jy, scale, { outline: '#ffffff', ow: 2 });
+      }
+      if (e.standHd) {
+        const scale = 4 / e.standHd.density;
+        drawHead(cg, e.standHd, 0, 238 - e.standHd.w * scale / 2 - jx,
+          90 - e.standHd.h * scale / 2 + jy, scale, { outline: '#ffffff', ow: 2 });
       }
       // 斜带：上沿 (0,44)→(320,30)，下沿 (0,150)→(320,136)；进出 0.08 s 斜切
       const inK = clamp01(t / 0.08), outK = clamp01((t - (e.dur - 0.08)) / 0.08);

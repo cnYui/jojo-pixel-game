@@ -71,18 +71,21 @@
     if (Object.values(D.bg).some(st => st.scenePack) && core.some(key => key.startsWith('bg/'))) {
       err('正式包的 core 中仍有场景背景');
     }
+    if (core.some(key => key.startsWith('ui/q_portraits/'))) err('启动包混入了按角色加载的人像');
     let dec = 0, fail = 0, maxW = 0, maxH = 0;
     await Promise.all(core.map(k => decodeKey(k).then(im => { dec++; maxW = Math.max(maxW, im.naturalWidth); maxH = Math.max(maxH, im.naturalHeight); })
       .catch(e => { fail++; err('decode 失败 ' + k + '：' + e.message); })));
     out.info.coreDecoded = dec; out.info.coreMax = [maxW, maxH];
     log(`img_core：${dec} 张 decode 成功，${fail} 张失败，最大 ${maxW}×${maxH}`);
-    // 背景包
-    const bgPacks = Object.keys(D.packs).filter(n => n !== 'core' && D.packs[n].file);
+    // 各场景和各角色的独立图片包
+    const imagePacks = Object.keys(D.packs).filter(n => n !== 'core' && D.packs[n].file);
     out.info.bgPacks = {};
+    out.info.portraitPacks = {};
     const loadedFiles = new Set();
-    for (const name of bgPacks) {
+    for (const name of imagePacks) {
       const p = D.packs[name];
-      if (!name.startsWith('bg_') && !name.startsWith('scene_')) err('背景包名无效：' + name);
+      const portrait = name.startsWith('portrait_');
+      if (!portrait && !name.startsWith('bg_') && !name.startsWith('scene_')) err('图片包名无效：' + name);
       if (!D.packsLoaded[name] && !loadedFiles.has(p.file)) { await loadScript(packUrl(p.file)); loadedFiles.add(p.file); }
       if (!D.packsLoaded[name]) { err(name + ' 加载后 packsLoaded 不是 true'); continue; }
       const keys = D.packKeys[name] || [];
@@ -92,8 +95,24 @@
           err(name + ' 混入了其它场景或缺少本场景素材');
         }
       }
+      if (portrait) {
+        const cid = name.slice('portrait_'.length);
+        if (!keys.length || keys.some(key => !key.startsWith(`ui/q_portraits/${cid}/`))) {
+          err(name + ' 混入了其它角色或缺少本角色素材');
+        }
+      }
       let ok = 0;
-      await Promise.all(keys.map(k => decodeKey(k).then(() => ok++).catch(e => err('decode 失败 ' + k + '：' + e.message))));
+      await Promise.all(keys.map(k => decodeKey(k).then(im => {
+        if (portrait) {
+          const size = /\/dialogue[01]$/.test(k) ? 32 : 128;
+          if (im.naturalWidth !== size || im.naturalHeight !== size) err(`${k} 的尺寸不是 ${size}×${size}`);
+        }
+        ok++;
+      }).catch(e => err('decode 失败 ' + k + '：' + e.message))));
+      if (portrait) {
+        out.info.portraitPacks[name] = { keys: keys.length, decoded: ok };
+        continue;
+      }
       for (const bk of (p.bg || [])) {
         const st = D.bg[bk];
         if (!st) { err(name + ' 列了背景 ' + bk + '，D.bg 里没有'); continue; }
