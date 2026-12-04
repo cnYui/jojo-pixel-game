@@ -322,7 +322,8 @@
       const key = o.key;
       if (o.attempt > 0 || o.skip) { this.vsTag(key); return Promise.resolve(); }
       const enemyId = typeof o.enemy === 'string' ? o.enemy : o.enemy?.cid;
-      await Promise.all([G.loadQPortrait?.(o.hero), G.loadQPortrait?.(enemyId)]);
+      const enemyPortraitId = o.enemy?.portrait || enemyId;
+      await Promise.all([G.loadQPortrait?.(o.hero), G.loadQPortrait?.(enemyPortraitId)]);
       return task((res) => {
         const meta = (UI().vs || {})[key] || {};
         const colours = o.colours || meta.colours || ['#5a6a80', '#2a3040'];
@@ -331,7 +332,7 @@
         en = Object.assign({ anim: 'idle', scale: 3, n: 1 }, en || {});
         const v = { key, meta, colours, hero: o.hero, enemy: en, t: 0, pre: 0.26, res, phase: 'pre', seed: (hash(key ? key.length : 0, 3) * 97) | 0 };
         v.hd = portraitOf(o.hero, 'versus') || headOf(o.hero, hasHead(o.hero, 'angry') ? 'angry' : 'normal');
-        v.enemyHd = portraitOf(enemyId, 'versus');
+        v.enemyHd = portraitOf(enemyPortraitId, 'versus');
         let hit = 0.26;
         if (G.audio && G.audio.cue) { const c = G.audio.cue('sting_reveal', { vol: 0.5 }); if (c && c.hitIn != null) hit = c.hitIn; }
         else snd('sting_reveal', { vol: 0.5 });

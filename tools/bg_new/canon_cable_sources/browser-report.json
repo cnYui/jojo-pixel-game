@@ -1,0 +1,50 @@
+{
+  "r": {
+    "first": [],
+    "transition": [
+      "img_scene_cable_car.js",
+      "img_scene_cable_view.js",
+      "img_scene_underwater.js"
+    ],
+    "scene": "sea_ch3",
+    "anchors": {
+      "left": [
+        60,
+        152
+      ],
+      "right": [
+        260,
+        152
+      ],
+      "water": [
+        191,
+        150
+      ]
+    },
+    "broken": 1
+  },
+  "l": {
+    "first": [],
+    "transition": [
+      "img_scene_cable_car.js",
+      "img_scene_cable_view.js",
+      "img_scene_underwater.js"
+    ],
+    "scene": "sea_ch3",
+    "anchors": {
+      "left": [
+        60,
+        152
+      ],
+      "right": [
+        260,
+        152
+      ],
+      "water": [
+        191,
+        150
+      ]
+    },
+    "broken": 1
+  }
+}
