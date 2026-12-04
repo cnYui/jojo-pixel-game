@@ -125,7 +125,7 @@ def main():
     # 2) 第四部的图（同名时第四部覆盖）
     for fp in sorted(glob.glob(os.path.join(L.ASSETS, '**', '*.png'), recursive=True)):
         rel = os.path.relpath(fp, L.ASSETS).replace(os.sep, '/')
-        if rel.startswith('_') or '/_' in rel or rel.startswith(('preview/', 'chars_full/', 'bg_gpt/')):
+        if rel.startswith('_') or '/_' in rel or rel.startswith(('preview/', 'chars_full/', 'bg_gpt/', 'portraits_remaster/')):
             continue
         key = rel[:-4]
         pack = 'core'

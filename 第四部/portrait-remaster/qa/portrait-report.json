@@ -1,0 +1,56 @@
+{
+  "assets": [
+    "josuke",
+    "kira",
+    "koichi",
+    "okuyasu",
+    "rohan",
+    "jotaro4",
+    "kawajiri",
+    "joseph_old",
+    "yuya",
+    "mikitaka",
+    "yukako",
+    "keicho"
+  ],
+  "chapterRequests": [
+    "img_portrait_koichi.js",
+    "img_portrait_josuke.js",
+    "img_portrait_okuyasu.js",
+    "img_portrait_keicho.js",
+    "img_portrait_jotaro4.js"
+  ],
+  "states": {
+    "shots": [
+      "closeup",
+      "dialogue",
+      "vs"
+    ],
+    "next": "",
+    "marks": [
+      "ch1_calendar",
+      "ch1_gate",
+      "ch1_arrow",
+      "ch1_pot_hit",
+      "ch1_pot_hit",
+      "ch1_pot_hit",
+      "ch1_pot_hit",
+      "ch1_pot_hit",
+      "ch1_okuyasu_down"
+    ],
+    "seen": [
+      "portraits_remaster/koichi/dialogue",
+      "portraits_remaster/josuke/dialogue",
+      "portraits_remaster/okuyasu/dialogue-rage",
+      "portraits_remaster/okuyasu/dialogue",
+      "portraits_remaster/keicho/dialogue",
+      "portraits_remaster/josuke/dialogue-rage",
+      "portraits_remaster/okuyasu/vs",
+      "portraits_remaster/josuke/vs",
+      "portraits_remaster/jotaro4/closeup"
+    ],
+    "standOverlap": 0,
+    "vsCardPresent": true
+  },
+  "errors": []
+}

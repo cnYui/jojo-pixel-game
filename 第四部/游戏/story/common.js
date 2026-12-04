@@ -94,15 +94,20 @@
     const jy = p.jitter ? Math.round(Math.cos(t * 17 + (p.seed || 0)) * p.jitter) : 0;
     const x = (p.x || 0) + jx, y = (p.y || 0) + jy, sc = p.scale || 1;
     if (p.kind === 'head') {
-      const im = headImg(p.cid, p.expr, p.talk, t);
+      const portrait = G.remasteredPortrait?.(p.cid, 'closeup', p.expr);
+      const hi = portrait?.imgs[0];
+      const hd = hi && G.ready(hi) ? portrait : null;
+      const im = hd ? hi : headImg(p.cid, p.expr, p.talk, t);
       if (!im) return;
       const [w, h] = headSize(p.cid, p.expr, im);
-      const dx = Math.round(x - w * sc / 2), dy = Math.round(y - h * sc / 2);
+      const fit = hd ? Math.min(w * sc / hd.w, h * sc / hd.h) : sc;
+      const dw = Math.round((hd ? hd.w : w) * fit), dh = Math.round((hd ? hd.h : h) * fit);
+      const dx = Math.round(x - dw / 2), dy = Math.round(y - dh / 2);
       wg.save();
       wg.imageSmoothingEnabled = false;
       if (p.alpha != null) wg.globalAlpha = p.alpha;
-      if (p.flip) { wg.translate(dx + w * sc, dy); wg.scale(-1, 1); wg.drawImage(im, 0, 0, w * sc, h * sc); }
-      else wg.drawImage(im, dx, dy, w * sc, h * sc);
+      if (p.flip) { wg.translate(dx + dw, dy); wg.scale(-1, 1); wg.drawImage(im, 0, 0, dw, dh); }
+      else wg.drawImage(im, dx, dy, dw, dh);
       wg.restore();
     } else if (p.kind === 'image') {
       const im = fn(G, 'image') ? G.image(p.image) : null;
@@ -303,6 +308,7 @@
     part(wg, p, t) { drawPart(wg, p, t); },
     show(S, o = {}) {
       const parts = o.parts || [];
+      for (const p of parts) if (p.kind === 'head') G.loadRemasteredPortrait(p.cid, 'closeup', p.expr);
       const h = {
         parts, o, closed: false,
         close() { if (!h.closed) { h.closed = true; S.insert(null); if (o.letterbox) S.letterbox(false); } },
@@ -325,6 +331,8 @@
         kind: 'head', cid: hd.cid, expr: hd.expr, talk: hd.talk, scale: o.scale, jitter: 1.5, seed: i * 3,
         x: all.length > 1 ? 80 + i * 160 : 160, y: o.y || 92, flip: hd.flip,
       }));
+      const loads = parts.map(p => G.loadRemasteredPortrait(p.cid, 'closeup', p.expr));
+      if (loads.some(Boolean)) await G.runPromise((res, rej) => { Promise.all(loads).then(res, rej); });
       const h = this.show(S, Object.assign({}, o, { parts }));
       if (o.impact) S.impact('invert', 1 / 24);
       S.shake(2, 0.25);

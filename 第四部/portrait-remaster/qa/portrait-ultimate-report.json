@@ -1,0 +1,13 @@
+{
+  "state": {
+    "url": "file:",
+    "lead": "josuke",
+    "target": "p4_training",
+    "width": 120,
+    "exactImage": true
+  },
+  "requests": [
+    "img_portrait_josuke.js"
+  ],
+  "errors": []
+}
