@@ -1,0 +1,38 @@
+{
+  "cable_car": {
+    "packed": 16,
+    "changed": [
+      "bg/cable_car/cabin",
+      "bg/cable_car/gondola",
+      "bg/cable_car/outside",
+      "bg/cable_car/tower",
+      "bg/cable_car/win_l0",
+      "bg/cable_car/win_l1",
+      "bg/cable_car/win_r0",
+      "bg/cable_car/win_r1"
+    ],
+    "engineMaskUnchanged": [
+      "bg/cable_car/cabin",
+      "bg/cable_car/gondola",
+      "bg/cable_car/win_l0",
+      "bg/cable_car/win_l1",
+      "bg/cable_car/win_r0",
+      "bg/cable_car/win_r1"
+    ]
+  },
+  "cable_view": {
+    "packed": 11,
+    "changed": [
+      "bg/cable_view/car",
+      "bg/cable_view/far",
+      "bg/cable_view/rig",
+      "bg/cable_view/win0",
+      "bg/cable_view/win1"
+    ],
+    "engineMaskUnchanged": [
+      "bg/cable_view/car",
+      "bg/cable_view/win0",
+      "bg/cable_view/win1"
+    ]
+  }
+}
