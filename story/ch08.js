@@ -308,7 +308,7 @@
     await S.say('ndoul', '……五个人、一条狗。声音，已经告诉了我一切。', { name: '恩多尔' });
     ws.close();
     S.letterbox(false);
-    await S.vs({ key: 'geb', hero: 'jotaro', enemy: { cid: 'geb' } });
+    await S.vs({ key: 'geb', hero: 'jotaro', enemy: { cid: 'geb', portrait: 'ndoul' } });
     G.uifx.vsTag(null);
     await S.title('god_geb');
     await S.say('joseph', '承太郎……只有你和伊奇了。我们这些人一动，就会被它听见。');
