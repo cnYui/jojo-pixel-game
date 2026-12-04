@@ -52,6 +52,8 @@
   // 头像：G.head 返回 [第 0 帧, 第 1 帧?]；尺寸优先 G.headSize（非 32×32 的场景头像按它排版）
   function headOf(cid, expr) {
     if (!cid || !G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
+    const replacement = G.remasteredPortrait?.(cid, 'dialogue', expr);
+    if (replacement) return replacement;
     const h = G.head(cid, expr || 'normal');
     if (!h) return null;
     const arr = Array.isArray(h) ? h.filter(Boolean) : [h];
@@ -186,7 +188,10 @@
     sheet, keyCap,
 
     // ============================================================ 对话
-    say(who, text, o = {}) {
+    async say(who, text, o = {}) {
+      const pid = typeof o.portrait === 'string' ? o.portrait : who;
+      const loading = who && o.portrait !== false && G.loadRemasteredPortrait(pid, 'dialogue', o.expr);
+      if (loading) await task((res, rej) => { loading.then(res, rej); });
       return task((res) => {
         if (this.dlg && this.dlg.res) { const r = this.dlg.res; this.dlg = null; r(); }
         const d = this.makeDlg(who, text == null ? '' : String(text), o);

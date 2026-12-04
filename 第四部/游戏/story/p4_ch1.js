@@ -203,6 +203,8 @@
     S.face(p, ok);
     await S.say('josuke', '……自己把花盆拉过来砸自己。这家伙真的脑子不好使。');
     // 黑底，承太郎的头像
+    const portrait = G.loadRemasteredPortrait('jotaro4', 'closeup');
+    if (portrait) await G.runPromise((res, rej) => { portrait.then(res, rej); });
     const h = T().show(S, { bg: '#05040a', parts: [{ kind: 'head', cid: 'jotaro4', x: 160, y: 88, scale: 3 }] });
     S.sfx('ding', 0.4);
     await S.say('jotaro4', '仗助，你记好。那支箭，叫弓与箭。', { name: '承太郎（之前在酒店说的话）' });

@@ -314,9 +314,13 @@
     },
 
     // ------------------------------------------------------------ VS 卡（规划 §4.1 = s10 slam）
-    vs(o = {}) {
+    async vs(o = {}) {
       const key = o.key;
       if (o.attempt > 0 || o.skip) { this.vsTag(key); return Promise.resolve(); }
+      const enemy = typeof o.enemy === 'string' ? { cid: o.enemy } : o.enemy;
+      const loading = [G.loadRemasteredPortrait(o.hero, 'vs'),
+        (enemy?.n ?? 1) === 1 && G.loadRemasteredPortrait(enemy?.cid, 'vs')];
+      if (loading.some(Boolean)) await task((res, rej) => { Promise.all(loading).then(res, rej); });
       return task((res) => {
         const meta = (UI().vs || {})[key] || {};
         const colours = o.colours || meta.colours || ['#5a6a80', '#2a3040'];
@@ -324,7 +328,8 @@
         if (typeof en === 'string') en = { cid: en };
         en = Object.assign({ anim: 'idle', scale: 3, n: 1 }, en || {});
         const v = { key, meta, colours, hero: o.hero, enemy: en, t: 0, pre: 0.26, res, phase: 'pre', seed: (hash(key ? key.length : 0, 3) * 97) | 0 };
-        v.hd = headOf(o.hero, hasHead(o.hero, 'angry') ? 'angry' : 'normal');
+        v.hd = G.remasteredPortrait?.(o.hero, 'vs') || headOf(o.hero, hasHead(o.hero, 'angry') ? 'angry' : 'normal');
+        v.enemyHead = en.n === 1 && G.remasteredPortrait?.(en.cid, 'vs');
         let hit = 0.26;
         if (G.audio && G.audio.cue) { const c = G.audio.cue('sting_reveal', { vol: 0.5 }); if (c && c.hitIn != null) hit = c.hitIn; }
         else snd('sting_reveal', { vol: 0.5 });
@@ -338,8 +343,11 @@
     },
 
     // ------------------------------------------------------------ 必杀切入（玩家 0.92 s / 敌人 W6 0.6 s）
-    cutin(o = {}) {
+    async cutin(o = {}) {
       if (o.enemy) return this.enemyCutin(o);
+      const pcid = typeof o.portrait === 'string' ? o.portrait : o.cid;
+      const loading = o.portrait !== false && G.loadRemasteredPortrait(pcid, 'cutin');
+      if (loading) await task((res, rej) => { loading.then(res, rej); });
       return task((res) => {
         const cid = o.cid;
         const stand = o.stand || standOf(cid);
@@ -347,7 +355,8 @@
         const hero = (G.D && G.D.heroes && G.D.heroes[cid]) || {};
         const cols = o.colours || hero.burst || [mix(sm.aura || '#8060ff', '#000000', 0.6), mix(sm.aura || '#8060ff', '#000000', 0.25)];
         const c = { o, cid, stand, sm, cols, t: 0, dur: o.dur || 0.92, res, bg: o.bg || 'radial', title: o.title, seed: (cid || '').length + 5 };
-        c.hd = o.portrait === false ? null : headOf(typeof o.portrait === 'string' ? o.portrait : cid, o.expr || (hasHead(cid, 'angry') ? 'angry' : 'normal'));
+        c.hd = o.portrait === false ? null : G.remasteredPortrait?.(pcid, 'cutin')
+          || headOf(pcid, o.expr || (hasHead(cid, 'angry') ? 'angry' : 'normal'));
         c.A = atlasOf(stand);
         c.edge = sm.card || '#ffffff';
         c.ins = setInsert({ draw: (wg) => this.drawCutinWorld(wg, c) });
@@ -357,13 +366,16 @@
         this.cut = c;
       });
     },
-    enemyCutin(o) {
+    async enemyCutin(o) {
+      const cid = o.portrait || o.cid;
+      const loading = G.loadRemasteredPortrait(cid, 'cutin');
+      if (loading) await task((res, rej) => { loading.then(res, rej); });
       return task((res) => {
         const sm = standMeta(o.stand) || {};
         const base = sm.card || '#e04060';
         const cols = o.colours || [mix(base, '#000000', 0.35), mix(base, '#000000', 0.75)];
         const e = { o, cols, t: 0, dur: o.dur || 0.6, res, title: o.title, seed: 11 };
-        e.hd = headOf(o.portrait || o.cid, o.expr);
+        e.hd = G.remasteredPortrait?.(cid, 'cutin') || headOf(cid, o.expr);
         snd('sting_shock', { vol: 0.8 });
         if (G.shake) G.shake(3, 0.3);
         if (this.ecut) { const r = this.ecut.res; this.ecut = null; r(); }
@@ -508,7 +520,12 @@
     draw(g) {
       g.imageSmoothingEnabled = false;
       this.drawTag(g);
-      for (const c of this.cards) this.drawCardItem(g, c);
+      // 替身介绍已经先于对阵卡显示。全屏出招和对阵期间让出人像的头部。
+      const portraitScene = this.vsCur || this.cut || this.ecut;
+      for (const c of this.cards) {
+        if (portraitScene && c.kind === 'stand') continue;
+        this.drawCardItem(g, c);
+      }
       for (const h of this.menaces) this.drawMenace(g, h);
       for (const w of this.words) this.drawWord(g, w);
       for (const p of this.panels) (p.kind === 'memory' ? this.drawMemory(g, p) : this.drawPanel(g, p));
@@ -842,7 +859,11 @@
       const s = ez(prog(u, 0, 0.09), 'out3');
       // 敌人（×scale，朝左，白描边）
       const en = v.enemy, A = atlasOf(en.cid);
-      if (A) {
+      if (v.enemyHead) {
+        const hd = v.enemyHead, scale = 1;
+        drawHead(wg, hd, 0, lerp(350, 253, s) - hd.w * scale / 2, 173 - hd.h * scale,
+          scale, { outline: '#ffffff', ow: 1 });
+      } else if (A) {
         const meta = G.D.chars[en.cid];
         const centre = meta && meta.pivot && meta.cell && meta.pivot[1] < meta.cell[1] * 0.75;
         const baseY = en.y != null ? en.y : (centre ? 96 : 176);
@@ -856,7 +877,11 @@
       // 英雄头像 ×3（白描边，前 0.33 s 张嘴喊）
       if (v.hd) {
         const f = u < 0.33 ? Math.floor(u * 10) % 2 : 0;
-        drawHead(wg, v.hd, f, Math.round(lerp(-24, 56, s) - v.hd.w * 1.5), 96 - Math.round(v.hd.h * 1.5), 3, { outline: '#ffffff', ow: 1 });
+        const combatPortrait = v.hd.remastered;
+        const scale = combatPortrait ? 1 : 3;
+        const x = lerp(-24, combatPortrait ? 67 : 56, s) - v.hd.w * scale / 2;
+        const y = combatPortrait ? 173 - v.hd.h : 96 - Math.round(v.hd.h * 1.5);
+        drawHead(wg, v.hd, f, x, y, scale, { outline: '#ffffff', ow: 1 });
       }
     },
     // VS 卡：UI 层（VS 字 / 敌名 / 英文；预备的黑边收拢；退场斜切）
@@ -924,7 +949,8 @@
       // 本人头像 ×4（左）
       if (c.hd) {
         const f = c.hd.imgs.length > 1 ? 1 : 0;
-        drawHead(g, c.hd, f, 20 - jx, 26 + jy, 4, { outline: '#ffffff', ow: 2 });
+        const scale = c.hd.remastered ? 1 : 4;
+        drawHead(g, c.hd, f, 20 - jx, 26 + jy, scale, { outline: '#ffffff', ow: 2 });
       }
       return cv;
     },
@@ -980,7 +1006,12 @@
         fx('speedlines', P, t, { cx: 160, cy: 90, style: 'radial', n: 40, inner: 60, colour: 'white', alpha: 0.55, seed: e.seed });
       });
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
-      if (e.hd) drawHead(cg, e.hd, e.hd.imgs.length > 1 ? Math.floor(t * 8) % 2 : 0, 160 - e.hd.w * 2 + jx, 90 - e.hd.h * 2 + jy, 4, { outline: '#ffffff', ow: 2 });
+      if (e.hd) {
+        const scale = e.hd.remastered ? 1 : 4;
+        const f = e.hd.imgs.length > 1 ? Math.floor(t * 8) % 2 : 0;
+        drawHead(cg, e.hd, f, 160 - e.hd.w * scale / 2 + jx, 90 - e.hd.h * scale / 2 + jy,
+          scale, { outline: '#ffffff', ow: 2 });
+      }
       // 斜带：上沿 (0,44)→(320,30)，下沿 (0,150)→(320,136)；进出 0.08 s 斜切
       const inK = clamp01(t / 0.08), outK = clamp01((t - (e.dur - 0.08)) / 0.08);
       const top = (x) => 44 - 14 * x / WW, bot = (x) => 150 - 14 * x / WW;

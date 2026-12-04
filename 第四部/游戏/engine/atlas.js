@@ -517,4 +517,40 @@
     const im = G.image(m.heads[emo][0]);
     return im && G.ready(im) ? [im.naturalWidth, im.naturalHeight] : [32, 32];
   };
+
+  // 各个人像入口使用独立尺寸，缺角色或专用表情时仍由现有场景素材处理。
+  function portraitSpec(cid, usage, expr = 'normal') {
+    const remaster = G.D && G.D.portraitRemaster;
+    if (!cid || !remaster) return null;
+    const id = remaster.aliases[cid] || cid;
+    const actor = remaster.actors[id];
+    if (!actor) return null;
+    const meta = headMeta(cid);
+    const emotion = meta?.headAlias?.[expr] || expr;
+    const spec = usage === 'dialogue' || usage === 'closeup' ? actor[usage]?.[emotion] : actor[usage];
+    return spec ? { id, spec } : null;
+  }
+
+  const portraitLoads = new Map();
+  G.loadRemasteredPortrait = (cid, usage, expr) => {
+    const match = portraitSpec(cid, usage, expr);
+    if (!match) return null;
+    const pack = 'portrait_' + match.id;
+    if (!portraitLoads.has(pack)) {
+      const loading = G.res.loadPack(pack).catch(() => {
+        // 资源包缺失时让当前演出回退，下次使用允许重试。
+        portraitLoads.delete(pack);
+        G.dbg.ev('pack_missing', { name: pack });
+      });
+      portraitLoads.set(pack, loading);
+    }
+    return portraitLoads.get(pack);
+  };
+  G.remasteredPortrait = (cid, usage, expr) => {
+    const match = portraitSpec(cid, usage, expr);
+    if (!match || !G.res.loaded('portrait_' + match.id)) return null;
+    const spec = match.spec;
+    const imgs = spec.images.map(G.image).filter(Boolean);
+    return imgs.some(G.ready) ? { imgs, w: spec.w, h: spec.h, remastered: true } : null;
+  };
 })();
