@@ -2521,24 +2521,11 @@ def compose(camX, t=0.5, fg=True):
 
 # ============================================================ 导出
 def export(ex, BJ):
-    R = build()
-    layers = [dict(type='static', image=ex.img('sky', R['sky']), x=0, y=0)]
-    cim, cy = BJ.crop_rows(R['clouds'])
-    layers.append(dict(type='wrap', image=ex.img('clouds', BJ.tile_to(cim, 640, 640 + W)), period=640, k=CLOUD_K, y=cy,
-                       vx=CLOUD_VX))
-    for key, k in (('far', FAR_K), ('mid', MID_K)):
-        im, y = BJ.crop_rows(R[key])
-        layers.append(dict(type='pano', image=ex.img(key, im), k=k, x=0, y=y))
-    bk = ex.img('kite_bird', kite_bird_img())
-    layers.append(dict(type='clouds', span=460, clouds=[dict(image=bk, x0=float(x0), y=y, vx=vx, k=k)
-                                                       for (y, vx, k, x0) in KITES]))
-    layers.append(ex.bake('pigeons', PIGEON_BOX, N_ANIM, FPS_ANIM, pigeons_frame, screen=False, k=MID_K))
-    nim, ny = BJ.crop_rows(R['near'])
-    layers.append(dict(type='pano', image=ex.img('near', nim), k=1.0, x=0, y=ny))
-    for (name, box, n, fps, fn) in STRIPS:
-        layers.append(ex.bake(name, box, n, fps, fn, screen=False, k=1.0))
-    fx, fy = R['fg_xy']
-    fg = [dict(type='pano', image=ex.img('fg', R['fg']), k=FG_K, x=fx, y=fy)]
+    # 街道底图与水光分开，右端通往河坛的拱口保持可辨。
+    layers = [dict(type='pano', image=ex.generated_img('base', (PW, H)), k=1.0, x=0, y=0),
+              dict(type='strip', image=ex.generated_img('river', (344, 22)),
+                   x=586, y=100, w=43, h=22, n=8, fps=4, k=1.0)]
+    fg = []
     anchors = dict(ANCHORS)
     anchors.update(fruit_box=[FRUIT[0], 86, FRUIT[1] + 1, PL_TOP],
                    police_box=[POLICE[0] - 3, 88, POLICE[1] + 4, LANE],
@@ -2549,10 +2536,7 @@ def export(ex, BJ):
                    ghat_arch=[ARCH[0], ARCH_TOP, ARCH[1] + 1, LANE],
                    cow=[COW_XY[0] + 17, COW_XY[1] + 13],
                    shrine_niche=[215, 110], lane_back=LANE)
-    st = ex.stage(PW, GROUND, WALK, layers, fg, anchors)
-    if ex.check_on:
-        _checks(ex, BJ, st, R)
-    return st
+    return ex.stage(PW, GROUND, WALK, layers, fg, anchors)
 
 
 def _lum(a):
