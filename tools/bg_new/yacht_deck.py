@@ -1713,38 +1713,19 @@ def gull_img():
 
 # ============================================================ 导出
 def export(ex, BJ):
-    R = build()
-    layers = [dict(type='static', image=ex.img('sky', R['sky']), x=0, y=0)]
-    cim, cy = BJ.crop_rows(R['clouds'])
-    layers.append(dict(type='wrap', image=ex.img('clouds', cim), period=640, k=CLOUD_K, y=cy, vx=CLOUD_VX))
-    fim, fy = BJ.crop_rows(R['far'])
-    layers.append(dict(type='pano', image=ex.img('far', fim), k=FAR_K, x=0, y=fy))
-    for i, (y0, y1, k, vx) in enumerate(SEA_BANDS):
-        layers.append(dict(type='wrap', image=ex.img('sea%d' % i, R['sea'][i]), period=640, k=k, y=y0, vx=vx))
-    layers.append(ex.bake('glitter', GLIT_BOX, N_ANIM, FPS_ANIM, glitter_frame))
-    layers.append(ex.bake('wake', WAKE_BOX, N_ANIM, FPS_ANIM, wake_frame, screen=False, k=1.0))
-    gk = ex.img('gull', gull_img())
-    layers.append(dict(type='clouds', span=460, clouds=[dict(image=gk, x0=float(x0), y=y, vx=vx, k=k)
-                                                       for (y, vx, k, x0) in GULLS]))
-    nim, ny = BJ.crop_rows(R['near'])
-    layers.append(dict(type='pano', image=ex.img('near', nim), k=1.0, x=0, y=ny))
-    layers.append(ex.bake('radar', RADAR_BOX, N_ANIM, FPS_ANIM, radar_frame, screen=False, k=1.0))
-    layers.append(ex.bake('flag', FLAG_BOX, N_ANIM, FPS_ANIM, flag_frame, screen=False, k=1.0))
-    layers.append(ex.bake('rods', RODS_BOX, N_ANIM, FPS_ANIM, rods_frame, screen=False, k=1.0))
-    box = R['tarp_box']
-    tk = [ex.img('tarp%d' % i, im) for i, im in enumerate(R['tarps'])]
-    layers.append(dict(type='pick', images=tk, key='tarp', values=[0, 1], x=box[0], y=box[1], k=1.0))
-    rim, ry = BJ.crop_rows(R['rail'])
-    fg = [dict(type='pano', image=ex.img('rail', rim), k=1.0, x=0, y=ry)]
+    # 按动画重绘的甲板底图把救生艇篷布和前栏留给运行时。
+    base = ex.generated_img('base', (PW, H))
+    box = [115, 98, 213, 131]
+    tarps = [ex.generated_img(f'tarp{i}') for i in (0, 1)]
+    layers = [dict(type='pano', image=base, k=1.0, x=0, y=0),
+              dict(type='pick', images=tarps, key='tarp', values=[0, 1], x=box[0], y=box[1], k=1.0)]
+    fg = [dict(type='pano', image=ex.generated_img('rail'), k=1.0, x=0, y=168)]
     anchors = dict(ANCHORS)
     anchors['lifeboat_box'] = list(box)
     anchors.update(horizon=HZ, deck=[DY0, DY1], rail_y=RAIL_Y, gate=list(GATE), superstructure=[SS0, SS1],
                    ladder=[270, 150], windlass=[577, 150], crates=[540, 150], life_ring=[46, 150],
                    cooler=[28, 150], stern_x=XS)
-    st = ex.stage(PW, GROUND, WALK, layers, fg, anchors)
-    if ex.check_on:
-        _checks(ex, BJ, st, R)
-    return st
+    return ex.stage(PW, GROUND, WALK, layers, fg, anchors)
 
 
 def _checks(ex, BJ, st, R):

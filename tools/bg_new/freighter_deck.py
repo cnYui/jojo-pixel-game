@@ -1696,24 +1696,14 @@ def layers_raw():
 
 
 def export(ex, BJ):
-    R = layers_raw()
-    crane_imgs = [ex.img('crane%d' % i, im.crop(CRANE_BOX)) for i, im in enumerate(R['crane'])]
-    cage_imgs = [ex.img('cage_front%d' % i, im.crop(CAGE_BOX)) for i, im in enumerate(R['cage'])]
-    sb = R['sup'].getbbox()
-    sup_c = R['sup'].crop((sb[0], 0, PW, sb[3]))
-    layers = [dict(type='pano', image=ex.img('far', R['far']), k=FAR_K, x=0, y=0),
-              dict(type='wrap', image=ex.img('fog_far', R['fogf']), period=R['fogf'].width, k=0.45, y=FOGF_Y, vx=2.0),
-              dict(type='pano', image=ex.img('deck', R['deck']), k=1.0, x=0, y=0),
+    # 吊车与笼门仍按剧情状态切换，低处船栏独立遮挡。
+    base = ex.generated_img('base', (PW, H))
+    crane_imgs = [ex.generated_img(f'crane{i}') for i in (0, 1)]
+    cage_imgs = [ex.generated_img(f'cage_front{i}') for i in (0, 1)]
+    layers = [dict(type='pano', image=base, k=1.0, x=0, y=0),
               dict(type='pick', images=crane_imgs, key='crane', x=CRANE_BOX[0], y=CRANE_BOX[1], k=1.0),
-              dict(type='pano', image=ex.img('super', sup_c), k=1.0, x=sb[0], y=0),
-              ex.bake('steam', STEAM_BOX, STEAM_N, STEAM_FPS, steam_frame, screen=False, k=1.0),
-              ex.bake('radar', RADAR_BOX, RADAR_N, RADAR_FPS, radar_frame, screen=False, k=1.0),
-              dict(type='wrap', image=ex.img('fog_low', R['fogl']), period=R['fogl'].width, k=1.0, y=FOGL_Y, vx=2.5),
-              dict(type='wrap', image=ex.img('fog_high', R['fogh']), period=R['fogh'].width, k=0.7, y=FOGH_Y, vx=3.0),
-              # 笼子正面放在雾后面画（离镜头最近，不该被雾罩住）；剧情的 depth 道具用同一张图，叠上去画面不变
               dict(type='pick', images=cage_imgs, key='cage_open', x=CAGE_BOX[0], y=CAGE_BOX[1], k=1.0)]
-    rb = R['rail'].getbbox()
-    fg = [dict(type='pano', image=ex.img('rail', R['rail'].crop((0, rb[1], PW, rb[3]))), k=1.0, x=0, y=rb[1])]
+    fg = [dict(type='pano', image=ex.generated_img('rail'), k=1.0, x=0, y=160)]
     cage_front_spec = dict(images=cage_imgs, x=CAGE_BOX[0], y=CAGE_BOX[1], depth=CAGE_DEPTH, key='cage_open')
     anchors = dict(gangway=[30, 152], galley=[110, 150], cage=[230, 152], cage_inside=list(CAGE_INSIDE),
                    cage_box=[CAGE_F[0], CAGE_F[1] + CAGE_D[1], CAGE_F[2] + CAGE_D[0], CAGE_F[3]],
@@ -1723,10 +1713,7 @@ def export(ex, BJ):
                    galley_door=[G_DOOR[0], G_DOOR[1], G_DOOR[2] + 1, G_DOOR[3]], steam=[STACK_X, 70],
                    hold_box=list(H_DOOR), bridge_door=list(B_DOOR), log_door=list(L_DOOR), log_book=[612, 129],
                    horizon=HZ, deck_far=BW_BASE, rail_top=160)
-    st = ex.stage(PW, GROUND, BAND, layers, fg, anchors)
-    if ex.check_on:
-        _checks(ex, BJ, st, R)
-    return st
+    return ex.stage(PW, GROUND, BAND, layers, fg, anchors)
 
 
 def _checks(ex, BJ, st, R):
