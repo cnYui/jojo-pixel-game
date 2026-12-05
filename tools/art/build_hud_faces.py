@@ -1,0 +1,96 @@
+"""从已人工核对的现有正面图裁切 HUD 头像，并保留缺图清单和来源。"""
+import argparse
+import base64
+import io
+import json
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+# 这些旧头像均已逐张看图；侧脸不进入正面集合。
+OLD_FRONT = {'death13', 'judgement', 'mannish',
+             'npc_nurse', 'npc_stewardess', 'npc_student_f_a', 'npc_student_f_b'}
+
+
+def parse(path):
+    return json.JSONDecoder().raw_decode(path.read_text('utf-8').split('=', 1)[1].lstrip())[0]
+
+
+def decode(uri):
+    return Image.open(io.BytesIO(base64.b64decode(uri.split(',', 1)[1]))).convert('RGBA')
+
+
+def crop(image):
+    image = image.convert('RGBA')
+    bounds = image.getbbox()
+    if not bounds:
+        raise ValueError('头像源图为空')
+    image = image.crop(bounds)
+    # 完整保留帽顶、下巴和肩部；只做等比缩放，不镜像拼脸或截断长脸。
+    scale = min(32 / image.width, 32 / image.height)
+    image = image.resize((max(1, round(image.width*scale)), max(1, round(image.height*scale))), Image.Resampling.NEAREST)
+    result = Image.new('RGBA', (32, 32))
+    result.paste(image, ((32-image.width)//2, (32-image.height)//2), image)
+    return result
+
+
+def uri(image):
+    buffer = io.BytesIO()
+    image.save(buffer, 'PNG', optimize=True)
+    return 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')
+
+
+def build(part):
+    game = ROOT if part == 3 else ROOT/'第五部/游戏'
+    meta = parse(game/'data/data_meta.js')
+    faces, records = {}, {}
+    if part == 3:
+        index = json.loads((ROOT/'tools/_meta/img_index.json').read_text('utf-8'))
+        for cid, ch in meta['chars'].items():
+            source = ROOT/'assets/ui/q_portraits'/cid/'cutin.png'
+            # 替身一律旧图，不能从保留的新替身立绘取头像。
+            if ch.get('kind') != 'stand' and source.is_file():
+                faces[cid] = crop(Image.open(source))
+                records[cid] = {'source': source.relative_to(ROOT).as_posix(), 'front': True}
+            elif cid in OLD_FRONT:
+                key = ch['heads']['normal'][0]
+                source = ROOT/'assets'/index[key]['file']
+                faces[cid] = crop(Image.open(source))
+                records[cid] = {'source': source.relative_to(ROOT).as_posix(), 'front': True}
+        for alias, cid in {'fake_jotaro':'jotaro', 'polnareff_possessed':'polnareff'}.items():
+            faces[alias] = faces[cid]
+            records[alias] = {'source': records[cid]['source'], 'sameIdentity': cid, 'front': True}
+    else:
+        for source in sorted((ROOT/'第五部/assets/portraits-q').glob('*-dialogue.png')):
+            cid = source.stem.removesuffix('-dialogue')
+            # 梅洛尼现有头像仍偏侧面，不能仅因叫 dialogue 就认定为正面。
+            if cid in {'jotaro4', 'melone'}:
+                continue
+            faces[cid] = crop(Image.open(source))
+            records[cid] = {'source': source.relative_to(ROOT).as_posix(), 'front': True}
+        source = ROOT/'第五部/assets/hud_faces/jotaro4.png'
+        if source.is_file():
+            faces['jotaro4'] = crop(Image.open(source))
+            records['jotaro4'] = {'source': source.relative_to(ROOT).as_posix(),
+                'origin': '第四部/游戏/data/img_portrait_jotaro4.js:portraits_remaster/jotaro4/cutin', 'front': True}
+    for cid, ch in meta['chars'].items():
+        if cid not in records:
+            records[cid] = {'front': False, 'name': ch.get('name', cid),
+                            'reason': '现有图为侧脸、背影或完整替身动作，尚无可核验的正面头像'}
+    images = {f'ui/hud_front/{cid}': uri(image) for cid, image in faces.items()}
+    for cid in faces:
+        records[cid]['image'] = f'ui/hud_front/{cid}'
+    dump = lambda value: json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+    text = ('// 从既有正面素材裁切；缺图对象留空框，清单见 D.hudFaces。\n'
+            '(function(){const D=window.GAME_DATA;\n'
+            f'Object.assign(D.img,{dump(images)});D.hudFaces={dump(records)};\n'
+            f'D.packKeys.core.push(...{dump(list(images))});\n' + '})();\n')
+    (game/'data/hud_faces.js').write_text(text, 'utf-8', newline='\n')
+    print(f'第{part}部：{len(faces)}张现有正面头像，{sum(not r["front"] for r in records.values())}项缺少正面素材。')
+    return records
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--part', type=int, choices=[3, 5], required=True)
+    build(parser.parse_args().part)

@@ -131,6 +131,9 @@
     text(g, 'Q 换人', 363, 11, muted);
     text(g, fight.data.moving ? 'T 对练中' : 'T 固定靶', 440, 11, muted);
     text(g, 'R 复位', 550, 11, muted);
+    // 训练有独立 HUD，仍复用正式血条和正面头像，避免只修剧情页。
+    G.hud.drawLeader(g, fight.player || G.world.player, 34);
+    if (enemy) G.hud.drawEnemy(g, enemy, 100);
     box(g, 0, 319, 640, 41, dark);
     const kit = practiceKit(id);
     text(g, 'J 普攻　 K 闪避　 L 格挡　 ' + (kit.technique ? 'I ' + kit.technique.name + '　 ' : '') + 'U ' + kit.special.name, 17, 328);

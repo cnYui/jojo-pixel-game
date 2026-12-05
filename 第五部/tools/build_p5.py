@@ -4,6 +4,8 @@ import base64
 import copy
 import json
 import shutil
+import subprocess
+import sys
 import time
 
 from PIL import Image, ImageDraw
@@ -252,6 +254,8 @@ def main():
         text = '(function(){var D=window.GAME_DATA;Object.assign(D.img,' + payload + ');D.packKeys[' + json.dumps(name) + ']=' + json.dumps(keys, ensure_ascii=False) + ';D.packsLoaded[' + json.dumps(name) + ']=true;})();\n'
         write_text(DATA / f'img_{name}.js', text)
     build_portraits()
+    # 第五部只重建本部头像，跨部输入已固定为本部现有 PNG。
+    subprocess.run([sys.executable, '-B', str(REPO/'tools/art/build_hud_faces.py'), '--part', '5'], check=True)
     for old in DATA.glob('img_bg_*.js'):
         if old.stem[4:] not in groups:
             old.unlink()

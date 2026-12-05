@@ -33,14 +33,18 @@
     const c = G.D && G.D.chars && G.D.chars[cid];
     return !!(c && c.heads && (c.heads[expr] || (c.headAlias && c.headAlias[expr] && c.heads[c.headAlias[expr]])));
   }
-  function headImg(cid, expr) {
-    if (!G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
-    // 已登记的人物不闪回旧头像；未解码时由 HUD 的无头像布局兜底。
-    if (G.p5Portraits?.has(cid, 'dialogue')) return G.p5Portraits.compact(cid)?.imgs[0] || null;
-    if (expr !== 'normal' && !hasHead(cid, expr)) expr = 'normal';
-    const h = G.head(cid, expr);
-    const im = Array.isArray(h) ? h[0] : h;
-    return im && G.ready(im) ? im : null;
+  function headImg(cid) {
+    const face = G.D?.hudFaces?.[cid];
+    if (!face?.front || !face.image) return null;
+    const im = G.image(face.image);
+    return G.ready(im) ? im : null;
+  }
+  function faceFrame(g, cid, x, y, size, colour = '#d5bb70') {
+    g.fillStyle = '#090713'; g.fillRect(x-2,y-2,size+4,size+4);
+    g.fillStyle = colour; g.fillRect(x-1,y-1,size+2,size+2);
+    g.fillStyle = '#282446'; g.fillRect(x,y,size,size);
+    const im = headImg(cid);
+    if (im) g.drawImage(im,0,0,32,32,x,y,size,size);
   }
   function auraOf(a) {
     const D = G.D || {};
@@ -108,6 +112,7 @@
   }
 
   const hud = (G.hud = {
+    portrait: headImg, faceFrame,
     on: false, boss: null, timer: null, gauge: null,
     combo: { n: 0, t: 0, word: null, pop: 0 },
     steps: null,
@@ -136,6 +141,8 @@
       const Wd = W();
       const n = Wd && Wd.allies ? Wd.allies().length : 0;
       if (n) y = 94 + 30 * (n - 1) + (G.uifx && G.uifx.tagKey ? TAG_DY : 0);
+      const enemies = Wd?.combat ? (Wd.stage?.actors || []).filter(a => a.team==='enemy'&&!a.dead&&!a.remove&&a.maxHp).length : 0;
+      if (enemies) y = Math.max(y,66+30*n+enemies*29+(G.uifx?.tagKey?TAG_DY:0));
       return y;
     },
 
@@ -170,6 +177,7 @@
       const p = Wd && Wd.player;
       if (p) this.drawLeader(g, p, dy);
       this.drawAllies(g, dy);
+      this.drawEnemies(g, dy);
       if (this.steps) this.drawSteps(g);
       else if (this.boss) this.drawBoss(g);
       this.drawTimerGauge(g);
@@ -182,14 +190,9 @@
       const y0 = 8 + dy;
       box(g, 8, y0, 256, y0 + 52);
       const k = p.maxHp ? p.hp / p.maxHp : 0;
-      const im = headImg(p.cid, k < LOW && hasHead(p.cid, 'hurt') ? 'hurt' : 'normal');
-      if (im) {
-        g.fillStyle = '#282446'; g.fillRect(13, y0 + 5, 34, 34);
-        g.save(); g.beginPath(); g.rect(14, y0 + 6, 32, 32); g.clip();
-        const sh = k < LOW ? Math.round(Math.sin(G.clk.ui * 40)) : 0;
-        g.drawImage(im, 0, 0, 32, 32, 14 + sh, y0 + 6, 32, 32);
-        g.restore();
-      }
+      // 低血只抖动正面头像；框始终存在，缺少正面素材时不拿侧脸填充。
+      const sh = k < LOW ? Math.round(Math.sin(G.clk.ui * 40)) : 0;
+      faceFrame(g, p.cid, 14+sh, y0+6, 32);
       F.draw(g, nameOf(p), 54, y0 + 3, '#fff', { outline: '#000' });
       // HP
       const tr = trailOf(p, k, dt);
@@ -247,12 +250,9 @@
         const x = 8, y = 66 + 30 * i + dy;
         box(g, x, y, x + 172, y + 28, { fill: 'rgba(14,12,30,0.82)' });
         const down = a.state === 'down';
-        const im = headImg(a.cid, 'normal');
-        if (im) {
-          g.save(); g.beginPath(); g.rect(x + 4, y + 3, 24, 22); g.clip();
-          g.drawImage(down ? variant(im, 'gray') : im, x + 4 - 4, y + 3 - 2);
-          g.restore();
-        }
+        g.save(); if (down) g.globalAlpha = .45;
+        faceFrame(g, a.cid, x+4, y+3, 22, '#7ac8ff');
+        g.restore();
         f12().draw(g, nameOf(a), x + 30, y + 3, down ? '#8a8498' : '#cfe8ff', { outline: '#000' });
         if (down) f12().draw(g, '倒地', x + 140, y + 3, '#ff9a8a', { outline: '#000', align: 'right' });
         else bar(g, x + 30, y + 18, 100, 3, a.maxHp ? a.hp / a.maxHp : 0, '#7ac8ff');
@@ -264,6 +264,20 @@
         }
       });
     },
+    // 敌人逐个占一行，包括普通战斗对象；不再只给 Boss 显示头像。
+    drawEnemies(g, dy) {
+      const w = W();
+      if (!w?.combat) return;
+      const enemies = (w.stage?.actors || []).filter(a => a.team === 'enemy' && !a.remove && !a.dead && a.maxHp);
+      const allies = w.fight?.spec.singleActive ? G.party.members.filter(a => a!==w.player) : (w.allies?.() || []);
+      enemies.forEach((enemy, i) => this.drawEnemy(g, enemy, 66+30*allies.length+dy+i*29));
+    },
+    drawEnemy(g, enemy, y) {
+      box(g,8,y,204,y+27,{fill:'rgba(30,10,20,0.88)'});
+      faceFrame(g,enemy.cid,12,y+3,21,'#e99c9c');
+      f12().draw(g,nameOf(enemy),39,y+1,'#ffd4d4',{outline:'#000'});
+      bar(g,39,y+18,153,4,enemy.hp/(enemy.maxHp||1),'#e85c68','#30101b');
+    },
     // ------------------------------------------------------------ Boss 条（阶段刻度）
     drawBoss(g) {
       const b = this.boss;
@@ -273,7 +287,7 @@
       // 左上 VS 小标签（宽 220–250、画在 x 8）在时，条的左端会被标签盖住，血量低于 ~20% 就整条看不见：条改从标签右边开始，右端不动
       const vsd = G.uifx && G.uifx.tagKey && G.D && G.D.ui && G.D.ui.vs && G.D.ui.vs[G.uifx.tagKey];
       // 第五部没有 VS 标牌的场次与队长面板同排，沿用教学进度格的左边界。
-      const x = vsd && vsd.tag ? Math.max(170, 8 + vsd.tag.w + 10) : 264, y = 30, w = 470 - x, h = 8;
+      const x = vsd && vsd.tag ? Math.max(264, 8 + vsd.tag.w + 10) : 264, y = 30, w = 470 - x, h = 8;
       F.draw(g, name, x + w / 2, 8, '#ffd0d0', { align: 'center', outline: '#200810' });
       const k = b.maxHp ? clamp01(b.hp / b.maxHp) : 0;
       const tr = trailOf(b, k, dt);
