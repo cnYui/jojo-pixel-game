@@ -89,6 +89,9 @@ def build(part, platform, final_out):
     with zipfile.ZipFile(TEMPLATES[key]) as old:
         legacy = {n:old.read(n) for n in old.namelist()}
     extra = {n:v for n,v in legacy.items() if n.endswith('.js') and not n.startswith(('data/','engine/','story/')) and n!='main.js'}
+    # 分享模块引用现有平台海报，不能只复制脚本而漏掉它实际读取的图片。
+    if platform=='xhs':
+        extra.update({n:v for n,v in legacy.items() if n.startswith('assets/share_art/') and not n.endswith('/')})
     extra.update({n:legacy[n] for n in ['engine/audio_xhs.js','engine/ads.js'] if n in legacy and
                   (platform=='xhs' and n=='engine/audio_xhs.js' or platform=='233' and n=='engine/ads.js')})
     html = (source/'index.html').read_text('utf-8')
@@ -135,6 +138,12 @@ def build(part, platform, final_out):
       }));};
     })();\n'''
     core = files['engine/core.js'].decode('utf-8')
+    if platform=='xhs':
+        # 平台云存档只收集各部原有前缀；源码通用前缀会使存档被静默漏收。
+        if core.count('"jojo-"') != (1 if part=='p3' else 2):
+            raise ValueError('源码存档通用前缀缺失或重复')
+        core=core.replace('"jojo-"',json.dumps(f'jojo-{part}-first-'))
+        files['engine/core.js']=core.encode('utf-8')
     old_core = legacy['engine/core.js'].decode('utf-8').replace('\r\n','\n')
     source_landscape = 'G.landscapeVersion' in core
     if not source_landscape:

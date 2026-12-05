@@ -46,12 +46,14 @@ def isolate_platform(context, url):
 def collect_errors(page, result):
     result.setdefault('consoleerrors',[])
     result.setdefault('requesterrors',[])
+    result.setdefault('httperrors',[])
     page.on('console',lambda msg:result['consoleerrors'].append(msg.text) if msg.type=='error' else None)
     page.on('requestfailed',lambda req:result['requesterrors'].append({'url':req.url,'error':req.failure}))
+    page.on('response',lambda response:result['httperrors'].append({'url':response.url,'status':response.status}) if response.status>=400 else None)
 
 
 def error_checks(result):
-    for name,key in [('控制台零错误','consoleerrors'),('资源请求零失败','requesterrors')]:
+    for name,key in [('控制台零错误','consoleerrors'),('资源请求零失败','requesterrors'),('HTTP资源零错误','httperrors')]:
         result['checks'][name]={'pass':not result.get(key,[]),'detail':result.get(key,[])}
 
 
@@ -411,6 +413,7 @@ def supplemental_case(browser, package, viewport, shots):
             if 'xhs' in package.name:
                 def cloud_choice():
                     cloud=context.new_page();cloud.on('pageerror',lambda e:result['pageerrors'].append(str(e)))
+                    collect_errors(cloud,result)
                     cloud.add_init_script('''document.addEventListener('DOMContentLoaded',function(){
                       G.store.set('landscape-probe',1);window.__landscapeCloudConflict();
                     });''')
