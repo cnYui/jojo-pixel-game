@@ -195,7 +195,7 @@ class Ch1Tester(playtest.Tester):
             mem['statueUsed'] = True
         # 阶段 2：照提示先用石像。石像用掉之前不追击、不放 U，只防守、站到石像左边等他刺进石像——
         #   一套追击（J1–J3 + 连打 ≈ 130）就能把他从 60% 打过 40%，石像诱饵整个被跳过（ra_ch1_r1 就是这样）
-        statue_wait = ph == 2 and not mem.get('statueUsed') and bx > 50
+        statue_wait = ph == 2 and not mem.get('statueUsed')
         if s.get('playerRush') and not statue_wait:   # 连打中：继续按 J（阶段 2 刚开始、石像还没用：停手去石像那边）
             self.attack(s)
             return
@@ -254,6 +254,11 @@ class Ch1Tester(playtest.Tester):
         # 3. 阶段 2：站到石像（x 44）左边 10 px（金色箭头处），石像挡在中间，等他突进刺进石像；
         #    卡住以后照常追击（is_open）。眼前这一套追击打完再过去（他没挨打、没破绽时才走）
         if statue_wait:
+            # 新动作的连打可把敌人推到石像左侧，先绕右把他引回石像右边再诱导突进。
+            # 不把已通关当作石像机关覆盖，也不改写敌人位置或战斗状态。
+            if bx <= 65:
+                self.move(s, 110, by, 2)
+                return
             if self.move(s, 34, by, 2):
                 self.face(s, 1)
             return

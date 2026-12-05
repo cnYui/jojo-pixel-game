@@ -41,6 +41,10 @@ def font_path():
 def charset():
     p3 = load_json(REPO / 'tools/_meta/font.json', {})
     chars = set(p3.get('12', {}).get('glyphs', {}))
+    # 保留已交付的备用字形，文案暂时移走也不能让例行构建缩减可用字库。
+    previous = load_json(META / 'font.json', {})
+    for size in SIZES:
+        chars.update(previous.get(str(size), {}).get('glyphs', {}))
     files = [GAME / 'main.js', *GAME.glob('engine/*.js'), *GAME.glob('story/*.js'), *P5.glob('docs/*.md')]
     for path in files:
         chars.update(ch for ch in path.read_text(encoding='utf-8')

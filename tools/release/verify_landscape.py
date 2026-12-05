@@ -36,6 +36,25 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+def isolate_platform(context, url):
+    # 本地验收不访问广告、支付或分享服务；SDK 脚本返回空模块，避免人为制造网络控制台错误。
+    local=url.rsplit('/',1)[0]+'/'
+    context.route('**/*',lambda route:route.continue_() if route.request.url.startswith(local)
+                  else route.fulfill(status=200,content_type='application/javascript',body='/* 本地验收隔离平台 SDK */'))
+
+
+def collect_errors(page, result):
+    result.setdefault('consoleerrors',[])
+    result.setdefault('requesterrors',[])
+    page.on('console',lambda msg:result['consoleerrors'].append(msg.text) if msg.type=='error' else None)
+    page.on('requestfailed',lambda req:result['requesterrors'].append({'url':req.url,'error':req.failure}))
+
+
+def error_checks(result):
+    for name,key in [('控制台零错误','consoleerrors'),('资源请求零失败','requesterrors')]:
+        result['checks'][name]={'pass':not result.get(key,[]),'detail':result.get(key,[])}
+
+
 @contextmanager
 def serve(package):
     with tempfile.TemporaryDirectory(prefix='jojo-landscape-') as folder:
@@ -328,9 +347,10 @@ def supplemental_case(browser, package, viewport, shots):
     tag=package.stem+'-'+str(viewport['width'])+'-extra'
     with serve(package) as url:
         context=browser.new_context(viewport=viewport,has_touch=True,is_mobile=True)
-        context.route('**/*',lambda route:route.continue_() if route.request.url.startswith(url.rsplit('/',1)[0]+'/') else route.abort())
+        isolate_platform(context,url)
         context.add_init_script(XHS_MOCK if 'xhs' in package.name else PAY_MOCK)
         page=context.new_page();page.on('pageerror',lambda e:result['pageerrors'].append(str(e)))
+        collect_errors(page,result)
         try:
             page.goto(url+'?rot=0',wait_until='load',timeout=90000)
             page.wait_for_function('() => window.G && G.scene && G.ui && G.ui.menu',timeout=60000)
@@ -437,6 +457,7 @@ def supplemental_case(browser, package, viewport, shots):
             result['exception']=str(error)
         finally:
             result['checks']['无pageerror']={'pass':not result['pageerrors'],'detail':result['pageerrors']}
+            error_checks(result)
             context.close()
     return result
 
@@ -446,9 +467,10 @@ def run_case(browser, package, viewport, shots, original=False):
     result={'package':package.name,'viewport':viewport,'original':original,'checks':{},'pageerrors':[]}
     with serve(package) as url:
         context=browser.new_context(viewport=viewport,has_touch=True,is_mobile=True,device_scale_factor=1)
-        context.route('**/*',lambda route:route.continue_() if route.request.url.startswith(url.rsplit('/',1)[0]+'/') else route.abort())
+        isolate_platform(context,url)
         page=context.new_page()
         page.on('pageerror',lambda error:result['pageerrors'].append(str(error)))
+        collect_errors(page,result)
         try:
             page.goto(url,wait_until='load',timeout=90000)
             predicate = '() => window.G && G.scene' if original else '() => window.G && G.scene && G.ui && G.ui.menu'
@@ -479,6 +501,7 @@ def run_case(browser, package, viewport, shots, original=False):
         finally:
             if not original:
                 result['checks']['无pageerror']={'pass':not result['pageerrors'],'detail':result['pageerrors']}
+                error_checks(result)
             context.close()
     return result
 
