@@ -1,0 +1,238 @@
+{
+  "ok": true,
+  "parts": {
+    "p3": {
+      "ok": true,
+      "snapshotEqual": true,
+      "legacyRoundTripEqual": true,
+      "errors": [],
+      "requests": [],
+      "versions": [
+        "[JoJo.registry] 1.0.0-legacy",
+        "[JoJo.registry] 1.0.0-legacy"
+      ],
+      "counts": {
+        "asset": 114,
+        "background": 79,
+        "chapter": 13,
+        "kit": 39,
+        "move": 106,
+        "stage": 84,
+        "stand": 33,
+        "story": 13
+      },
+      "diagnostics": [],
+      "assetPathsChecked": 114,
+      "missingPaths": [],
+      "invalidRecordsDoNotBlockBoot": true,
+      "offlineBoot": true
+    },
+    "p4": {
+      "ok": true,
+      "snapshotEqual": true,
+      "legacyRoundTripEqual": true,
+      "errors": [],
+      "requests": [],
+      "versions": [
+        "[JoJo.registry] 1.0.0-legacy",
+        "[JoJo.registry] 1.0.0-legacy"
+      ],
+      "counts": {
+        "asset": 102,
+        "background": 70,
+        "chapter": 13,
+        "kit": 81,
+        "move": 194,
+        "stage": 91,
+        "stand": 26,
+        "story": 13
+      },
+      "diagnostics": [
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "kakyoin",
+          "field": "standId",
+          "target": "hiero",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "avdol",
+          "field": "standId",
+          "target": "magred",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "polnareff",
+          "field": "standId",
+          "target": "chariot",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "iggy",
+          "field": "standId",
+          "target": "fool",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_avdol_test",
+          "field": "standId",
+          "target": "magred",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_kakyoin",
+          "field": "standId",
+          "target": "hiero",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_polnareff",
+          "field": "standId",
+          "target": "chariot",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_vanilla",
+          "field": "standId",
+          "target": "cream",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_dio",
+          "field": "standId",
+          "target": "theworld",
+          "message": "缺少引用目标：stand"
+        }
+      ],
+      "assetPathsChecked": 102,
+      "missingPaths": [],
+      "invalidRecordsDoNotBlockBoot": true,
+      "offlineBoot": true
+    },
+    "p5": {
+      "ok": true,
+      "snapshotEqual": true,
+      "legacyRoundTripEqual": true,
+      "errors": [],
+      "requests": [],
+      "versions": [
+        "[JoJo.registry] 1.0.0-legacy",
+        "[JoJo.registry] 1.0.0-legacy"
+      ],
+      "counts": {
+        "asset": 19,
+        "background": 32,
+        "chapter": 10,
+        "episode": 8,
+        "kit": 50,
+        "move": 151,
+        "stage": 57,
+        "stand": 25,
+        "story": 10
+      },
+      "diagnostics": [
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "kakyoin",
+          "field": "standId",
+          "target": "hiero",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "avdol",
+          "field": "standId",
+          "target": "magred",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "polnareff",
+          "field": "standId",
+          "target": "chariot",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "joseph",
+          "field": "standId",
+          "target": "hermit",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "iggy",
+          "field": "standId",
+          "target": "fool",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_avdol_test",
+          "field": "standId",
+          "target": "magred",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_kakyoin",
+          "field": "standId",
+          "target": "hiero",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_polnareff",
+          "field": "standId",
+          "target": "chariot",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_vanilla",
+          "field": "standId",
+          "target": "cream",
+          "message": "缺少引用目标：stand"
+        },
+        {
+          "code": "reference",
+          "type": "kit",
+          "id": "e_dio",
+          "field": "standId",
+          "target": "theworld",
+          "message": "缺少引用目标：stand"
+        }
+      ],
+      "assetPathsChecked": 19,
+      "missingPaths": [],
+      "invalidRecordsDoNotBlockBoot": true,
+      "offlineBoot": true
+    }
+  }
+}
