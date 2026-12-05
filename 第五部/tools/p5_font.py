@@ -45,7 +45,7 @@ def charset():
     previous = load_json(META / 'font.json', {})
     for size in SIZES:
         chars.update(previous.get(str(size), {}).get('glyphs', {}))
-    files = [GAME / 'main.js', *GAME.glob('engine/*.js'), *GAME.glob('story/*.js'), *P5.glob('docs/*.md')]
+    files = [GAME / 'main.js', *GAME.glob('engine/*.js'), *GAME.glob('story/*.js'), *GAME.glob('src/**/*.js'), *P5.glob('docs/*.md')]
     for path in files:
         chars.update(ch for ch in path.read_text(encoding='utf-8')
                      if ord(ch) >= 0x80 and ch != '\ufeff' and not 0xD800 <= ord(ch) <= 0xDFFF)

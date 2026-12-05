@@ -52,21 +52,6 @@
     await S.wait(1.8, 'ui');
     await S.fadeOut(.4); h.close();
   };
-  for (const [cid, hp, standId] of [['giorno', 130, 'goldexp'], ['bucciarati', 150, 'stickyfingers'], ['koichi', 100, 'echoes3']]) {
-    G.KITS[cid] = { hp, speed: 66, standId };
-  }
-  // ACT3 的拳和连打使用公共战斗管线，替身动作映射由导出器统一适配。
-  for (const slot of ['J1', 'J2', 'J3', 'FIN']) {
-    G.MOVES['P5_KO_' + slot] = Object.assign({}, G.MOVES['SP_' + slot], {
-      word: slot === 'FIN' ? 'ACT3!' : null, accent: '#b6e88c', push: 0, launch: null,
-    });
-  }
-  Object.assign(G.KITS.koichi, {
-    combo: ['P5_KO_J1', 'P5_KO_J2', 'P5_KO_J3'],
-    rush: { tick: 4 / 60, dmg: 4, push: 0, reach: [0, 52], depth: 12,
-      word: 'ACT3', hitSfx: 'punch', finisher: 'P5_KO_FIN' },
-    guard: { pose: 'block' }, dodge: {}, parry: {},
-  });
   G.P5.openShell = async (S, chapter, stage, leader) => {
     await S.chapterCard(chapter);
     S.party([leader], { leader });

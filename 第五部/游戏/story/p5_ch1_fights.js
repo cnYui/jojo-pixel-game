@@ -2,33 +2,6 @@
 'use strict';
 (function () {
   const G = window.G, R = G.P5CH1 = {};
-  for (const [slot, pose] of [['J1','box_jab'], ['J2','box_cross'], ['J3','box_upper'], ['FIN','box_finish']]) G.MOVES['P5_GE_' + slot] = G.boxing.move({ ...G.MOVES['SP_' + slot],
-    word: slot === 'J3' || slot === 'FIN' ? 'MUDA!' : null, accent: '#edc862', push: slot === 'FIN' ? 12 : 3, launch: null,
-  }, pose);
-  Object.assign(G.KITS.giorno, {
-    combo: ['P5_GE_J1', 'P5_GE_J2', 'P5_GE_J3'],
-    rush: { tick: 4 / 60, dmg: 4, push: 0, reach: [0, 52], depth: 12, word: 'MUDA', hitSfx: 'punch', finisher: 'P5_GE_FIN', pose: 'box_rush' },
-    guard: { pose: 'block' }, dodge: {}, parry: {},
-  });
-  G.MOVES.P5_SF_J = { slot: 'enemy', body: 'attack', stand: 'box_rush', standDx: 12,
-    standSeq: [[0,.08],[1,.125],[2,.16],[3,.18],[4,.24],[5,.32],[0,.36],[1,.42],[2,.52],[0,99]],
-    dur: .72, active: [.08, .48], every: .18, hits: 3, reach: [0, 48], depth: 12,
-    dmg: 7, push: 2, guard: 'normal', sfx: 'whoosh', sfxHit: 'punch', warn: { tier: 'W1', dur: .35 } };
-  G.KITS.p5_bucciarati = { hp: 140, speed: 54, standId: 'stickyfingers', koStyle: 'none', moves: [],
-    brain(e, dt, c) {
-      if (!dt || !c) return true;
-      const p = c.player, d = c.data;
-      if (d.hidden > 0 || d.action > 0) return true;
-      e.facing = p.x >= e.x ? 1 : -1;
-      // 停靠距离和拳的有效距离均按当前人物大小核对，保持近身三连能命中。
-      G.AI.approach(e, p, 20, dt);
-      d.jab = (d.jab || 0) - dt;
-      if (d.jab <= 0 && Math.abs(e.x - p.x) < 30 && Math.abs(e.y - p.y) < 10) {
-        G.AI.tele(e, 'P5_SF_J'); d.jab = 1.5; d.jabs = (d.jabs || 0) + 1;
-        G.S.mark('p5_ch1_jabs');
-      }
-      return true;
-    } };
   R.fight = async (S, phase, trial) => {
     const second = phase === 2, id = 'b_ch1_' + phase, arena = second ? [150, 550] : [20, 300];
     let context;

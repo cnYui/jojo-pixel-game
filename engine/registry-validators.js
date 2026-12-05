@@ -1,6 +1,6 @@
-// 契约校验保持纯函数，旧表缺少的新字段留待迁移，避免用猜测补齐数值。
+// 契约校验保持纯函数，旧表缺少的新字段留到以后再补，避免用猜测补齐数值。
 'use strict';
-// 诊断只供控制台和测试读取，未进入旧字库的字采用转义，避免为重构重烘图片。
+// 检查结果只供控制台和测试读取，字库里没有的字采用转义，避免为重构重做图片。
 (function (root) {
   const required = {
     hero: ['name', 'role', 'partyOrder', 'standId', 'portraitFront', 'spriteSet', 'stats', 'moveIds'],
