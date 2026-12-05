@@ -186,27 +186,31 @@ class ProTester(playtest.Tester):
             return
         # 序-8（2026-10-10 起）：坡顶小路先和跟着走的两个女生搭话，再往右走下石阶（走到第 8 级出事：序-8b 过场）
         if stage == 'stairs_pro' and not flags.get('p8b'):
-            for key, label in (('s_girlA', '女生A'), ('s_girlB', '女生B')):
+            for key, flag, label in (('s_girlA', 'girlA', '女生A'), ('s_girlB', 'girlB', '女生B')):
+                # 按键可能遇到确认锁或移动后的目标变化；只有游戏实际开始搭话才算完成。
+                if flags.get(flag):
+                    self.done_steps.add(key)
                 if key in self.done_steps:
                     continue
                 n = self.npc_at(s, label)
                 self.step_t0 = getattr(self, 'step_t0', {})
                 t0 = self.step_t0.setdefault(key, time.monotonic())
-                if not n or time.monotonic() - t0 > 30:      # 30 s 还搭不上话：记下来往下走（validate 会报 school_followers_not_talkable）
-                    self.done_steps.add(key)
-                    continue
+                if not n or time.monotonic() - t0 > 30:
+                    self.hold()
+                    raise TimeoutError(f'未能与{label}搭话：player=({s.get("px")}, {s.get("py")}), '
+                                       f'near={s.get("near")}, npcs={s.get("npcs")}')
                 # 跟着走的女生会站住等人搭话。两人挨得近时，从“她比另一个人更近”的那一侧走过去
                 #   （头顶的互动提示写着名字，真人也是看着名字挪到对的人跟前），挨到她跟前按 E
                 other = self.npc_at(s, '女生B' if label == '女生A' else '女生A') if label.startswith('女生') else None
                 if s.get('near') == label:            # 头顶提示正指着她：按 E
                     self.hold()
-                    self.pulse('e')
-                    self.done_steps.add(key)
+                    if not s.get('okLocked'):
+                        self.pulse('e')
                     return
                 side = (1 if n[1] >= other[1] else -1) if other and abs(other[1] - n[1]) < 30 else (1 if s['px'] > n[1] else -1)
-                if not 24 <= n[1] + side * 12 <= 616:  # 外侧贴墙走不到：换另一侧
-                    side = -side
-                tx, ty = n[1] + side * 12, n[2]
+                # world 的可站范围是地图两端各缩 8 px；贴墙时仍从外侧靠近，翻到内侧会反复选中另一位女生。
+                tx = max(s['x0'] + 8, min(s['x1'] - 8, n[1] + side * 12))
+                ty = n[2]
                 if self.move(s, tx, ty, 3):
                     self.hold(['ArrowRight' if side < 0 else 'ArrowLeft'])   # 到位了还没指着她：转身朝她
                 return
