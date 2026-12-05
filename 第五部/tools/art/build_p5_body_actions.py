@@ -38,6 +38,18 @@ def png_url(image):
     return 'data:image/png;base64,' + base64.b64encode(data.getvalue()).decode('ascii')
 
 
+def lock_palette(frame, still):
+    # 道具用角色自己的深、中、亮色近似，不在一帧内额外扩大色板。
+    palette = sorted({color for color in still.getdata() if color[3]})
+    assert len(palette) <= 18
+    lookup = {color: color for color in palette}
+    lookup[(0, 0, 0, 0)] = (0, 0, 0, 0)
+    for color in set(frame.getdata()) - lookup.keys():
+        lookup[color] = min(palette, key=lambda sample: sum((left - right) ** 2 for left, right in zip(sample[:3], color[:3])))
+    frame.putdata([lookup[color] for color in frame.getdata()])
+    return frame
+
+
 def canvas():
     return Image.new('RGBA', SIZE)
 
@@ -242,6 +254,17 @@ def p4_jotaro(folder):
     return manifest
 
 
+def small_head(rig, still):
+    # 没有独立正脸原稿的路人，直接使用新版头发、脸和领口，不从旧头像猜颜色。
+    bounds = rig.head.getbbox()
+    left, top, right, bottom = bounds
+    crop = still.crop((max(0, left - 1), max(0, top - 1), min(80, right + 1), min(59, bottom + 6)))
+    crop.thumbnail((30, 30), Image.Resampling.NEAREST)
+    result = Image.new('RGBA', (32, 32))
+    result.alpha_composite(crop, ((32 - crop.width) // 2, (32 - crop.height) // 2))
+    return png_url(result)
+
+
 def polpo_frame(still, name, index):
     # 巨大衣身保持原轮廓；只分离面部和举食物的近手，不能套细长四肢骨架。
     if name == 'sit':
@@ -301,11 +324,13 @@ def build(ids, skin_path, batch, p4):
             for index in range(count):
                 frame = polpo_frame(still, name, index) if actor == 'polpo' else rig.render(sequence[min(index, len(sequence) - 1)], actor, name, index)
                 assert frame.getbbox() and frame.getchannel('A').getextrema() == (0, 255), (actor, name, index)
-                cels.append(frame)
+                cels.append(lock_palette(frame, still))
         sheet = Image.new('RGBA', (COLS * SIZE[0], math.ceil(len(cels) / COLS) * SIZE[1]))
         for index, frame in enumerate(cels):
             sheet.paste(frame, (index % COLS * SIZE[0], index // COLS * SIZE[1]))
         entries[actor] = {'image': png_url(sheet), 'actions': names}
+        if actor in ('police', 'passer_m', 'passer_f'):
+            entries[actor]['head'] = small_head(rig, still)
         if actor == 'jotaro4':
             entries[actor]['motion'] = spec
         sheet.resize((sheet.width * 2, sheet.height * 2), Image.Resampling.NEAREST).save(OUT / (actor + '-native.png'))

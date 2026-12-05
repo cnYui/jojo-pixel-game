@@ -35,6 +35,8 @@
   }
   function headImg(cid, expr) {
     if (!G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
+    // 已登记的人物不闪回旧头像；未解码时由 HUD 的无头像布局兜底。
+    if (G.p5Portraits?.has(cid, 'dialogue')) return G.p5Portraits.compact(cid)?.imgs[0] || null;
     if (expr !== 'normal' && !hasHead(cid, expr)) expr = 'normal';
     const h = G.head(cid, expr);
     const im = Array.isArray(h) ? h[0] : h;

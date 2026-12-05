@@ -39,16 +39,18 @@
     return G.runPromise((res, rej) => { load(cid, role).then(res, rej); });
   }
 
-  function useDialogue(cid, expr) {
-    const c = G.D.chars[cid];
-    const mood = c?.headAlias?.[expr] || expr;
-    // 已登记的笑、怒、惊使用现有表情。
-    return !mood || mood === 'normal' || !c?.heads?.[mood];
+  function compact(cid) {
+    if (!has(cid, 'dialogue')) return null;
+    const portrait = get(cid, 'dialogue');
+    // 让 HUD 和换人卡与对白用同一造型；请求按人物合并，不预载全队大图。
+    if (!portrait) void load(cid, 'dialogue');
+    return portrait;
   }
 
   G.p5Portraits = {
     has, load: loadForRun,
-    loadDialogue: (cid, expr) => useDialogue(cid, expr) ? loadForRun(cid, 'dialogue') : null,
-    dialogue: (cid, expr) => useDialogue(cid, expr) ? get(cid, 'dialogue') : null,
+    loadDialogue: cid => loadForRun(cid, 'dialogue'),
+    dialogue: cid => get(cid, 'dialogue'),
+    compact,
   };
 })();

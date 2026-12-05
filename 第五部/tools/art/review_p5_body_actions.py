@@ -59,7 +59,8 @@ def check_actor(id, data):
         photo.paste(view, (x, y + 14))
         pen.text((x + 3, y), f'{key}:{order}   R      L      scene', fill='white')
         colors = {p[:3] for p in sprite.getdata() if p[3]}
-        records.append(dict(action=key, frame=order, bounds=bbox, colors=len(colors), propsColors=len(colors - source_colors)))
+        assert colors <= source_colors, (id, key, order, colors - source_colors)
+        records.append(dict(action=key, frame=order, bounds=bbox, colors=len(colors)))
     photo.save(OUT / f'{id}.png')
     return records
 

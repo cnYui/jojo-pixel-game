@@ -24,7 +24,8 @@ const [width, height] = opt('--size', recording ? '1920x1080' : '960x540').split
 assert(width > 0 && height > 0, '--size 宽x高');
 const report = { ok: false, mode: recording ? 'record' : 'fast', chapter: chapter || 'all', size: [width, height], errors: [], requests: [], marks: [], dialogs: [], fights: [], shots: [], missing: {} };
 const read = () => {
-  const s = G.dbg.snapshot(), c = G.world.fight, h = c?.data?.charge?.h, hint = c?.spec.testHint?.(c);
+  // 战斗对象先于 Boss 生成；采样等双方就绪，免得测试驱动自己抛空引用。
+  const s = G.dbg.snapshot(), c = G.world.fight, h = c?.data?.charge?.h, hint = c?.boss ? c.spec.testHint?.(c) : null;
   return { ...s, clk: G.clk.ui, scene: G.scene?.name, cine: !!G.world.cine, attempt: c?.attempt,
     gameHint: G.P5.gameHint && {...G.P5.gameHint,id:G.P5.gameScene}, exploreHint: G.P5.exploreHint, currentChapter: G.CHAPTERS[G.curChapter]?.key, battleResults:G.P5.battleResults,
     choiceState:G.ui.choiceBox && {options:G.ui.choiceBox.options,idx:G.ui.choiceBox.idx},

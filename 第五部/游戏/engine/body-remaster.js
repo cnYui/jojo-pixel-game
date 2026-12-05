@@ -4,9 +4,14 @@
   const G = window.G;
   const actors = window.JOJO_BODY_REMASTER?.actors || {};
   const actions = window.P5_BODY_ACTIONS || {};
+  const stand = window.JOJO_STARPLAT_REMASTER;
   const previews = new Map();
   const observed = new Map();
+  let draws = 0;
   const sourceDraw = G.Atlas.prototype.draw;
+  const sourcePix = G.Atlas.prototype.pix;
+  const sourceHead = G.head;
+  const sourceHeadSize = G.headSize;
   const aliases = { idle: 'idle', talk: 'idle', wait: 'idle', walk: 'walk', run: 'walk', dodge: 'dodge' };
   const extras = { sit_back: 'sit', sit_chair: 'sit', seated: 'sit', beg: 'kneel', getup: 'getup', down: 'down' };
   let active = null;
@@ -20,6 +25,12 @@
 
   function prepare(id) {
     if (previews.has(id)) return previews.get(id);
+    if (id === 'starplat' && stand) {
+      const data = { combat: makeAtlas('stand-actions/' + id, stand, stand.image), heightPx: stand.heightPx,
+        columns: stand.columns, stand: true };
+      previews.set(id, data);
+      return data;
+    }
     const spec = actions[id]?.motion || actors[id];
     if (!spec) return null;
     const atlas = makeAtlas('body-remaster/' + id, spec, spec.image);
@@ -31,7 +42,9 @@
       })];
     }));
     const combat = actions[id] && makeAtlas('body-actions/' + id, spec, actions[id].image);
-    const data = { atlas, clips, combat, heightPx: spec.heightPx, columns: spec.columns };
+    const headKey = actions[id]?.head && 'body-head/' + id;
+    if (headKey) G.D.img[headKey] = actions[id].head;
+    const data = { atlas, clips, combat, headKey, heightPx: spec.heightPx, columns: spec.columns };
     previews.set(id, data);
     return data;
   }
@@ -49,6 +62,10 @@
     if (!data) return null;
     const original = atlas.resolve(logical, skin);
     const oldIndex = Math.max(0, Math.min(original.a.frames - 1, frame == null ? (original.f || 0) : frame | 0));
+    if (data.stand) {
+      const frames = stand.poses[original.name];
+      return frames && { data, original, sheet: data.combat, name: original.name, index: frames[Math.min(oldIndex, frames.length - 1)] };
+    }
     const name = extras[logical] || logical;
     const actorActions = actions[atlas.id]?.actions;
     const key = name === 'down' && original.rot ? 'down' : actorActions?.[name] ? name : original.name;
@@ -99,21 +116,46 @@
     const scale = (options.scale || 1) * (person ? person.topPx() : this.topPx()) / data.heightPx;
     const rot = next.down ? 0 : (options.flip ? -1 : 1) * original.rot * Math.PI / 180;
     observed.set(this.id + ':' + name, { frame: col, row, flip: !!options.flip, scale, ghost: !!active?.ghost });
+    draws++;
     return sourceDraw.call(next.sheet, context, row, col, x, y + (next.down ? 0 : original.dy * (options.scale || 1)), {
       ...options, scale, skin: null, rot: (options.rot || 0) + rot,
       flip: next.down ? !!options.flip : !!options.flip !== original.flip,
     });
   };
+  G.Atlas.prototype.pix = function (logical, frame, flip) {
+    // 构图、剪影和人物碎片也需同一套像素；但保留原图集像素接口的世界倍率。
+    if ((!actions[this.id] && !(this.id === 'starplat' && stand)) || this.m?.top == null) return sourcePix.call(this, logical, frame, flip);
+    const next = select(this, logical, frame, null, null, false);
+    if (!next?.sheet?.ready()) return sourcePix.call(this, logical, frame, flip);
+    const { row, col } = cell(next);
+    const pix = sourcePix.call(next.sheet, row, col, next.down ? !!flip : !!flip !== next.original.flip);
+    if (!pix) return pix;
+    const ratio = this.topPx() / next.data.heightPx;
+    const w = Math.max(1, Math.round(pix.w * ratio)), h = Math.max(1, Math.round(pix.h * ratio));
+    const u32 = new Uint32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const sy = Math.min(pix.h - 1, Math.floor((y + .5) * pix.h / h));
+      for (let x = 0; x < w; x++) {
+        const sx = Math.min(pix.w - 1, Math.floor((x + .5) * pix.w / w));
+        u32[y * w + x] = pix.u32[sy * pix.w + sx];
+      }
+    }
+    return { u32, w, h, ox: Math.round(pix.ox * ratio), oy: Math.round(pix.oy * ratio) };
+  };
+  // 路人与警官没有独立正脸素材；对白与 HUD 应继续显示同一套新版衣发。
+  G.head = (id, expr) => actions[id]?.head ? [G.image(prepare(id).headKey)] : sourceHead(id, expr);
+  G.headSize = (id, expr) => actions[id]?.head ? [32, 32] : sourceHeadSize(id, expr);
   window.JOJO_BODY_PREVIEW = {
-    preload(batch = Object.keys(actions)) {
+    preload(batch = [...Object.keys(actions), ...(stand ? ['starplat'] : [])]) {
       const keys = batch.flatMap(id => {
         const data = prepare(id);
-        return [data?.atlas.key, data?.combat?.key].filter(Boolean);
+        return [data?.atlas?.key, data?.combat?.key, data?.headKey].filter(Boolean);
       });
       return G.res.preloadKeys(keys);
     },
-    ready(id) { const data = prepare(id); return !!data?.atlas.ready() && (!data.combat || data.combat.ready()); },
+    ready(id) { const data = prepare(id); return !!data && (!data.atlas || data.atlas.ready()) && (!data.combat || data.combat.ready()); },
     calls() { return Object.fromEntries(observed); },
+    draws() { return draws; },
     ids: [...new Set([...Object.keys(actors), ...Object.keys(actions)])],
   };
 })();

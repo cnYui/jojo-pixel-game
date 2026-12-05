@@ -78,6 +78,8 @@
       }
     }
     if (!cid || !(D.chars && D.chars[cid])) return null;
+    // 对阵、大招和换人卡的回退也沿用该人物的新版头像。
+    if (G.p5Portraits?.has(cid, 'dialogue')) return G.p5Portraits.compact(cid);
     const ch = D.chars[cid];
     if (expr && !(ch.heads && (ch.heads[expr] || (ch.headAlias && ch.headAlias[expr])))) expr = null;
     const h = G.head(cid, expr || 'normal');

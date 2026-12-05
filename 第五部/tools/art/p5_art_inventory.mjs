@@ -31,5 +31,5 @@ for (const type of ['standcards', 'specials', 'titles', 'namecards', 'map']) {
     if (value?.image) out.push(`|${type}|${name}|${value.image}|`);
   }
 }
-out.push('', '重现：`node tools/art/p5_art_inventory.mjs`。');
-fs.writeFileSync(new URL('../../docs/ai/context/20261205-100500-人物图集与入口盘点.md', import.meta.url), out.join('\n') + '\n', { flag: 'wx' });
+out.push('', '重现：`node tools/art/p5_art_inventory.mjs` 输出 Markdown，不覆写历史记录。');
+process.stdout.write(out.join('\n') + '\n');
