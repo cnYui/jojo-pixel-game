@@ -109,6 +109,7 @@
   function normMove0(m) {return Object.assign({slot:'enemy',dur:.5,active:[0,.1],reach:[0,40],depth:8,zr:26,from:'body',dmg:0,push:0,guard:'normal',hits:1,every:0,parryBreak:true,sfxHit:'punch',fxHit:'light'},getMove(m) || {});}
   function gainEnergy(a,n,reason) {
     if(!a || !n || enemySide(a))return;
+    if(ctx()?.spec.singleActive && a!==W().player)return;
     const old=a.energy || 0; a.energy=clamp(old+n*(a===W().player ? 1 : CFG.ally.energyMul),0,CFG.energy.max);
     if(old<100 && a.energy>=100){if(a===W().player && G.hud)G.hud.flashEnergy(); else snd('meter_full');}
   }

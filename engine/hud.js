@@ -248,7 +248,11 @@
     drawAllies(g, dy) {
       const Wd = W();
       if (!Wd || !Wd.allies) return;
-      const list = Wd.allies().filter((a) => a && a !== Wd.player);
+      const trial = Wd.fight?.spec.singleActive;
+      const roster = trial ? G.party.members : Wd.allies();
+      const current = roster.indexOf(Wd.player);
+      const ordered = trial ? roster.slice(current + 1).concat(roster.slice(0, current + 1)) : roster;
+      const list = ordered.filter(a => a && a !== Wd.player);
       const swap = !!(Wd.fight && Wd.fight.swap);
       let qMarked = false;
       list.forEach((a, i) => {
@@ -264,6 +268,7 @@
         f12().draw(g, nameOf(a), x + 30, y + 3, down ? '#8a8498' : '#cfe8ff', { outline: '#000' });
         if (down) f12().draw(g, '倒地', x + 140, y + 3, '#ff9a8a', { outline: '#000', align: 'right' });
         else bar(g, x + 30, y + 18, 100, 3, a.maxHp ? a.hp / a.maxHp : 0, '#7ac8ff');
+        if (trial && !down) bar(g, x + 30, y + 22, 100, 2, a.energy / (a.energyMax || 100), auraOf(a));
         if (a.energyMax && a.energy >= a.energyMax) { g.fillStyle = Math.floor(G.clk.ui * 4) % 2 ? auraOf(a) : '#fff'; g.fillRect(x + 134, y + 17, 4, 4); }
         if (swap && !down && !qMarked && a.leadable !== false) {
           qMarked = true;

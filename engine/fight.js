@@ -56,7 +56,8 @@
       if(spec.lead)c.setLead(spec.lead);
       if(!members.includes(initialPlayer)){W.player=initialPlayer;G.combat.resetActor(initialPlayer);Object.assign(initialPlayer,saved.find(s=>s.a===initialPlayer).values);initialPlayer.energy=spec.energy.start||0;initialPlayer.minHp=spec.playerMinHp;}
       const allied=new Set(spec.allies||[]),bench=typeof spec.bench==='object'?spec.bench:{mode:spec.bench||'stay'};
-      for(const a of members){a.follow=null;a.team=a===W.player?'player':allied.has(a.cid)?'ally':'npc';a.visible=a.team!=='npc'||bench.mode!=='hide';const at=bench.at&&bench.at[a.cid];if(at){a.x=at[0];a.y=at[1];}if(a.team!=='npc'){G.combat.resetActor(a);a.energy=spec.energy.start||0;a.minHp=a===W.player?spec.playerMinHp:0;if(a.stand)a.stand.summon({instant:true});}}
+      for(const a of members){a.follow=null;a.team=a===W.player?'player':allied.has(a.cid)?'ally':'npc';a.visible=a.team!=='npc'||bench.mode!=='hide';const at=bench.at&&bench.at[a.cid];if(at){a.x=at[0];a.y=at[1];}if(a.team!=='npc'||spec.singleActive){G.combat.resetActor(a);a.energy=spec.energy.start||0;a.minHp=a===W.player?spec.playerMinHp:0;if(a.team!=='npc'&&a.stand)a.stand.summon({instant:true});}}
+      if(spec.singleActive)G.party.rebuildFollow();
       for(const id of [spec.vip,...(spec.vips||[])].filter(Boolean)){const v=actor(id);if(v){v.vip=true;v.team='npc';v.hp=spec.vipHp||v.maxHp;v.dead=false;v.remove=false;v.state='idle';}}
     }
     function setupHud(){G.hud.reset();G.hud.on=true;if(spec.steps)G.hud.steps=Object.assign({done:0},spec.steps);if(spec.timer||spec.survive){const timer=spec.timer||{};G.hud.timer={label:timer.label||'坚持',until:timer.until||spec.survive,t:0,left:timer.until||spec.survive};}if(spec.gauge){const q=Object.assign({max:100},spec.gauge);q.value=q.value==null?q.max:q.value;q.add=n=>{q.value=G.clamp(q.value+n,0,q.max);};c.gauge=q;G.hud.gauge=q;}}

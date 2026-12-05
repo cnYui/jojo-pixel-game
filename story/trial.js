@@ -8,7 +8,7 @@
   const KEY = 'trial';
   const RANKS = ['C', 'B', 'A', 'S'];
 
-  // 六张角色卡：承太郎必选（锁），其余选 0–2 人；顺序也是编队顺序（承太郎永远第一）。
+  // 角色按选中顺序编队，第一位首发。
   const ROSTER = [
     { cid: 'jotaro', name: '承太郎', stand: '白金之星·世界' },
     { cid: 'polnareff', name: '波鲁纳雷夫', stand: '银色战车' },
@@ -97,7 +97,7 @@
       const pages = [
         'SPW 财团收录了五十天旅途里的每一场战斗。这里，旅途里的强敌会一个接一个重现。',
         '每一关打赢，活着的伙伴恢复全部体力。倒下的伙伴不会回来。',
-        '承太郎倒下，试炼就从头开始。',
+        '任意选 1-3 人，同时只上场一人。按 Q 或触屏换人，候补保留体力和能量。全队倒下才结束。',
       ];
       for (let i = 0; i < pages.length; i++) await G.ui.notice({ title: '星尘试炼　规则 ' + (i + 1) + ' / ' + pages.length, text: pages[i] });
     },
@@ -120,7 +120,7 @@
     squadPage() {
       return new Promise(resolve => {
         const prevScene = G.scene;
-        const sel = { jotaro: true, polnareff: true };
+        const sel = new Set(['jotaro', 'polnareff']);
         const total = ROSTER.length;
         let idx = 0, lastCol = 0, done = false;
 
@@ -134,12 +134,14 @@
         };
         const toggle = i => {
           const cid = ROSTER[i].cid;
-          if (cid === 'jotaro') { G.ui.hint('承太郎必须出战。', 1.5); snd('menu_cancel', { vol: .5 }); return; }
-          if (sel[cid]) { delete sel[cid]; snd('menu_cancel', { vol: .5 }); return; }
-          if (Object.keys(sel).length >= T.CFG.SQUAD_MAX) { G.ui.hint('最多三人出战。', 1.5); snd('menu_cancel', { vol: .5 }); return; }
-          sel[cid] = true; snd('menu_confirm', { vol: .5 });
+          if (sel.delete(cid)) { snd('menu_cancel', { vol: .5 }); return; }
+          if (sel.size >= T.CFG.SQUAD_MAX) { G.ui.hint('最多选三人。', 1.5); snd('menu_cancel', { vol: .5 }); return; }
+          sel.add(cid); snd('menu_confirm', { vol: .5 });
         };
-        const begin = () => finish(['jotaro'].concat(ROSTER.filter(r => r.cid !== 'jotaro' && sel[r.cid]).map(r => r.cid)));
+        const begin = () => {
+          if (sel.size) finish([...sel]);
+          else G.ui.hint('请至少选择一名角色。', 1.5);
+        };
         const move = dir => {
           if (dir === 'left' || dir === 'right') {
             if (idx >= total) return;
@@ -196,10 +198,10 @@
             for (let x = -160; x < 720; x += 48) g.fillRect(x, 0, 10, 360);
             if (!F16) return;
             F16.draw(g, '星尘试炼　编队', 320, 8, '#ffe9a8', { align: 'center', outline: '#140c18' });
-            if (F12) F12.draw(g, '承太郎必须出战　·　再选 0-2 人（最多 3 人）', 320, 30, '#cfc8dc', { align: 'center', outline: '#140c18' });
+            if (F12) F12.draw(g, '已选 ' + sel.size + ' / 3 人　·　按选中顺序上场', 320, 30, '#cfc8dc', { align: 'center', outline: '#140c18' });
 
             ROSTER.forEach((r, i) => {
-              const R = cardRect(i), on = !!sel[r.cid], cur = idx === i;
+              const R = cardRect(i), order = [...sel].indexOf(r.cid), on = order >= 0, cur = idx === i;
               // 卡片底：选中偏暖色，和未选中的冷色一眼分开
               g.fillStyle = on ? 'rgba(48,36,22,0.95)' : 'rgba(18,14,34,0.92)';
               g.fillRect(R.x, R.y, R.w, R.h);
@@ -216,15 +218,8 @@
               }
               F16.draw(g, r.name, R.x + 96, R.y + 18, on ? '#fff4d6' : '#bdb6c8', { outline: '#140c18' });
               if (F12) F12.draw(g, r.stand, R.x + 96, R.y + 44, on ? '#ffd9a0' : '#8f89a4', { outline: '#140c18' });
-              if (F12) F12.draw(g, r.cid === 'jotaro' ? '队长　必选' : on ? '出战' : '待选', R.x + 96, R.y + 72,
-                r.cid === 'jotaro' ? '#ffe040' : on ? '#9fffb0' : '#77708c', { outline: '#140c18' });
-              if (r.cid === 'jotaro') {       // 锁：承太郎不允许取消，给玩家一个明确的“别按了”的记号
-                const lx = R.x + R.w - 20, ly = R.y + 10;
-                g.fillStyle = '#cfc8dc';
-                g.fillRect(lx + 2, ly, 7, 2); g.fillRect(lx, ly + 2, 2, 4); g.fillRect(lx + 9, ly + 2, 2, 4);
-                g.fillRect(lx - 1, ly + 5, 13, 9);
-                g.fillStyle = '#0c0a14'; g.fillRect(lx + 2, ly + 8, 2, 3); g.fillRect(lx + 6, ly + 8, 2, 3);
-              }
+              if (F12) F12.draw(g, order === 0 ? '首发' : on ? '候补 ' + order : '待选', R.x + 96, R.y + 72,
+                order === 0 ? '#ffe040' : on ? '#9fffb0' : '#77708c', { outline: '#140c18' });
             });
 
             const b = startRect(), curB = idx >= total;
@@ -233,7 +228,7 @@
             G.ui.box(g, b.x, b.y, b.x + b.w, b.y + b.h, { fill: curB ? 'rgba(60,44,18,0.96)' : 'rgba(18,14,34,0.92)', border: curB ? '#ffffff' : '#ffd040' });
             F16.draw(g, '开始', b.x + b.w / 2, b.y + 5, curB ? '#fff' : '#ffe9a8', { align: 'center', outline: '#140c18' });
             if (F12) F12.draw(g, '←→↑↓ 选择　J / Enter 勾选　Esc 返回　·　触屏点卡片 / 开始', 320, 332, '#8f89a4', { align: 'center', outline: '#140c18' });
-            G.ui.draw(g);     // 提示（“承太郎必须出战。”“最多三人出战。”）
+            G.ui.draw(g);
           },
           drawTop(g) { G.ui.drawTop(g); },
         };
@@ -244,13 +239,9 @@
 
     // ================================================================ 一轮
     begin(squad) {
-      const arr = (Array.isArray(squad) ? squad : []).filter(x => typeof x === 'string');
-      if (arr[0] !== 'jotaro') throw new Error('试炼编队必须把承太郎放在第一位');
-      const clean = [];
-      arr.forEach(cid => { if (ROSTER.some(r => r.cid === cid) && clean.indexOf(cid) < 0) clean.push(cid); });
-      if (clean[0] !== 'jotaro') throw new Error('试炼编队缺少承太郎');
-      clean.length = Math.min(clean.length, this.CFG.SQUAD_MAX);
-      this.run = { squad: clean.slice(), alive: clean.slice(), lead: 'jotaro', stage: 0, stages: 0, t0: G.clk.ui,
+      const clean = [...new Set(squad)].filter(cid => ROSTER.some(r => r.cid === cid)).slice(0, this.CFG.SQUAD_MAX);
+      if (!clean.length) throw new Error('试炼编队至少需要一人');
+      this.run = { squad: clean.slice(), alive: clean.slice(), lead: clean[0], stage: 0, stages: 0, t0: G.clk.ui,
         downs: 0, flawless: 0, sptw: 0, ranks: [], time: 0 };
       this.active = true;
       this.stamp = null;
@@ -294,7 +285,7 @@
         if (G.fadeA > 0 && G.fade && G.cancelIgnore) G.fade(0, .25).catch(G.cancelIgnore);
         await this.banner(def, n);
 
-        const lead = def.solo ? 'jotaro' : (run.alive.indexOf(run.lead) >= 0 ? run.lead : run.alive[0]);
+        const lead = run.alive.includes(run.lead) ? run.lead : run.alive[0];
         if (!lead) throw new Error('星尘试炼的队伍已经空了');
         run.lead = lead;
         S.party(run.alive, { leader: lead });
@@ -308,7 +299,7 @@
           }
         }
         const jot = G.party.get('jotaro');
-        if (jot && !def.noStop && G.KITS && G.KITS.jotaro_sptw) jot.kit = G.KITS.jotaro_sptw;
+        if (jot && G.KITS) jot.kit = (!def.noStop && G.KITS.jotaro_sptw) || G.KITS.jotaro;
 
         const wrap = this._wrap(run, def, n);
         let failed = false;
@@ -330,7 +321,7 @@
           if (r !== 'revive') return r;
           // 复活：整队（含已永久倒下的队友）回到名单，仍从这一关重打；倒下数是真实记录，不能洗白。
           run.alive = run.squad.slice();
-          run.lead = 'jotaro';
+          run.lead = run.squad[0];
           run.revives = (run.revives || 0) + 1;
           this.active = true;                     // fight.js 的 failed() 会看它，下一场仍按试炼失败处理
           this._flushFalling();                   // 先收掉淡出标记，下面的每关重置才能把队友重新显示出来
@@ -425,17 +416,10 @@
       for (const cid of run.alive.slice()) {
         const a = G.party && G.party.get ? G.party.get(cid) : null;
         if (a && !a._trialDown && a.hp <= 0) {
-          if (this._fall(c, a)) return;      // 承太郎倒下 = 本轮结束，剩下的不用再判
+          if (this._fall(c, a)) return;
         }
       }
       this._tickFalling(dt);
-    },
-
-    // 时停 ✘ 的关把承太郎的 U 换回欧拉欧拉；其余时候返回 null，让 actor 自己的 kit 生效。
-    kitOverride(run, def) {
-      if (!def || !def.noStop) return null;
-      if (!G.KITS || !G.KITS.jotaro || !G.KITS.jotaro.special) return null;
-      return { jotaro: { special: G.KITS.jotaro.special } };
     },
 
     reset() {
@@ -472,30 +456,29 @@
     _wrap(run, def, n) {
       return spec => {
         spec = spec || {};
-        const ki = Object.assign({}, spec.kitOverride || {});
-        const extra = def.solo ? null : T.kitOverride(run, def);
-        if (extra) for (const cid in extra) ki[cid] = Object.assign({}, ki[cid] || {}, extra[cid]);
+        run.lead = T._liveLead(G.S, run);
         const scale = T.stageScale(n) * (def.tune == null ? 1 : def.tune);
         return Object.assign({}, spec, {
           lead: run.lead,
-          swap: !def.solo && run.alive.length > 1,
-          allies: def.solo ? [] : run.alive.filter(cid => cid !== run.lead),
+          swap: run.alive.length > 1, singleActive: true, trial: true,
+          allies: [],
           // 剧情版靠脚本收尾的战斗写了 finish: 'none'（Boss 打到 1 点血就不再倒，后面由剧情接管）。试炼没有那段剧情、靠把血打光结算，
           //   'none' 会让 combat.ko 把 Boss 永远按在 1 点血：第 1、2 关打不死，整个试炼过不了第一关。其他收尾样式（ko / draw / shatter）照原样带进来。
           bench: 'hide', vs: null, finish: spec.finish && spec.finish !== 'none' ? spec.finish : 'ko', playerMinHp: 0, losable: true,
           dmgScale: (spec.dmgScale == null ? 1 : spec.dmgScale) * scale,
-          kitOverride: ki,
-          tick(c, dt) { if (typeof spec.tick === 'function') spec.tick(c, dt); T.tick(c, dt); },
+          tick(c, dt) {
+            T.tick(c, dt);
+            if (run.alive.length && typeof spec.tick === 'function') spec.tick(c, dt);
+          },
         });
       };
     },
     _liveLead(S, run) {
       const p = S.player;
       if (p && run.alive.indexOf(p.cid) >= 0) return p.cid;
-      return run.alive[0] || 'jotaro';
+      return run.alive[0] || null;
     },
-    // 永久倒下：先摘出名单（Q 换人 / 下一关都不再出现），再播 0.5 s 倒下 + 0.6 s 淡出；
-    //   party.remove 默认会立刻 a.remove，这里用 stay 让它留在画面上播完，赶在 2.2 s 自动复活前拿走。
+    // 倒下便退出本轮，换上下一位存活队员；全队倒下时保留最后一位的失败画面。
     _fall(c, a) {
       const run = this.run;
       if (!run) return false;
@@ -505,24 +488,22 @@
       const wasLead = !!(G.world && G.world.player === a);
       run.alive.splice(at, 1);
       run.downs++;
-      if (G.party) G.party.remove(cid, { drop: true, stay: true });
-      a.state = 'down'; a.hold = true; a.iframe = 999;
-      if (a.play) a.play('down');
-      falling.push({ a, t: 0 });
-      if (run.lead === cid) run.lead = run.alive[0] || 'jotaro';
-      if (G.ui && G.ui.hint) G.ui.hint(nameOf(cid) + '　倒下了。', 2);
+      G.party.remove(cid, { drop: true, stay: true });
+      c.swap = run.alive.length > 1;
+      if (wasLead && run.alive.length) {
+        run.lead = c.player.cid;
+        a.stand?.hide();
+        a.remove = true;
+      } else if (wasLead) {
+        a.state = 'down'; a.hold = true; a.iframe = 999;
+        a.play('down');
+        falling.push({ a, t: 0 });
+      }
+      G.ui.hint(nameOf(cid) + '　倒下了。', 2);
       if (G.ach && G.ach.emit) G.ach.emit('trial_down', { cid, n: run.stage });
-      if (cid === 'jotaro') {
-        if (c && c.fail) c.fail('承太郎倒下了……');
-        return true;
-      }
-      if (wasLead && run.alive.indexOf('jotaro') >= 0) {
-        if (G.party) G.party.setLeader('jotaro', { force: true, silent: false });
-        const j = G.party.get('jotaro');
-        if (j) j.invuln = Math.max(j.invuln || 0, 1);
-        run.lead = 'jotaro';
-      }
-      return false;
+      if (run.alive.length) return false;
+      c.fail('全队倒下了。');
+      return true;
     },
     _tickFalling(dt) {
       for (let i = falling.length - 1; i >= 0; i--) {

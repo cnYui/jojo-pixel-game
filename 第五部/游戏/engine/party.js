@@ -114,8 +114,12 @@
       if (o.drop) this.members.splice(this.members.indexOf(a), 1);
       else { a.mem.away = true; a.leadable = false; a.look = o.look || 'gray'; }
       if (Wd && Wd.player === a) {
-        const nx = this.members.find((m) => m !== a && !m.mem.away && m.state !== 'down');
-        if (nx) this.setLeader(nx, { force: true, silent: true });
+        const singleActive = Wd.fight?.spec.singleActive;
+        const nx = this.members.find(m => m !== a && !m.mem.away && m.state !== 'down' && (!singleActive || m.hp > 0));
+        if (nx) {
+          this.setLeader(nx, { force: true, silent: !singleActive });
+          if (singleActive) nx.invuln = Math.max(nx.invuln || 0, 1);
+        }
       }
       if (a.team === 'ally' || a.team === 'player') a.team = 'npc';
       if (!o.stay && Wd && Wd.stage && Wd.player !== a) {
@@ -140,18 +144,25 @@
       if (!next || next === old) return false;
       if (!o.force && (next.state === 'down' || !next.leadable || next.mem.away || this.locked)) return false;
       if (o.force && next.mem.away) return false;
+      if (Wd.fight?.spec.singleActive && (!this.members.includes(next) || next.hp <= 0)) return false;
+      const singleActive = Wd.fight?.spec.singleActive;
       if (old) {
         // 连打中按 Q：下面直接写 state，不经过 combat 的 state()，旧队长的连打（拳声循环）就没人收了，先收掉
         if (G.combat && G.combat.stopRush) G.combat.stopRush(old);
-        old.team = Wd.combat ? 'ally' : 'npc';
-        old.state = 'idle'; old.atk = null; old.focus = null; old.cool = 0.6;
+        old.team = Wd.combat && !singleActive ? 'ally' : 'npc';
+        old.state = 'idle'; old.atk = null; old.focus = null;
+        if (singleActive) {
+          old.script = null;
+          old.hold = false;
+          Object.assign(next, { x: old.x, y: old.y, z: 0, facing: old.facing });
+        } else old.cool = 0.6;
         if (old.anim !== old.idleAnim && !old.hold) old.play(old.idleAnim);
       }
       next.team = 'player'; next.follow = null; next.hold = false; next.state = 'idle'; next.script = null;
       next.visible = true;
       if (next.mem.partyHidden) delete next.mem.partyHidden;
       if (Wd.stage && Wd.stage.actors.indexOf(next) < 0) {
-        if (old) { next.x = old.x; next.y = old.y; next.facing = old.facing; }
+        if (old && !singleActive) { next.x = old.x; next.y = old.y; next.facing = old.facing; }
         Wd.stage.add(next);
       }
       Wd.player = next; Wd.focus = null;
@@ -192,6 +203,7 @@
       const Wd = W();
       if (Wd.combat) {
         const fight = Wd.fight;
+        if (fight?.spec.singleActive) return this.members.filter(a => a.hp > 0 && !a.mem.away);
         const ids = fight && fight.spec ? [fight.spec.lead].concat(fight.spec.allies || []) : null;
         return (Wd.stage ? Wd.stage.actors : []).filter((a) => !a.remove && (a.team === 'player' || a.team === 'ally') &&
           (!ids || ids.indexOf(a.cid) >= 0 || ids.indexOf(a.id) >= 0));
@@ -234,6 +246,18 @@
     rebuildFollow() {
       const Wd = W(), p = Wd && Wd.player;
       this.trail = [];
+      if (Wd?.fight?.spec.singleActive) {
+        // 候补留在队伍名册，移出场景以冻结个人计时并避开战斗判定。
+        for (const a of this.members) {
+          a.follow = null;
+          if (a === p) continue;
+          a.visible = false;
+          a.stand?.hide();
+          const index = Wd.stage.actors.indexOf(a);
+          if (index >= 0) Wd.stage.actors.splice(index, 1);
+        }
+        return;
+      }
       const fol = this.members.filter((m) => m !== p && !m.mem.away);
       if (this._prev && fol.indexOf(this._prev) > 0) { fol.splice(fol.indexOf(this._prev), 1); fol.unshift(this._prev); }
       fol.forEach((a, i) => { a.follow = p || null; a.followSlot = i + 1; });
@@ -264,7 +288,7 @@
           if (I.take && I.take('swap', 0.1)) {
             const fight = Wd.fight;
             if (fight && fight.swap && !Wd.cine) {
-              if (this.cool <= 0 && this.next(1)) this.cool = 1.0;
+              if (this.cool <= 0 && !(fight.spec.singleActive && G.time?.active) && this.next(1)) this.cool = 1.0;
             } else if (fight && !lockMsgShown.has(fight)) {
               lockMsgShown.add(fight);
               hint(fight.lockMsg || (fight.spec && fight.spec.lockMsg) || '这一战只能由' + shortName(p) + '应战');

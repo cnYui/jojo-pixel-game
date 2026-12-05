@@ -496,7 +496,7 @@
   function stopDio(c, phase) {
     const d = c.data, e = c.boss, p = c.player;
     d.stops++; d.stop = { x: p.x, y: p.y, attacked: false, knives: [], knifeBuilt: false, launched: false };
-    d.growing = phase === 1 && d.stops >= 2 && !G.flags.dioGrowth;
+    d.growing = !c.spec.trial && phase === 1 && d.stops >= 2 && !G.flags.dioGrowth;
     d.growthStarted = false;
     e.mem.locked = true; e.atk = e.tele = null;
     if (d.stops === 1) G.uifx.enemyCutin({ cid: 'dio', portrait: 'dio', stand: 'theworld', title: 'dio_ts', dur: .38 }).catch(G.cancelIgnore);
@@ -664,19 +664,11 @@
     const kitOverride = phase === 2 ? { jotaro: { technique: { name: '装死', run(s, p, c) {
       if (canPlayDead(c) && !c.data.holding) { c.data.holding = true; p.hold = true; }
     } } } } : phase === 3 ? { jotaro: { special: G.SPTW.storyU } } : {};
-    // 试炼整轮把承太郎的 kit 换成了 SPTW；段 1/2 的 U 必须显式换回欧拉欧拉（这一关不套 TRIAL.kitOverride）。
-    //   kitOverride 只能覆盖 kitOf，改不了 p.kit，所以 combat.special 仍会把这份 special 当“剧情型”调用；
-    //   这里补一层 (S,p,c,C) 适配，并补回剧情型分支会跳过的出招姿势。
-    if (o.trial && phase < 3) {
-      const ora = G.KITS.jotaro.special;
-      kitOverride.jotaro = Object.assign({}, kitOverride.jotaro, { special: Object.assign({}, ora, {
-        run: (s, p, c, C) => { p.play(ora.pose || 'special'); return ora.run(p, C); },
-      }) });
-    }
+
     return { id: 'b28d' + phase + '_dio', lead: 'jotaro', swap: false, bench: 'hide', arena: [400, 760], finish: 'none', music: 'boss',
       dmgScale: phase === 3 ? 1.3 : 1,
-      waves: [[{ cid: 'dio', kit: 'e_dio', boss: true, minHp: 1, x: 690, y: footY('street_fin', 162) }]],
-      kitOverride,
+      waves: [[{ cid: 'dio', kit: 'e_dio', boss: true, minHp: o.trial ? 0 : 1, x: 690, y: footY('street_fin', 162) }]],
+      kitOverride: o.trial ? {} : kitOverride,
       onWave(s, n, es, attempt, c) {
         dropGrowth();
         c.data.stops = 0; c.data.nextStop = 7; c.data.stop = null; c.data.magazines = phase === 2 ? 3 : 0; c.data.hold = 0; c.data.clashNext = 0;
@@ -685,7 +677,7 @@
         // 重试复原：路牌回来（装死那段的 sign_gone 也复原）
         S.state('sign_gone', 0);
         // 杂志只挡时停后的刀阵（脚本：前 3 把刀不扣血）；平时的三连飞刀（TW_KNIFE）不消耗杂志
-        if (phase === 2) c.player.onHitBy = (t, a, m, info) => {
+        if (phase === 2 && !o.trial) c.player.onHitBy = (t, a, m, info) => {
           if (m.tag === 'dio_ring' && c.data.magazines > 0) { c.data.magazines--; if (info.shot) info.shot.dead = true; s.sfx('guard'); G.dbg.ev('magazine_block', { left: c.data.magazines }); return 'evade'; }
           return null;
         };
@@ -694,6 +686,10 @@
           if (stop && G.time.phase === 'warn') G.px.line(P, c.boss.x - G.cam.x, c.boss.y, stop.x - G.cam.x, stop.y, '#ffe174', .75, 2);
           if (stop && G.time.active && !stop.launched) for (const k of stop.knives) if (!k.dead) G.px.line(P, k.x - G.cam.x - 3, k.y - 20, k.x - G.cam.x + 3, k.y - 20, '#f2eefc');
         });
+        if (o.trial) {
+          s.hint('DIO · 第 ' + phase + ' 段　留意时停预警，按住 L 格挡。', 4);
+          return;
+        }
         s.insertUI(g => L.hud(g, phase === 1 ? ['DIO · 第1段', '黄光一闪就按住 L——停止的时间里挨的打会少很多', '时停中精准格挡无效',
             G.flags.dioGrowth ? '停止的时间里，可以动半秒！' : null]
           : phase === 2 ? ['DIO · 第2段', '时停里能动的半秒：J 弹开一侧飞刀', '刀阵飞来时面朝 DIO 按住 L', 'HP 低于 35%：按 I 装死，等待三秒', '杂志挡刀 ' + c.data.magazines + ' / 3',
@@ -703,6 +699,11 @@
       tick(c, dt) {
         const d = c.data, e = c.boss, p = c.player;
         stopTick(c, dt, phase);
+        if (o.trial) {
+          // 试炼用任意编队挑战三段 DIO，跳过依赖承太郎的剧情收尾。
+          if (!G.time.active && c.t >= d.nextStop) stopDio(c, phase);
+          return;
+        }
         if (d.counterUntil && c.t >= d.counterUntil) { p.dmgOut = 1; d.counterUntil = 0; }
         if (phase === 2 && !d.playDead) {
           if (d.holding && !canPlayDead(c)) { d.holding = false; p.hold = false; }
@@ -779,7 +780,7 @@
     await S.say('dio', '最高哒！');
   }
 
-  // 星尘试炼第 18 关：三段连战，承太郎单挑（试炼的 wrap 按 solo 处理：无队友、bench hide、swap false）。
+  // 星尘试炼末关：三段 DIO 连战，沿用本轮仍存活的编队。
   //   剧情路径由 interlude 决定要不要在段 2 → 段 3 之间演“DIO 要血”（挑战入口不演，和原来一致）。
   const DIO_RUN = { trial: false, wrap: s => s };
   const DioAllSrc = {
