@@ -46,7 +46,8 @@ async function review() {
       }, { oldImage: legacy.image, newImage: current.image });
       fs.writeFileSync(path.join(output, `${id}-frames.png`), Buffer.from(images.split(',')[1], 'base64'));
       const titleAndPortraits = await page.evaluate(id => {
-        const spec = window.JOJO_P4_ACTION_ART[id];
+        const asset = window.JOJO_P4_ACTION_ART[id];
+        const spec = window.JOJO_P4_ACTION_ART[asset.source] || asset;
         const all = Object.keys(spec.heads || {}).map(name => G.head(id, name));
         const closeup = G.remasteredPortrait(id, 'closeup');
         const vs = G.remasteredPortrait(id, 'vs');
@@ -58,25 +59,32 @@ async function review() {
       assert.equal(titleAndPortraits.replaced, current.actions);
       results.push({ id, ...titleAndPortraits, frames: current.count });
     }
-    await page.keyboard.press('ArrowRight');
-    await page.waitForFunction(() => G.ui.menu.idx === 1);
-    await page.keyboard.press('ArrowRight');
-    await page.waitForFunction(() => G.ui.menu.options[G.ui.menu.idx] === '训练场');
-    await page.keyboard.press('Enter');
-    await page.waitForFunction(() => document.body.classList.contains('p4-mode-select'));
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
-    await page.waitForFunction(() => G.world.fight?.id === 'p4_training' && G.world.player?.cid === 'jotaro4');
-    await page.keyboard.press('KeyJ');
-    await page.waitForFunction(() => G.world.fight.data.hits > 0);
-    await page.screenshot({ path: path.join(output, 'training-jotaro.png') });
-    await page.keyboard.press('KeyU');
-    await page.waitForFunction(() => G.uifx.cut?.cid === 'jotaro4' && G.uifx.cut.t > .22);
-    assert.equal(await page.evaluate(() => G.uifx.cut.hd?.remastered), true);
-    await page.screenshot({ path: path.join(output, 'training-jotaro-cutin.png') });
-    await page.waitForFunction(() => !G.uifx.cut && G.world.combat);
-    const training = await page.evaluate(() => ({ id: G.world.fight.id, leader: G.world.player.cid,
-      hits: G.world.fight.data.hits, stage: G.world.stage.id, combat: G.world.combat }));
+    const training = [];
+    for (const [actor, steps] of [['jotaro4', ['ArrowDown']], ['okuyasu', ['ArrowRight']], ['koichi', ['ArrowRight', 'ArrowRight']]]) {
+      if (!ids.includes(actor)) continue;
+      await page.goto(url);
+      await page.waitForFunction(() => window.G?.booted);
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => G.ui.menu.idx === 1);
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(() => G.ui.menu.options[G.ui.menu.idx] === '训练场');
+      await page.waitForFunction(() => !G.input.okLocked());
+      await page.keyboard.press('Enter', { delay: 35 });
+      await page.waitForFunction(() => document.body.classList.contains('p4-mode-select'));
+      for (const key of steps) await page.keyboard.press(key, { delay: 35 });
+      await page.keyboard.press('Enter', { delay: 35 });
+      await page.waitForFunction(id => G.world.fight?.id === 'p4_training' && G.world.player?.cid === id, actor);
+      await page.keyboard.press('KeyJ');
+      await page.waitForFunction(() => G.world.fight.data.hits > 0);
+      await page.screenshot({ path: path.join(output, `training-${actor}.png`) });
+      await page.keyboard.press('KeyU');
+      await page.waitForFunction(id => G.uifx.cut?.cid === id && G.uifx.cut.t > .22, actor);
+      assert.equal(await page.evaluate(() => G.uifx.cut.hd?.remastered), true);
+      await page.screenshot({ path: path.join(output, `training-${actor}-cutin.png`) });
+      await page.waitForFunction(() => !G.uifx.cut && G.world.combat);
+      training.push(await page.evaluate(() => ({ id: G.world.fight.id, leader: G.world.player.cid,
+        hits: G.world.fight.data.hits, stage: G.world.stage.id, combat: G.world.combat })));
+    }
     assert.deepEqual(errors, []);
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ results, training, errors }, null, 2));
     console.log(JSON.stringify({ results, training, errors }));

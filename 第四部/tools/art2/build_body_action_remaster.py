@@ -57,6 +57,34 @@ RIGS = {
         'seam': [(34, 25), (38, 24), (36, 32), (37, 40), (35, 44), (32, 44), (32, 35)],
         'face': {'lip': (41, 15), 'brow': (41, 12)}, 'head_box': (23, 4, 55, 36),
     },
+    'okuyasu': {
+        'near': ((32, 28), (30, 35), (31, 41)),
+        'far': ((41, 28), (43, 35), (46, 41)),
+        'fore': ((40, 44), (40, 50), (42, 55)),
+        'rear': ((35, 44), (33, 50), (31, 55)),
+        'near_mask': [(30, 25), (35, 26), (35, 33), (36, 45), (28, 45), (26, 35)],
+        'far_mask': [(45, 33), (50, 34), (50, 45), (45, 44)],
+        'fore_mask': [(38, 43), (45, 43), (51, 59), (38, 59)],
+        'rear_mask': [(26, 43), (38, 43), (37, 52), (37, 59), (26, 59)],
+        'split': 43, 'jacket': (24, 42, 58),
+        'seam': [(34, 27), (39, 29), (40, 42), (44, 45), (32, 45), (32, 36)],
+        'face': {'lip': (41, 18), 'brow': (42, 13)}, 'head_box': (24, 4, 56, 36),
+        'variants': ('ph11_okuyasu', 'ph7_okuyasu', 'fin_okuyasu'),
+    },
+    'koichi': {
+        'near': ((33, 32), (30, 37), (31, 43)),
+        'far': ((41, 32), (43, 37), (45, 43)),
+        'fore': ((39, 46), (39, 50), (43, 55)),
+        'rear': ((34, 46), (33, 50), (31, 55)),
+        'near_mask': [(30, 31), (35, 33), (33, 39), (35, 47), (28, 47), (27, 39)],
+        'far_mask': [(44, 36), (49, 37), (49, 46), (43, 46)],
+        'fore_mask': [(38, 46), (43, 45), (51, 59), (37, 59)],
+        'rear_mask': [(28, 46), (39, 46), (36, 52), (35, 59), (25, 59)],
+        'split': 45, 'jacket': (24, 39, 31),
+        'seam': [(33, 32), (37, 34), (39, 46), (42, 47), (32, 47), (31, 40)],
+        'face': {'lip': (41, 24), 'brow': (41, 19)}, 'head_box': (23, 9, 55, 41),
+        'short': True,
+    },
 }
 
 # 每帧定义重心位移、近手与远手的腕点；非运动逻辑不依赖这些坐标。
@@ -69,6 +97,9 @@ POSES = {
     'kick': [((-3, 0), (27, 33), (46, 31)), ((-4, 0), (25, 34), (43, 30))],
     'sit': [((0, 14), (38, 50), (47, 52)), ((0, 14), (39, 50), (48, 52))],
     'down': [((-4, 2), (24, 32), (44, 33))],
+    'dizzy': [((-1, 0), (31, 24), (50, 31)), ((1, 0), (37, 26), (46, 23))],
+    'sit_chair': [((1, 6), (38, 46), (48, 46)), ((1, 6), (39, 46), (48, 46))],
+    'bow': [((2, 2), (34, 43), (46, 44))],
 }
 
 
@@ -176,21 +207,27 @@ class Body:
         output.alpha_composite(transform(palm, wrist, end, turn))
 
     def pose(self, action, frame):
-        shift, near, far = POSES[action][frame]
+        shift, near, far = POSES['point' if action == 'cmd' else action][frame]
         if self.rig is RIGS['jotaro4']:
             # 白大衣肩线比校服高，目标腕点跟着肩线向上移，踢腿时保留原裤脚片。
             near, far = offset(near, (0, -4)), offset(far, (0, -4))
+        if self.rig.get('short'):
+            near, far = offset(near, (0, 4)), offset(far, (0, 4))
         output = Image.new('RGBA', SIZE)
         self.arm(output, 'far', shift, far)
         if action == 'sit':
             self.leg(output, 'rear', (35, 55), (46, 56), -1)
             self.leg(output, 'fore', (39, 55), (51, 56), -1)
+        elif action == 'sit_chair':
+            # 椅面上的大腿向前伸、脚仍落地；不复用盘坐的身高。
+            self.leg(output, 'rear', (36, 48), (45, 55), -1)
+            self.leg(output, 'fore', (40, 49), (49, 55), -1)
         elif action == 'kick':
             self.leg(output, 'rear', (34, 44), (32, 55), 1)
             self.leg(output, 'fore', (37, 44), (43, 48) if frame == 0 else (49, 43), -1, 0 if frame == 0 else -math.pi / 6)
         else:
             output.alpha_composite(self.legs)
-        if action not in ('sit', 'kick') and shift != (0, 0):
+        if action not in ('sit', 'sit_chair', 'kick') and shift != (0, 0):
             # 肩线倾斜、脚不动时，在腰下渐收位移，免得躯干横移后脱离裤腿。
             for y in range(self.rig['split'] - 5, self.rig['split'] + 3):
                 ratio = (self.rig['split'] + 2 - y) / 7
@@ -201,6 +238,12 @@ class Body:
             upper = self.torso
         output.alpha_composite(upper, shift)
         self.arm(output, 'near', shift, near)
+        if action == 'bow':
+            # 康一鞠躬时只绕腰转上身，腿继续压住地线。
+            line = self.rig['split']
+            fold = region(output, (0, 0, 80, line))
+            output.paste((0, 0, 0, 0), (0, 0, 80, line))
+            output.alpha_composite(transform(fold, (37, line), (37, line + 1), .63))
         if action in ('shock', 'hurt'):
             lip = offset(self.rig['face']['lip'], shift)
             ImageDraw.Draw(output).line((lip, offset(lip, (1, 1))), fill=self.ink)
@@ -291,7 +334,9 @@ def build():
         body = Body(movement[actor], rig)
         assert len(body.palette) <= 18
         assert body.idle.getbbox()[3] == PIVOT[1]
-        assert body.idle.getbbox()[3] - body.idle.getbbox()[1] in (52, 53)
+        height = body.idle.getbbox()[3] - body.idle.getbbox()[1]
+        # 康一沿用已确认的较矮少年尺度，不拉长到承太郎同高。
+        assert height in ((45, 46) if rig.get('short') else (52, 53))
         animations = meta[actor]['animations']
         columns = max(entry['frames'] for entry in animations.values())
         sheet = Image.new('RGBA', (80 * columns, 64 * (1 + max(entry['row'] for entry in animations.values()))))
@@ -302,7 +347,7 @@ def build():
                 source = body.clip('walk' if action == 'run' else action)
                 frames = [source[index] for index in ([2] if action == 'dodge' else [len(source) * i // count for i in range(count)])]
             else:
-                assert len(POSES[action]) == count, action
+                assert len(POSES['point' if action == 'cmd' else action]) == count, action
                 frames = [body.pose(action, i) for i in range(count)]
             for index, frame in enumerate(frames):
                 validate(frame, body.palette)
@@ -326,6 +371,11 @@ def build():
         result[actor] = {'image': png_uri(sheet), 'cell': SIZE, 'pivot': PIVOT,
                          'heightPx': body.specs['heightPx'], 'poses': rows, 'heads': heads,
                          'portraits': cutins}
+        for variant in rig.get('variants', ()):
+            # 剧情副本指向同一张图，仍使用自己的动画行及帧率。
+            for action, row in meta[variant]['animations'].items():
+                assert row['row'] == animations[action]['row'] and row['frames'] <= rows[action]
+            result[variant] = {'source': actor}
     result['starplat'] = build_starplat(ROOT.parent / 'data/starplat-remaster.js', meta['starplat'])
     return result
 

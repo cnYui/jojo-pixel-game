@@ -12,7 +12,19 @@
   const aliases = { idle: 'idle', talk: 'idle', wait: 'idle', walk: 'walk', run: 'walk', dodge: 'dodge' };
   let active = null;
 
+  const artSpec = id => {
+    const spec = art[id];
+    return spec?.source ? art[spec.source] : spec;
+  };
+
   for (const [id, spec] of Object.entries(art)) {
+    if (spec.source) {
+      // 同一角色的剧情图集复用画稿及头像，但不共享原动画元数据。
+      const base = G.D.chars[spec.source];
+      G.D.chars[id].heads = { ...base.heads };
+      G.D.chars[id].headSize = { ...base.headSize };
+      continue;
+    }
     G.D.img['body-action/' + id] = spec.image;
     for (const [emotion, frames] of Object.entries(spec.heads || {})) {
       G.D.chars[id].heads[emotion] = frames.map((image, i) => {
@@ -28,12 +40,12 @@
   G.preloadBodyActionArt = () => G.res.preloadKeys(Object.keys(G.D.img).filter(key => key.startsWith('body-action/')));
 
   function actionAtlas(source, pose) {
-    const spec = art[source.id];
+    const spec = artSpec(source.id);
     if (!spec?.poses[pose.name]) return null;
-    const image = 'body-action/' + source.id;
+    const image = 'body-action/' + (art[source.id].source || source.id);
     let replacement = actionAtlases.get(source.id);
     if (!replacement) {
-      replacement = new G.Atlas(image, { image, cell: spec.cell, pivot: spec.pivot,
+      replacement = new G.Atlas('body-action/' + source.id, { image, cell: spec.cell, pivot: spec.pivot,
         animations: source.anims, aliases: source.aliases, amap: source.amap, top: spec.heightPx }, 'char');
       actionAtlases.set(source.id, replacement);
     }
@@ -41,7 +53,7 @@
   }
 
   function drawAction(source, context, logical, frame, x, y, options) {
-    const spec = art[source.id];
+    const spec = artSpec(source.id);
     if (!spec) return false;
     const pose = source.resolve(logical, options.skin);
     const replacement = actionAtlas(source, pose);
@@ -133,7 +145,7 @@
     const replacement = actionAtlas(this, pose);
     if (!replacement) return sourcePix.call(this, logical, frame, flip);
     // 像素特效调用约定是旧实机像素；把新图等比投回该尺度，避免地图小人和火焰突然变大。
-    const ratio = (this.m.top ?? this.py - 4) / art[this.id].heightPx;
+    const ratio = (this.m.top ?? this.py - 4) / artSpec(this.id).heightPx;
     const key = `${this.id}/${pose.name}/${frame ?? pose.f ?? 0}/${!!flip}/${pose.flip}`;
     if (smallPixels.has(key)) return smallPixels.get(key);
     const pixels = sourcePix.call(replacement, logical, frame, flip);
@@ -155,16 +167,16 @@
 
   const loadPortrait = G.loadRemasteredPortrait;
   const remasterPortrait = G.remasteredPortrait;
-  G.loadRemasteredPortrait = (id, usage, expr) => art[id]?.portraits ? null : loadPortrait(id, usage, expr);
+  G.loadRemasteredPortrait = (id, usage, expr) => artSpec(id)?.portraits ? null : loadPortrait(id, usage, expr);
   G.remasteredPortrait = (id, usage, expr) => {
-    const spec = art[id];
+    const spec = artSpec(id);
     if (!spec?.portraits) return remasterPortrait(id, usage, expr);
     const meta = G.D.chars[id];
     const requested = meta.headAlias?.[expr] || expr;
     const emotion = spec.heads[requested] ? requested : usage === 'cutin' || usage === 'vs' ? 'rage' : 'normal';
     if (usage === 'dialogue') return { imgs: G.head(id, emotion), w: 32, h: 32, remastered: true };
     const size = usage === 'vs' ? 128 : 120;
-    const image = G.image(`body-action/${id}/portrait/${emotion}/${size}`);
+    const image = G.image(`body-action/${art[id].source || id}/portrait/${emotion}/${size}`);
     return G.ready(image) ? { imgs: [image], w: size, h: size, remastered: true } : null;
   };
   window.JOJO_BODY_PREVIEW = {
