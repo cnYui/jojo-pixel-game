@@ -34,6 +34,11 @@
     return !!(c && c.heads && (c.heads[expr] || (c.headAlias && c.headAlias[expr] && c.heads[c.headAlias[expr]])));
   }
   function headImg(cid, expr) {
+    const portrait = G.D?.hudPortraits?.[cid];
+    if (portrait) {
+      const image = G.image(portrait.image);
+      if (image && G.ready(image)) return image;
+    }
     if (!G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
     if (expr !== 'normal' && !hasHead(cid, expr)) expr = 'normal';
     const h = G.head(cid, expr);
@@ -169,7 +174,7 @@
       if (p) this.drawLeader(g, p, dy);
       this.drawAllies(g, dy);
       if (this.steps) this.drawSteps(g);
-      else if (this.boss) this.drawBoss(g);
+      this.drawEnemies(g);
       this.drawTimerGauge(g);
       this.drawCombo(g);
     },
@@ -181,8 +186,9 @@
       box(g, 8, y0, 256, y0 + 52);
       const k = p.maxHp ? p.hp / p.maxHp : 0;
       const im = headImg(p.cid, k < LOW && hasHead(p.cid, 'hurt') ? 'hurt' : 'normal');
+      g.fillStyle = '#c8b070'; g.fillRect(12, y0 + 4, 36, 36);
+      g.fillStyle = '#282446'; g.fillRect(13, y0 + 5, 34, 34);
       if (im) {
-        g.fillStyle = '#282446'; g.fillRect(13, y0 + 5, 34, 34);
         g.save(); g.beginPath(); g.rect(14, y0 + 6, 32, 32); g.clip();
         const sh = k < LOW ? Math.round(Math.sin(G.clk.ui * 40)) : 0;
         g.drawImage(im, 0, 0, 32, 32, 14 + sh, y0 + 6, 32, 32);
@@ -255,10 +261,10 @@
         box(g, x, y, x + 172, y + 28, { fill: 'rgba(14,12,30,0.82)' });
         const down = a.state === 'down';
         const im = headImg(a.cid, 'normal');
+        g.fillStyle = '#c8b070'; g.fillRect(x + 3, y + 2, 25, 25);
+        g.fillStyle = '#282446'; g.fillRect(x + 4, y + 3, 23, 23);
         if (im) {
-          g.save(); g.beginPath(); g.rect(x + 4, y + 3, 24, 22); g.clip();
-          g.drawImage(down ? variant(im, 'gray') : im, x + 4 - 4, y + 3 - 2);
-          g.restore();
+          g.drawImage(down ? variant(im, 'gray') : im, x + 4, y + 3, 23, 23);
         }
         f12().draw(g, nameOf(a), x + 30, y + 3, down ? '#8a8498' : '#cfe8ff', { outline: '#000' });
         if (down) f12().draw(g, '倒地', x + 140, y + 3, '#ff9a8a', { outline: '#000', align: 'right' });
@@ -268,6 +274,35 @@
         if (swap && !down && !qMarked && a.leadable !== false) {
           qMarked = true;
           f12().draw(g, 'Q', x + 160, y + 8, '#ffe040', { outline: '#3a1a00', align: 'center' });
+        }
+      });
+    },
+    // 所有敌人均有头像与血条；群体战缩成网格，避免只给 Boss 画头像。
+    drawEnemies(g) {
+      const world = W();
+      const enemies = (world?.enemies?.() || []).filter(a => a && !a.remove && !a.dead);
+      if (this.boss && !this.boss.remove && !this.boss.dead && !enemies.includes(this.boss)) enemies.unshift(this.boss);
+      const compact = enemies.length > 3;
+      enemies.forEach((enemy, index) => {
+        const x = 264 + (compact ? index % 4 * 50 : 0);
+        const y = (this.steps ? 50 : 8) + (compact ? Math.floor(index / 4) * 48 : index * 48);
+        const width = compact ? 46 : 200;
+        box(g, x, y, x + width, y + 44, { fill: 'rgba(30,10,24,0.85)' });
+        g.fillStyle = '#c8b070'; g.fillRect(x + 3, y + 3, 34, 34);
+        g.fillStyle = '#282446'; g.fillRect(x + 4, y + 4, 32, 32);
+        const image = headImg(enemy.cid, 'normal');
+        if (image) g.drawImage(image, x + 4, y + 4, 32, 32);
+        const k = enemy.maxHp ? enemy.hp / enemy.maxHp : 0;
+        if (compact) bar(g, x + 4, y + 39, width - 8, 2, k, '#ed5d78');
+        else {
+          g.save(); g.beginPath(); g.rect(x + 42, y + 3, width - 48, 36); g.clip();
+          f12().draw(g, nameOf(enemy), x + 42, y + 4, '#ffd0d0', { outline: '#200810' });
+          bar(g, x + 42, y + 23, width - 50, 6, k, enemy.breakT > 0 ? '#ffd83c' : '#ed5d78');
+          for (const phase of enemy.phases || []) if (typeof phase.at === 'number') {
+            g.fillStyle = '#fff'; g.fillRect(x + 42 + Math.round((width - 50) * phase.at), y + 22, 1, 8);
+          }
+          if (enemy.poiseMax > 0) bar(g, x + 42, y + 34, width - 50, 2, enemy.poise / enemy.poiseMax, '#c8b070');
+          g.restore();
         }
       });
     },
