@@ -447,7 +447,7 @@ def build():
             else:
                 # 终章吉良的行顺序不同，重新排同源帧而非改运行时的行号。
                 result[variant] = {**build_sheet(body, declared), 'heads': heads, 'portraits': cutins}
-    result['starplat'] = build_starplat(ROOT.parent / 'data/starplat-remaster.js', meta['starplat'])
+    # 白金之星的历史新稿仅保留备查，运行包只导出人物本体。
     return result
 
 

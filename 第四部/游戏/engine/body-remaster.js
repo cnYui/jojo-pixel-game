@@ -3,8 +3,10 @@
   'use strict';
   const G = window.G;
   if (!G.D) return;
-  const actors = window.JOJO_BODY_REMASTER?.actors || {};
-  const art = window.JOJO_P4_ACTION_ART || {};
+  // 替身即使被旧缓存重新登记，也不能覆盖旧图集、拳影或头像。
+  const isStand = id => G.D.chars[id]?.kind === 'stand' || !!G.D.stands[id];
+  const actors = Object.fromEntries(Object.entries(window.JOJO_BODY_REMASTER?.actors || {}).filter(([id]) => !isStand(id)));
+  const art = Object.fromEntries(Object.entries(window.JOJO_P4_ACTION_ART || {}).filter(([id]) => !isStand(id)));
   const previews = new Map();
   const actionAtlases = new Map();
   const observed = new Map();
@@ -169,8 +171,9 @@
 
   const loadPortrait = G.loadRemasteredPortrait;
   const remasterPortrait = G.remasteredPortrait;
-  G.loadRemasteredPortrait = (id, usage, expr) => artSpec(id)?.portraits ? null : loadPortrait(id, usage, expr);
+  G.loadRemasteredPortrait = (id, usage, expr) => isStand(id) || artSpec(id)?.portraits ? null : loadPortrait(id, usage, expr);
   G.remasteredPortrait = (id, usage, expr) => {
+    if (isStand(id)) return null;
     const spec = artSpec(id);
     if (!spec?.portraits) return remasterPortrait(id, usage, expr);
     const meta = G.D.chars[id];

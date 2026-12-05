@@ -528,7 +528,8 @@
   // 各个人像入口使用独立尺寸，缺角色或专用表情时仍由现有场景素材处理。
   function portraitSpec(cid, usage, expr = 'normal') {
     const remaster = G.D && G.D.portraitRemaster;
-    if (!cid || !remaster) return null;
+    // 旁路的新头像包也要拒绝替身，保证特写、对阵和演出沿用旧头像。
+    if (!cid || !remaster || G.D.chars[cid]?.kind === 'stand' || G.D.stands[cid]) return null;
     const id = remaster.aliases[cid] || cid;
     const actor = remaster.actors[id];
     if (!actor) return null;

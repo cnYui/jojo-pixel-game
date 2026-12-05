@@ -170,18 +170,6 @@
      "frames": 2,
      "fps": 8,
      "kind": "oneshot"
-    },
-    "box_jab": {
-     "row": 8,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_cross": {
-     "row": 9,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
     }
    },
    "aliases": {},
@@ -285,24 +273,6 @@
      "frames": 3,
      "fps": 12,
      "kind": "oneshot"
-    },
-    "box_jab": {
-     "row": 10,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_cross": {
-     "row": 11,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_rush": {
-     "row": 12,
-     "frames": 6,
-     "fps": 24,
-     "kind": "loop"
     }
    },
    "aliases": {},
@@ -404,18 +374,6 @@
     "upper": {
      "row": 9,
      "frames": 3,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_jab": {
-     "row": 10,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_cross": {
-     "row": 11,
-     "frames": 4,
      "fps": 12,
      "kind": "oneshot"
     }
