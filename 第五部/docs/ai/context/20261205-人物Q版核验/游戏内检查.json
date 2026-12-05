@@ -1,0 +1,67 @@
+{
+  "errors": [],
+  "dialogue": {
+    "who": "jotaro4",
+    "size": [
+      34,
+      34
+    ]
+  },
+  "actor": {
+    "cell": [
+      80,
+      64
+    ],
+    "pivot": [
+      38,
+      59
+    ],
+    "top": 34,
+    "ready": true
+  },
+  "calls": {
+    "giorno:pose": {
+      "frame": 0,
+      "row": "r0",
+      "flip": false,
+      "scale": 1.1320754716981132,
+      "ghost": false
+    },
+    "koichi:idle": {
+      "frame": 2,
+      "row": "r0",
+      "flip": false,
+      "scale": 0.5869565217391305,
+      "ghost": false
+    },
+    "passer_m:idle": {
+      "frame": 0,
+      "row": "r0",
+      "flip": true,
+      "scale": 0.5769230769230769,
+      "ghost": false
+    },
+    "passer_f:idle": {
+      "frame": 2,
+      "row": "r0",
+      "flip": true,
+      "scale": 0.5384615384615384,
+      "ghost": false
+    },
+    "jotaro4:idle": {
+      "frame": 0,
+      "row": "r0",
+      "flip": true,
+      "scale": 0.6296296296296297,
+      "ghost": false
+    },
+    "jotaro4:point": {
+      "frame": 1,
+      "row": "r0",
+      "flip": false,
+      "scale": 0.6296296296296297,
+      "ghost": false
+    }
+  },
+  "ok": true
+}

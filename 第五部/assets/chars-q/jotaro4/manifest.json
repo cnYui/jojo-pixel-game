@@ -1,0 +1,129 @@
+{
+  "motion": {
+    "cell": {
+      "width": 80,
+      "height": 64
+    },
+    "pivot": {
+      "x": 38,
+      "y": 59
+    },
+    "columns": 8,
+    "heightPx": 54,
+    "actions": {
+      "idle": [
+        {
+          "index": 0,
+          "durationMs": 180
+        },
+        {
+          "index": 1,
+          "durationMs": 195
+        },
+        {
+          "index": 2,
+          "durationMs": 80
+        },
+        {
+          "index": 3,
+          "durationMs": 245
+        }
+      ],
+      "walk": [
+        {
+          "index": 4,
+          "durationMs": 70
+        },
+        {
+          "index": 5,
+          "durationMs": 70
+        },
+        {
+          "index": 6,
+          "durationMs": 70
+        },
+        {
+          "index": 7,
+          "durationMs": 70
+        },
+        {
+          "index": 8,
+          "durationMs": 70
+        },
+        {
+          "index": 9,
+          "durationMs": 70
+        },
+        {
+          "index": 10,
+          "durationMs": 70
+        },
+        {
+          "index": 11,
+          "durationMs": 70
+        }
+      ],
+      "dodge": [
+        {
+          "index": 12,
+          "durationMs": 48
+        },
+        {
+          "index": 13,
+          "durationMs": 62
+        },
+        {
+          "index": 14,
+          "durationMs": 52
+        },
+        {
+          "index": 15,
+          "durationMs": 65
+        },
+        {
+          "index": 16,
+          "durationMs": 75
+        },
+        {
+          "index": 17,
+          "durationMs": 105
+        }
+      ]
+    }
+  },
+  "actions": {
+    "point": [
+      0,
+      1
+    ],
+    "pose": [
+      2,
+      3
+    ],
+    "shock": [
+      4
+    ],
+    "hurt": [
+      5
+    ],
+    "guard": [
+      6
+    ],
+    "kick": [
+      7,
+      8
+    ],
+    "down": [
+      9
+    ],
+    "sit": [
+      10
+    ],
+    "kneel": [
+      11
+    ],
+    "getup": [
+      12
+    ]
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "frames": [
+    {
+      "action": "idle:0",
+      "bounds": [
+        28,
+        5,
+        49,
+        59
+      ],
+      "height": 54,
+      "colors": 17
+    },
+    {
+      "action": "idle:1",
+      "bounds": [
+        27,
+        5,
+        49,
+        59
+      ],
+      "height": 54,
+      "colors": 16
+    },
+    {
+      "action": "idle:2",
+      "bounds": [
+        28,
+        6,
+        50,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "idle:3",
+      "bounds": [
+        28,
+        6,
+        50,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "walk:0",
+      "bounds": [
+        24,
+        6,
+        52,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "walk:1",
+      "bounds": [
+        27,
+        6,
+        50,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "walk:2",
+      "bounds": [
+        28,
+        6,
+        51,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "walk:3",
+      "bounds": [
+        23,
+        6,
+        51,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "walk:4",
+      "bounds": [
+        24,
+        6,
+        50,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "walk:5",
+      "bounds": [
+        24,
+        6,
+        49,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "walk:6",
+      "bounds": [
+        28,
+        6,
+        51,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "walk:7",
+      "bounds": [
+        27,
+        6,
+        52,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "dodge:0",
+      "bounds": [
+        26,
+        8,
+        52,
+        59
+      ],
+      "height": 51,
+      "colors": 17
+    },
+    {
+      "action": "dodge:1",
+      "bounds": [
+        24,
+        10,
+        52,
+        59
+      ],
+      "height": 49,
+      "colors": 17
+    },
+    {
+      "action": "dodge:2",
+      "bounds": [
+        20,
+        11,
+        55,
+        59
+      ],
+      "height": 48,
+      "colors": 17
+    },
+    {
+      "action": "dodge:3",
+      "bounds": [
+        16,
+        12,
+        60,
+        59
+      ],
+      "height": 47,
+      "colors": 16
+    },
+    {
+      "action": "dodge:4",
+      "bounds": [
+        22,
+        12,
+        56,
+        59
+      ],
+      "height": 47,
+      "colors": 17
+    },
+    {
+      "action": "dodge:5",
+      "bounds": [
+        27,
+        8,
+        52,
+        59
+      ],
+      "height": 51,
+      "colors": 17
+    },
+    {
+      "action": "point:0",
+      "bounds": [
+        28,
+        7,
+        56,
+        59
+      ],
+      "height": 52,
+      "colors": 17
+    },
+    {
+      "action": "point:1",
+      "bounds": [
+        26,
+        6,
+        59,
+        59
+      ],
+      "height": 53,
+      "colors": 17
+    },
+    {
+      "action": "pose:0",
+      "bounds": [
+        26,
+        6,
+        52,
+        59
+      ],
+      "height": 53,
+      "colors": 16
+    },
+    {
+      "action": "pose:1",
+      "bounds": [
+        24,
+        7,
+        52,
+        59
+      ],
+      "height": 52,
+      "colors": 17
+    },
+    {
+      "action": "shock:0",
+      "bounds": [
+        23,
+        7,
+        56,
+        59
+      ],
+      "height": 52,
+      "colors": 16
+    },
+    {
+      "action": "hurt:0",
+      "bounds": [
+        16,
+        9,
+        50,
+        59
+      ],
+      "height": 50,
+      "colors": 16
+    },
+    {
+      "action": "guard:0",
+      "bounds": [
+        27,
+        7,
+        53,
+        59
+      ],
+      "height": 52,
+      "colors": 16
+    },
+    {
+      "action": "kick:0",
+      "bounds": [
+        26,
+        7,
+        52,
+        59
+      ],
+      "height": 52,
+      "colors": 17
+    },
+    {
+      "action": "kick:1",
+      "bounds": [
+        25,
+        7,
+        61,
+        59
+      ],
+      "height": 52,
+      "colors": 16
+    },
+    {
+      "action": "down:0",
+      "bounds": [
+        11,
+        34,
+        65,
+        59
+      ],
+      "height": 25,
+      "colors": 16
+    },
+    {
+      "action": "sit:0",
+      "bounds": [
+        22,
+        14,
+        54,
+        59
+      ],
+      "height": 45,
+      "colors": 16
+    },
+    {
+      "action": "kneel:0",
+      "bounds": [
+        24,
+        13,
+        54,
+        59
+      ],
+      "height": 46,
+      "colors": 17
+    },
+    {
+      "action": "getup:0",
+      "bounds": [
+        22,
+        17,
+        55,
+        59
+      ],
+      "height": 42,
+      "colors": 17
+    }
+  ],
+  "motionScale": 0.22784810126582278,
+  "actionScale": 0.2345132743362832
+}
