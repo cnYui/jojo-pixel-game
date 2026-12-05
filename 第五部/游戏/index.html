@@ -85,24 +85,16 @@
   #tc-swap  { right: calc(env(safe-area-inset-right, 0px) + var(--b) * .5); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--b) * 3.9); }
   #tc-swap svg { width: 62%; height: 62%; stroke-width: 2.4; }
 
-  /* 竖着拿：请横过来 */
-  #tc-rotate { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
-               background: #0b0a12; color: #ffe9a8; font: 600 18px "Microsoft YaHei", "PingFang SC", sans-serif; letter-spacing: 2px; text-align: center; }
-  body.tc-on.tc-portrait #tc-rotate { display: flex; }
-  #tc-rotate i { display: block; width: 52px; height: 92px; box-sizing: border-box; border: 4px solid #ffd34a; border-radius: 11px;
-                 animation: tc-rot 2.6s ease-in-out infinite; }
-  #tc-rotate small { display: block; margin-top: 8px; font: 400 13px/1.5 "Microsoft YaHei", sans-serif; letter-spacing: 1px; color: #9a93a8; }
-  @keyframes tc-rot { 0%, 15% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
-
-  /* 一次性提示 */
   #tc-toast { position: fixed; left: 50%; top: 4%; z-index: 30; max-width: 52%; transform: translateX(-50%); padding: 7px 14px; border-radius: 8px;
               background: rgba(14, 12, 26, .9); border: 1px solid #ffd34a; color: #fff4d6; text-align: center;
               font: 13px/1.5 "Microsoft YaHei", "PingFang SC", sans-serif; opacity: 0; transition: opacity .3s; pointer-events: none; }
   #tc-toast.show { opacity: 1; }
   body.tc-achievements #tc, body.tc-achievements #tc-toast { visibility: hidden; }
+  #rot { position:absolute;left:0;top:0;overflow:hidden; }
 </style>
 </head>
 <body>
+<div id="rot">
 <canvas id="screen" width="640" height="360"></canvas>
 <div id="loading">载入中……</div>
 
@@ -138,10 +130,10 @@
     <svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
   </div>
 </div>
-<div id="tc-rotate"><i></i><div>请把手机横过来玩<small>横屏才看得全画面和按键</small></div></div>
 <div id="tc-toast"></div>
 
 <!-- 脚本顺序由技术约定 §2.2 定死；data/img_bg_*.js、data/music/*.js 由 G.res.loadScript() 按需插入 -->
+</div>
 <script src="data/data_meta.js"></script>
 <script src="data/img_core.js"></script>
 <script src="data/jp_words.js"></script>

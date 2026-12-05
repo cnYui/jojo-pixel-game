@@ -1,5 +1,5 @@
 // 触屏：方向盘、J / K / L / E / U 按钮、换人钮、暂停、全屏 → G.input（技术约定 §4.3.5；照银魂 touch.js + 报告 02 §8.3 改）
-// 长相和位置在 index.html 的 #tc 一段；这里管：什么时候出现、多指同时按、方向盘滑动、按场景显隐、横屏提示、全屏、按键大小。
+// 长相和位置在 index.html 的 #tc 一段；这里管：什么时候出现、多指同时按、方向盘滑动、按场景显隐、横向坐标、全屏、按键大小。
 //   网址后面加 ?touch=1 强制显示（电脑上调试用）　?touch=0 强制不显示
 // 点菜单 / 选项靠 G.input.tap（UI 坐标；ui.js / main.js 判断点中了哪一项）。
 'use strict';
@@ -86,8 +86,8 @@
     }
   }
   function padMove(e) {
-    const r = el.pad.getBoundingClientRect();
-    const R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    const r = G.rect(el.pad), pp = G.pt(e.clientX, e.clientY);
+    const R = r.width / 2, dx = pp.x - (r.left + R), dy = pp.y - (r.top + R);
     const d = Math.hypot(dx, dy), lim = R * 0.45, k = d > lim ? lim / d : 1;
     knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
     const dir = {};
@@ -144,7 +144,7 @@
     late:    { pad: 1, j: 1, k: 1, l: 1, u: 1, e: 1, swap: 0, pause: 1 },
     menu:    { pad: 1, j: 0, k: 0, l: 0, u: 0, e: 1, swap: 0, pause: 1 },
     qte:     { pad: 0, j: 1, k: 0, l: 0, u: 0, e: 1, swap: 0, pause: 1 },
-    story:   { pad: 0, j: 0, k: 0, l: 0, u: 0, e: 0, swap: 0, pause: 1 },
+    story:   { pad: 0, j: 0, k: 0, l: 0, u: 0, e: 0.4, swap: 0, pause: 1 },
     title:   { pad: 1, j: 0, k: 0, l: 0, u: 0, e: 1, swap: 0, pause: 0 },
     end:     { pad: 0, j: 0, k: 0, l: 0, u: 0, e: 0, swap: 0, pause: 0 },
   };
@@ -248,7 +248,7 @@
     if (now - rep.t0 > 380 && now - rep.last > 110) { rep.last = now; I.inject(a); }
   }
 
-  // ---------------------------------------------------------------- 排版：按钮大小随屏幕高度走；竖着拿就停住、提示横过来
+  // ---------------------------------------------------------------- 排版：按钮大小随屏幕高度走；根据横向虚拟视口计算
   const SIZES = [['小', 0.82], ['中', 1], ['大', 1.22]];
   let sizeIdx = (function () {
     const v = G.store.get('touch-size', null);
@@ -275,28 +275,25 @@
     layout();
   }
   function layout() {
-    const w = innerWidth, h = innerHeight;
+    G.layoutFrame();
+    const w = G.vw, h = G.vh;
     root.style.setProperty('--b', G.clamp(Math.round(Math.min(h * 0.145, w * 0.075) * SIZES[sizeIdx][1]), 36, 96) + 'px');
-    const portrait = T.on && h > w;
-    document.body.classList.toggle('tc-portrait', portrait);
-    G.suspended = portrait;
     measure();
   }
   function measure() {
     const S = T.safe;
     if (!T.on) { S.l = 0; S.r = G.UW; S.top = G.UH; S.sys = G.UW; return; }
-    const c = G.screen.getBoundingClientRect();
+    const c = G.rect(G.screen);
     if (!(c.width > 0 && c.height > 0)) return;
     const kx = G.UW / c.width, ky = G.UH / c.height;
     const gx = (x) => G.clamp((x - c.left) * kx, 0, G.UW);
     const gy = (y) => G.clamp((y - c.top) * ky, 0, G.UH);
-    S.l = gx(el.pad.getBoundingClientRect().right);
-    S.r = gx(el.l.getBoundingClientRect().left);
-    S.top = gy(el.swap.getBoundingClientRect().top);
-    S.sys = gx((el.full.style.display === 'none' ? el.pause : el.full).getBoundingClientRect().left);
+    S.l = gx(G.rect(el.pad).right);
+    S.r = gx(G.rect(el.l).left);
+    S.top = gy(G.rect(el.swap).top);
+    S.sys = gx(G.rect(el.full.style.display === 'none' ? el.pause : el.full).left);
   }
   addEventListener('resize', layout);
-  addEventListener('orientationchange', () => setTimeout(layout, 250));
 
   // ---------------------------------------------------------------- 全屏（安卓 Chrome 全屏后还能锁横屏；iPhone 的 Safari 没有网页全屏，要“添加到主屏幕”）
   const de = document.documentElement;
@@ -309,8 +306,7 @@
       try {
         if (inFs()) { exitFs.call(document); return; }
         const p = reqFs.call(de, { navigationUI: 'hide' });
-        const lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (err) { /* 不支持锁定方向 */ } };
-        if (p && p.then) p.then(lock).catch(() => {}); else lock();
+        if (p && p.catch) p.catch(() => {});
       } catch (err) { /* 浏览器不让就算了 */ }
     });
     ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, () => { G.resize(); layout(); }));
@@ -379,9 +375,8 @@
     } else {
       clearInterval(timer);
       releasers.forEach((f) => f());
-      document.body.classList.remove('tc-portrait', 'tc-idle');
+      document.body.classList.remove('tc-idle');
       idle = false;
-      G.suspended = false;
       measure();
     }
   }
@@ -391,7 +386,7 @@
   // 手指点在按钮以外的地方（黑边上）：算一次“确认 / 点这里”。点在画面里 input.js 已经管了
   document.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch' && force !== false) setOn(true);
-    if (!T.on || e.target === G.screen || (e.target.closest && e.target.closest('.tc-part'))) return;
+    if (!T.on || !root.contains(e.target) || e.target === G.screen || (e.target.closest && e.target.closest('.tc-part'))) return;
     I.tapAt(e);
   }, true);
   // 接了实体键盘就把屏幕按键收起来（再碰屏幕会自己出现）

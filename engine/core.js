@@ -430,37 +430,80 @@
     (document.body || document.documentElement).appendChild(G.screen);
   }
   G.sctx = G.screen.getContext('2d');
+  // force-landscape-v1：只根据视口尺寸决定显示和输入坐标，不依赖设备方向。
+  G.landscapeVersion = "force-landscape-v1";
+  G.touchDev = true;
+  G.canRot = true;
+  G.rot = false;
+  G.fw = innerWidth; G.fh = innerHeight;
+  G.vw = innerWidth; G.vh = innerHeight;
+  G.layoutFrame = function() {
+    const fw = innerWidth, fh = innerHeight;
+    G.fw = fw; G.fh = fh;
+    G.rot = !!document.getElementById("rot") && fh > fw;
+    G.vw = G.rot ? fh : fw; G.vh = G.rot ? fw : fh;
+    const box = document.getElementById("rot");
+    document.body.classList.toggle("rot", G.rot);
+    document.body.classList.toggle("game-compact", G.vh <= 400);
+    document.body.style.setProperty("--game-vw", G.vw / 100 + "px");
+    document.body.style.setProperty("--game-vh", G.vh / 100 + "px");
+    if (!box) return;
+    box.style.width = G.vw + "px"; box.style.height = G.vh + "px";
+    box.style.transformOrigin = "0 0";
+    box.style.transform = G.rot ? "translateX(" + fw + "px) rotate(90deg)" : "translate(0px, 0px)";
+  };
+  G.pt = (x, y) => G.rot ? { x: y, y: G.fw - x } : { x: x, y: y };
+  // 页面禁止原生平移，因此游戏自有弹层使用虚拟纵轴滚动；平台 SDK 层不在此容器里。
+  (function() {
+    const box = document.getElementById("rot");
+    let drag = null;
+    if (!box) return;
+    box.addEventListener("touchstart", function(e) {
+      drag = null;
+      if (e.touches.length !== 1) return;
+      let node = e.target;
+      while (node && node !== box) {
+        if (node.nodeType === 1 && /auto|scroll/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight) {
+          drag = { node: node, y: G.pt(e.touches[0].clientX, e.touches[0].clientY).y, top: node.scrollTop };
+          break;
+        }
+        node = node.parentNode;
+      }
+    }, true);
+    box.addEventListener("touchmove", function(e) {
+      if (!drag || e.touches.length !== 1) return;
+      drag.node.scrollTop = drag.top + drag.y - G.pt(e.touches[0].clientX, e.touches[0].clientY).y;
+      if (e.cancelable) e.preventDefault();
+    }, { capture: true, passive: false });
+    ["touchend", "touchcancel"].forEach(function(name) { box.addEventListener(name, function() { drag = null; }, true); });
+  })();
+  G.rect = element => {
+    const r = element.getBoundingClientRect();
+    const left = G.rot ? r.top : r.left, top = G.rot ? G.fw - r.right : r.top;
+    const width = G.rot ? r.height : r.width, height = G.rot ? r.width : r.height;
+    return { left, top, width, height, right: left + width, bottom: top + height };
+  };
   G.scale = 2;
   G.resize = function () {
-    const dpr = window.devicePixelRatio || 1;
-    let s = Math.floor(Math.min((innerWidth * dpr) / G.W, (innerHeight * dpr) / G.H));
-    const fit = s < 2;                        // 窗口太小（物理宽 < 640）
-    s = Math.max(2, s);
-    G.scale = s;
-    // 位图固定开到 UI 层原生的 640×360，放大交给 CSS（pixelated）：按屏幕物理像素开到 1920×1080 时，
-    // 软件渲染的低端安卓每帧要多填 9 倍像素，是卡顿主因
+    G.layoutFrame();
+    const fit = Math.min(G.vw / G.UW, G.vh / G.UH);
+    G.scale = fit * 2;
     if (G.screen.width !== G.UW) G.screen.width = G.UW;
     if (G.screen.height !== G.UH) G.screen.height = G.UH;
-    let cssW = (G.W * s) / dpr, cssH = (G.H * s) / dpr;
-    if (fit) { const k = Math.min(innerWidth / cssW, innerHeight / cssH); cssW *= k; cssH *= k; }   // 极小窗口才非整数缩小
-    G.screen.style.width = cssW + 'px';
-    G.screen.style.height = cssH + 'px';
+    G.screen.style.width = G.UW * fit + 'px';
+    G.screen.style.height = G.UH * fit + 'px';
     G.sctx.imageSmoothingEnabled = false;
   };
   addEventListener('resize', G.resize);
-  addEventListener('orientationchange', () => setTimeout(G.resize, 250));
   if (window.visualViewport) visualViewport.addEventListener('resize', G.resize);
-  ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, G.resize));
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, G.resize));
   G.resize();
-  // 指针事件 → UI 坐标（0..640 × 0..360）/ 世界画布坐标（0..320 × 0..180）
-  G.toUI = (e) => {
-    const r = G.screen.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) * G.UW) / r.width, y: ((e.clientY - r.top) * G.UH) / r.height };
+  // 显示与点击都转换到同一个横向坐标系，避免竖屏旋转后菜单和摇杆错位。
+  G.toUI = e => {
+    const r = G.rect(G.screen), p = G.pt(e.clientX, e.clientY);
+    return { x: (p.x-r.left)*G.UW/r.width, y: (p.y-r.top)*G.UH/r.height };
   };
-  G.toCanvas = (e) => {
-    const r = G.screen.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) * G.W) / r.width, y: ((e.clientY - r.top) * G.H) / r.height };
-  };
+  G.toCanvas = e => { const p=G.toUI(e); return {x:p.x/2,y:p.y/2}; };
 
   // ================================================================ 镜头（§2.6）
   G.cam = {

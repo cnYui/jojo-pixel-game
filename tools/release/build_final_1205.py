@@ -17,7 +17,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = Path('D:/CodeWorkSpace/jojo-landscape-1205/in')
-DEST = Path('D:/CodeWorkSpace/jojo-final-1205')
+DEST = ROOT / '发布/final1205'
 ESBUILD = next(Path('D:/CodeWorkSpace/233-ads-20261129/p5-training-20261204/build-tools').rglob('esbuild.exe'))
 SOURCES = {'p3': ROOT, 'p4': ROOT/'第四部/游戏', 'p5': ROOT/'第五部/游戏'}
 TEMPLATES = {f'{p}-{s}': BASE/(f'{p}-xhs-base.zip' if s=='xhs' else f'{p}-233-online-{v}.zip')
@@ -136,14 +136,16 @@ def build(part, platform):
     })();\n'''
     core = files['engine/core.js'].decode('utf-8')
     old_core = legacy['engine/core.js'].decode('utf-8').replace('\r\n','\n')
-    start,end = core.index('  G.scale = 2;'), core.index('  G.cam =')
-    a,b = old_core.index('  G.scale = 2;'),old_core.index('  G.cam =')
-    layout = old_core[a:b]
-    # 当前引擎使用 640×360 位图，平台坐标适配不能退回高分屏大画布。
-    layout = layout.replace('G.W * s) G.screen.width = G.W * s;', 'G.UW) G.screen.width = G.UW;')
-    layout = layout.replace('G.H * s) G.screen.height = G.H * s;', 'G.UH) G.screen.height = G.UH;')
-    assert 'G.screen.width = G.UW' in layout
-    files['engine/core.js'] = (core[:start]+layout+core[end:]).encode('utf-8')
+    source_landscape = 'G.landscapeVersion' in core
+    if not source_landscape:
+        start,end = core.index('  G.scale = 2;'), core.index('  G.cam =')
+        a,b = old_core.index('  G.scale = 2;'),old_core.index('  G.cam =')
+        layout = old_core[a:b]
+        # 旧源版仍复用历史发布布局；新源版必须保留自身经过实测的坐标转换。
+        layout = layout.replace('G.W * s) G.screen.width = G.W * s;', 'G.UW) G.screen.width = G.UW;')
+        layout = layout.replace('G.H * s) G.screen.height = G.H * s;', 'G.UH) G.screen.height = G.UH;')
+        assert 'G.screen.width = G.UW' in layout
+        files['engine/core.js'] = (core[:start]+layout+core[end:]).encode('utf-8')
     if platform=='xhs':
         files['engine/audio.js']=compile_js(audio.patch_engine((source/'engine/audio.js').read_text('utf-8'))).encode('utf-8')
         pos=ordered.index('engine/audio.js')
@@ -162,19 +164,19 @@ def build(part, platform):
     # 保留当前的按钮和模式样式；只移植已验证的平台外壳。
     old_html=legacy['index.html'].decode('utf-8').replace('\r\n','\n')
     old_html=old_html.replace('\r','')
-    rot_style=re.search(r'\s*#rot\s*\{[^}]+\}',old_html)
-    assert rot_style
-    html=html.replace('</style>',rot_style[0]+'\n</style>')
-    screen_style=re.search(r'#screen\s*\{[^}]+\}',old_html)[0]
-    html,n=re.subn(r'#screen\s*\{[^}]+\}',lambda _:screen_style,html)
-    assert n==1
-    html=html.replace('#loading { position: fixed;', '#loading { position: absolute;')
-    # 将源码外壳归一到统一门禁识别的旧结构，再由门禁完整删除旋转提示。
-    a,b=html.index('  #tc-rotate {'),html.index('  #tc-toast {')
-    html=html[:a]+ROTATE_CSS+html[b:]
-    html=html.replace('<body>','<body>\n<div id="rot">')
-    first=re.search(r'<script\b',html).start()
-    html=html[:first]+'</div>\n'+html[first:]
+    if not source_landscape:
+        rot_style=re.search(r'\s*#rot\s*\{[^}]+\}',old_html)
+        assert rot_style
+        html=html.replace('</style>',rot_style[0]+'\n</style>')
+        screen_style=re.search(r'#screen\s*\{[^}]+\}',old_html)[0]
+        html,n=re.subn(r'#screen\s*\{[^}]+\}',lambda _:screen_style,html)
+        assert n==1
+        html=html.replace('#loading { position: fixed;', '#loading { position: absolute;')
+        a,b=html.index('  #tc-rotate {'),html.index('  #tc-toast {')
+        html=html[:a]+ROTATE_CSS+html[b:]
+        html=html.replace('<body>','<body>\n<div id="rot">')
+        first=re.search(r'<script\b',html).start()
+        html=html[:first]+'</div>\n'+html[first:]
     html=re.sub(r'<script\b[^>]*>.*?</script>\s*','',html,flags=re.S)
     html=re.sub(r'<!--.*?-->','',html,flags=re.S)
     scripts=[]
@@ -208,6 +210,7 @@ def build(part, platform):
     record.update(source_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),
                   source_files=proof, audio=audio_stats, image_conversion='人物头像界面逐像素一致的无损 WebP；场景沿用发布配方 WebP Q80，尺寸不变',
                   template=str(TEMPLATES[key]),template_sha256=digest(TEMPLATES[key].read_bytes()))
+    (DEST/'audit/p345').mkdir(parents=True,exist_ok=True)
     (DEST/'audit/p345'/f'{key}-build.json').write_text(json.dumps(record,ensure_ascii=False,indent=2),'utf-8')
     print(key,record['entries'],record['bytes'],record['sha256'],flush=True)
 

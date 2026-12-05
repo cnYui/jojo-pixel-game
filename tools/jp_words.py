@@ -50,7 +50,17 @@ SKILLS = {
     'yuya': 'ハイウェイ・スター', 'mikitaka': 'アース・ウインド・アンド・ファイヤー',
 }
 HEROES = {**SKILLS, 'jotaro4': SKILLS['jotaro_ts'], 'koichi_act2': 'エコーズ ACT2', 'joseph_old': SKILLS['joseph']}
-TITLES = {'w6_hg_splash': SKILLS['kakyoin']}
+TITLES = {
+    'w6_hg_splash': SKILLS['kakyoin'],
+    'stand': 'スタンド', 'egypt': 'エジプト', 'day50': '五十日目', 'day_unit': '日',
+    'saiki': '再起不能', 'draw': '引き分け', 'invoice': '請求書', 'wryyy': 'WRYYYY',
+    'roadroller': 'ロードローラーだッ！', 'dio_ts': 'ザ・ワールド',
+    'dio_resume': 'そして時は動き出す', 'jotaro_ts': SKILLS['jotaro_ts'],
+    'jotaro_resume': '時は動き出す', 'nine_gods': 'エジプト九栄神',
+    'god_geb': 'ゲブ神', 'god_khnum': 'クヌム神', 'god_thoth': 'トト神',
+    'god_anubis': 'アヌビス神', 'god_bast': 'バステト女神', 'god_seth': 'セト神',
+    'god_osiris': 'オシリス神', 'god_horus': 'ホルス神', 'god_atum': 'アトゥム神',
+}
 EXTRA = ['バキィ', 'ドゴォ', 'ズバッ', 'シュバッ', 'ゴオッ', 'ジュウウ', 'ギュルッ', 'ズガッ', 'ガオン',
          'オラオラ', 'ドララ', 'ムダムダ', 'アリアリ', 'ゴオオッ', 'ガシッ', 'シュッ', 'ドドド']
 HIT_WORDS = set(EXTRA[:9])
@@ -96,7 +106,7 @@ def build(game, font):
     source = (game / 'data/data_meta.js').read_text(encoding='utf-8')
     data = json.JSONDecoder().raw_decode(source[source.index('{'):])[0]
     translations = dict(TRANSLATIONS)
-    texts = set(EXTRA + list(translations.values()) + list(SKILLS.values()) + list(HEROES.values()))
+    texts = set(EXTRA + list(translations.values()) + list(SKILLS.values()) + list(HEROES.values()) + list(TITLES.values()))
     # 完整收集带标点的运行时拟声，避免翻译后的变体退回白色兜底。
     for folder in ['engine', 'story']:
         for file in (game / folder).glob('*.js'):
@@ -169,7 +179,7 @@ def build(game, font):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--part', choices=['3', '4', 'all'], default='all')
+    parser.add_argument('--part', choices=['3', '4', '5', 'all'], default='all')
     parser.add_argument('--font', type=Path, default=Path(os.environ.get('JP_WORD_FONT', 'C:/Windows/Fonts/BIZ-UDGothicB.ttc')))
     args = parser.parse_args()
     if not args.font.is_file():
@@ -178,3 +188,5 @@ if __name__ == '__main__':
         build(ROOT, args.font)
     if args.part in ['4', 'all']:
         build(ROOT / '第四部/游戏', args.font)
+    if args.part in ['5', 'all']:
+        build(ROOT / '第五部/游戏', args.font)
