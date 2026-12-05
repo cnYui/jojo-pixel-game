@@ -86,43 +86,6 @@
   const TAUNT = ['吵死了！', '别、别喊了！', '耳朵要聋了！', '呜哇——！'];
   const LOCK_HINT = ['胸口挂上了一把锁：走得慢了。挂满三把就会被压垮', '第二把锁……再挂一把就撑不住了！'];
 
-  // 玉美：不攻击。在康一身边转悠，停下来时有时背过身去（耳边贴字的机会）；时不时往左边的门跑（战斗 tick 定时叫他跑）
-  K.e_tamami = {
-    hp: 999, speed: 46, moves: [], koStyle: 'none', idle: 'idle', armor: true,
-    dmgMul: () => 0.02,                  // 本人不掉血（贴字只算“吵”），0.02 以上才会发 hit 事件
-    brain(e, dt, ctx) {
-      const m = e.mem, p = G.world.player, st = G.world.stage;
-      if (!dt || !p || !st || m.hold) return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      const [lo, hi] = st.bounds();
-      if (m.ears > 0) { m.ears -= dt; e.play('cover_ears'); return true; }
-      if (m.run) {
-        G.combat.walkTo(e, HM.doorX - 6, e.y, dt, 74 * (ctx && ctx.assist ? 0.85 : 1));
-        e.play('run');
-        if (e.x <= HM.doorX + 0.5) { m.run = false; if (ctx) ctx.data.doorReached = true; }
-        return true;
-      }
-      if (m.pause > 0) { m.pause -= dt; e.play(m.wave ? 'wave' : 'idle'); return true; }
-      if (!m.wp) {
-        const side = Math.random() < 0.5 ? -1 : 1, dist = 34 + Math.random() * 40;
-        let x = p.x + side * dist;
-        if (x < lo + 6 || x > hi - 6) x = p.x - side * dist;
-        m.wp = [clamp(x, lo + 6, hi - 6), clamp(p.y + Math.round(Math.random() * 16 - 8), st.yMin, st.yMax)];
-      }
-      if (Math.hypot(m.wp[0] - e.x, m.wp[1] - e.y) < 2) {
-        // 站一会儿：45% 背过身去（挥着手说风凉话），不然面朝康一
-        m.wp = null; m.pause = 0.7 + Math.random() * 0.8;
-        const toward = Math.sign(p.x - e.x) || 1;
-        m.wave = Math.random() < 0.45;
-        e.facing = m.wave ? -toward : toward;
-        e.play(m.wave ? 'wave' : 'idle');
-        return true;
-      }
-      G.combat.walkTo(e, m.wp[0], m.wp[1], dt, e.speed);
-      return true;
-    },
-  };
-
   // 内疚的回答：两个框左右随机，限时 2.5 s（放水 3.5 s）；← / → 或者点画面左右半边。机器人读 R.pick.good
   R.pick = null;
   function drawArrow(g, x, y, dir, col) {
@@ -381,90 +344,9 @@
   // =====================================================================================================================
   // 第 4 战 表面（b04_surface）：段 A 学校走廊（仗助一个人）→ 段 B 商店街（仗助 ⇄ 康一）→ 段 C 抗拒（剧情里）。三段各是重来点
   // =====================================================================================================================
-  const SF_COL = '#d8a868';
-  const sfMove = (o) => Object.assign({ slot: 'enemy', body: 'cmd', melee: false, guard: 'normal', sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light',
-    accent: SF_COL, shake: [1, f(6)] }, o);
-  // 模仿拳：照仗助的 J1–J3（8 / 8 / 14），预警 0.3 s，往前蹭一小步出拳
-  M.SF_J1 = sfMove({ warn: { tier: 'W1', dur: 0.3 }, dur: 0.3 + f(20), active: [0.3, 0.3 + f(6)], dash: { dist: 30, time: f(6), w: 8 }, dmg: 8, push: 6 });
-  M.SF_J2 = sfMove({ warn: { tier: 'W1', dur: 0.3 }, dur: 0.3 + f(20), active: [0.3, 0.3 + f(6)], dash: { dist: 30, time: f(6), w: 8 }, dmg: 8, push: 8, sfxRate: 1.08 });
-  M.SF_J3 = sfMove({ warn: { tier: 'W1', dur: 0.3 }, dur: 0.3 + f(28), active: [0.3, 0.3 + f(8)], dash: { dist: 36, time: f(8), w: 8 }, dmg: 14, push: 24,
-    sfxHit: 'punch_heavy', fxHit: 'heavy', shake: [2, f(10)], word: 'DORA!' });
-  // 冲刺：0.5 s 预警（W4 地上一道线），沿线冲过去，地上留一道木屑；伤害 12
-  M.SF_DASH = sfMove({ body: 'run', warn: { tier: 'W4', dur: 0.5 }, dur: 0.5 + f(30), active: [0.5, 0.8], dash: { dist: 110, time: 0.3, w: 8, line: true },
-    dmg: 12, push: 14, sfx: 'skid' });
-  // 踢（段 B 没了右手以后只剩冲刺和踢）：伤害 10
-  M.SF_KICK = sfMove({ body: 'kick', warn: { tier: 'W1', dur: 0.35 }, dur: 0.35 + f(24), active: [0.35, 0.35 + f(8)], dash: { dist: 28, time: f(8), w: 8 },
-    dmg: 10, push: 12 });
-  const CHAIN = { SF_J1: 'SF_J2', SF_J2: 'SF_J3' };
 
   // 表面“准备好了”：没在出招、没在挨打、没在出完招的破绽里 → 正面的拳会被它侧身躲开，视线条会涨
   const sfReady = (e) => !!e && e.state === 'idle' && !e.atk && !e.tele && !(e.mem.open > 0) && !e.mem.ctrl && !e.mem.hold && !(e.stunT > 0);
-  const evadeWord = (e) => { const t = G.clk.world; if (t - (e.mem.wordT || -9) < 0.6) return null; e.mem.wordT = t; return '哼～'; };
-  K.e_surface = {
-    hp: 600, speed: 60, moves: [], koStyle: 'none', idle: 'idle',
-    onHitBy(t, att, m) {
-      const c = G.world.fight, d = c ? c.data : {};
-      if (!att) return null;
-      // 段 A 演抛笔、段 B 没扎到手之前：什么都打不到它（碎玻璃那一招之前，它躲得太快）
-      if (d.untouchable) { t.evadeWord = evadeWord(t); return 'evade'; }
-      if (m.slot === 'shot' || m.slot === 'special' || d.noDodge) return null;
-      // 正面的近身拳：侧身躲开（往上或往下让 5 px），接着照样回一拳
-      if (sfReady(t) && Math.sign(att.x - t.x) === (t.facing || 1)) {
-        G.world.move(t, 0, t.y > att.y ? 5 : -5);
-        t.evadeWord = evadeWord(t);
-        if (!(t.mem.counter > 0)) t.mem.counter = 0.18;
-        return 'evade';
-      }
-      return null;
-    },
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player, st = G.world.stage;
-      if (!p || !st) return true;
-      if (e.atk) {
-        // 冲刺时地上留一道木屑
-        if (e.atkId === 'SF_DASH' && e.atkT >= e.atk.active[0] && G.clk.world - (m.chipT || -9) > 0.06 && G.fx) {
-          m.chipT = G.clk.world;
-          G.fx.spawn('burst', { x: e.x - e.facing * 6, y: e.y - 2, n: 3, speed: 16, colours: ['#c89a5a', '#8a5a2a'], gravity: 120, life: 0.5 }, { life: 0.6, by: e });
-        }
-        m.lastAtk = e.atkId;
-        return true;
-      }
-      if (m.lastAtk) {
-        // 一招出完：模仿拳接着下一拳（J1 → J2 → J3），整套打完才露破绽 0.85 s
-        const nx = CHAIN[m.lastAtk];
-        m.lastAtk = null;
-        if (nx && !d.cut && dt !== 0 && G.combat.tokens() < 2) { G.AI.tele(e, nx); return true; }
-        m.open = 0.85;
-      }
-      if (!dt) return true;
-      if (m.hold || m.ctrl || d.penMode) { if (!m.ctrl) e.play('idle'); return true; }
-      if (e.state !== 'idle') return true;
-      if (m.open > 0) { m.open -= dt; e.play(d.cut ? 'hurt' : 'shock'); return true; }
-      const dx = p.x - e.x, adx = Math.abs(dx), dir = Math.sign(dx) || 1;
-      e.facing = dir;                                 // 一直盯着对手（视线）
-      if (m.counter > 0) {
-        m.counter -= dt;
-        if (m.counter <= 0 && !d.cut && adx < 60) { G.AI.tele(e, 'SF_J1'); return true; }
-      }
-      // 保持 46 px 左右，慢慢对齐到同一行
-      const keep = 46;
-      let mx = 0;
-      if (adx > keep + 10) mx = dir; else if (adx < keep - 12) mx = -dir;
-      const my = clamp(p.y - e.y, -18 * dt, 18 * dt);
-      if (mx) { G.world.move(e, mx * e.speed * dt, my); e.play('walk'); } else { if (my) G.world.move(e, 0, my); e.play('idle'); }
-      e.facing = dir;
-      m.gap = (m.gap == null ? 1.4 : m.gap) - dt;
-      if (m.gap > 0 || G.combat.tokens() >= 2 || Math.abs(p.y - e.y) > 12) return true;
-      let id;
-      if (d.cut) id = adx < 44 ? 'SF_KICK' : 'SF_DASH';
-      else if (adx < 60) id = Math.random() < 0.7 ? 'SF_J1' : 'SF_KICK';
-      else id = 'SF_DASH';
-      if (id === 'SF_DASH' && adx > 130) { m.gap = 0.3; return true; }
-      G.AI.tele(e, id);
-      m.gap = (d.cut ? 1.3 : 1.6) + Math.random() * 0.8;
-      return true;
-    },
-  };
 
   // ------------------------------------------------------------------------------------------------ 段 A：学校走廊
   const SA = { arena: [64, 470], ko: [112, 162], jo: [300, 158], sf: [384, 158] };
@@ -873,4 +755,7 @@
     jo.play('idle');
     return { held: jo.x < st.endX, x: jo.x, presses: st.n };
   };
+
+  // 本章 src/data/ 里的招式、角色和敌人要用的机关和常量。
+  R.shared = { HM, clamp, sfReady };
 })();

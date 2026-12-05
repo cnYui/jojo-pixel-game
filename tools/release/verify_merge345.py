@@ -81,7 +81,8 @@ def contract():
     # 第四部在章节顶层注册地图、日文表和特效；按正式注册结果审查静态引用。
     failures = list(runtime.pop('failures'))
     checks = runtime.pop('checks')
-    for path in sorted((GAME / 'story').glob('p4_*.js')):
+    # 招式和敌人搬到 src/ 后，里面的静态引用同样要查。
+    for path in [*sorted((GAME / 'story').glob('p4_*.js')), *sorted((GAME / 'src').rglob('*.js'))]:
         source = module.strip_comments(path.read_text('utf-8'))
         for method, keys in [('setStage', 'stages'), ('fx', 'fx'), ('sfx', 'sfx'), ('music', 'music')]:
             for match in re.finditer(r'\.' + method + r'\(\s*(' + module.STR + ')', source):

@@ -46,74 +46,9 @@
   const txt = (g, s, x, y, col, size, align, out) => P4().text(g, s, x, y, col, size || 12, align || 'left', out === undefined ? '#130b20' : out);
 
   // ================================================================ 康一：段 1 用第2章的 ACT1（J 射拟声字），只给字弹加一个“飞到头冒火星”（好知道打到门口没有）；
-  //   ACT2 派生 K.koichi_act2：J 尾巴抽打（前方 10–58 px，6 / 6 / 10），声音陷阱在战斗 tick 里（按 I）
-  const fizzleShot = (m) => Object.assign({}, m, { shot: Object.assign({}, m.shot, { fizzle: { name: 'sparkles', kw: { n: 3, radius: 5, colour: '#9cf0c0', period: 0.3 }, life: 0.25 } }) });
-  M.EC3_J1 = fizzleShot(M.EC_J1);
-  M.EC3_J2 = fizzleShot(M.EC_J2);
-  M.EC3_J3 = fizzleShot(M.EC_J3);
   const ACT1 = Object.assign({}, K.koichi, { combo: ['EC3_J1', 'EC3_J2', 'EC3_J3'], special: null });
-  const tail = (slot, dmg, push, o) => Object.assign({
-    slot, body: 'cmd', stand: 'punch', standDx: 10, dur: f(20), active: [f(6), f(10)], from: 'body', reach: [10, 58], depth: 9,
-    dmg, push, energy: 2, link: f(10), cancel: f(10), step: 2, sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#d0e080', shake: [1, f(6)],
-  }, o || {});
-  M.EC2_T1 = tail('J1', 6, 6);
-  M.EC2_T2 = tail('J2', 6, 6, { sfxRate: 1.1 });
-  M.EC2_T3 = tail('J3', 10, 18, { dur: f(26), active: [f(8), f(12)], step: 3, sfxHit: 'punch_heavy', fxHit: 'heavy', word: '啪！', shake: [2, f(10)] });
-  K.koichi_act2 = Object.assign({}, K.koichi, {
-    standId: 'echoes2', combo: ['EC2_T1', 'EC2_T2', 'EC2_T3'], rush: null, parry: {}, special: null, explore: { pose: 'punch' },
-  });
 
   // ================================================================ 山岸由花子 · 爱的豪华（敌人）
-  //   头发鞭：竖起 0.4 s（W1）→ 往前横扫 60 px，12；头发抓：脚下冒发丝 0.6 s（W3 地面圈）→ 踩中拉到她面前撞一下，16
-  M.YK_WHIP = {
-    slot: 'enemy', body: 'cmd', warn: { tier: 'W1', dur: 0.4 }, dur: 0.4 + 0.4, active: [0.4, 0.52], reach: [0, 60], depth: 12,
-    dmg: 12, push: 14, guard: 'normal', sfx: 'whoosh', sfxHit: 'slash', fxHit: 'light', accent: '#5a3a8a', shake: [2, f(8)],
-    onStart: (a) => { if (G.fx) G.fx.spawn('slash_arc', { x: a.x + a.facing * 26, y: a.y - 18, size: 22 }, { by: a, life: 0.25 }); },
-  };
-  M.YK_GRAB = {
-    slot: 'enemy', body: 'cmd', warn: { tier: 'W3', dur: 0.6 }, dur: 0.6 + 0.4, active: [0.6, 0.75], melee: false, hazardAt: 0,
-    hazard: (a) => {
-      const p = G.world.player;
-      if (!p) return null;
-      return {
-        shape: 'ellipse', x: p.x, y: p.y, rx: 13, ry: 7, warn: 0.6, dur: 0.15, dmg: 16, push: 0, guard: 'normal', sfx: 'slime', sfxHit: 'thud',
-        onActive: (h) => grabActive(h, a), onHit: (h, t) => grabPull(a, t),
-      };
-    },
-  };
-  function grabActive(h, a) {
-    const d = (G.world.fight && G.world.fight.data) || {}, p = G.world.player;
-    // 康一站在自己贴的「啪嘤」上：抓空，她反被弹开
-    const tr = p && (d.traps || []).find((q) => q.kind === 2 && Math.abs(q.x - p.x) < 14 && Math.abs(q.y - p.y) < 8);
-    if (tr) { h.x = -9999; trapFire(tr, a, true); }
-  }
-  function grabPull(a, t) {
-    if (!t || t !== G.world.player) return;
-    const tx = clamp(a.x + a.facing * 16, G.world.stage.x0 + 8, G.world.stage.x1 - 8);
-    G.combat.tweenTo(t, tx, a.y, 0.2);
-    if (G.uifx) G.uifx.sfx('咚', t);
-    if (G.fx) G.fx.spawn('wrap', { x: t.x, y: t.y, h: 22, w: 10, n: 3, kind: 'tendril', colour: '#2a1838' }, { by: a, life: 0.5, follow: t });
-  }
-  K.e_yukako = {
-    hp: 900, speed: 52, moves: ['YK_WHIP', 'YK_GRAB'], koStyle: 'none', idle: 'idle', poiseMax: 60,
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player;
-      if (!p) return true;
-      if (m.hold) return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      e.facing = p.x > e.x ? 1 : -1;
-      const dx = Math.abs(p.x - e.x);
-      if (dx > 54 || Math.abs(p.y - e.y) > 6) G.AI.approach(e, p, 46, dt);
-      else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
-      m.gap = (m.gap == null ? 1.4 : m.gap) - dt;
-      if (m.gap > 0 || G.combat.tokens() >= 1) return true;
-      const near = dx <= 66 && Math.abs(p.y - e.y) <= 10;
-      if ((d.yrelease || 0) > 0 || (near && Math.random() < 0.6)) G.AI.tele(e, 'YK_WHIP');
-      else G.AI.tele(e, 'YK_GRAB');
-      m.gap = (ctx && ctx.assist ? 2.2 : 1.6) + Math.random() * 0.8;
-      return true;
-    },
-  };
 
   // =====================================================================================================================
   // 第5战段 1　逃脱（b05_escape）：60 s（第二次起 / 放水 90 s）里做完三件事：听（U）、拨号（窗边 E）、挡门（鞋柜 + 电椅 E，连按 J 钉住）
@@ -710,4 +645,7 @@
       endWhen: (c) => !!c.data.done && !G.world.cine,
     });
   };
+
+  // 本章 src/data/ 里的招式、角色和敌人要用的机关和常量。
+  C3.shared = { trapFire, clamp };
 })();

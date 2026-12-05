@@ -36,9 +36,6 @@
     else S.fx('shockwave', { x, y: y - 16, r_max: 20, dur: 0.3, colour: '#8cb6ff' }, { life: 0.3 });
   }
 
-  // 乔瑟夫（79 岁）：只在自由走动里当队长（U 念写）；走得慢
-  K.joseph_old = K.joseph_old || Object.assign({}, K.joseph, { hp: 100, speed: 44, standId: 'hermit' });
-
   // ======================================================================= 辣妹的电量（头顶一条小槽）
   let chargeH = null;
   function chargeBar(getE, getV) {
@@ -65,67 +62,9 @@
   R.zap = zap;
 
   // ======================================================================= 辣妹的招式
-  // 往后甩的小电弧（段 A）：W1 0.5 s，身前 90 px
-  M.RH_ZAP = {
-    slot: 'enemy', body: 'punch', stand: null, warn: { tier: 'W1', dur: 0.5 }, dur: 0.5 + 0.35, active: [0.5, 0.62], from: 'body', reach: [0, 90], depth: 14,
-    dmg: 6, push: 8, guard: 'normal', sfx: 'thunder', sfxVol: 0.4, sfxHit: 'punch', fxHit: 'light', accent: '#ffe060',
-    onStart: (a) => { zap(G.S, a.x, a.y - 14, a.x + a.facing * 86, a.y - 10, 0.3); },
-  };
-  // 钻出来直接扑（段 B）：W4 红线 0.5 s，伤害 12
-  const dashPath = (e) => {
-    const p = G.world.player;
-    if (!p) return [[e.x, e.y], [e.x + e.facing * 120, e.y]];
-    const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
-    return [[e.x, e.y], [p.x + dx / d * 24, p.y + dy / d * 14]];
-  };
-  M.RH_DASH = {
-    slot: 'enemy', body: 'dash', warn: { tier: 'W4', dur: 0.5, path: dashPath }, dur: 0.5 + 0.45, active: [0.5, 0.8], melee: false,
-    dash: { dist: 150, time: 0.3, w: 8, line: true }, dmg: 12, push: 14, guard: 'normal', sfx: 'whoosh', sfxHit: 'punch_heavy', fxHit: 'heavy', accent: '#ffd040',
-  };
-  M.RH_DASH_FAST = Object.assign({}, M.RH_DASH, { warn: { tier: 'W4', dur: 0.4, path: dashPath }, dur: 0.4 + 0.45, active: [0.4, 0.7] });
-  // 地面上的快拳：W1 0.35 s，伤害 8
-  const rhPunch = {
-    slot: 'enemy', body: 'punch', warn: { tier: 'W1', dur: 0.35 }, dur: 0.35 + f(20), active: [0.35, 0.35 + f(6)], from: 'body', reach: [4, 36], depth: 10,
-    dmg: 8, push: 8, guard: 'normal', sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#ffd040',
-  };
-  // 辣妹作为独立角色绘制，旧图的三帧普攻按原预警、命中和收拳取帧。
-  const legacyPunch = move => {
-    const [start, end] = move.active;
-    return { ...move, bodySeq: [[0, start], [1, end + f(1)], [2, 99]] };
-  };
-  M.RH_PUNCH = legacyPunch(rhPunch);
-  M.RH_PUNCH_FAST = legacyPunch({ ...rhPunch, warn: { tier: 'W1', dur: .25 }, dur: .25 + f(20), active: [.25, .25 + f(6)] });
-  // 音石明：吉他抡砸（W1 0.45 s，10）、余电电击（W4 0.5 s，8，身前 140 px 一条线）
-  M.OT_GUITAR = {
-    slot: 'enemy', body: 'guitar', warn: { tier: 'W1', dur: 0.45 }, dur: 0.45 + f(22), active: [0.45, 0.45 + f(6)], from: 'body', reach: [4, 40], depth: 10,
-    dmg: 10, push: 14, guard: 'normal', sfx: 'whoosh', sfxHit: 'baseball_hit', fxHit: 'heavy', accent: '#ffffff',
-  };
-  M.OT_SHOCK = {
-    slot: 'enemy', body: 'guitar', warn: { tier: 'W4', dur: 0.5 }, dur: 0.5 + 0.35, active: [0.5, 0.65], from: 'body', reach: [0, 140], depth: 9,
-    dmg: 8, push: 10, guard: 'normal', sfx: 'thunder', sfxVol: 0.5, sfxHit: 'punch', fxHit: 'light', accent: '#ffe060',
-    onStart: (a) => { zap(G.S, a.x + a.facing * 6, a.y - 16, a.x + a.facing * 140, a.y - 4, 0.35); },
-  };
 
   // ======================================================================= 段 A：空地（b06a_rhcp）
   const FA = { arena: [20, 630], oku: [200, 154], bike: [300, 152], stop: 600, box: [447, 162] };
-  K.e_rhcp_bike = {
-    hp: 120, speed: 30, moves: ['RH_ZAP'], koStyle: 'none', idle: 'idle', armor: true,
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player;
-      if (!p || m.hold) return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      e.play('idle');
-      if (d.bikeDown) return true;
-      if (d.pulls >= 3) { e.facing = p.x > e.x ? 1 : -1; return true; }     // 没电了：停着不动
-      // 往右逃（到 600 停下挑衅）
-      if (e.x < FA.stop) { G.combat.walkTo(e, FA.stop, e.y, dt, 30); e.play('idle'); }
-      e.facing = -1;
-      m.gap = (m.gap == null ? 2.2 : m.gap) - dt;
-      if (m.gap <= 0 && Math.abs(p.x - e.x) < 100 && Math.abs(p.y - e.y) < 14) { G.AI.tele(e, 'RH_ZAP'); m.gap = 3; }
-      if (e.x >= FA.stop - 1 && !m.taunted) { m.taunted = true; G.S.emote(e, '来追我呀～', 1.4, '#ffe070'); }
-      return true;
-    },
-  };
   function bikeSetup(S, ctx) {
     const d = ctx.data, e = S.actor('rhcp_bike');
     d.pulls = 0; d.charge = 30;
@@ -242,78 +181,6 @@
     lamps: [[151, 148], [411, 148], [701, 148], [901, 148]],
     forklift: [628, 150], tyre: [618, 150], sea: [720, 112],
   };
-  K.e_rhcp = {
-    hp: 900, speed: 70, moves: [], koStyle: 'none', idle: 'idle',
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player;
-      if (!p || m.hold || d.final) return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      const hi = (d.charge || 0) >= 70;
-      m.ph = m.ph || 'under';
-      m.t = (m.t == null ? 1.6 : m.t) - dt;
-      if (m.ph === 'under') {
-        if (!e.hidden) G.AI.hide(e, true, { alpha: 0 });
-        if (m.t <= 0) { pickEmerge(e, d, p); m.ph = 'call'; m.t = 0.5; }
-        return true;
-      }
-      if (m.ph === 'call') {
-        if (m.t <= 0) {
-          G.AI.hide(e, false);
-          e.x = m.at[0]; e.y = m.at[1]; e.z = 0; e.alpha = 1;
-          G.S.sfx('crash', 0.5);
-          G.S.fx('burst', { x: e.x, y: e.y - 4, n: 8, speed: 30, colours: ['#8a8e96', '#ffe060'], gravity: 140, life: 0.5 });
-          zap(G.S, e.x, e.y, e.x, e.y - 28, 0.3);
-          if (m.lamp) zap(G.S, e.x, 48, e.x, e.y - 20, 0.4);
-          m.ph = 'ground'; m.t = 3; m.n = 0; m.gap = 0.1;
-          if (stuckAt(d, e.x, e.y)) {
-            m.stuck = 2; e.dmgIn = 1.5; d.stuckN = (d.stuckN || 0) + 1;
-            G.S.emote(e, '卡住了！', 1.6, '#ffe070'); G.S.sfx('slime', 0.8);
-            G.S.mark('b06b_sticky');
-            return true;
-          }
-          e.facing = p.x > e.x ? 1 : -1;
-          G.AI.tele(e, hi ? 'RH_DASH_FAST' : 'RH_DASH');
-        }
-        return true;
-      }
-      // ground：卡住时不动；否则两拳，然后钻回地下
-      if (m.stuck > 0) { m.stuck -= dt; e.play('hurt'); if (m.stuck <= 0) e.dmgIn = 1; return true; }
-      e.play('idle');
-      e.facing = p.x > e.x ? 1 : -1;
-      const dx = Math.abs(p.x - e.x);
-      if (dx > 30 || Math.abs(p.y - e.y) > 6) G.combat.walkTo(e, p.x - e.facing * 26, p.y, dt, e.speed * (hi ? 1.3 : 1));
-      m.gap -= dt;
-      if (m.gap <= 0 && m.n < 2 && dx < 44 && Math.abs(p.y - e.y) < 10) { G.AI.tele(e, hi ? 'RH_PUNCH_FAST' : 'RH_PUNCH'); m.n++; m.gap = 0.9; }
-      if (m.t <= 0) {
-        // 钻回最近的格栅
-        G.S.fx('burst', { x: e.x, y: e.y - 4, n: 6, speed: 26, colours: ['#ffe060'], gravity: 80, life: 0.4 });
-        G.AI.hide(e, true, { alpha: 0 });
-        m.ph = 'under'; m.t = 1.4 + Math.random() * 0.8;
-      }
-      return true;
-    },
-  };
-  function stuckAt(d, x, y) {
-    return (d.stickies || []).some((s) => s.t > 0 && Math.abs(s.x - x) < 34 && Math.abs(s.y - y) < 16);
-  }
-  // 挑钻出来的地方：多半是离仗助最近的格栅；有时是路灯；喊方位
-  function pickEmerge(e, d, p) {
-    const m = e.mem;
-    let at, lamp = false;
-    const near = HB.grates.slice().sort((a, b) => Math.abs(a[0] - p.x) - Math.abs(b[0] - p.x));
-    // 有黏地的格栅：它不知道，照样会从那里出来（离仗助最近的那个优先）
-    if (Math.random() < 0.25) {
-      const l = HB.lamps.slice().sort((a, b) => Math.abs(a[0] - p.x) - Math.abs(b[0] - p.x))[0];
-      at = [l[0], G.clamp(p.y, 146, 174)]; lamp = true;
-    } else at = Math.random() < 0.8 ? near[0] : near[1];
-    if (Math.abs(at[0] - p.x) < 10 && !lamp) at = [at[0], at[1]];
-    m.at = at; m.lamp = lamp;
-    const ko = G.S.actor('koichi');
-    const word = lamp ? '上面！' : Math.abs(at[0] - p.x) < 24 ? '脚下！' : at[0] < p.x ? '左边！' : '右边！';
-    if (ko) G.S.emote(ko, word, 0.8, '#bfe8ff');
-    d.call = { x: at[0], y: at[1], word, t0: G.clk.ui, lamp };
-    G.S.sfx('blip', 0.5);
-  }
   let callH = null;
   function callArrow() {
     if (callH) callH.close();
@@ -538,23 +405,6 @@
     crew_oto: ['船员', ['……我是新来的。帽子？别管帽子。', '快、快回去守着你的老头吧。']],
     captain: ['船长', ['船上的人都是 SPW 财团挑的，不会有问题。', '……不过有一个是昨天才补上来的。']],
   };
-  K.e_otoishi = {
-    hp: 300, speed: 52, moves: [], koStyle: 'ko', idle: 'idle',
-    brain(e, dt, ctx) {
-      const m = e.mem, p = G.world.player;
-      if (!p || m.hold) return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      e.facing = p.x > e.x ? 1 : -1;
-      const dx = Math.abs(p.x - e.x);
-      if (dx > 34 || Math.abs(p.y - e.y) > 6) G.AI.approach(e, p, 32, dt); else e.play('idle');
-      m.gap = (m.gap == null ? 1.2 : m.gap) - dt;
-      m.shock = (m.shock == null ? 3 : m.shock) - dt;
-      if (G.combat.tokens() >= 1) return true;
-      if (m.shock <= 0 && dx < 150 && Math.abs(p.y - e.y) < 10) { G.AI.tele(e, 'OT_SHOCK'); m.shock = 5; m.gap = 1.2; return true; }
-      if (m.gap <= 0 && dx < 46 && Math.abs(p.y - e.y) < 10) { G.AI.tele(e, 'OT_GUITAR'); m.gap = 1.6; }
-      return true;
-    },
-  };
   function shipSetup(S, ctx) {
     const d = ctx.data;
     d.lastAtkPress = G.input.lastPress('technique');
@@ -695,4 +545,7 @@
     S.state('gen', 0);
     return res;
   };
+
+  // 本章 src/data/ 里的招式、角色和敌人要用的机关和常量。
+  R.shared = { zap, FA, HB };
 })();

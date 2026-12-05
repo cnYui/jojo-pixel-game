@@ -61,78 +61,6 @@
   // =====================================================================================================================
   // 岸边露伴 · 天堂之门（队长用，设计文档 3.3 中距离控制型）
   // =====================================================================================================================
-  const INK = '#2a1e3a';
-  const drawInk = (P, x, y, s) => {
-    const px = G.px, sp = Math.hypot(s.vx, s.vy) || 1;
-    px.rect(P, x - 1, y - 1, 3, 3, INK, 1);
-    px.line(P, x, y, x - (s.vx / sp) * 6, y - (s.vy / sp) * 6, '#5a4a7a', 0.7, 1);
-  };
-  // J1 / J2 钢笔甩墨：80 px 的小墨弹，伤害 6
-  M.HD_J1 = {
-    slot: 'J1', body: 'point', stand: 'write', standDx: 6, standZ: 10, dur: f(16), active: [f(6), f(8)], melee: false, from: 'stand',
-    fireAt: [f(6)], link: f(8), cancel: f(8), shotAhead: 10, shotZ: 26,
-    shot: { kind: 'ink', speed: 300, life: 0.5, range: 80, hitR: [4, 7, 20], dmg: 6, push: 3, energy: 2, stop: f(2), slot: 'shot', draw: drawInk },
-    sfx: 'whoosh', sfxRate: 1.4, energy: 0, accent: '#b8e070',
-  };
-  M.HD_J2 = Object.assign({}, M.HD_J1, { slot: 'J2' });
-  // J3 翻页：天堂之门的小人扑上去，命中就把对方变成书 1.2 s（Boss 0.6 s，之后 4 s 免疫）
-  M.HD_J3 = {
-    slot: 'J3', body: 'point', stand: 'punch', standSeq: [[0, f(6)], [1, f(14)], [2, 99]], standDx: 26, dur: f(28), active: [f(9), f(14)],
-    from: 'body', reach: [6, 52], depth: 9, dmg: 10, push: 4, energy: 3, root: 1.2, rootBoss: 0.6, rootImmune: 4,
-    link: f(14), cancel: f(14), sfx: 'card_flip', sfxHit: 'card_flip', fxHit: 'light', accent: '#ffe8a0', word: '啪啦',
-    onHit: (a, t) => { if (t.rootT > 0) bookOn(t, t.rootT); R.ensureBooks(); },
-  };
-  // 连打终结：甩出一页原稿
-  M.HD_FIN = Object.assign({}, M.SP_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '唰！', sfxHit: 'card_flip' });
-  M.HD_U_FIN = Object.assign({}, M.SP_U_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '天堂之门！' });
-  // 单按 I 后选择命令，每场每条一次。
-  async function hdWrite(S, p, ctx) {
-    const now = clk().world;
-    const t = (ctx ? ctx.enemies() : []).filter((e) => e.mem && e.mem.bookUntil > now && Math.abs(e.x - p.x) < 70 && Math.abs(e.y - p.y) < 14)[0];
-    if (!t) { S.emote(p, '……先把它翻开。', 0.9); return; }
-    const used = (ctx.data.hdWritten = ctx.data.hdWritten || {});
-    const choices = [['up','不能攻击岸边露伴'], ['fwd','往后飞'], ['down','睡觉']].filter(([key]) => !used[key]);
-    if (!choices.length) { S.emote(p, '这三条都写过了。', 0.9); return; }
-    const pick = await cine(ctx, () => G.ui.openMenu('天堂之门', [...choices.map(([, line]) => line), '取消'],
-      { escIndex: choices.length }));
-    if (!choices[pick] || G.world.fight !== ctx || t.hp <= 0) return;
-    const [k, line] = choices[pick];
-    used[k] = true;
-    p.play('write');
-    if (p.stand) p.stand.act('write', { dx: 12, dur: 0.5 });
-    S.sfx('card_flip', 0.8);
-    S.emote(t, '「' + line + '」', 1.2, '#f0d070');
-    if (k === 'up') { t.mem.noAtkUntil = now + 6; t.atk = null; t.tele = null; }
-    else if (k === 'down') { t.stunT = Math.max(t.stunT || 0, 2); t.atk = null; t.tele = null; bookOn(t, 2); }
-    else G.combat.hit(p, t, { slot: 'special', dmg: 12, push: 90, guard: 'none', sfxHit: 'wall_slam', fxHit: 'heavy' });
-  }
-  async function spRohan(p, C) {
-    // 切入后：露伴在空中画出天堂之门 → 全场敌人变成书 3 s，期间受到的伤害 ×1.5
-    const ctx = C.ctx;
-    C.stand('write', { dx: 10, dur: 1.0 });
-    C.sfx('card_flip', { vol: 1 });
-    C.fx('sparkles', { x: p.x + p.facing * 20, y: p.y - 40, n: 12, radius: 26, colour: '#ffe8a0', period: 0.5, size: 3 });
-    await C.wait(0.5);
-    for (const e of ctx ? ctx.enemies() : []) {
-      if (e.hp <= 0) continue;
-      e.rootT = Math.max(e.rootT || 0, 3); e.atk = null; e.tele = null; e.mem.hdMulUntil = clk().world + 3;
-      bookOn(e, 3);
-    }
-    R.ensureBooks();
-    C.flash('#fff4c8', 0.3);
-    await C.wait(0.4);
-  }
-  K.rohan = {
-    hp: 110, speed: 62, standId: 'heavensdoor',
-    combo: ['HD_J1', 'HD_J2', 'HD_J3'],
-    rush: {
-      tick: f(5), dmg: 3, push: 1, reach: [6, 50], depth: 10, loop: null, word: '唰', fx: 'fists', fist: 'heavensdoor',
-      accent: '#ffe8a0', hitSfx: 'card_flip', finisher: 'HD_FIN',
-    },
-    guard: { pose: 'block' }, technique: { name: '写命令', run: hdWrite }, parry: { effect: 'reflect' }, dodge: {},
-    special: { name: '天堂之门', title: 'rohan', bg: 'radial', colours: ['#1e4a2a', '#0c2010', '#3a7a44'], run: spRohan, pose: 'point' },
-    explore: { pose: 'point' }, grunt: null,
-  };
 
   // =====================================================================================================================
   // 第 7 战 天堂之门（b07_heavensdoor）：仗助一个人，闭着眼睛
@@ -176,62 +104,6 @@
       if (ctx.data.slowUntil > now) text(g, '半本书：走不快！', 320, 300, '#ffe8a0', 12, 'center', '#000000');
     }, { z: 1 });
   }
-  // 露伴的招：笔尖突刺（笔帽“咔”一声 0.4 s → 冲过来刺，12）、天堂之门（翻页声从一个方向逼近 0.6 s → 小人扑上来，碰到就“半本书”3 s）
-  M.RH_PEN = {
-    slot: 'enemy', body: 'point', stand: null, warn: { tier: 'W1', dur: 0.4 }, dur: 0.4 + f(24), active: [0.4, 0.4 + f(10)],
-    melee: false, dash: { dist: 64, time: f(9), w: 8 }, dmg: 12, push: 10, guard: 'normal',
-    sfx: 'whoosh', sfxHit: 'stab', fxHit: 'light', accent: '#c8b0ff',
-  };
-  const drawDoor = (P, x, y, s) => {
-    // 黑暗里看不见：画是为了睁眼那一下和测试截图
-    const px = G.px; px.rect(P, x - 3, y - 5, 6, 8, '#fff4dc', 0.8); px.rect(P, x - 4, y - 7, 8, 2, '#f0c860', 0.8);
-  };
-  M.RH_DOOR = {
-    slot: 'enemy', body: 'point', stand: 'punch', standDx: 16, warn: { tier: 'W2', dur: 0.6 }, dur: 0.6 + f(20), active: [0.6, 0.6 + f(4)],
-    melee: false, from: 'body', fireAt: [0.6], shotAhead: 14, shotZ: 18,
-    shot: { kind: 'door', speed: 150, life: 2.6, range: 380, hitR: [6, 8, 26], dmg: 4, push: 2, guard: 'none', reflect: false, tag: 'door', draw: drawDoor },
-    sfx: 'card_flip',
-  };
-  K.e_rohan = {
-    hp: 500, speed: 44, standId: 'heavensdoor', moves: ['RH_PEN', 'RH_DOOR'], koStyle: 'none', idle: 'idle', armor: false,
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player;
-      if (!p || !dt) return true;
-      if (d.raceOn) { e.play('pose'); return true; }
-      if (e.rootT > 0) return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      // 走动：和仗助保持 70–120 px；每 0.42 s 一步，木地板吱呀一声（声源 = 波纹位置）
-      const dx = p.x - e.x, adx = Math.abs(dx);
-      e.facing = dx > 0 ? 1 : -1;
-      m.side = m.side || (Math.random() < 0.5 ? -1 : 1);
-      m.re = (m.re == null ? 3 : m.re) - dt;
-      if (m.re <= 0) { m.re = 3 + Math.random() * 2; m.side = -m.side; m.ty = G.clamp(p.y + (Math.random() * 24 - 12), 146, 174); }
-      const want = d.heard ? 40 : 90;
-      const tx = G.clamp(p.x - Math.sign(dx || 1) * want, S7.arena[0] + 10, S7.arena[1] - 10), ty = m.ty || p.y;
-      const moving = Math.abs(e.x - tx) > 6 || Math.abs(e.y - ty) > 3;
-      if (moving) G.combat.walkTo(e, tx, ty, dt, e.speed * (d.heard ? 1.6 : 1));
-      else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
-      if (moving) {
-        m.step = (m.step || 0) - dt;
-        if (m.step <= 0) { m.step = 0.42; G.audio.sfx(Math.random() < 0.35 ? 'creak' : 'footstep' + (Math.floor(Math.random() * 4)), { vol: 0.5, x: e.x }); ripple(e.x, e.y, '#b0b8d0', { r: 16, dur: 0.7, rings: 1 }); }
-      }
-      if (m.noAtkUntil > clk().world) return true;
-      m.gap = (m.gap == null ? 2.2 : m.gap) - dt;
-      if (m.gap > 0 || G.combat.tokens() >= 1) return true;
-      // 听见纸响：马上冲过去刺
-      if (d.heard && adx < 80) { d.heard = false; G.AI.tele(e, 'RH_PEN'); m.gap = 1.2; return true; }
-      if (adx < 70 && Math.abs(p.y - e.y) < 10) { G.AI.tele(e, 'RH_PEN'); m.gap = 1.8 + Math.random(); }
-      else if (Math.abs(p.y - e.y) < 18) { G.AI.tele(e, 'RH_DOOR'); m.gap = 2.6 + Math.random(); }
-      return true;
-    },
-    // 预警开始的那一刻发出声音：笔帽“咔”/ 翻页“哗啦”
-    onWarnTick(e, u) {
-      if (!e.tele || e.tele._snd) return;
-      e.tele._snd = true;
-      if (e.tele.move === 'RH_PEN') { G.audio.sfx('clang', { vol: 0.5, rate: 1.8, x: e.x }); ripple(e.x, e.y, '#ffb050', { r: 22, dur: 0.6, label: '咔', rings: 3 }); }
-      else { G.audio.sfx('card_flip', { vol: 0.9, x: e.x }); ripple(e.x, e.y, '#ffe8a0', { r: 26, dur: 0.8, label: '哗啦', rings: 3 }); }
-    },
-  };
   const DOOR_HINT = '翻页声从哪边来，就往另一边 K 闪开';
   function hdSetup(S, ctx) {
     const d = ctx.data, rh = S.actor('rohan');
@@ -403,59 +275,6 @@
   const S8 = { arena: [44, 472], josuke: [80, 160], stove: [171, 152],
     hides: [{ x: 340, y: 150, name: '桌子底下' }, { x: 292, y: 156, name: '左边椅子后面' }, { x: 388, y: 156, name: '右边椅子后面' },
       { x: 410, y: 166, name: '倒下的椅子后面' }, { x: 258, y: 148, name: '冰箱底下' }] };
-  // 钢珠：疯狂钻石弹出去（远程，有一点散布）
-  const drawBall = (P, x, y) => { const px = G.px; px.rect(P, x - 1, y - 1, 3, 3, '#c8d0e0', 1); px.rect(P, x - 1, y - 1, 1, 1, '#ffffff', 1); };
-  M.CD_BALL = {
-    slot: 'J1', body: 'cmd', stand: 'finger', standDx: 12, standZ: 4, dur: f(18), active: [f(6), f(8)], melee: false, from: 'stand',
-    fireAt: [f(6)], link: f(12), cancel: f(12), shotAhead: 12, shotZ: 22,
-    shot: { kind: 'ball', speed: 340, life: 1.2, range: 360, hitR: [3, 7, 22], dmg: 8, push: 2, energy: 2, slot: 'shot', reflect: false, tag: 'ball', draw: drawBall },
-    shotMod: (a) => ({ ang: (a.facing < 0 ? Math.PI : 0) + (Math.random() - 0.5) * 0.07 }),
-    sfx: 'ricochet', sfxVol: 0.4, sfxRate: 1.6, energy: 0, accent: '#ffc8e4',
-  };
-  const drawDart = (P, x, y, s) => {
-    const px = G.px, dir = Math.sign(s.vx) || 1;
-    px.line(P, x, y, x - dir * 6, y, '#d8dce8', 1, 1); px.rect(P, x + dir * 0 - 1, y - 1, 2, 2, '#8a3a6a', 1);
-  };
-  const DART = { kind: 'dart', speed: 230, life: 2.0, range: 420, hitR: [3, 6, 20], dmg: 30, push: 6, guard: 'none', reflect: false, tag: 'dart', draw: drawDart };
-  M.RAT_AIM = {
-    slot: 'enemy', body: 'aim', stand: null, warn: { tier: 'W4', dur: 0.5, path: (e) => { const p = G.world.player; return [[e.x, e.y], [p ? p.x : e.x + e.facing * 160, p ? p.y : e.y]]; } },
-    dur: 0.5 + 0.3, active: [0.5, 0.52], melee: false, sfx: null,
-  };
-  K.e_rat = {
-    hp: 1, speed: 120, moves: [], koStyle: 'down', idle: 'idle', bodyW: 4,
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player;
-      if (!p || !dt) return true;
-      if (d.duel || e.hp <= 0) return true;
-      m.mode = m.mode || 'hide';
-      m.t = (m.t || 0) + dt;
-      const spot = S8.hides[m.spot || 0];
-      if (m.mode === 'run') {
-        e.untargetable = false; e.alpha = 1;
-        G.combat.walkTo(e, spot.x, spot.y, dt, e.speed);
-        if (Math.abs(e.x - spot.x) < 3 && Math.abs(e.y - spot.y) < 2) { m.mode = 'hide'; m.t = 0; m.wait = 1.6 + Math.random() * 1.6; }
-        return true;
-      }
-      if (m.mode === 'hide') {
-        e.untargetable = true; e.alpha = 0.28; e.play('idle'); e.state = 'idle';
-        if (m.t >= (m.wait || 2)) { m.mode = 'aim'; m.t = 0; e.untargetable = false; e.alpha = 1; e.facing = p.x > e.x ? 1 : -1; e.play('aim'); m.fired = false; }
-        return true;
-      }
-      if (m.mode === 'aim') {
-        // 枪从背上翻出来 0.5 s（红色细线）→ 开火 → 跑去下一个藏身处
-        e.facing = p.x > e.x ? 1 : -1;
-        if (!m.fired && m.t >= 0.5) {
-          m.fired = true; e.play('fire');
-          const ang = Math.atan2(p.y - e.y, p.x - e.x);
-          G.combat.shoot(e, Object.assign({}, DART, { ang }), { x: e.x + e.facing * 8, y: e.y, z: 10 });
-          G.audio.sfx('knife_throw', { vol: 0.7, rate: 1.4, x: e.x });
-        }
-        if (m.t >= 0.85) { let n; do { n = Math.floor(Math.random() * S8.hides.length); } while (n === (m.spot || 0)); m.spot = n; m.mode = 'run'; m.t = 0; e.play('walk'); }
-        return true;
-      }
-      return true;
-    },
-  };
   function ratLayer(ctx) {
     return P4().overlay((g) => {
       const d = ctx.data, p = player();
@@ -748,4 +567,7 @@
     G.world.focus = null;
     return res;
   };
+
+  // 本章 src/data/ 里的招式、角色和敌人要用的机关和常量。
+  R.shared = { bookOn, clk, cine, S7, ripple, S8 };
 })();
