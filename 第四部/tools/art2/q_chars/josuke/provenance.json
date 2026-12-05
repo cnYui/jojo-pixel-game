@@ -1,0 +1,24 @@
+{
+  "角色": "第四部仗助",
+  "来源": "D:/CodeWorkSpace/JoJo人物总览_1205/Q版基准/p4_josuke_sample.png",
+  "生图方式": "已确认的内置 image_gen 样张，原样复制；未用代码绘制角色",
+  "source_sha256": "af0f0bfaa6bda68d60a1b7a31737250a3e0b36b3eeb21b57a2edc4fd28e36c21",
+  "比例": {
+    "格子": [
+      80,
+      64
+    ],
+    "pivot": [
+      38,
+      59
+    ],
+    "脚底_y": 58,
+    "总高": 54,
+    "头高": 18
+  },
+  "原作参考": "https://jojo-portal.com/anime/du/character/01/",
+  "游戏配色参考": "D:/CodeWorkSpace/JoJo人物总览_1205/Q版基准/p4_josuke_now_native.png",
+  "原始提示词": "Use case: stylized-concept / game sprite proportion study. Create ONE original single-frame full-body pixel sprite of Josuke Higashikata, JoJo part 4, idle standing, facing RIGHT, side view identical to the first reference. Image 1 is the ONLY STYLE AND PROPORTION MASTER (Koichi's mother): match its big rounded head, big visible eye, very short torso and short legs, cute mature chibi face, simple chunky pixel clusters. Image 2 is ONLY CLOTHING / HAIR COLORS reference, NEVER its tall body proportions. IMPORTANT exact desired anatomy: entire character from pompadour top to sole roughly 54 logical pixels, complete head including pompadour and chin 21 logical pixels, remainder neck+body+legs 33 pixels; 2.6 heads tall. Head width around 22 logical pixels. Shoulders not broader than head. Body subtly adult but same chibi ratio as mother. No realistic anatomy, no long torso or long legs. Draw a genuine low-resolution 16-bit sprite, enlarged with identical crisp square pixel blocks, ~1 logical pixel dark brown-black outline, 2-3 flat tones per material, <=18 opaque colors. The sprite must be designed for an 80x64 logical canvas with sole at y58 and ground pivot x38. Isolated centered complete body transparent background; no floor, shadows, text, border, grid, accessory props or other characters. Pose: relaxed neutral waiting with two arms hanging naturally, short sturdy legs and plain shoes; show face profile right with one big eye. Appearance: recognizable oversized swept-up dark navy pompadour, dark navy-purple Japanese school uniform with small gold heart / peace chest emblems and gold collar edges/buttons, matching baggy short chibi trousers, dark shoes. Keep artwork as simple and low-resolution as the mother, avoiding thin busy texture.",
+  "比例修正提示词": "Precise pixel sprite proportion correction, create one revised sprite. First reference is the current generated Josuke pixel sprite to revise. Second reference is the mother's exact target style. Keep Josuke's recognizable dark pompadour, side profile facing RIGHT, big visible eye, navy-purple school uniform, gold chest emblems and buttons, pose and pixel style. The ONLY requested change is to make the HEAD-BODY RATIO match mother more accurately. Mother's actual measured head top-to-chin is18 pixels and total52, so she is2.89 heads tall. Target Josuke whole body54 logical pixels, top of pompadour to chin19 logical pixels, below chin to sole35 logical pixels, thus2.84 heads tall. Current first ref is54 tall and21 head,2.57 heads tall: its head is too large. Make Josuke's head silhouette about10% shorter/smaller relative to body, and lengthen compact torso/legs correspondingly to keep total54. Head remains cute, big-eyed and rounded; NEVER revert to small-headed realistic human proportions. Match mother's top-to-chin vs entire height. Shoulder width must remain narrower than head. One logical pixel dark outline, chunky broad color clusters,2-3 shades each material, no more18 colors. Real low-resolution pixel art drawn for80x64 logical cell, sole y58,pivot x38, presented enlarged with crisp equal square pixel blocks. Single complete neutral idle full-body right-facing sprite, arms naturally down. Transparent background, no text, no grid, no frame, no ground shadow, no other characters.",
+  "检查说明": "保留原样张脸型与衣装；待机第一帧与源图逐字节一致。眼神仍偏柔，小徽章保持原样张的抽象像素。"
+}

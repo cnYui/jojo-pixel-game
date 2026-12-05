@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 const { serve } = require('./serve');
 
@@ -17,8 +18,17 @@ async function review() {
     const page = await browser.newPage({ viewport: { width: 1040, height: 720 } });
     const errors = [];
     for (const tab of [baseline, page]) tab.on('pageerror', error => errors.push(error.message));
-    // 旧页面只跳过新图脚本，仍用同一构建的战斗元数据，便于比较而不是替代原版通关回归。
-    await baseline.route('**/body-action-remaster.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    // 两页共用当前战斗元数据，只对照图像包；整章玩法另走真实键盘回归。
+    if (process.env.JOJO_ART_BASELINE) {
+      // 从指定本地提交读实际旧包，避免把最初的小人误标成上一版换图。
+      for (const file of ['body-action-remaster.js', 'body-remaster.js']) {
+        const body = execFileSync('git', ['show', `${process.env.JOJO_ART_BASELINE}:第四部/游戏/data/${file}`],
+          { cwd: path.resolve(__dirname, '../../..'), maxBuffer: 20 * 1024 * 1024 }).toString('utf8');
+        await baseline.route(`**/${file}`, route => route.fulfill({ contentType: 'text/javascript', body }));
+      }
+    } else {
+      await baseline.route('**/body-action-remaster.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    }
     await Promise.all([baseline.goto(url), page.goto(url)]);
     await Promise.all([baseline, page].map(tab => tab.waitForFunction(() => window.G?.booted)));
     await page.screenshot({ path: path.join(output, 'title.png') });
@@ -70,7 +80,7 @@ async function review() {
       results.push({ id, ...titleAndPortraits, frames: current.count });
     }
     const training = [];
-    for (const [actor, steps] of [['jotaro4', ['ArrowDown']], ['okuyasu', ['ArrowRight']], ['koichi', ['ArrowRight', 'ArrowRight']]]) {
+    for (const [actor, steps] of [['josuke', []], ['jotaro4', ['ArrowDown']], ['okuyasu', ['ArrowRight']], ['koichi', ['ArrowRight', 'ArrowRight']]]) {
       if (!ids.includes(actor)) continue;
       await page.goto(url);
       await page.waitForFunction(() => window.G?.booted);
@@ -84,6 +94,25 @@ async function review() {
       for (const key of steps) await page.keyboard.press(key, { delay: 35 });
       await page.keyboard.press('Enter', { delay: 35 });
       await page.waitForFunction(id => G.world.fight?.id === 'p4_training' && G.world.player?.cid === id, actor);
+      await page.waitForFunction(id => JOJO_BODY_PREVIEW.ready(id) && !G.ui.blocking(), actor);
+      const movement = [];
+      for (const [key, flip] of [['ArrowLeft', true], ['ArrowRight', false]]) {
+        const start = await page.evaluate(() => G.world.player.x);
+        await page.keyboard.down(key);
+        await page.waitForTimeout(180);
+        await page.screenshot({ path: path.join(output, `training-${actor}-walk-${flip ? 'left' : 'right'}.png`) });
+        await page.keyboard.up(key);
+        const state = await page.evaluate(id => ({ x: G.world.player.x, call: JOJO_BODY_PREVIEW.calls()[id + ':walk'] }), actor);
+        assert.ok(Math.abs(state.x - start) > 1);
+        assert.equal(state.call.flip, flip);
+        movement.push(state);
+      }
+      await page.keyboard.press('KeyK');
+      await page.waitForFunction(id => !!JOJO_BODY_PREVIEW.calls()[id + ':dodge'], actor);
+      await page.screenshot({ path: path.join(output, `training-${actor}-dodge.png`) });
+      await page.evaluate(() => { window.previousQFight = G.world.fight; });
+      await page.keyboard.press('KeyR');
+      await page.waitForFunction(() => G.world.fight !== window.previousQFight && !G.ui.blocking());
       await page.keyboard.press('KeyJ');
       await page.waitForFunction(() => G.world.fight.data.hits > 0);
       await page.screenshot({ path: path.join(output, `training-${actor}.png`) });
@@ -92,8 +121,8 @@ async function review() {
       assert.equal(await page.evaluate(() => G.uifx.cut.hd?.remastered), true);
       await page.screenshot({ path: path.join(output, `training-${actor}-cutin.png`) });
       await page.waitForFunction(() => !G.uifx.cut && G.world.combat);
-      training.push(await page.evaluate(() => ({ id: G.world.fight.id, leader: G.world.player.cid,
-        hits: G.world.fight.data.hits, stage: G.world.stage.id, combat: G.world.combat })));
+      training.push({ ...await page.evaluate(() => ({ id: G.world.fight.id, leader: G.world.player.cid,
+        hits: G.world.fight.data.hits, stage: G.world.stage.id, combat: G.world.combat })), movement });
     }
     assert.deepEqual(errors, []);
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ results, training, errors }, null, 2));

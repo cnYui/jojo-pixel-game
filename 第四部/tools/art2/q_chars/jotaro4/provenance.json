@@ -1,0 +1,24 @@
+{
+  "角色": "第四部承太郎",
+  "来源": "D:/CodeWorkSpace/JoJo人物总览_1205/Q版基准/p4_jotaro_sample.png",
+  "生图方式": "已确认的内置 image_gen 样张，原样复制；未用代码绘制角色",
+  "source_sha256": "f3a76f34f6b68d85f32e44899bdbb2b203844fb1f1f15bea893ff88efe29c6fb",
+  "比例": {
+    "格子": [
+      80,
+      64
+    ],
+    "pivot": [
+      38,
+      59
+    ],
+    "脚底_y": 58,
+    "总高": 54,
+    "头高": 20
+  },
+  "原作参考": "https://jojo-portal.com/anime/du/character/05/",
+  "游戏配色参考": "D:/CodeWorkSpace/JoJo人物总览_1205/Q版基准/p4_jotaro_now_native.png",
+  "原始提示词": "Use case: stylized-concept / game sprite proportion study. Produce ONE original full-body pixel sprite, Jotaro Kujo PART FOUR Diamond is Unbreakable WHITE OUTFIT, single neutral idle, facing RIGHT side view. Image 1 Koichi's mother is the exact STYLE AND HEAD/BODY PROPORTION MASTER. Image 2 old Jotaro is ONLY clothing colors; DISCARD its small head and long legs. Design a cute but stern adult man in the same 2.6-heads-tall style as mother: 54 logical pixels tall, head from white cap top to chin 21 pixels, short remaining neck+torso+legs 33 pixels; large head about22px wide, shoulders narrower than head; one big clearly visible right-facing eye under low cap brim, compact jaw, short black side hair merging into rear of cap, tan skin. Preserve a consistent adult Jotaro identity usable for parts 5 and 6 later. Draw real low-resolution pixel art in the mother's simple clustered style: ~1 logical pixel dark brown-black outline, flat 2-3 tone shading per material, maximum18 opaque colors; render large with crisp equal square pixels, no fuzzy edges. Clothes: part4 white long coat with rolled cuffs and white matching cap, small golden cap emblem, golden chain hanging from left collar, dark navy/purple undershirt with muted green detail, white compact trousers, dark shoes with pale soles. White coat and white cap must remain dominant, very sparse gray shadows. Neutral standing pose with both arms resting down, short stable legs, coat ending near knees. Complete figure centered on truly transparent background with no ground shadow, text, border, grid, props, extra characters. Intended for80x64 logical cell, sole y58, pivot x38. Prioritize big head and short body over garment detail. No tall slim anime anatomy, no tiny head, no long legs, no muscles rendered realistically.",
+  "比例修正提示词": null,
+  "检查说明": "保留原样张脸型与衣装；待机第一帧与源图逐字节一致。眼神仍偏柔，小徽章保持原样张的抽象像素。"
+}
