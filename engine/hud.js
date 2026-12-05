@@ -35,6 +35,9 @@
   }
   function headImg(cid, expr) {
     if (!G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
+    // 队伍头像在启动时预读；低血仍抖动，但不切回旧画风的受伤头像。
+    const approved = G.D.heroes?.[cid] && G.qPortrait?.(cid, 'dialogue0');
+    if (G.ready(approved)) return approved;
     if (expr !== 'normal' && !hasHead(cid, expr)) expr = 'normal';
     const h = G.head(cid, expr);
     const im = Array.isArray(h) ? h[0] : h;

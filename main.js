@@ -449,6 +449,8 @@
     // 小红书容器的存档接口只有异步版：和载入资源同时回读，标题出来之前最多再等 1.5 s（超时照常进游戏，用本机浏览器里的那份）
     const storeReady = G.store.hydrate();
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
+    // 训练与恢复存档可能在第一句对白前显示队伍，先读入同一套正脸。
+    await Promise.allSettled(Object.keys(G.D.heroes || {}).map(cid => G.loadQPortrait(cid)));
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
     await storeReady;
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
