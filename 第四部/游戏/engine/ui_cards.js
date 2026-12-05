@@ -283,6 +283,7 @@
 
     // ------------------------------------------------------------ 拟声字：at = Actor（头顶）/ {wx, wy, wz}（世界）/ {x, y}（UI）
     sfx(word, at, o = {}) {
+      word = G.jpFx?.text(word) || word;
       const m = (UI().sfx || {})[word];
       if (!m && G.dbg && G.dbg.missingImg) G.dbg.missingImg.add('ui/sfx/' + word);
       const w = { word, m, t: 0, dur: o.dur != null ? o.dur : 0.7, pop: o.pop != null ? o.pop : 0.12,
@@ -301,6 +302,7 @@
       else { w.ux = 320; w.uy = 150; }
       if (Array.isArray(w.drift) === false) w.drift = [w.drift.x || 0, w.drift.y || 0];
       this.words.push(w);
+      G.jpFx?.placed(w, at, o, this.words);
       if (this.words.length > 48) this.words.shift();
       return w;
     },
@@ -345,6 +347,7 @@
     // ------------------------------------------------------------ 必杀切入（玩家 0.92 s / 敌人 W6 0.6 s）
     async cutin(o = {}) {
       if (o.enemy) return this.enemyCutin(o);
+      if(!o.skillText && G.jpFx) o={...o,skillText:G.jpFx.skill(o, G.world.player)};
       const pcid = typeof o.portrait === 'string' ? o.portrait : o.cid;
       const loading = o.portrait !== false && G.loadRemasteredPortrait(pcid, 'cutin');
       if (loading) await task((res, rej) => { loading.then(res, rej); });
@@ -974,6 +977,16 @@
     // 必杀切入：UI 层（招式名大字 + 暗色斜条）
     drawCutUI(g, c) {
       const t = c.t;
+      if (c.o.skillText) {
+        if (t < .12) return;
+        const word = G.f16.bake(c.o.skillText, '#fff2cb', {outline:'#25132c'});
+        const scale = Math.min(2, 600 / word.width);
+        g.save(); g.globalAlpha = clamp01((c.dur-t)/.12);
+        g.fillStyle = '#231428'; g.fillRect(0,273,640,60);
+        g.fillStyle = c.edge; g.fillRect(0,273,640,2);
+        g.drawImage(word, Math.round(320-word.width*scale/2), Math.round(303-word.height*scale/2), word.width*scale, word.height*scale);
+        g.restore(); return;
+      }
       const m = c.title ? (UI().specials || {})[c.title] : null;
       if (c.title && !m && G.dbg && G.dbg.missingImg && !c.noted) { c.noted = true; G.dbg.missingImg.add('ui/special/' + c.title); }
       const im = imgOf(m);

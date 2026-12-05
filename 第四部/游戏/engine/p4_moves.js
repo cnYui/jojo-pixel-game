@@ -196,7 +196,7 @@
   //   ACT1 打不出拳：没有连打。K 闪避、L 格挡照通用；U「大音量」：身边 160 px 的敌人全被吵得硬直 1.5 s（Boss 0.8 s），再吵 3 s。
   //   ACT2（尾巴抽打、声音陷阱）由第3章派生 K.koichi_act2，ACT3（近身拳、3 FREEZE）由第7章派生 K.koichi_act3
   const EC = '#7cf0b0';
-  const ECHO_IMG = ['ui/sfx/echo_0', 'ui/sfx/echo_1', 'ui/sfx/echo_2', 'ui/sfx/echo_3'];
+  const ECHO_IMG = G.D.jpWords?.echoes || ['ui/sfx/echo_0', 'ui/sfx/echo_1', 'ui/sfx/echo_2', 'ui/sfx/echo_3'];
   function noisy(t, sec = 3) {
     const run = G.runId, m = t.mem || (t.mem = {});
     m.noisyUntil = G.clk.world + sec;

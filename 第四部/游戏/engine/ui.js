@@ -898,7 +898,7 @@
       g.save();
       g.translate(shake, 0);
       this.box(g, x0, y0, x1, y1, { fill: 'rgba(14,12,30,0.92)', border: q.type === 'clash' ? '#ffe9a8' : '#fff' });
-      F.draw(g, q.label || '', UW / 2, y0 + 8, '#ffe9a8', { align: 'center', outline: '#140c18' });
+      F.draw(g, G.jpFx?.text(q.label) || q.label || '', UW / 2, y0 + 8, '#ffe9a8', { align: 'center', outline: '#140c18' });
       const bx = x0 + 16, bw = x1 - x0 - 32;
       switch (q.type) {
         case 'mash': {

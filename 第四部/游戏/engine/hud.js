@@ -120,7 +120,7 @@
     comboHit(word) {
       const c = this.combo;
       c.n++; c.t = 0; c.pop = 0.1;
-      c.word = word == null ? null : word;
+      c.word = word == null ? null : (G.jpFx?.text(word) || word);
     },
     // 能量满的那一刻（combat 调）：meter_full 一次 + 能量条右端闪光
     flashEnergy() {
@@ -224,10 +224,14 @@
       }
       // 剧情专用 U 的提示窗口开着：能量条右边写「按 U！」（f12 金字）
       const fight = W() && W().fight;
-      if (fight && fight.storyU) {
-        const sp = fight.spec && fight.spec.kitOverride && fight.spec.kitOverride[p.cid] && fight.spec.kitOverride[p.cid].special;
-        const prompt = (sp && sp.prompt) || '按 U！';
-        f12().draw(g, prompt, 262, y0 + 30, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+      if (fight && (fight.storyU || p.energy >= 100)) {
+        const sp = fight.spec?.kitOverride?.[p.cid]?.special || p.kit?.special || G.KITS[p.cid]?.special;
+        const prompt = G.jpFx?.prompt(sp, p) || (sp && sp.prompt) || '按 U！';
+        g.save();
+        g.translate(262, y0 + 30);
+        g.scale(Math.min(1, 365 / Math.max(1, f12().width(prompt))), 1);
+        f12().draw(g, prompt, 0, 0, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+        g.restore();
       }
     },
     // ------------------------------------------------------------ 队伍行（战斗参战的其他人）
