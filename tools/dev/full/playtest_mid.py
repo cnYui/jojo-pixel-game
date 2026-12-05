@@ -1496,7 +1496,10 @@ class MidTester(playtest.Tester):
                 self.face(s, -side)
                 self.hold()
             return
-        self.melee(s, b, keep=36)
+        # 铁路段 Boss 脚点在轨道上，沿用通用贴身逻辑会先走进轨道，
+        # 下一轮又被上面的避车逻辑拉回，来回对齐而不出拳。留在轨道边缘攻击。
+        target = dict(b, y=min(b['y'], 156)) if h.get('phase') == 'rail' else b
+        self.melee(s, target, keep=36)
 
     def t_b20a_seth(self, s):
         h = s.get('fightHint') or {}
