@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 # 这些旧头像均已逐张看图；侧脸不进入正面集合。
 OLD_FRONT = {'death13', 'judgement', 'mannish',
              'npc_nurse', 'npc_stewardess', 'npc_student_f_a', 'npc_student_f_b'}
+# 没有独立头像但旧待机帧确为正面的对象；仍使用旧图，不启用新版替身。
+BODY_FRONT = {3: {'cream', 'devo_doll'},
+              5: {'purplehaze', 'whitealbum', 'kraftwork', 'blacksabbath'}}
 
 
 def parse(path):
@@ -73,6 +76,20 @@ def build(part):
             faces['jotaro4'] = crop(Image.open(source))
             records['jotaro4'] = {'source': source.relative_to(ROOT).as_posix(),
                 'origin': '第四部/游戏/data/img_portrait_jotaro4.js:portraits_remaster/jotaro4/cutin', 'front': True}
+    packed = {}
+    for path in sorted((game/'data').glob('img_*.js')):
+        text = path.read_text('utf-8')
+        if 'Object.assign(D.img,' in text:
+            packed.update(json.JSONDecoder().raw_decode(text.split('Object.assign(D.img,',1)[1].lstrip())[0])
+    for cid in sorted(BODY_FRONT[part]):
+        ch=meta['chars'][cid]
+        w,h=ch['cell']; row=ch['animations']['idle']['row']
+        frame=decode(packed[ch['image']]).crop((0,row*h,w,(row+1)*h))
+        left,top,right,bottom=frame.getbbox()
+        # 只裁既有头肩区域，不拼接、镜像或绘制面部细节。
+        rectangle=[left,top,right,top+round((bottom-top)*.4)]
+        faces[cid]=crop(frame.crop(rectangle))
+        records[cid]={'source':f'{ch["image"]}:idle/0','crop':rectangle,'front':True,'oldBody':True}
     for cid, ch in meta['chars'].items():
         if cid not in records:
             records[cid] = {'front': False, 'name': ch.get('name', cid),

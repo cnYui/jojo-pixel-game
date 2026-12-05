@@ -53,6 +53,7 @@ if __name__ == '__main__':
                 items.append((cid, decode(imgs[key[0]])))
         board(items, part+'-old-heads.png')
         bodies=[]
+        bodyheads=[]
         for cid, ch in meta['chars'].items():
             if ch.get('image') not in imgs:
                 continue
@@ -61,8 +62,13 @@ if __name__ == '__main__':
                 anim=ch.get('animations',{}).get(action)
                 if anim:
                     row=anim['row']
-                    bodies.append((cid+'/'+action,sheet.crop((0,row*h,w,(row+1)*h))))
+                    frame=sheet.crop((0,row*h,w,(row+1)*h))
+                    bodies.append((cid+'/'+action,frame))
+                    if ch.get('kind')=='stand' and action=='idle' and frame.getbbox():
+                        left,top,right,bottom=frame.getbbox()
+                        bodyheads.append((cid,frame.crop((left,top,right,top+round((bottom-top)*.4)))))
         board(bodies,part+'-bodies.png',cols=10,size=112)
+        board(bodyheads,part+'-stand-heads.png')
         if part == 'p3':
             for role in ['dialogue0', 'cutin', 'versus']:
                 board([(p.parent.name, Image.open(p).convert('RGBA')) for p in sorted((ROOT/'assets/ui/q_portraits').glob('*/'+role+'.png'))], part+'-'+role+'.png')
