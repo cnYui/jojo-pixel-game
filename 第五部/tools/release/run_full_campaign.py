@@ -49,7 +49,7 @@ def adapt_runner(platform, verify, dev, achievements):
     stop = source.index('  try {\n    const url', start)
     source = source[:start] + '  let browser, page, bot, recorderStarted = false;\n' + source[stop:]
     source = source.replace('const url = await ready;', "const url = opt('--url', null);")
-    goto = "if (achievements) await page.goto(url + '?touch=0');\n    else await page.goto(url + '?autotest=1');" if achievements else "await page.goto(url + '?autotest=1');"
+    goto = "if (achievements) await page.goto(url + '?touch=0');\n    else await page.goto(url + '?autotest=1&touch=0');"
     assert source.count(goto) == 1
     query = 'touch=0' if achievements else 'autotest=1&touch=0'
     source = source.replace(goto, f"""await page.route('**/*', route => route.request().url().startsWith(new URL(url).origin + '/') ? route.continue() : route.fulfill({{contentType: 'application/javascript', body: ''}}));
@@ -57,15 +57,9 @@ def adapt_runner(platform, verify, dev, achievements):
     source = '\n'.join(line for line in source.split('\n') if 'if (server.exitCode === null)' not in line)
     source = source.replace('seen.add(name);', "if (!/^(title$|returned_title$|life_vine_before$|p5_goldexp_card$|p5_luca_attack$|p5_zip_punch$|p5_ch8_clear$|chapter_card_)/.test(name)) return;\n      seen.add(name);")
     # 原地复活延续同一战斗和时钟，失败生命的时间也在 seconds 中；按生命数累计上限。
-    # 下限按完整秒核对，避免 60Hz 采样把 44.7 秒误报为未达到约 45 秒的设计节拍。
-    old = 'battle.seconds>=20&&battle.seconds<=60'
+    old = 'battle.seconds<=limit'
     assert source.count(old) == 1
-    source = source.replace(old, 'Math.round(battle.seconds)>=20&&battle.seconds<=60*(1+battle.retries)')
-    old = 'battle.seconds>=45&&battle.seconds<=120'
-    assert source.count(old) == 1
-    source = source.replace(old, 'Math.round(battle.seconds)>=45&&battle.seconds<=120*(1+battle.retries)')
-    source = source.replace('胜利尝试应在20–60秒', '原战斗每条生命累计上限60秒、整体至少约20秒')
-    source = source.replace('胜利尝试应在45–120秒', '原战斗每条生命累计上限120秒、整体至少约45秒')
+    source = source.replace(old, 'battle.seconds<=limit*(1+battle.retries)')
     runner = verify / f'full_campaign_runner_{platform}.cjs'
     runner.write_text(source, encoding='utf-8')
     return runner

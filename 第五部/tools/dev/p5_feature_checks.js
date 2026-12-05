@@ -197,15 +197,29 @@ module.exports=async function(page,base,check){
   check('file 协议可启动',await page.evaluate(()=>G.booted&&G.dbg.missingImg.size===0));
   for(const [scene,kind]of [['ch6_g2','memory'],['ch5_2','battle'],['ch8_g1','phone'],['final_g2','lightInspect'],['final_5','battle']]){
     await page.goto(base+entry+'?autotest=1');await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2);
+    // 固定检查点仅作续玩夹具；进入、推进对白和退出都通过键盘。
     await page.evaluate(scene=>G.P5.checkpoint.save(scene.split('_')[0],scene),scene);
-    await page.reload();await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2);await page.keyboard.press('Enter');
-    let started=false;
-    for(let i=0;i<100;i++){
-      started=await page.evaluate(kind=>kind==='memory'?G.P5.gameHint?.type==='restore':kind==='battle'?G.world.combat:G.P5.gameHint?.type===kind,kind);
-      if(started)break;await page.keyboard.press('Enter');await page.waitForTimeout(50);
+    await page.reload();await page.waitForFunction(()=>G.booted&&G.ui.menu?.t>.2&&G.ui.menu.options[G.ui.menu.idx]==='继续游戏');
+    await page.keyboard.press('Enter');
+    const deadline=Date.now()+20000;
+    let started=false,last;
+    // 篇章卡、对白和新版 VS 卡串行播放；不把它们共用五秒盲按预算。
+    while(Date.now()<deadline){
+      last=await page.evaluate(({scene,kind})=>{
+        const stage=G.world.stage?.id,fight=G.world.fight,combat=G.world.combat,game=G.P5.gameHint?.type;
+        const prompt=!!(G.ui.dlg||G.ui.narr||G.ui.noticeBox);
+        const ready=stage===scene&&(kind==='battle'?combat&&fight?.id==='b_p5_'+scene&&!!fight.boss&&!G.world.cine:game===(kind==='memory'?'restore':kind));
+        return {ready,stage,fight:fight?.id,game,prompt,vs:G.uifx.vsCur?.phase,clock:G.clk.ui};
+      },{scene,kind});
+      if(last.ready){started=true;break;}
+      if(last.prompt)await page.keyboard.press('Enter');
+      await page.waitForTimeout(50);
     }
-    check(scene+' 续玩进入可操作段',started);
-    await page.evaluate(()=>{G.goTitle();});await page.waitForFunction(()=>G.scene?.name==='title'&&G.ui.menu?.t>.2);
+    check(scene+' 续玩进入可操作段',started,last);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(()=>G.ui.menu?.options.includes('返回标题')&&G.ui.menu.t>.2);
+    await page.keyboard.press('ArrowUp');await page.waitForFunction(()=>G.ui.menu?.options[G.ui.menu.idx]==='返回标题');
+    await page.keyboard.press('Enter');await page.waitForFunction(()=>G.scene?.name==='title'&&G.ui.menu?.t>.2);
     check(scene+' 中途返回标题清理',await page.evaluate(()=>G.world.stage===null&&G.P5.layers.length===0&&!G.dbg.events.some(e=>/error/.test(e.type))));
   }
 };

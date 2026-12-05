@@ -170,7 +170,7 @@ class P5Bot {
       return false;
     }
     if (s.combat && !s.cine && /^b_ch1_/.test(s.fightId)) {
-      if (!this.options.record && !this.losses.has(s.fightId)) { await this.keys(); return false; }
+      if (!this.options.trial && !this.options.record && !this.losses.has(s.fightId)) { await this.keys(); return false; }
       const q = s.fightHint;
       if (!q || q.bossHp == null) return false;
       // 每种招先实际经过一次，随后近身连打；预警末段用K离开车道。
