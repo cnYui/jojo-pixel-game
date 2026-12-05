@@ -281,9 +281,12 @@
         const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
         g.fillStyle = i % 3 ? '#f2c94c' : '#fff6d0'; g.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
-      const frame = Math.floor(t * 2) % 2;
-      G.atlas('starplat').draw(g, 'pose', frame, 140, 146, { scale: 2, aura: { color: '#8ab0ff', t, alpha: .45 } });
-      G.atlas('jotaro').draw(g, 'pose', frame, 170, 155, { scale: 2 });
+      // 替身与战斗共用旧图集，本体继续显示新版姿势。
+      const stand = G.atlas('starplat');
+      stand.draw(g, 'pose', stand.frameAt('pose', t), 134, 138, {
+        scale: 2, aura: { color: '#8ab0ff', t, alpha: .45 },
+      });
+      G.drawRemasteredBody(g, 'jotaro', G.atlas('jotaro'), 'pose', 179, 144, { scale: 2, bodyTime: t });
     },
     drawUI(g) {
       const t = G.clk.ui;
@@ -438,7 +441,7 @@
   function showError(e) {
     if (G.cancelled(e)) return;
     console.error(e); G.dbg.ev('startup_error', { msg: String(e.message || e) });
-    const el = document.getElementById('loading') || document.body.appendChild(document.createElement('div'));
+    const el = document.getElementById('loading') || document.getElementById('rot').appendChild(document.createElement('div'));
     el.id = 'loading'; el.textContent = '运行遇到错误：' + String(e.message || e) + '\n请查看浏览器控制台。';
   }
   async function boot() {
@@ -447,6 +450,8 @@
     // 小红书容器的存档接口只有异步版：和载入资源同时回读，标题出来之前最多再等 1.5 s（超时照常进游戏，用本机浏览器里的那份）
     const storeReady = G.store.hydrate();
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
+    // 训练与恢复存档可能在第一句对白前显示队伍，先读入同一套正脸。
+    await Promise.allSettled(Object.keys(G.D.heroes || {}).map(cid => G.loadQPortrait(cid)));
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
     await storeReady;
     G.start(); await G.goTitle(); el.remove(); G.booted = true;

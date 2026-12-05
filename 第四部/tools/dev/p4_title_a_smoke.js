@@ -44,11 +44,12 @@ async function point(page, label) {
     const pc = await browser.newPage({ viewport: { width: 1280, height: 720 } }); observe(pc);
     await pc.goto(url); await ready(pc);
     assert.equal(await pc.evaluate(() => G.ui.menu.horizontal), true);
-    assert.deepEqual(await pc.evaluate(() => G.ui.menu.options.slice(0, 5)), ['从序章开始', '选择章节', '操作说明', '发型记录', '设置']);
+    const titleOptions = ['从序章开始', '选择章节', '训练场', '钻石试炼', '操作说明', '发型记录', '设置'];
+    assert.deepEqual(await pc.evaluate(() => G.ui.menu.options.slice(0, -1)), titleOptions);
     await pc.screenshot({ path: path.join(out, 'title-default.png') });
     await key(pc, 'ArrowRight', 1);
     await pc.screenshot({ path: path.join(out, 'title-right.png') });
-    await key(pc, 'ArrowLeft', 0); await key(pc, 'ArrowUp', 5); await key(pc, 'ArrowDown', 0);
+    await key(pc, 'ArrowLeft', 0); await key(pc, 'ArrowUp', titleOptions.length); await key(pc, 'ArrowDown', 0);
     checks.push('左右和上下切换、首尾循环、默认及右键截图');
     await pc.keyboard.press('Enter');
     await pc.waitForFunction(() => G.scene.name === 'world' && G.curChapter === 0);
@@ -73,11 +74,11 @@ async function point(page, label) {
       await pc.evaluate(() => G.goTitle()); await ready(pc);
     }
     checks.push('发型、说明、设置、成就入口及设置左右调节不变');
-    // 使用七项存档菜单检查间距与命中；通关星标由实际绘制调用确认。
+    // 旧档夹具只检查迁移和菜单布局，不计为实际通关。
     await pc.evaluate(() => { G.store.set('p4-progress', { v: 1, max: 1, last: 1, clear: true }); });
     await pc.reload(); await ready(pc);
     assert.equal(await pc.evaluate(() => G.ui.menu.options[0]), '继续');
-    assert.equal(await pc.evaluate(() => G.ui.menu.options.length), 7);
+    assert.equal(await pc.evaluate(() => G.ui.menu.options.length), titleOptions.length + 2);
     const coverage = await pc.evaluate(() => {
       const m = G.ui.menu, runs = m.options.map((_, i) => Array.from({ length: 640 }, (_, x) => x).filter(x => m.hit({ x, y: 327 }, m) === i));
       let star = false; const draw = G.f16.draw;
@@ -86,10 +87,10 @@ async function point(page, label) {
       return { runs, star };
     });
     assert(coverage.star); assert(coverage.runs.every(xs => xs.length > 0));
-    assert(coverage.runs[0][0] >= 4 && coverage.runs[6].at(-1) <= 635);
+    assert(coverage.runs[0][0] >= 4 && coverage.runs.at(-1).at(-1) <= 635);
     await pc.keyboard.press('Enter');
     await pc.waitForFunction(() => G.scene.name === 'world' && G.curChapter === 1);
-    checks.push('七项继续菜单命中范围、通关星标、继续进入第1章');
+    checks.push('九项继续菜单命中范围、通关星标、旧档继续进入第1章');
     await pc.evaluate(() => G.goTitle()); await ready(pc);
     const fallback = await pc.evaluate(() => {
       const image = G.image, draw = G.f16.draw; let text = false;

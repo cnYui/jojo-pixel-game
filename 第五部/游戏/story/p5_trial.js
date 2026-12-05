@@ -21,7 +21,7 @@
   }
   T.unlocked = () => !!G.progress.clear;
   const rules = () => G.ui.notice({ title: TITLE + '　规则', text:
-    '乔鲁诺必选，可带两名伙伴。战斗中按 Q 换人。\n每胜一关，活着的队员恢复体力。倒下的伙伴退出本轮。\n乔鲁诺倒下，本轮结束。重开从第 1 关开始。' });
+    '任选 1-3 人，同时只上场一人。按 Q 或触屏换人，候补保留体力和能量。\n过关后，存活队员恢复体力。全队倒下才结束。' });
   let rulesSeen = false;
   T.menu = async () => {
     if (!T.unlocked()) {
@@ -49,16 +49,19 @@
   const tile = i => ({ x: 18 + i % 4 * 153, y: 54 + Math.floor(i / 4) * 112, w: 145, h: 102 });
   T.select = () => new Promise(resolve => {
     const prev = G.scene, selected = new Set([MAIN, 'bucciarati']);
-    let cursor = 0, full = false;
+    let cursor = 0, message = '';
     const done = value => { G.setScene(prev); resolve(value); };
     const press = i => {
-      if (i === roster.length) { done(roster.filter(id => selected.has(id))); return; }
+      if (i === roster.length) {
+        if (selected.size) done([...selected]);
+        else message = '请至少选择一名角色。';
+        return;
+      }
       const id = roster[i];
-      if (id === MAIN) return;
-      full = false;
+      message = '';
       if (selected.has(id)) selected.delete(id);
       else if (selected.size < MAX_PARTY) selected.add(id);
-      else full = true;
+      else message = '队伍已满，请先取消一位伙伴。';
     };
     G.setScene({
       name: 'title',
@@ -94,9 +97,10 @@
           atlas.draw(g, 'pose', atlas.frameAt('pose', G.clk.ui), x + 77, y + 58, { scale: 1.12 });
           label(g, name, x + 10, y + 56, '#fff3d5', true);
           label(g, stand, x + 10, y + 78, color);
-          if (selected.has(id)) label(g, id === MAIN ? '必选' : '已选', x + 106, y + 9, color);
+          const order = [...selected].indexOf(id);
+          if (order >= 0) label(g, order === 0 ? '首发' : '候补 ' + order, x + 94, y + 9, color);
         });
-        label(g, full ? '队伍已满，请先取消一位伙伴。' : '已选 ' + selected.size + ' / ' + MAX_PARTY + ' 人', 18, 308);
+        label(g, message || '已选 ' + selected.size + ' / ' + MAX_PARTY + ' 人', 18, 308);
         label(g, G.touch?.on ? '点按角色编队' : '方向键　 Enter 选择　 Esc 返回', 18, 332, '#c1afbd');
         fill(g, 455, 289, 167, 55, cursor === roster.length ? '#e0b762' : '#5d483a');
         fill(g, 457, 291, 163, 51, '#342638');
@@ -110,18 +114,15 @@
       const actor = G.party.get(id);
       if (!actor || actor.hp > 0) continue;
       run.downs++;
-      if (id === MAIN) { c.fail('乔鲁诺倒下了。'); return; }
       run.alive = run.alive.filter(cid => cid !== id);
-      const led = c.player === actor;
       G.party.remove(id, { drop: true, stay: true });
-      if (led && c.player.cid !== MAIN) G.party.setLeader(MAIN, { force: true, silent: true });
       c.swap = run.alive.length > 1;
-      actor.team = 'npc'; actor.state = 'down'; actor.hold = true; actor.iframe = 999;
-      actor.play('down'); actor.stand?.hide();
-      G.world.anims.push({ t: 0, dur: 1.1, fn: u => { actor.alpha = Math.min(1, (1 - u) * 1.83); },
-        res: () => { actor.remove = true; } });
+      actor.stand?.hide();
+      if (actor !== c.player) actor.remove = true;
+      else { actor.state = 'down'; actor.play('down'); }
       G.ui.hint(P.roster[id][0] + '　倒下了。', 2);
     }
+    if (!run.alive.length) c.fail('全队倒下了。');
   }
   function battleOptions(run, lead, index) {
     return {
@@ -133,19 +134,33 @@
         }));
         return {
           ...spec, lead, kitOverride, trial: true, losable: true, after: null, checkpoint: false, vs: null,
-          swap: run.alive.length > 1, allies: run.alive.filter(id => id !== lead),
+          swap: run.alive.length > 1, singleActive: true, allies: [], bench: 'hide',
           dmgScale: Math.min(1.6, 1 + .02 * index), finish: 'fade',
           onWave(S, wave, actors, attempt, c) {
             spec.onWave?.(S, wave, actors, attempt, c);
             for (const id of run.alive) {
               const actor = G.party.get(id);
               actor.dmgOut = P.output[heroForm(id)] || 1;
-              if (actor !== c.player) { actor.x = c.player.x - 21; actor.y = c.player.y + 8; }
             }
+            const reserve = new Map();
             let previous = c.player;
             c.on('swap', ({ who }) => {
+              const a = c.data.tech;
               P.finishSkills(c, previous);
+              if (a) {
+                // 场上召唤物退场，个人技能计数与剩余冷却留给原来的角色。
+                reserve.set(previous, {
+                  ...a, rounds: [], clouds: [], marks: [], craters: [], salvos: [], raid: null, label: null,
+                  pausedAt: c.t,
+                });
+              }
+              const next = reserve.get(who);
               delete c.data.tech;
+              if (next) {
+                const pause = c.t - next.pausedAt;
+                c.data.tech = { ...next, nextJ: next.nextJ + pause, nextI: next.nextI + pause,
+                  trail: next.trail.map(point => ({ ...point, t: point.t + pause })) };
+              }
               previous = who;
             });
           },
@@ -161,7 +176,7 @@
     const choices = supported ? ['restart', 'revive', 'squad', 'title'] : ['restart', 'squad', 'title'];
     const labels = { restart: '重新开始', revive: '看广告·全员复活', squad: '重新编队', title: '回到标题' };
     for (;;) {
-      const index = await G.ui.openMenu('乔鲁诺倒下了', choices.map(choice => labels[choice]),
+      const index = await G.ui.openMenu('全队倒下了', choices.map(choice => labels[choice]),
         { idx: choices.length - 1, escIndex: choices.length - 1, note: '止步第 ' + number + ' 关　' + name });
       if (choices[index] !== 'revive') return choices[index];
       let result;
@@ -171,11 +186,12 @@
     }
   }
   T.play = async (S, squad) => {
-    const living = roster.filter(id => id !== MAIN && squad.includes(id)).slice(0, MAX_PARTY - 1);
-    const run = T.run = { alive: [MAIN, ...living], stage: 0, downs: 0 };
+    const original = [...new Set(squad)].filter(id => roster.includes(id)).slice(0, MAX_PARTY);
+    if (!original.length) return 'squad';
+    const run = T.run = { alive: [...original], stage: 0, downs: 0 };
     const originalRun = G.runId, result = stats();
     result.starts++; G.store.set(KEY, result);
-    let lead = MAIN, elapsed = 0, retrying = false;
+    let lead = original[0], elapsed = 0, retrying = false;
     for (let i = 0; i < stages.length; i++) {
       const stage = stages[i], number = run.stage = i + 1;
       if (number > result.farthest) { result.farthest = number; G.store.set(KEY, result); }
@@ -201,10 +217,10 @@
         const result = await defeat(number, stage.name);
         if (result !== 'revive' || originalRun !== G.runId) return result;
         elapsed += G.clk.world - started;
-        run.alive = [MAIN, ...living]; lead = MAIN; retrying = true; i--;
+        run.alive = [...original]; lead = original[0]; retrying = true; i--;
         continue;
       }
-      lead = run.alive.includes(S.player.cid) ? S.player.cid : MAIN;
+      lead = run.alive.includes(S.player.cid) ? S.player.cid : run.alive[0];
       elapsed += G.clk.world - started;
     }
     const seconds = Math.max(1, Math.round(elapsed));

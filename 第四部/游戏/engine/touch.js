@@ -86,8 +86,8 @@
     }
   }
   function padMove(e) {
-    const r = el.pad.getBoundingClientRect();
-    const R = r.width / 2, dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    const r = G.rect(el.pad), pp = G.pt(e.clientX, e.clientY);
+    const R = r.width / 2, dx = pp.x - (r.left + R), dy = pp.y - (r.top + R);
     const d = Math.hypot(dx, dy), lim = R * 0.45, k = d > lim ? lim / d : 1;
     knob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
     const dir = {};
@@ -275,29 +275,27 @@
     G.store.set('touch-size', sizeIdx);
     layout();
   }
+  T.landscape = true;
   function layout() {
-    const w = innerWidth, h = innerHeight;
+    G.layoutFrame();
+    const w = G.vw, h = G.vh;
     root.style.setProperty('--b', G.clamp(Math.round(Math.min(h * 0.145, w * 0.075) * SIZES[sizeIdx][1]), 36, 96) + 'px');
-    const portrait = T.on && h > w;
-    document.body.classList.toggle('tc-portrait', portrait);
-    G.suspended = portrait;
     measure();
   }
   function measure() {
     const S = T.safe;
     if (!T.on) { S.l = 0; S.r = G.UW; S.top = G.UH; S.sys = G.UW; return; }
-    const c = G.screen.getBoundingClientRect();
+    const c = G.rect(G.screen);
     if (!(c.width > 0 && c.height > 0)) return;
     const kx = G.UW / c.width, ky = G.UH / c.height;
     const gx = (x) => G.clamp((x - c.left) * kx, 0, G.UW);
     const gy = (y) => G.clamp((y - c.top) * ky, 0, G.UH);
-    S.l = gx(el.pad.getBoundingClientRect().right);
-    S.r = gx(el.l.getBoundingClientRect().left);
-    S.top = gy(el.swap.getBoundingClientRect().top);
-    S.sys = gx((el.full.style.display === 'none' ? el.pause : el.full).getBoundingClientRect().left);
+    S.l = gx(G.rect(el.pad).right);
+    S.r = gx(G.rect(el.l).left);
+    S.top = gy(G.rect(el.swap).top);
+    S.sys = gx(G.rect(el.full.style.display === 'none' ? el.pause : el.full).left);
   }
   addEventListener('resize', layout);
-  addEventListener('orientationchange', () => setTimeout(layout, 250));
 
   // ---------------------------------------------------------------- 全屏（安卓 Chrome 全屏后还能锁横屏；iPhone 的 Safari 没有网页全屏，要“添加到主屏幕”）
   const de = document.documentElement;
@@ -310,8 +308,7 @@
       try {
         if (inFs()) { exitFs.call(document); return; }
         const p = reqFs.call(de, { navigationUI: 'hide' });
-        const lock = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (err) { /* 不支持锁定方向 */ } };
-        if (p && p.then) p.then(lock).catch(() => {}); else lock();
+        if (p && p.catch) p.catch(() => {});
       } catch (err) { /* 浏览器不让就算了 */ }
     });
     ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) => document.addEventListener(n, () => { G.resize(); layout(); }));
@@ -380,9 +377,8 @@
     } else {
       clearInterval(timer);
       releasers.forEach((f) => f());
-      document.body.classList.remove('tc-portrait', 'tc-idle');
+      document.body.classList.remove('tc-idle');
       idle = false;
-      G.suspended = false;
       measure();
     }
   }
@@ -392,7 +388,7 @@
   // 手指点在按钮以外的地方（黑边上）：算一次“确认 / 点这里”。点在画面里 input.js 已经管了
   document.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch' && force !== false) setOn(true);
-    if (!T.on || e.target === G.screen || (e.target.closest && e.target.closest('.tc-part'))) return;
+    if (!T.on || e.target === G.screen || !root.contains(e.target) || (e.target.closest && e.target.closest('.tc-part'))) return;
     I.tapAt(e);
   }, true);
   // 接了实体键盘就把屏幕按键收起来（再碰屏幕会自己出现）

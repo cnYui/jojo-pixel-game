@@ -4,7 +4,7 @@ r"""触屏方向盘“卡在一个方向”回归（2026-11-02）。
 
 真机上手指的抬起事件可能丢（iOS 边缘手势、通知 / 控制中心、来电、切应用、微信等内置浏览器），
 以前方向盘的 padId 会一直留着、方向一直按着，之后的触摸全被忽略。这里用 CDP Input.dispatchTouchEvent
-发真实触摸（?touch=1 + hasTouch），在标题画面上按方向盘，逐项模拟“抬起丢失”：
+发真实触摸（?touch=1 + hasTouch），在训练场上按方向盘，逐项模拟“抬起丢失”：
   A. 第一根手指不抬起，第二根手指按方向盘向左 → 右松开、左按下（新手指不再被忽略）
   B. 按住向右时窗口 blur → 右松开、方向盘复位；之后新手指向左能用
   C. 按住向右时 visibilitychange(hidden) → 同上
@@ -26,9 +26,9 @@ UA = ('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like 
 STATE_JS = '''() => {
   const pad = document.getElementById('tc-pad'), knob = document.getElementById('tc-knob');
   const arr = [...pad.querySelectorAll('.arr.on')].map(n => n.dataset.d);
-  const j = document.querySelector('#tc .tc-e');
+  const j = document.querySelector('#tc .tc-j');
   const d = G.input.down;
-  return { right: !!d.right, left: !!d.left, up: !!d.up, down: !!d.down, attack: !!d.ok,
+  return { right: !!d.right, left: !!d.left, up: !!d.up, down: !!d.down, attack: !!d.attack,
            padOn: pad.classList.contains('on'), knob: knob.style.transform || '', arrows: arr,
            jOn: !!(j && j.classList.contains('on')), touch: !!(G.touch && G.touch.on) };
 }'''
@@ -56,11 +56,19 @@ def main():
         page.goto(url, wait_until='load')
         page.wait_for_function('() => G.booted && G.ui.menu && G.touch && G.touch.on', timeout=60000)
         page.wait_for_timeout(800)
+        # 标题菜单不再开放方向盘；用真实键盘进入训练场后测实际移动与攻击。
+        for key in ('ArrowRight','ArrowRight','Enter'):
+            page.keyboard.press(key)
+            page.wait_for_timeout(120)
+        page.wait_for_function("() => document.body.classList.contains('practice-selection')")
+        page.keyboard.press('Enter')
+        page.wait_for_function('() => G.world.fight?.spec.practice && !G.ui.blocking()')
+        page.wait_for_timeout(400)
         box = page.locator('#tc-pad').bounding_box()
         cx, cy, R = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2, box['width'] / 2
         RIGHT = (cx + R * 0.8, cy)
         LEFT = (cx - R * 0.8, cy)
-        jb = page.locator('#tc .tc-e').bounding_box()
+        jb = page.locator('#tc .tc-j').bounding_box()
         J = (jb['x'] + jb['width'] / 2, jb['y'] + jb['height'] / 2)
 
         def touch(kind, pts):
@@ -123,19 +131,17 @@ def main():
         s = st(); check('D3 新手指向左：down.left 为 true', s['left'], s)
         touch('touchEnd', [])
 
-        # E. 按钮（标题画面 J 是藏着的，用 E；按钮逻辑同一份）：按住时 blur → 松开；再按仍然算新的一下
-        # 先锁住确认：否则 E 会选中“从序章开始”，开新游戏时 main.js 调 G.input.clear() 把按钮一并复位，测不到 blur
-        page.evaluate('() => G.input.lockOk(60)')
+        # E. 在训练场按 J：按住时 blur 应松开，再按仍然算新的一下。
         touch('touchStart', [(6, J)])
-        s = st(); check('E1 按住 E：down.ok', s['attack'] and s['jOn'], s)
+        s = st(); check('E1 按住 J：down.attack', s['attack'] and s['jOn'], s)
         page.evaluate('() => window.dispatchEvent(new Event("blur"))')
         page.wait_for_timeout(200)
-        s = st(); check('E2 blur 后：ok 松开、E 的 .on 去掉', (not s['attack']) and not s['jOn'], s)
+        s = st(); check('E2 blur 后：attack 松开、J 的 .on 去掉', (not s['attack']) and not s['jOn'], s)
         touch('touchEnd', [])
         touch('touchStart', [(7, J)])
-        s = st(); check('E3 再按 E：down.ok', s['attack'] and s['jOn'], s)
+        s = st(); check('E3 再按 J：down.attack', s['attack'] and s['jOn'], s)
         touch('touchEnd', [])
-        s = st(); check('E4 抬起 E', (not s['attack']) and not s['jOn'], s)
+        s = st(); check('E4 抬起 J', (not s['attack']) and not s['jOn'], s)
 
         page.screenshot(path=str(out / 'final.png'))
         browser.close()

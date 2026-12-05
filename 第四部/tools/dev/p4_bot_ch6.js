@@ -43,7 +43,7 @@
     if (d.squads.some((q) => q.st === 'home')) api.after('send', 0.2, () => api.tap('attack'));
   };
 
-  // 外墙：两人轮流往上。队长和队友同层 → 走到 20 px 内按 J 抛；队友在上一层 → Q 换过去；队友在下一层 → 站到他头顶按住 L 按 J
+  // 外墙：同层靠近按 J 抛；队友在上层按 Q；队友在下层时对齐按 I 拉。
   B.fights.b09a_wall = (ctx, api) => {
     const p = P(), ms = (G.party && G.party.members) || [];
     const pt = ms.find((a) => a !== p);
@@ -58,10 +58,9 @@
     if (pt.lvl > p.lvl) { api.hold([]); api.after('swap', 0.4, () => api.tap('swap')); return; }
     if (Math.abs(pt.x - p.x) > 18) { fb.pulling = false; api.go(pt.x + (p.x < pt.x ? -12 : 12), p.y, 3); return; }
     if (pt.lvl === p.lvl) { api.hold([]); api.after('throw', 0.4, () => api.tap('attack')); return; }
-    // 队友在下一层：按住 L，再按 J
     fb.pulling = true;
-    api.hold(['guard']);
-    api.after('pull', 0.35, () => api.tap('attack'));
+    api.hold([]);
+    api.after('pull', 0.35, () => api.tap('technique'));
   };
 
   // 楼顶：仗助当队长往右走；前面断了就按住 L 按 J 修；队长被换成亿泰就换回来。醉了就站着
@@ -74,7 +73,7 @@
     if (bug) { if (!api.face(bug.x > p.x ? 1 : -1)) return; api.hold([]); api.attackRhythm(0.24); return; }
     const segs = [[454, 472], [472, 490], [490, 508], [508, 526]];
     const i = (d.cut || []).findIndex((v, k) => v && !d.fixed[k]);
-    if (i >= 0 && p.x >= segs[i][0] - 12) { api.hold(['guard']); api.after('fix', 0.35, () => api.tap('attack')); return; }
+    if (i >= 0 && p.x >= segs[i][0] - 12) { api.hold([]); api.after('fix', 0.35, () => api.tap('technique')); return; }
     const ty = p.x > 430 ? 148 : 156;
     api.go(600, ty, 2);
   };

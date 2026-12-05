@@ -8,6 +8,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import sys
 import time
 
@@ -235,6 +236,15 @@ def main():
     for k, v in sorted(sizes.items()):
         print(f'  {k:28s} {v / 1024:8.1f} KB')
     print('图片', len(gd['img']), '张；角色', len(gd['chars']), '；背景', len(bgm))
+    # 元数据直接继承第三部音频，运行包必须同时同步，避免旧 sfx.js 漏掉后加的音效。
+    shutil.copyfile(os.path.join(P3DATA, 'sfx.js'), os.path.join(DATA, 'sfx.js'))
+    for name, track in gd['audio']['music'].items():
+        if name == 'title_song':
+            continue
+        relative = track['file'].removeprefix('data/')
+        target = os.path.join(DATA, relative)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copyfile(os.path.join(P3DATA, relative), target)
 
 
 if __name__ == '__main__':

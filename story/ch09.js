@@ -888,8 +888,8 @@
   }
   async function fightBast(S, o = STORY) {
     const sock = LT('socket_stand'), mx = LT('mariah'), pf = RP('platform'), tk = RP('tracks'), railBand = RP('rail_band');
-    // 试炼可能不带乔瑟夫和阿布德尔两人，队伍不齐时可以打光血条获胜。
-    const both = !o.trial || !!(G.party.get('joseph') && G.party.get('avdol'));
+    // 合击需要两个人同时在场，试炼沿用磁化和列车，但以打光血条获胜。
+    const both = !o.trial;
     // 合击沿用招式的命中窗口。未满足条件时提示站位。
     const clapSkill = { name: '合击', run(S2, a, c2) {
       const e = c2 && c2.boss;
@@ -921,12 +921,16 @@
     };
     await M.objectFight(S, o.wrap(spec), c => {
       // 每次尝试（含重试）都从这里开始
-      const p = c.player, mate = G.party.get(p.cid === 'joseph' ? 'avdol' : 'joseph');
+      const p = c.player, mate = both ? G.party.get(p.cid === 'joseph' ? 'avdol' : 'joseph') : null;
       Object.assign(c.data, {
         phase: 'street', magnets: { joseph: 0, avdol: 0 }, stuck: false, clap: false, clapDone: false, dragged: false,
         trainAt: 0, trainWarnUntil: 0, trainHitAt: 0, trainOn: false, trainProp: null, dirAt: 0, dirUntil: 0, dirSide: 1,
         socketAt: c.t + 3, socketShot: null, junkAt: c.t + .8, speeds: { joseph: p.speed, avdol: mate ? mate.speed : 60 },
       });
+      if (o.trial) {
+        c.data.magnets = Object.fromEntries(G.party.members.map(a => [a.cid, 0]));
+        c.data.speeds = Object.fromEntries(G.party.members.map(a => [a.cid, a.speed]));
+      }
       assistScale(c);
       failLine(c, '……全身都是罐头……动不了了……');
       S.state('rumble', 0);
@@ -935,7 +939,7 @@
       pixelOnce('c9_bast', P => drawBast(P, c, railBand));
       S.insertUI(null);
       M.ui(S, g => bastHUD(g, c));
-      S.hint('废铁会被吸过来：别让两个人贴在一起。', 6);
+      S.hint(o.trial ? '避开插座和飞来的废铁。' : '废铁会被吸过来：别让两个人贴在一起。', 6);
     });
     for (const a of G.party.members) { a.hold = false; a.script = null; a.speed = kidSafeSpeed(a); }
   }
@@ -977,8 +981,10 @@
   function bastHUD(g, c) {
     const d = c.data, p = c.player;
     if (!d.magnets) return;    // 重试的第一帧 c.data 刚被清空，UI 还在旧闭包上画一帧
-    const mate = G.party.get(p.cid === 'joseph' ? 'avdol' : 'joseph');
-    const rows = ['磁化　乔瑟夫 ' + Math.floor(d.magnets.joseph) + '%　阿布德尔 ' + Math.floor(d.magnets.avdol) + '%',
+    const trial = c.spec.trial;
+    const mate = trial ? null : G.party.get(p.cid === 'joseph' ? 'avdol' : 'joseph');
+    const rows = trial ? ['磁化　' + Math.floor(d.magnets[p.cid] || 0) + '%'] :
+      ['磁化　乔瑟夫 ' + Math.floor(d.magnets.joseph) + '%　阿布德尔 ' + Math.floor(d.magnets.avdol) + '%',
       d.clap ? '现在！按 I，两人把她夹住！' : '打到半血后两人分站她左右，按 I 合击'];
     if (d.phase === 'rail') rows.push('火车来时离开铁轨（Q 换人）');
     M.hud(g, rows, 44);
@@ -997,13 +1003,14 @@
     const d = c.data, p = c.player, e = c.boss;
     if (!e || e.remove) return;
     const other = p.cid === 'joseph' ? 'avdol' : 'joseph';
-    const mate = G.party.get(other);
+    const mate = both ? G.party.get(other) : null;
     // ---- 磁化槽：60 s 从 0 涨到 100（放水 90 s）
     const rate = 100 / (c.assist ? 90 : 60);
-    for (const cid of ['joseph', 'avdol']) d.magnets[cid] = Math.min(100, d.magnets[cid] + dt * rate);
+    const magnetized = both ? ['joseph', 'avdol'] : [p.cid];
+    for (const cid of magnetized) d.magnets[cid] = Math.min(100, d.magnets[cid] + dt * rate);
     // ---- 两人相吸：距离 < 40 就黏在一起（速度 ×0.7，互相往中间拉）
     d.stuck = !!(mate && Math.abs(p.x - mate.x) < 40);
-    p.speed = d.speeds.joseph * (d.stuck ? .7 : 1);
+    p.speed = d.speeds[both ? 'joseph' : p.cid] * (d.stuck ? .7 : 1);
     if (mate) {
       mate.speed = d.speeds.avdol * (d.stuck ? .7 : 1);
       if (d.stuck) {
@@ -1040,7 +1047,7 @@
         onHit(shot, t2) { if (d.magnets[t2.cid] != null) { d.magnets[t2.cid] = Math.min(100, d.magnets[t2.cid] + 15); snd('magnet_clack', 'metal_drop', { vol: .5 }); } } });
     }
     // ---- 第一段 → 第二段：磁化到 50% 或开战 30 s（过场，不出战斗）
-    if (d.phase === 'street' && !d.dragged && (d.magnets.joseph >= 50 || d.magnets.avdol >= 50 || c.t >= 30)) {
+    if (d.phase === 'street' && !d.dragged && (magnetized.some(cid => d.magnets[cid] >= 50) || c.t >= 30)) {
       d.dragged = true;
       M.task(c, async () => {
         // 被吸着往后滑：两人 0.8 s 往左滑 60 px。
@@ -1080,7 +1087,7 @@
       const isRight = e.x > p.x;
       d.dirSide = isRight ? 1 : -1;
       d.dirUntil = c.t + 3;
-      S.bark(mate ? mate.cid : other, isRight ? '她在右边！→' : '← 她在左边！', { dur: 3 });
+      if (both) S.bark(mate ? mate.cid : other, isRight ? '她在右边！→' : '← 她在左边！', { dur: 3 });
     }
     // ---- 合击：玛丽亚 HP ≤ 50%、两人分站她左右、距离 ≤ 120、她在中线 ±14
     //   这里更新近身夹击窗口，技能键由战斗输入层处理。

@@ -16,8 +16,10 @@
   }
 
   class Font {
-    constructor(size) {
-      const m = (G.D && G.D.font && G.D.font[String(size)]) || null;
+    constructor(size, supplement) {
+      const m = supplement || (G.D && G.D.font && G.D.font[String(size)]) || null;
+      // 补充图集只承接原字库没有的假名，避免重建共享字体资源。
+      this.extra = !supplement && G.D.jpWords?.font?.[size] ? new Font(size, G.D.jpWords.font[size]) : null;
       this.size = size;
       this.meta = m;
       this.img = m ? G.image(m.image) : null;
@@ -44,10 +46,11 @@
       if (this.tints.size > MAX_TINT) this.tints.delete(this.tints.keys().next().value);
       return c;
     }
-    has(ch) { return !!this.glyphs[ch]; }
+    has(ch) { return !!this.glyphs[ch] || !!this.extra?.has(ch); }
     adv(ch) {
       const gl = this.glyphs[ch];
       if (gl) return gl[2];
+      if (this.extra?.has(ch)) return this.extra.adv(ch);
       if (ch === '　') return this.size;
       return ch.charCodeAt(0) < 128 ? this.size / 2 : this.size;
     }
@@ -63,6 +66,7 @@
       for (const ch of String(str)) {
         const gl = this.glyphs[ch];
         if (gl && atlas) g.drawImage(atlas, gl[0], gl[1], gl[2], this.lh, cx, cy, gl[2], this.lh);
+        else if (!gl && this.extra?.has(ch)) this.extra.raw(g, ch, cx, cy, color);
         else if (!gl && WS.indexOf(ch) < 0) {
           noteMissing(ch);
           g.fillStyle = color;

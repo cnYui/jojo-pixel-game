@@ -136,8 +136,8 @@
       .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
     if ((d.ph || 1) === 3 && db) {
       if (!goSafe(d, db.x - 10, db.y, 3)) return;
-      hold(['guard']);
-      after('fixDb', 0.3, () => tap('attack'));
+      hold([]);
+      after('fixDb', 0.3, () => tap('technique'));
       return;
     }
     brawl(ctx, nearest(ctx));

@@ -141,11 +141,6 @@ def build(platform, base, upload, revision):
             'comp.connect(ctx.destination);',
         ).encode()
     if platform == '233':
-        core = files['engine/core.js'].decode()
-        files['engine/core.js'] = replace_one(
-            core, 'const rotParam = new URLSearchParams(location.search).get("rot");\n  G.canRot = rotParam === "1" ? true : rotParam === "0" ? false : G.touchDev;',
-            'G.canRot = false;',
-        ).encode()
         html = replace_one(html, '</style>', ARK_CSS + '</style>')
         html = strip_html_comments(html)
     if platform == 'iqiyi':

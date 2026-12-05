@@ -178,9 +178,23 @@
         return mk(this.anims.idle ? 'idle' : this._first, a, { f: +logical });
       }
       let r = null;
-      if (skin) { r = this._try(skin + '_' + logical); if (r) return r; }
+      if (skin) {
+        r = this._try(skin + '_' + logical);
+        if (r) return r;
+        // 别名也要继承变装，例如格挡映射到 cmd，实际应取 white_cmd。
+        const base = this._try(logical);
+        const variant = base && this._try(skin + '_' + base.name);
+        if (variant) return { ...base, name: variant.name, a: variant.a };
+      }
       r = this._try(logical);
       if (r) return r;
+      // 旧替身图集没有 BOX 专用行；格斗拳动作沿用原本拳击行，不记为缺动作回退。
+      const legacyBox = logical === 'box_jab' || logical === 'box_cross' ? 'punch'
+        : logical === 'box_rush' ? 'rush' : null;
+      if (legacyBox) {
+        r = this._try(legacyBox);
+        if (r) return r;
+      }
       const fb = G.FALLBACK[logical];
       if (fb) for (const it of fb) { r = this._try(it); if (r) { r.fell = true; this._note(logical, r); return r; } }
       r = this._real('idle') || mk(this._first, this.anims[this._first]);
@@ -521,7 +535,8 @@
   // 各个人像入口使用独立尺寸，缺角色或专用表情时仍由现有场景素材处理。
   function portraitSpec(cid, usage, expr = 'normal') {
     const remaster = G.D && G.D.portraitRemaster;
-    if (!cid || !remaster) return null;
+    // 旁路的新头像包也要拒绝替身，保证特写、对阵和演出沿用旧头像。
+    if (!cid || !remaster || G.D.chars[cid]?.kind === 'stand' || G.D.stands[cid]) return null;
     const id = remaster.aliases[cid] || cid;
     const actor = remaster.actors[id];
     if (!actor) return null;

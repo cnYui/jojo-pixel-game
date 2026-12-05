@@ -374,13 +374,15 @@
   function showError(e) {
     if (G.cancelled(e)) return;
     console.error(e); G.dbg.ev('startup_error', { msg: String(e.message || e) });
-    const el = document.getElementById('loading') || document.body.appendChild(document.createElement('div'));
+    const el = document.getElementById('loading') || document.getElementById('rot').appendChild(document.createElement('div'));
     el.id = 'loading'; el.textContent = '运行遇到错误：' + String(e.message || e) + '\n请查看浏览器控制台。';
   }
   async function boot() {
     const el = document.getElementById('loading');
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 python3 第五部/tools/build_p5.py'; return; }
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
+    // 标题、剧情和训练共用同一套帧；先解码避免首帧露出旧画。
+    await window.JOJO_BODY_PREVIEW?.preload();
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }

@@ -41,10 +41,20 @@
   B.fights.b19_kq_a = (ctx) => {
     const d = ctx.data, p = P(), k = enemy('kira');
     if (!p) return hold([]);
-    for (const b of d.bombs || []) {
+    for (const b of d.bm?.list || []) {
       if (!b.dead && b.t > 1.1 && Math.hypot(p.x - b.x, (p.y - b.y) * 2) < 52) { go(b.x + (p.x < b.x ? -70 : 70), p.y, 4); return; }
     }
     const nb = nearestBubble(d);
+    if (d.cat && k) {
+      // 猫草出现后目标是生存，不再消耗体力贴脸输出。转边时用闪避穿过追兵。
+      const left = ctx.spec.arena[0] + 18, right = ctx.spec.arena[1] - 18;
+      const fb = B.fight;
+      if (fb.escape == null) fb.escape = p.x >= k.x ? right : left;
+      if (Math.abs(p.x - fb.escape) < 10 && (Math.abs(k.x - p.x) < 95 || nb.d < 65)) fb.escape = fb.escape === left ? right : left;
+      go(fb.escape, fb.escape === right ? 172 : 147, 5);
+      if (nb.d < 28 || toHit(k) < 0.16 && Math.abs(k.x - p.x) < 60) after('catDodge', 0.05, () => tap('dodge'));
+      return;
+    }
     if (nb.b && nb.d < 20) { face(nb.b.x > p.x ? 1 : -1); hold(['guard']); return; }
     if (nb.b && nb.d < 48 && !p.atk && !p.rush) { const away = p.x < nb.b.x ? -1 : 1; go(G.clamp(p.x + away * 60, 30, 610), p.y < 156 ? p.y + 10 : p.y - 10, 4); return; }
     if (p.energy >= (p.energyMax || 100) && k && Math.abs(k.x - p.x) < 120) { after('aU', 0.3, () => tap('special')); }
@@ -73,7 +83,7 @@
       return;
     }
     if (d.st === 1) { if (!go(339, 150, 3)) return; hold([]); after('pick', 0.3, () => tap('ok')); return; }
-    if (d.st === 2) { hold(['guard']); after('fixJ', 0.4, () => tap('attack')); return; }
+    if (d.st === 2) { hold([]); after('fixGlass', 0.4, () => tap('technique')); return; }
     if (d.st === 3) {
       const hy = enemy(cast('hayato'));
       if (!hy) return hold([]);
@@ -82,7 +92,7 @@
     }
     if (d.st === 4) { hold([]); after('phoneJ', 0.5, () => tap('attack')); }
   };
-  // 段 D：亿泰回来之前只用仗助打；回来以后换亿泰：拉开猫草（L+J），护盾没了换着打
+  // 段 D：亿泰回来之前只用仗助，回来以后换亿泰按 I 拉开猫草。
   B.fights.b19_kq_d = (ctx) => {
     const d = ctx.data, p = P(), k = enemy('kira'), fb = B.fight;
     if (!p || !k) return hold([]);
@@ -93,7 +103,7 @@
       if (nb.b && nb.d < 40 && Math.abs(nb.b.y - p.y) < 10) { face(nb.b.x > p.x ? 1 : -1); hold([]); attackRhythm(0.25); return; }
       if (!(d.shieldOff > 0) && !(d.pullCd > 0)) {
         if (Math.abs(k.x - p.x) > 110 || Math.abs(k.y - p.y) > 12) { go(k.x + (p.x < k.x ? -80 : 80), k.y, 8); return; }
-        hold(['guard']); after('pullJ', 0.3, () => tap('attack')); return;
+        hold([]); after('pullCat', 0.3, () => tap('technique')); return;
       }
     }
     if (p.cid !== oc) {

@@ -22,7 +22,9 @@
   function box(g, x, y, w, h, color) { g.fillStyle = color; g.fillRect(x, y, w, h); }
   function portrait(g, id, x, y, scale) {
     const atlas = G.atlas(id);
-    atlas.draw(g, 'pose', atlas.frameAt('pose', G.clk.ui), x, y, { scale });
+    // 训练卡只取图集实际有的姿势，避免选人时为其他角色登记动作回退。
+    const action = atlas.has('pose') ? 'pose' : atlas.has('idle') ? 'idle' : Object.keys(atlas.anims)[0];
+    atlas.draw(g, action, atlas.frameAt(action, G.clk.ui), x, y, { scale });
   }
   const tile = i => ({ x: 18 + i % 4 * 153, y: 53 + Math.floor(i / 4) * 120, w: 145, h: 112 });
   P.select = key => {
@@ -131,6 +133,9 @@
     text(g, 'Q 换人', 363, 11, muted);
     text(g, fight.data.moving ? 'T 对练中' : 'T 固定靶', 440, 11, muted);
     text(g, 'R 复位', 550, 11, muted);
+    // 训练有独立 HUD，仍复用正式血条和正面头像，避免只修剧情页。
+    G.hud.drawLeader(g, fight.player || G.world.player, 34);
+    if (enemy) G.hud.drawEnemy(g, enemy, 100);
     box(g, 0, 319, 640, 41, dark);
     const kit = practiceKit(id);
     text(g, 'J 普攻　 K 闪避　 L 格挡　 ' + (kit.technique ? 'I ' + kit.technique.name + '　 ' : '') + 'U ' + kit.special.name, 17, 328);

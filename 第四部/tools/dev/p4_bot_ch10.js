@@ -61,8 +61,8 @@
     const broken = (d.rivets || []).filter((r) => r.broken);
     if (ty.mem.merged) {
       if (broken.length) {
-        A.hold(['guard']);
-        A.after('fixJ', 0.35, () => A.tap('attack'));
+        A.hold([]);
+        A.after('fixRivet', 0.35, () => A.tap('technique'));
         return;
       }
       // 打碎最近的一颗：站在它左边 22 px，J1→J3
@@ -116,7 +116,7 @@
       return;
     }
     if (d.part !== 3) return A.hold([]);
-    if (d.needFix) { A.hold(['guard']); A.after('fixBook', 0.35, () => A.tap('attack')); return; }
+    if (d.needFix) { A.hold([]); A.after('fixBook', 0.35, () => A.tap('technique')); return; }
     if (d.finishing) return A.hold([]);
     if (dodgeIf(te, 160)) return;
     brawl(te, 22);

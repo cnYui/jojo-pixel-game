@@ -22,13 +22,18 @@
   const KEY = 'p4-progress';
   const saved = G.store.get(KEY, null);
   const valid = saved && saved.v === 1 && Number.isInteger(saved.max) && saved.max >= 0 && saved.max <= LAST;
-  const progress = valid ? { v: 1, max: saved.max, last: Number.isInteger(saved.last) ? G.clamp(saved.last, 0, LAST) : 0, clear: !!saved.clear } : { v: 1, max: 0, last: 0, clear: false };
+  // 旧版只用最远章续玩，last 可能仍是刚完成的章；迁移时保留旧入口，之后单独保存续玩点。
+  const resume = valid ? (Number.isInteger(saved.resume) ? G.clamp(saved.resume, 0, saved.max) : saved.max || null) : null;
+  const progress = { v: 1, max: valid ? saved.max : 0, last: valid && Number.isInteger(saved.last) ? G.clamp(saved.last, 0, LAST) : 0,
+    clear: valid && !!saved.clear, resume };
   G.progress = {
     // 只把“能玩的章节”算进继续：第1章还没做时，打完序章也不该出现一个点了没反应的「继续」
     get max() { let m = Math.min(progress.max, LAST); while (m > 0 && !G.CHAPTERS[m].run) m--; return m; },
+    get resume() { return progress.resume != null && G.CHAPTERS[progress.resume].run ? progress.resume : progress.resume == null ? null : this.max; },
     get clear() { return progress.clear; },
     reach(i) { progress.max = Math.max(progress.max, G.clamp(i, 0, LAST)); G.store.set(KEY, progress); },
-    start(i) { progress.last = i; this.reach(i); },
+    start(i) { progress.last = i; progress.resume = i; this.reach(i); },
+    complete(i) { progress.resume = i; this.reach(i); },
     finish() { progress.clear = true; G.store.set(KEY, progress); },
   };
   G.p4Ach.init(G.CHAPTERS, progress.clear);
@@ -89,7 +94,7 @@
     while (token === menuTask && G.scene === titleScene) {
       const opts = [], actions = [];
       const add = (s, f) => { opts.push(s); actions.push(f); };
-      if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
+      if (G.progress.resume != null) add('继续', () => G.playFrom(G.progress.resume));
       add('从序章开始', () => G.playFrom(0)); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
       add('训练场', () => G.openPractice());
       add('钻石试炼', async () => { const squad = await G.P4.modes.menu(); if (squad) await G.playTrial(squad); });
@@ -297,7 +302,7 @@
       G.audio.releaseExcept(c.music); G.audio.prefetch(c.music.slice(0, 2)); transitioning = false;
       await c.run(G.S);
       if (id !== G.runId) return;
-      if (idx === LAST) G.progress.finish(); else G.progress.reach(idx + 1);
+      if (idx === LAST) G.progress.finish(); else G.progress.complete(idx + 1);
       G.p4Ach.chapterDone(c.key);
       G.ui.hints = []; G.post.clear(); G.cam.zoom = null; G.world.zoom = null;
       const next = G.CHAPTERS[idx + 1];
@@ -305,21 +310,25 @@
         G.fadeA = 0;   // 黑幕画在 UI 层上面，会把提示框整个盖住
         await G.ui.notice({ title: c.title + '　完', text: '感谢游玩！\n' + next.title + '「' + next.sub + '」还在制作中，敬请期待。' });
       }
-      const i = await G.ui.openMenu(c.title + '　完', [next && next.run ? '继续下一章' : '返回标题', '选择章节'], { escIndex: 0 });
+      const hasNext = !!next?.run;
+      const options = hasNext ? ['继续下一章', '选择章节', '返回标题'] : ['返回标题', '选择章节'];
+      const i = await G.ui.openMenu(c.title + '　完', options, { escIndex: options.indexOf('返回标题') });
       if (i === 1) await G.goTitle('chapters');
-      else if (next && next.run) await G.playFrom(idx + 1); else await G.goTitle();
+      else if (i === 0 && hasNext) await G.playFrom(idx + 1); else await G.goTitle();
     } catch (e) { if (id === G.runId) showError(e); } finally { transitioning = false; }
   };
   function showError(e) {
     if (G.cancelled(e)) return;
     console.error(e); G.dbg.ev('startup_error', { msg: String(e.message || e) });
-    const el = document.getElementById('loading') || document.body.appendChild(document.createElement('div'));
+    const el = document.getElementById('loading') || document.getElementById('rot').appendChild(document.createElement('div'));
     el.id = 'loading'; el.textContent = '运行遇到错误：' + String(e.message || e) + '\n请查看浏览器控制台。';
   }
   async function boot() {
     const el = document.getElementById('loading');
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 python3 第四部/tools/build_p4.py'; return; }
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
+    // 启动画面也会用动作重绘，先解码避免开场闪过旧版。
+    await G.preloadBodyActionArt?.();
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }

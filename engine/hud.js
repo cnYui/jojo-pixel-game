@@ -33,12 +33,18 @@
     const c = G.D && G.D.chars && G.D.chars[cid];
     return !!(c && c.heads && (c.heads[expr] || (c.headAlias && c.headAlias[expr] && c.heads[c.headAlias[expr]])));
   }
-  function headImg(cid, expr) {
-    if (!G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
-    if (expr !== 'normal' && !hasHead(cid, expr)) expr = 'normal';
-    const h = G.head(cid, expr);
-    const im = Array.isArray(h) ? h[0] : h;
-    return im && G.ready(im) ? im : null;
+  function headImg(cid) {
+    const face = G.D?.hudFaces?.[cid];
+    if (!face?.front || !face.image) return null;
+    const im = G.image(face.image);
+    return G.ready(im) ? im : null;
+  }
+  function faceFrame(g, cid, x, y, size, colour = '#d5bb70') {
+    g.fillStyle = '#090713'; g.fillRect(x-2,y-2,size+4,size+4);
+    g.fillStyle = colour; g.fillRect(x-1,y-1,size+2,size+2);
+    g.fillStyle = '#282446'; g.fillRect(x,y,size,size);
+    const im = headImg(cid);
+    if (im) g.drawImage(im,0,0,32,32,x,y,size,size);
   }
   function auraOf(a) {
     const D = G.D || {};
@@ -106,6 +112,7 @@
   }
 
   const hud = (G.hud = {
+    portrait: headImg, faceFrame,
     on: false, boss: null, timer: null, gauge: null,
     combo: { n: 0, t: 0, word: null, pop: 0 },
     steps: null,
@@ -120,7 +127,7 @@
     comboHit(word) {
       const c = this.combo;
       c.n++; c.t = 0; c.pop = 0.1;
-      c.word = word == null ? null : word;
+      c.word = word == null ? null : (G.jpFx?.text(word) || word);
     },
     // 能量满的那一刻（combat 调）：meter_full 一次 + 能量条右端闪光
     flashEnergy() {
@@ -134,6 +141,8 @@
       const Wd = W();
       const n = Wd && Wd.allies ? Wd.allies().length : 0;
       if (n) y = 94 + 30 * (n - 1) + (G.uifx && G.uifx.tagKey ? TAG_DY : 0);
+      const enemies = Wd?.combat ? (Wd.stage?.actors || []).filter(a => a.team==='enemy'&&!a.dead&&!a.remove&&a.maxHp).length : 0;
+      if (enemies) y = Math.max(y,66+30*n+enemies*29+(G.uifx?.tagKey?TAG_DY:0));
       return y;
     },
 
@@ -168,6 +177,7 @@
       const p = Wd && Wd.player;
       if (p) this.drawLeader(g, p, dy);
       this.drawAllies(g, dy);
+      this.drawEnemies(g, dy);
       if (this.steps) this.drawSteps(g);
       else if (this.boss) this.drawBoss(g);
       this.drawTimerGauge(g);
@@ -180,14 +190,9 @@
       const y0 = 8 + dy;
       box(g, 8, y0, 256, y0 + 52);
       const k = p.maxHp ? p.hp / p.maxHp : 0;
-      const im = headImg(p.cid, k < LOW && hasHead(p.cid, 'hurt') ? 'hurt' : 'normal');
-      if (im) {
-        g.fillStyle = '#282446'; g.fillRect(13, y0 + 5, 34, 34);
-        g.save(); g.beginPath(); g.rect(14, y0 + 6, 32, 32); g.clip();
-        const sh = k < LOW ? Math.round(Math.sin(G.clk.ui * 40)) : 0;
-        g.drawImage(im, 0, 0, 32, 32, 14 + sh, y0 + 6, 32, 32);
-        g.restore();
-      }
+      // 低血只抖动正面头像；框始终存在，缺少正面素材时不拿侧脸填充。
+      const sh = k < LOW ? Math.round(Math.sin(G.clk.ui * 40)) : 0;
+      faceFrame(g, p.cid, 14+sh, y0+6, 32);
       F.draw(g, nameOf(p), 54, y0 + 3, '#fff', { outline: '#000' });
       // HP
       const tr = trailOf(p, k, dt);
@@ -224,10 +229,15 @@
       }
       // 剧情专用 U 的提示窗口开着：能量条右边写「按 U！」（f12 金字）
       const fight = W() && W().fight;
-      if (fight && fight.storyU) {
-        const sp = fight.spec && fight.spec.kitOverride && fight.spec.kitOverride[p.cid] && fight.spec.kitOverride[p.cid].special;
-        const prompt = (sp && sp.prompt) || '按 U！';
-        f12().draw(g, prompt, 262, y0 + 30, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+      if (fight && (fight.storyU || p.energy >= 100)) {
+        const sp = fight.spec?.kitOverride?.[p.cid]?.special || p.kit?.special || G.KITS[p.cid]?.special;
+        const prompt = G.jpFx?.prompt(sp, p) || (sp && sp.prompt) || '按 U！';
+        const font = G.jpFx?.font(f12(), prompt) || f12();
+        g.save();
+        g.translate(262, y0 + 30);
+        g.scale(Math.min(1, 365 / Math.max(1, font.width(prompt))), 1);
+        font.draw(g, prompt, 0, 0, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+        g.restore();
       }
       // 放水是输两次后的隐藏救济，玩家需要知道自己正在放水（敌方伤害已降低），也方便测试器 / 截图核对。
       // 画在队长面板右边、Boss 条下方（x262 / y52），避开面板阴影、剧情 U 提示和下方系统提示。
@@ -240,28 +250,44 @@
     drawAllies(g, dy) {
       const Wd = W();
       if (!Wd || !Wd.allies) return;
-      const list = Wd.allies().filter((a) => a && a !== Wd.player);
+      const trial = Wd.fight?.spec.singleActive;
+      const roster = trial ? G.party.members : Wd.allies();
+      const current = roster.indexOf(Wd.player);
+      const ordered = trial ? roster.slice(current + 1).concat(roster.slice(0, current + 1)) : roster;
+      const list = ordered.filter(a => a && a !== Wd.player);
       const swap = !!(Wd.fight && Wd.fight.swap);
       let qMarked = false;
       list.forEach((a, i) => {
         const x = 8, y = 66 + 30 * i + dy;
         box(g, x, y, x + 172, y + 28, { fill: 'rgba(14,12,30,0.82)' });
         const down = a.state === 'down';
-        const im = headImg(a.cid, 'normal');
-        if (im) {
-          g.save(); g.beginPath(); g.rect(x + 4, y + 3, 24, 22); g.clip();
-          g.drawImage(down ? variant(im, 'gray') : im, x + 4 - 4, y + 3 - 2);
-          g.restore();
-        }
+        g.save(); if (down) g.globalAlpha = .45;
+        faceFrame(g, a.cid, x+4, y+3, 22, '#7ac8ff');
+        g.restore();
         f12().draw(g, nameOf(a), x + 30, y + 3, down ? '#8a8498' : '#cfe8ff', { outline: '#000' });
         if (down) f12().draw(g, '倒地', x + 140, y + 3, '#ff9a8a', { outline: '#000', align: 'right' });
         else bar(g, x + 30, y + 18, 100, 3, a.maxHp ? a.hp / a.maxHp : 0, '#7ac8ff');
+        if (trial && !down) bar(g, x + 30, y + 22, 100, 2, a.energy / (a.energyMax || 100), auraOf(a));
         if (a.energyMax && a.energy >= a.energyMax) { g.fillStyle = Math.floor(G.clk.ui * 4) % 2 ? auraOf(a) : '#fff'; g.fillRect(x + 134, y + 17, 4, 4); }
         if (swap && !down && !qMarked && a.leadable !== false) {
           qMarked = true;
           f12().draw(g, 'Q', x + 160, y + 8, '#ffe040', { outline: '#3a1a00', align: 'center' });
         }
       });
+    },
+    // 敌人逐个占一行，包括普通战斗对象；不再只给 Boss 显示头像。
+    drawEnemies(g, dy) {
+      const w = W();
+      if (!w?.combat) return;
+      const enemies = (w.stage?.actors || []).filter(a => a.team === 'enemy' && !a.remove && !a.dead && a.maxHp);
+      const allies = w.fight?.spec.singleActive ? G.party.members.filter(a => a!==w.player) : (w.allies?.() || []);
+      enemies.forEach((enemy, i) => this.drawEnemy(g, enemy, 66+30*allies.length+dy+i*29));
+    },
+    drawEnemy(g, enemy, y) {
+      box(g,8,y,204,y+27,{fill:'rgba(30,10,20,0.88)'});
+      faceFrame(g,enemy.cid,12,y+3,21,'#e99c9c');
+      f12().draw(g,nameOf(enemy),39,y+1,'#ffd4d4',{outline:'#000'});
+      bar(g,39,y+18,153,4,enemy.hp/(enemy.maxHp||1),'#e85c68','#30101b');
     },
     // ------------------------------------------------------------ Boss 条（阶段刻度）
     drawBoss(g) {
@@ -271,7 +297,7 @@
       const name = b.name || (G.D && G.D.chars && G.D.chars[b.cid] && G.D.chars[b.cid].name) || b.cid || '';
       // 左上 VS 小标签（宽 220–250、画在 x 8）在时，条的左端会被标签盖住，血量低于 ~20% 就整条看不见：条改从标签右边开始，右端不动
       const vsd = G.uifx && G.uifx.tagKey && G.D && G.D.ui && G.D.ui.vs && G.D.ui.vs[G.uifx.tagKey];
-      const x = vsd && vsd.tag ? Math.max(170, 8 + vsd.tag.w + 10) : 170, y = 30, w = 470 - x, h = 8;
+      const x = vsd && vsd.tag ? Math.max(264, 8 + vsd.tag.w + 10) : 264, y = 30, w = 470 - x, h = 8;
       F.draw(g, name, x + w / 2, 8, '#ffd0d0', { align: 'center', outline: '#200810' });
       const k = b.maxHp ? clamp01(b.hp / b.maxHp) : 0;
       const tr = trailOf(b, k, dt);
@@ -346,7 +372,8 @@
       const gold = c.n >= 20;
       const numCol = gold ? '#ffd040' : '#ffffff';
       const big = c.word != null ? (c.word ? c.word + ' ×' + c.n : '×' + c.n) : String(c.n);
-      const im = f16().bake(big, numCol, { outline: gold ? '#3a1a00' : '#1a1030' });
+      const font = G.jpFx?.font(f16(), big) || f16();
+      const im = font.bake(big, numCol, { outline: gold ? '#3a1a00' : '#1a1030' });
       const sc = 2 + (c.pop > 0 ? c.pop / 0.1 * 0.6 : 0);
       const jx = c.n >= 50 ? Math.round(Math.random() * 2 - 1) : 0, jy = c.n >= 50 ? Math.round(Math.random() * 2 - 1) : 0;
       const w = Math.round(im.width * sc), h = Math.round(im.height * sc);

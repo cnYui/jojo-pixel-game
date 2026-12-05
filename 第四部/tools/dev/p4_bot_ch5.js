@@ -82,7 +82,8 @@
     if (Math.abs(dy) > 1.2) keys.push(dy > 0 ? 'down' : 'up');
     if (keys.length) { hold(keys); return; }
     if (d.breathOut) { hold([]); return; }
-    hold(['guard']);
+    hold([]);
+    if (!d.holdBreath) { tap('technique'); return; }
     const ex = Math.hypot((d.showX || 0) - tgt[0], (d.showY || 0) - tgt[1]);
     if (ex < 3 && (d.breath || 0) < 0.9) after('fire' + d.ammo, 0.2, () => { tap('attack'); note('hill_fire', { ammo: d.ammo, ex: Math.round(ex * 10) / 10 }); });
   };

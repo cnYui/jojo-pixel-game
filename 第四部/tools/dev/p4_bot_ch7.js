@@ -40,9 +40,8 @@
     const fb = B.fight;
     // 每 7 s 弹一次烟头（先按住格挡，再按攻击）
     if (now() - (fb.cigT || -99) > 7 && Math.abs(sha.x - p.x) > 30) {
-      if (!fb.cigOn) { fb.cigOn = now(); }
-      hold(['guard']);
-      if (now() - fb.cigOn > 0.15) { tap('attack'); fb.cigT = now(); fb.cigOn = 0; }
+      hold([]);
+      tap('technique'); fb.cigT = now();
       return;
     }
     // 站位：坦克那一侧、离康一 30 px

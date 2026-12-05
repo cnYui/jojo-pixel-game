@@ -34,6 +34,11 @@
     return !!(c && c.heads && (c.heads[expr] || (c.headAlias && c.headAlias[expr] && c.heads[c.headAlias[expr]])));
   }
   function headImg(cid, expr) {
+    const portrait = G.D?.hudPortraits?.[cid];
+    if (portrait) {
+      const image = G.image(portrait.image);
+      if (image && G.ready(image)) return image;
+    }
     if (!G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
     if (expr !== 'normal' && !hasHead(cid, expr)) expr = 'normal';
     const h = G.head(cid, expr);
@@ -120,7 +125,7 @@
     comboHit(word) {
       const c = this.combo;
       c.n++; c.t = 0; c.pop = 0.1;
-      c.word = word == null ? null : word;
+      c.word = word == null ? null : (G.jpFx?.text(word) || word);
     },
     // 能量满的那一刻（combat 调）：meter_full 一次 + 能量条右端闪光
     flashEnergy() {
@@ -169,7 +174,7 @@
       if (p) this.drawLeader(g, p, dy);
       this.drawAllies(g, dy);
       if (this.steps) this.drawSteps(g);
-      else if (this.boss) this.drawBoss(g);
+      this.drawEnemies(g);
       this.drawTimerGauge(g);
       this.drawCombo(g);
     },
@@ -181,8 +186,9 @@
       box(g, 8, y0, 256, y0 + 52);
       const k = p.maxHp ? p.hp / p.maxHp : 0;
       const im = headImg(p.cid, k < LOW && hasHead(p.cid, 'hurt') ? 'hurt' : 'normal');
+      g.fillStyle = '#c8b070'; g.fillRect(12, y0 + 4, 36, 36);
+      g.fillStyle = '#282446'; g.fillRect(13, y0 + 5, 34, 34);
       if (im) {
-        g.fillStyle = '#282446'; g.fillRect(13, y0 + 5, 34, 34);
         g.save(); g.beginPath(); g.rect(14, y0 + 6, 32, 32); g.clip();
         const sh = k < LOW ? Math.round(Math.sin(G.clk.ui * 40)) : 0;
         g.drawImage(im, 0, 0, 32, 32, 14 + sh, y0 + 6, 32, 32);
@@ -224,17 +230,30 @@
       }
       // 剧情专用 U 的提示窗口开着：能量条右边写「按 U！」（f12 金字）
       const fight = W() && W().fight;
-      if (fight && fight.storyU) {
-        const sp = fight.spec && fight.spec.kitOverride && fight.spec.kitOverride[p.cid] && fight.spec.kitOverride[p.cid].special;
-        const prompt = (sp && sp.prompt) || '按 U！';
-        f12().draw(g, prompt, 262, y0 + 30, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+      if (fight && (fight.storyU || p.energy >= 100)) {
+        const sp = fight.spec?.kitOverride?.[p.cid]?.special || p.kit?.special || G.KITS[p.cid]?.special;
+        const prompt = G.jpFx?.prompt(sp, p) || (sp && sp.prompt) || '按 U！';
+        const font = G.jpFx?.font(f12(), prompt) || f12();
+        // 提示放在右侧血条和环境槽下方，避免 ACT3 长招式名被 HUD 遮住。
+        const safe = tsafe(), oy = safe && safe.sys < UW - 2 ? 34 : 0;
+        const rightBottom = this.gauge ? (this.timer ? 66 : 34) + oy : this.timer ? 34 + oy : 0;
+        const promptY = Math.max(y0 + 30, this.boss ? 48 : 0, rightBottom + 6);
+        g.save();
+        g.translate(262, promptY);
+        g.scale(Math.min(1, 365 / Math.max(1, font.width(prompt))), 1);
+        font.draw(g, prompt, 0, 0, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+        g.restore();
       }
     },
     // ------------------------------------------------------------ 队伍行（战斗参战的其他人）
     drawAllies(g, dy) {
       const Wd = W();
       if (!Wd || !Wd.allies) return;
-      const list = Wd.allies().filter((a) => a && a !== Wd.player);
+      const trial = Wd.fight?.spec.singleActive;
+      const roster = trial ? G.party.members : Wd.allies();
+      const current = roster.indexOf(Wd.player);
+      const ordered = trial ? roster.slice(current + 1).concat(roster.slice(0, current + 1)) : roster;
+      const list = ordered.filter(a => a && a !== Wd.player);
       const swap = !!(Wd.fight && Wd.fight.swap);
       let qMarked = false;
       list.forEach((a, i) => {
@@ -242,18 +261,48 @@
         box(g, x, y, x + 172, y + 28, { fill: 'rgba(14,12,30,0.82)' });
         const down = a.state === 'down';
         const im = headImg(a.cid, 'normal');
+        g.fillStyle = '#c8b070'; g.fillRect(x + 3, y + 2, 25, 25);
+        g.fillStyle = '#282446'; g.fillRect(x + 4, y + 3, 23, 23);
         if (im) {
-          g.save(); g.beginPath(); g.rect(x + 4, y + 3, 24, 22); g.clip();
-          g.drawImage(down ? variant(im, 'gray') : im, x + 4 - 4, y + 3 - 2);
-          g.restore();
+          g.drawImage(down ? variant(im, 'gray') : im, x + 4, y + 3, 23, 23);
         }
         f12().draw(g, nameOf(a), x + 30, y + 3, down ? '#8a8498' : '#cfe8ff', { outline: '#000' });
         if (down) f12().draw(g, '倒地', x + 140, y + 3, '#ff9a8a', { outline: '#000', align: 'right' });
         else bar(g, x + 30, y + 18, 100, 3, a.maxHp ? a.hp / a.maxHp : 0, '#7ac8ff');
+        if (trial && !down) bar(g, x + 30, y + 22, 100, 2, a.energy / (a.energyMax || 100), auraOf(a));
         if (a.energyMax && a.energy >= a.energyMax) { g.fillStyle = Math.floor(G.clk.ui * 4) % 2 ? auraOf(a) : '#fff'; g.fillRect(x + 134, y + 17, 4, 4); }
         if (swap && !down && !qMarked && a.leadable !== false) {
           qMarked = true;
           f12().draw(g, 'Q', x + 160, y + 8, '#ffe040', { outline: '#3a1a00', align: 'center' });
+        }
+      });
+    },
+    // 所有敌人均有头像与血条；群体战缩成网格，避免只给 Boss 画头像。
+    drawEnemies(g) {
+      const world = W();
+      const enemies = (world?.enemies?.() || []).filter(a => a && !a.remove && !a.dead);
+      if (this.boss && !this.boss.remove && !this.boss.dead && !enemies.includes(this.boss)) enemies.unshift(this.boss);
+      const compact = enemies.length > 3;
+      enemies.forEach((enemy, index) => {
+        const x = 264 + (compact ? index % 4 * 50 : 0);
+        const y = (this.steps ? 50 : 8) + (compact ? Math.floor(index / 4) * 48 : index * 48);
+        const width = compact ? 46 : 200;
+        box(g, x, y, x + width, y + 44, { fill: 'rgba(30,10,24,0.85)' });
+        g.fillStyle = '#c8b070'; g.fillRect(x + 3, y + 3, 34, 34);
+        g.fillStyle = '#282446'; g.fillRect(x + 4, y + 4, 32, 32);
+        const image = headImg(enemy.cid, 'normal');
+        if (image) g.drawImage(image, x + 4, y + 4, 32, 32);
+        const k = enemy.maxHp ? enemy.hp / enemy.maxHp : 0;
+        if (compact) bar(g, x + 4, y + 39, width - 8, 2, k, '#ed5d78');
+        else {
+          g.save(); g.beginPath(); g.rect(x + 42, y + 3, width - 48, 36); g.clip();
+          f12().draw(g, nameOf(enemy), x + 42, y + 4, '#ffd0d0', { outline: '#200810' });
+          bar(g, x + 42, y + 23, width - 50, 6, k, enemy.breakT > 0 ? '#ffd83c' : '#ed5d78');
+          for (const phase of enemy.phases || []) if (typeof phase.at === 'number') {
+            g.fillStyle = '#fff'; g.fillRect(x + 42 + Math.round((width - 50) * phase.at), y + 22, 1, 8);
+          }
+          if (enemy.poiseMax > 0) bar(g, x + 42, y + 34, width - 50, 2, enemy.poise / enemy.poiseMax, '#c8b070');
+          g.restore();
         }
       });
     },
@@ -340,7 +389,8 @@
       const gold = c.n >= 20;
       const numCol = gold ? '#ffd040' : '#ffffff';
       const big = c.word != null ? (c.word ? c.word + ' ×' + c.n : '×' + c.n) : String(c.n);
-      const im = f16().bake(big, numCol, { outline: gold ? '#3a1a00' : '#1a1030' });
+      const font = G.jpFx?.font(f16(), big) || f16();
+      const im = font.bake(big, numCol, { outline: gold ? '#3a1a00' : '#1a1030' });
       const sc = 2 + (c.pop > 0 ? c.pop / 0.1 * 0.6 : 0);
       const jx = c.n >= 50 ? Math.round(Math.random() * 2 - 1) : 0, jy = c.n >= 50 ? Math.round(Math.random() * 2 - 1) : 0;
       const w = Math.round(im.width * sc), h = Math.round(im.height * sc);

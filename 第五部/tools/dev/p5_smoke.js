@@ -47,6 +47,33 @@ async function main() {
     };
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForFunction(() => window.G?.booted && G.scene?.name === 'title' && G.ui.menu?.t > .4);
+    // 直接绘制和像素采样都要命中新图；章节截图只覆盖流程中实际播过的帧。
+    report.remaster = await page.evaluate(() => {
+      const canvas = G.mkCanvas(160, 96, true);
+      const failures = [];
+      let frames = 0;
+      const atlasGroups = { ...window.P5_BODY_ACTIONS, starplat: { actions: window.JOJO_STARPLAT_REMASTER?.poses } };
+      for (const [id, group] of Object.entries(atlasGroups)) {
+        if (!group.actions) continue;
+        const atlas = G.atlas(id);
+        if (!window.JOJO_BODY_PREVIEW.ready(id)) failures.push(id + ' 未解码');
+        for (const [action, original] of Object.entries(atlas.anims)) {
+          for (let frame = 0; frame < original.frames; frame++) for (const flip of [false, true]) {
+            canvas.g.clearRect(0, 0, 160, 96);
+            const before = window.JOJO_BODY_PREVIEW.draws();
+            atlas.draw(canvas.g, action, frame, 80, 75, { flip });
+            frames++;
+            if (window.JOJO_BODY_PREVIEW.draws() !== before + 1) failures.push(`${id}:${action}:${frame}:${flip} 回退旧绘制`);
+            if (!canvas.g.getImageData(0, 0, 160, 96).data.some((value, index) => index % 4 === 3 && value)) {
+              failures.push(`${id}:${action}:${frame}:${flip} 空帧`);
+            }
+          }
+        }
+        if (!atlas.pix('idle', 0, true)?.u32.some(Boolean)) failures.push(id + ' 像素采样为空');
+      }
+      return { actors: Object.keys(atlasGroups).length, frames, failures };
+    });
+    assert.deepEqual(report.remaster.failures, []);
     assert.equal(await page.title(), 'JoJo的奇妙冒险 黄金之风 · 像素游戏');
     assert.deepEqual(await page.evaluate(() => G.CHAPTERS.filter(c => c.run).map(c => c.key)), ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'ch8', 'final']);
     assert.equal(await page.evaluate(() => G.ui.menu.horizontal), true, '标题菜单横排');

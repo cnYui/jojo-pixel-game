@@ -69,7 +69,7 @@
       { v: 1, starts: 0, clears: 0, farthest: 0, best: 0 };
   };
   const timeText = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-  const rules = () => G.ui.notice({ title: TITLE + '　规则', text: '仗助必选，最多带两名伙伴；战中按 Q 换人。\n过关后，活着的伙伴恢复体力。倒下的伙伴退出本轮。\n仗助倒下，整轮结束。重开从第一关开始。' });
+  const rules = () => G.ui.notice({ title: TITLE + '　规则', text: '任选 1-3 人，同时只上场一人。按 Q 或触屏换人，候补保留体力和能量。\n过关后，存活队员恢复体力。全队倒下才结束。' });
   let rulesSeen = false;
   M.menu = async () => {
     if (!M.unlocked()) { await G.ui.notice({ title: TITLE, text: '通关终章后开放。' }); return null; }
@@ -151,18 +151,21 @@
   }
   M.select = (trial, initial = MAIN) => new Promise(resolve => {
     const prev = G.scene, squad = new Set([MAIN, 'okuyasu']);
-    let cursor = Math.max(0, ids.indexOf(initial)), full = false, act = koichiMax();
+    let cursor = Math.max(0, ids.indexOf(initial)), message = '', act = koichiMax();
     const end = value => { G.setScene(prev); resolve(value); };
     const cycleAct = () => { act = act % koichiMax() + 1; };
     function choose(i) {
-      if (i === ids.length) { end(ids.filter(id => squad.has(id))); return; }
+      if (i === ids.length) {
+        if (squad.size) end([...squad]);
+        else message = '请至少选择一名角色。';
+        return;
+      }
       const cid = ids[i];
       if (!trial) { M.practiceAct = act; end(cid); return; }
-      if (cid === MAIN) return;
-      full = false;
+      message = '';
       if (squad.has(cid)) squad.delete(cid);
       else if (squad.size < MAX_PARTY) squad.add(cid);
-      else full = true;
+      else message = '队伍已满，请先取消一位伙伴。';
     }
     G.setScene({
       name: 'title',
@@ -197,15 +200,20 @@
           fill(g, x, y, w, h, cursor === i ? accent : '#6e5a7c');
           fill(g, x + 1, y + 1, w - 2, h - 2, active ? '#47354d' : '#302338');
           const kit = actorKit(cid, act), atlas = G.atlas(kit.standId || cid);
-          atlas.draw(g, 'pose', atlas.frameAt('pose', G.clk.ui), x + 78, y + 64, { scale: 1.3 });
+          // 名册中的替身未必有 pose，沿用已有动作，避免选择界面产生缺帧回退。
+          const pose = atlas.has('pose') ? 'pose' : atlas._first;
+          atlas.draw(g, pose, atlas.frameAt(pose, G.clk.ui), x + 78, y + 64, { scale: 1.3 });
           text(g, name, x + 10, y + 63, '#fff0d9', true);
           text(g, standName(cid, act), x + 10, y + 86, accent);
-          if (active) text(g, cid === MAIN ? '必选' : '已选', x + 104, y + 8, accent);
+          if (active) {
+            const order = [...squad].indexOf(cid);
+            text(g, order === 0 ? '首发' : '候补 ' + order, x + 91, y + 8, accent);
+          }
         });
         if (trial) {
           fill(g, 454, 288, 168, 56, cursor === ids.length ? '#a86f97' : '#49314b');
           text(g, '开始试炼', 502, 307, '#ffe3a3', true);
-          text(g, full ? '队伍已满，请先取消一位伙伴。' : '已选 ' + squad.size + ' / ' + MAX_PARTY + ' 人', 18, 307);
+          text(g, message || '已选 ' + squad.size + ' / ' + MAX_PARTY + ' 人', 18, 307);
         } else {
           const kit = actorKit(ids[cursor], act);
           text(g, 'J 出招　' + (kit.technique ? 'I ' + kit.technique.name + '　' : '') +
@@ -250,7 +258,10 @@
       dart(c, e, p); if (e.phaseI === 2) bomb(c, p.x, p.y, 23);
       return;
     }
-    G.AI.tele(e, stage.moves[c.data.cycle % stage.moves.length]);
+    const id = stage.moves[c.data.cycle % stage.moves.length], move = G.MOVES[id];
+    const atlas = e.atlasFor(move.body);
+    // 极恶中队的弹道原本由士兵、坦克执行；试炼改由形兆本体出招，身体姿势用现有指挥帧。
+    G.AI.tele(e, atlas.has(move.body) ? id : { ...move, body: atlas.has('cmd') ? 'cmd' : atlas._first });
   }
   function enemy(stage) {
     const source = G.KITS[stage.kit] || {};
@@ -274,20 +285,20 @@
     };
   }
   function watchDown(c) {
-    for (const id of M.run.alive.slice()) {
+    const run = M.run;
+    for (const id of run.alive.slice()) {
       const a = G.party.get(id);
-      if (a.hp > 0) continue;
-      M.run.downs++;
-      if (id === MAIN) { c.fail('仗助倒下了。'); return; }
-      M.run.alive = M.run.alive.filter(cid => cid !== id);
-      const controlled = c.player === a;
+      if (!a || a.hp > 0) continue;
+      run.downs++;
+      run.alive = run.alive.filter(cid => cid !== id);
       G.party.remove(id, { drop: true, stay: true });
-      if (controlled && c.player.cid !== MAIN) G.party.setLeader(MAIN, { force: true, silent: true });
-      c.swap = M.run.alive.length > 1;
-      a.team = 'npc'; a.state = 'down'; a.hold = true; a.iframe = 999; a.play('down'); a.stand?.hide();
-      G.world.anims.push({ t: 0, dur: 1.1, fn: u => { a.alpha = Math.min(1, (1 - u) * 1.83); }, res: () => { a.remove = true; } });
+      c.swap = run.alive.length > 1;
+      a.stand?.hide();
+      if (a !== c.player) a.remove = true;
+      else { a.state = 'down'; a.play('down'); }
       G.ui.hint(hero(id)[1] + '　倒下了。', 2);
     }
+    if (!run.alive.length) c.fail('全队倒下了。');
   }
   const hints = {
     heat: '红圈是爆炸范围。把它引向热源，再离开红圈。',
@@ -295,6 +306,9 @@
     final: '留意触爆和空气弹的落点，等预警消失再贴近。',
     dart: '横向离开准星，再追上老鼠。',
   };
+  // 触屏右上角有全屏和暂停按钮，训练栏的绘制与命中一起左移，避免复位被遮挡。
+  const practiceControls = () => G.touch?.on ? { swap: 250, target: 350, reset: 450, end: G.touch.safe.sys - 8 } :
+    { swap: 327, target: 422, reset: 530, end: 640 };
   async function defeat(number, name) {
     const ads = G.ads;
     let supported = false;
@@ -302,7 +316,7 @@
     const choices = supported ? ['restart', 'revive', 'squad', 'title'] : ['restart', 'squad', 'title'];
     const labels = { restart: '重新开始', revive: '看广告·全员复活', squad: '重新编队', title: '回到标题' };
     for (;;) {
-      const index = await G.ui.openMenu('仗助倒下了', choices.map(choice => labels[choice]),
+      const index = await G.ui.openMenu('全队倒下了', choices.map(choice => labels[choice]),
         { idx: choices.length - 1, escIndex: choices.length - 1, note: '止步第 ' + number + ' 关　' + name });
       if (choices[index] !== 'revive') return choices[index];
       let result;
@@ -312,11 +326,12 @@
     }
   }
   M.play = async (S, squad) => {
-    const alive = ids.filter(id => id !== MAIN && squad.includes(id)).slice(0, MAX_PARTY - 1);
-    const run = M.run = { alive: [MAIN, ...alive], stage: 0, downs: 0 };
+    const original = [...new Set(squad)].filter(cid => ids.includes(cid)).slice(0, MAX_PARTY);
+    if (!original.length) return 'squad';
+    const run = M.run = { alive: [...original], stage: 0, downs: 0 };
     const id = G.runId, record = read();
     record.starts++; G.store.set(KEY, record);
-    let lead = MAIN, elapsed = 0, retrying = false;
+    let lead = original[0], elapsed = 0, retrying = false;
     for (let i = 0; i < stages.length; i++) {
       const stage = stages[i], number = run.stage = i + 1;
       if (i && !retrying) await G.ui.notice({ title: '第 ' + i + ' 关完成', text: '存活队员已恢复体力。\n下一关　' + stage.name });
@@ -334,7 +349,7 @@
       const start = G.clk.world, boss = enemy(stage);
       try {
         await S.fight({ id: stage.id, trial: true, lead, swap: run.alive.length > 1,
-          allies: run.alive.filter(cid => cid !== lead), arena: [10, map.x1 - 10], losable: true,
+          singleActive: true, allies: [], bench: 'hide', arena: [10, map.x1 - 10], losable: true,
           finish: 'fade', coverage: false, dmgScale: Math.min(1.6, 1 + .02 * i), waves: [[boss]],
           energy: { start: 35 },
           onWave(_, _index, _actors, _attempt, c) {
@@ -353,10 +368,10 @@
         const result = await defeat(number, stage.name);
         if (result !== 'revive' || id !== G.runId) return result;
         elapsed += G.clk.world - start;
-        run.alive = [MAIN, ...alive]; lead = MAIN; retrying = true; i--;
+        run.alive = [...original]; lead = original[0]; retrying = true; i--;
         continue;
       }
-      lead = run.alive.includes(S.player.cid) ? S.player.cid : MAIN;
+      lead = run.alive.includes(S.player.cid) ? S.player.cid : run.alive[0];
       elapsed += G.clk.world - start;
     }
     const seconds = Math.max(1, Math.round(elapsed));
@@ -379,12 +394,13 @@
     const panel = P.overlay((g) => {
       const c = G.world.fight;
       if (!c?.spec.practice) return;
+      const controls = practiceControls();
       fill(g, 0, 0, 640, 39, '#21182d');
       text(g, row[1], 16, 7, '#fff0d9', true);
       text(g, standName(cid, act), 149, 12, row[3]);
-      text(g, 'Q 换人', 338, 13);
-      text(g, c.data.moving ? 'T 对练中' : 'T 固定靶', 435, 13);
-      text(g, 'R 复位', 552, 13);
+      text(g, 'Q 换人', controls.swap + 11, 13);
+      text(g, c.data.moving ? 'T 对练中' : 'T 固定靶', controls.target + 13, 13);
+      text(g, 'R 复位', controls.reset + 12, 13);
       fill(g, 0, 321, 640, 39, '#21182d');
       const kit = actorKit(cid, act), a = G.party.get(allyId);
       text(g, 'J 普攻　 ' + (kit.technique ? 'I ' + kit.technique.name + '　 ' : '') +
@@ -413,10 +429,10 @@
           c.on('hit', ({ att, t }) => { if (att === c.player && t === c.boss) c.data.hits++; });
         },
         tick(c) {
-          const I = G.input, tap = I.tap, top = tap && tap.y < 39;
-          if (I.hit('practiceReset') || top && tap.x >= 530) { queueMicrotask(() => G.startPractice(cid)); return; }
-          if (I.hit('swap') || top && tap.x >= 327 && tap.x < 422) { queueMicrotask(() => G.openPractice(cid)); return; }
-          if (I.hit('practiceTarget') || top && tap.x >= 422 && tap.x < 530) {
+          const I = G.input, tap = I.tap, controls = practiceControls(), top = tap && tap.y < 39 && tap.x < controls.end;
+          if (I.hit('practiceReset') || top && tap.x >= controls.reset) { queueMicrotask(() => G.startPractice(cid)); return; }
+          if (I.hit('swap') || top && tap.x >= controls.swap && tap.x < controls.target) { queueMicrotask(() => G.openPractice(cid)); return; }
+          if (I.hit('practiceTarget') || top && tap.x >= controls.target && tap.x < controls.reset) {
             c.data.moving = !c.data.moving; c.data.next = c.t + 1;
           }
           c.player.energy = 100;

@@ -501,8 +501,10 @@
     dbgSet('missingHead', cid + ':' + e);
     return H.normal ? 'normal' : keys[0];
   }
+  // 替身统一走旧图集和旧头像，保留的新立绘不能被按需加载入口重新启用。
+  const isStand = cid => G.D?.chars?.[cid]?.kind === 'stand' || !!G.D?.stands?.[cid];
   function portraitPack(cid) {
-    if (typeof cid !== 'string') return null;
+    if (typeof cid !== 'string' || isStand(cid)) return null;
     const name = 'portrait_' + cid;
     return G.D?.packs?.[name] ? name : null;
   }
@@ -512,6 +514,7 @@
     return G.runPromise((resolve, reject) => G.res.loadPack(pack).then(resolve, reject));
   };
   G.qPortrait = (cid, pose) => {
+    if (isStand(cid)) return null;
     const key = `ui/q_portraits/${cid}/${pose}`;
     return G.D?.img?.[key] ? G.image(key) : null;
   };

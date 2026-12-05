@@ -161,7 +161,7 @@
           g.strokeStyle = r.col; g.lineWidth = 2;
           g.beginPath(); g.ellipse(Math.round(p.x), Math.round(p.y), 4 + r.r * uu * 2, (4 + r.r * uu * 2) * 0.55, 0, 0, Math.PI * 2); g.stroke();
         }
-        if (r.label && u < 0.7) { g.globalAlpha = 1 - u; text(g, r.label, Math.round(p.x), Math.round(p.y - 30 - u * 10), r.col, 12, 'center', '#000000'); }
+        if (r.label && u < 0.7) { g.globalAlpha = 1 - u; text(g, G.jpFx?.text(r.label) || r.label, Math.round(p.x), Math.round(p.y - 30 - u * 10), r.col, 12, 'center', '#000000'); }
         g.restore();
       }
       // 仗助自己：脚下一圈淡淡的粉光（闭着眼也知道自己站在哪）
@@ -244,7 +244,7 @@
     if (R.checkpoint7 && rh) { rh.hp = Math.round(rh.maxHp * 0.42); }
     // 打中露伴：一圈红色波纹（拳头打到人的闷响）
     ctx.on('hit', (e) => { if (e.t && e.t.cid === 'rohan') ripple(e.t.x, e.t.y, '#ff6080', { r: 20, dur: 0.6, label: '咚' }); if (e.t === player()) ripple(e.t.x, e.t.y, '#ff4040', { r: 14, dur: 0.5 }); });
-    S.hint('闭着眼睛打：看声音的波纹。「咔」= 笔尖要刺过来（K 闪 / L 挡），「哗啦」= 天堂之门扑过来（K 闪）', 9);
+    S.hint('闭着眼睛打：看声音的波纹。「ガキッ」= 笔尖要刺过来（K 闪 / L 挡），「バラッ」= 天堂之门扑过来（K 闪）', 9);
   }
   function hdTick(S, c, dt) {
     const d = c.data, p = player(), rh = S.actor('rohan');

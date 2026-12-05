@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "otherActorsUnchanged": true,
+  "standImagesUnchanged": true,
+  "runtimeMetadataOutsideJotaroUnchanged": true,
+  "changedCoreKeys": [
+    "chars/jotaro4",
+    "heads/jotaro4/normal_0",
+    "heads/jotaro4/normal_1",
+    "heads/jotaro4/rage_0",
+    "heads/jotaro4/rage_1",
+    "heads/jotaro4/shock_0",
+    "heads/jotaro4/shock_1",
+    "heads/jotaro4/smile_0",
+    "heads/jotaro4/smile_1"
+  ]
+}

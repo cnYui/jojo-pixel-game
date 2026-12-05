@@ -88,8 +88,13 @@
     slot: 'enemy', body: 'punch', warn: { tier: 'W1', dur: 0.35 }, dur: 0.35 + f(20), active: [0.35, 0.35 + f(6)], from: 'body', reach: [4, 36], depth: 10,
     dmg: 8, push: 8, guard: 'normal', sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#ffd040',
   };
-  M.RH_PUNCH = G.boxing.move(rhPunch, 'box_jab', true);
-  M.RH_PUNCH_FAST = G.boxing.move({ ...rhPunch, warn: { tier: 'W1', dur: .25 }, dur: .25 + f(20), active: [.25, .25 + f(6)] }, 'box_cross', true);
+  // 辣妹作为独立角色绘制，旧图的三帧普攻按原预警、命中和收拳取帧。
+  const legacyPunch = move => {
+    const [start, end] = move.active;
+    return { ...move, bodySeq: [[0, start], [1, end + f(1)], [2, 99]] };
+  };
+  M.RH_PUNCH = legacyPunch(rhPunch);
+  M.RH_PUNCH_FAST = legacyPunch({ ...rhPunch, warn: { tier: 'W1', dur: .25 }, dur: .25 + f(20), active: [.25, .25 + f(6)] });
   // 音石明：吉他抡砸（W1 0.45 s，10）、余电电击（W4 0.5 s，8，身前 140 px 一条线）
   M.OT_GUITAR = {
     slot: 'enemy', body: 'guitar', warn: { tier: 'W1', dur: 0.45 }, dur: 0.45 + f(22), active: [0.45, 0.45 + f(6)], from: 'body', reach: [4, 40], depth: 10,

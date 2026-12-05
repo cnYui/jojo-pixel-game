@@ -7,7 +7,7 @@
   const T = G.TRIAL = G.TRIAL || {};
 
   // 字段：id（G.TRIAL_SRC 的键）、title（名牌大字）、sub（地点 · 章）、chapter（G.CHAPTERS 的 key）、
-  //   solo（只有最终关 DIO 为 true：其他人不上场）、noStop（这一关的 U 换回欧拉欧拉）、tune（Boss 伤害倍率）、
+  //   noStop（这一关的 U 换回欧拉欧拉）、tune（Boss 伤害倍率）、
   //   par（评价的参考用时，取关卡表 §2.1；第 7 关按 §2.2 只打 J·凯尔，取 70）
   T.stages = [
     { id: 'b01_kakyoin', title: 'VS 花京院典明 · 绿色法皇', sub: '学校 · 序章', chapter: 'prologue', tune: 1, par: 90 },
@@ -28,7 +28,7 @@
     { id: 'b23a_petshop', title: 'VS 荷鲁斯神', sub: '开罗 · 第10章', chapter: 'ch10', tune: 1, par: 90 },
     { id: 'b26b_cream', title: 'VS 瓦尼拉·艾斯', sub: 'DIO的馆 · 第11章', chapter: 'ch11', tune: 1, par: 180 },
     { id: 'b27_nukesaku', title: 'VS 努凯萨克', sub: 'DIO的馆 · 第11章', chapter: 'ch11', tune: 1, par: 40 },
-    // 最终关三段一体：其他人站在场外，段 1 / 2 的 U 由这一战自己的 kitOverride 换回欧拉欧拉，段 3 才是白金之星·世界。
-    { id: 'b28d_all', title: 'VS DIO', sub: '开罗 · 终章', chapter: 'final', solo: true, tune: 1, par: 420 },
+    // 三段 DIO 共用同一套存活编队，倒下的角色不会在下一段补回。
+    { id: 'b28d_all', title: 'VS DIO', sub: '开罗 · 终章', chapter: 'final', tune: 1, par: 420 },
   ];
 })();

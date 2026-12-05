@@ -63,8 +63,8 @@
       const dx = e.x - p.x;
       if (Math.abs(dx) > 90 || Math.abs(dx) < 30 || Math.abs(e.y - p.y) > 5) { go(e.x - 60, e.y, 6); return; }
       if (!face(Math.sign(dx) || 1)) return;
-      hold(['guard']);
-      after('pullJ', 0.3, () => tap('attack'));
+      hold([]);
+      after('pullBike', 0.3, () => tap('technique'));
       return;
     }
     brawl(e, fb);
@@ -84,7 +84,7 @@
     if (d.final === 'tyre_open' || d.final === 'tyre_out') {
       if (!park(fb, 'pkO', 570, 152)) return;
       if (!face(1)) return;
-      if (d.final === 'tyre_out' && e.visible !== false && !e.hidden) { hold(['guard']); after('tyreJ', 0.15, () => tap('attack')); }
+      if (d.final === 'tyre_out' && e.visible !== false && !e.hidden) { hold([]); after('tyreFix', 0.15, () => tap('technique')); }
       else hold([]);
       return;
     }
@@ -96,7 +96,7 @@
     const rub = (d.rubbles || []).find((r) => Math.abs(r.x - g[0]) < 12 && Math.abs(r.y - g[1]) < 6);
     if (rub) {
       if (!park(fb, 'pkR', rub.x - 30, rub.y)) return;
-      hold(['guard']); after('stickJ', 0.2, () => tap('attack'));
+      hold([]); after('stickFix', 0.2, () => tap('technique'));
       return;
     }
     if (!park(fb, 'pkG', g[0] - 30, g[1])) return;
@@ -122,7 +122,7 @@
       if (!o) return hold([]);
       if (!park(fb, 'pkC', o.x - 20, o.y)) return;
       if (!face(1)) return;
-      hold(['guard']); after('capJ', 0.3, () => tap('attack'));
+      hold([]); after('capCut', 0.3, () => tap('technique'));
       return;
     }
     brawl(enemy('otoishi'), fb);

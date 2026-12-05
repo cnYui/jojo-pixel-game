@@ -108,12 +108,12 @@
    "name": "空条承太郎",
    "image": "chars/jotaro4",
    "cell": [
-    37,
-    37
+    80,
+    64
    ],
    "pivot": [
-    18,
-    36
+    38,
+    59
    ],
    "animations": {
     "idle": {

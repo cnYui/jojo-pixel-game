@@ -1,6 +1,6 @@
 // 第四部序章自动试玩机器人（由 p4_play.js 注入页面）。
-//   每一步逻辑开头（G.input.beginStep 之前）看一眼局面，往输入队列里塞按键：走的是和键盘、触屏同一条路
-//   （G.input.press / release / inject），不直接改游戏状态，所以它能打通 = 玩家照着提示也能打通。
+//   每一步观察局面再决定按键；--keyboard 由 Playwright 发真实键盘事件，旧快进模式使用输入队列。
+//   两种模式都不改血量、位置和剧情标记；路线成功还要检查预期标记，不能只看回到标题。
 //   window.__botCfg：read 读对话的速度倍数（录视频用 1，测试用 0.2）；failChase 段 2 故意失败几次（测“放水再来”）；
 //   assist 失败菜单里有「放水再来」就选它；chapter 只跑一章时由 p4_play.js 直接进章，标题菜单不选。
 //   各章的任务单和打法写在 p4_bot_<章>.js（p4_play.js 自动注入）：往 window.__bot.plan 加地图任务单，往 window.__bot.fights
@@ -13,6 +13,11 @@
   const cfg = Object.assign({ read: 1, failChase: 0, assist: true }, window.__botCfg || {});
   const B = (window.__bot = { cfg, notes: [], held: new Set(), err: null, finished: false, started: false, task: null, fight: {}, fights: {} });
   const held = B.held;
+  const send = (kind, action, source) => {
+    if (cfg.keyboard) (B.keys ||= []).push([kind, action, source]);
+    else if (kind === 'tap') I.inject(action);
+    else I[kind](action, source);
+  };
   const F = () => G.flags || {};
   const W = () => G.world;
   const P = () => G.world.player;
@@ -21,15 +26,15 @@
   B.note = note;
 
   function hold(keys) {
-    for (const a of [...held]) if (keys.indexOf(a) < 0) { I.release(a, 'bot'); held.delete(a); }
-    for (const a of keys) if (!held.has(a)) { I.press(a, 'bot'); held.add(a); }
+    for (const a of [...held]) if (keys.indexOf(a) < 0) { send('release', a, 'bot'); held.delete(a); }
+    for (const a of keys) if (!held.has(a)) { send('press', a, 'bot'); held.add(a); }
   }
-  const tap = (a) => I.inject(a);
+  const tap = (a) => send('tap', a);
   // 按一下再松开（格挡要真的按下去：精准格挡看的是按下的时刻，普通格挡看按着没有）
   const pulses = [];
-  function pulse(a, frames = 6) { I.press(a, 'botp'); pulses.push({ a, n: frames }); }
+  function pulse(a, frames = 6) { send('press', a, 'botp'); pulses.push({ a, n: frames }); }
   function tickPulses() {
-    for (let i = pulses.length - 1; i >= 0; i--) if (--pulses[i].n <= 0) { I.release(pulses[i].a, 'botp'); pulses.splice(i, 1); }
+    for (let i = pulses.length - 1; i >= 0; i--) if (--pulses[i].n <= 0) { send('release', pulses[i].a, 'botp'); pulses.splice(i, 1); }
   }
   // 简单的计时器：same key 的等待到点了才做
   const timers = {};
@@ -60,35 +65,52 @@
   // ------------------------------------------------------------------ 界面：菜单、QTE、提示框、对话、旁白
   function menu(m) {
     hold([]);
+    if (B.finished && G.scene?.name === 'title') return;
     const opts = m.options.map(String);
     const pick = (label) => opts.findIndex((o) => o.indexOf(label) >= 0);
     let want = -1;
     // 标题菜单没有标题：openMenu 把空串存成 null，所以这里不能写 === ''（之前一直没等就进了序章，录像开头看不到标题）
     if (!m.title && pick('从序章开始') >= 0) {
       if (B.finished) return;                       // 打完了：停在标题
-      if (cfg.chapter) return;                      // 只跑一章：p4_play.js 直接 G.playFrom 进章
+      if (cfg.chapter && !cfg.keyboard) return;
       if (B.titleSeen == null) B.titleSeen = now();
       if (now() - B.titleSeen < (cfg.titleWait || 0)) return;   // 录视频：先让标题画面停几秒
-      want = pick('从序章开始');
+      want = cfg.trial ? pick('钻石试炼') : cfg.chapter ? pick('选择章节') : pick('从序章开始');
+    } else if (cfg.keyboard && cfg.chapter && /^选择章节/.test(m.title || '')) {
+      const index = G.CHAPTERS.findIndex(c => c.key === cfg.chapter);
+      const current = Number(m.title.match(/(\d+)\s*\//)[1]) - 1;
+      if (index < 0) throw new Error('找不到章节 ' + cfg.chapter);
+      want = current === Math.floor(index / 5) ? index % 5 : pick('下一页');
+    } else if (cfg.trial && m.title === '钻石试炼') {
+      want = pick('开始试炼');
+    } else if (cfg.trial && m.title === '仗助倒下了') {
+      want = pick('重新开始');
     } else if (/完$/.test(m.title || '')) {
-      if (!B.finished) note('chapter_end', { title: m.title });
-      B.finished = true;
-      // 下一章做好以后第一项是「继续下一章」：测一章就停在这一章，选「选择章节」同样回到标题
-      want = pick('返回标题');
-      if (want < 0) want = pick('选择章节');
+      if (B.endMenu !== m) { B.endMenu = m; note('chapter_end', { title: m.title }); }
+      if (cfg.through && G.CHAPTERS[G.curChapter]?.key !== cfg.through) {
+        want = pick('继续下一章');
+        if (want < 0) throw new Error('连续路线尚未到终点，但已没有下一章');
+      } else {
+        B.finished = true;
+        want = pick('返回标题');
+        if (want < 0) want = pick('选择章节');
+      }
     } else if (pick('再来一次') >= 0) {
       const a = pick('放水再来');
       want = cfg.assist && a >= 0 ? a : pick('再来一次');
     } else want = m.escIndex != null ? m.escIndex : 0;
     if (want < 0) want = 0;
-    if (m.idx !== want) { after('menuMove', 0.12, () => tap(m.idx < want ? 'down' : 'up')); return; }
+    if (m.idx !== want) {
+      after('menuMove', 0.12, () => tap(m.horizontal ? (m.idx < want ? 'right' : 'left') : (m.idx < want ? 'down' : 'up')));
+      return;
+    }
     after('menuOk', 0.35, () => { tap('ok'); if (want === pick('从序章开始')) B.started = true; note('menu', { title: m.title, pick: opts[want] }); });
   }
   function qte(q) {
     hold([]);
     if (q.result != null) return;
     if (q.type === 'press') {
-      if (q.t >= q.nowT - 0.02 && !q.botDone) { q.botDone = true; tap(q.key || 'attack'); }
+      if (q.t >= q.nowT - 0.02 && B.lastQte !== q) { B.lastQte = q; tap(q.key || 'attack'); }
     } else if (q.type === 'mash' || q.type === 'clash') {
       if (B.frame % 4 === 0) tap('attack');
     } else if (q.type === 'timing') {
@@ -268,8 +290,8 @@
     }
     if (phase === 'fix') {
       if (!go(152, 150, 3)) { return; }
-      hold(['guard']);
-      after('fixJ', 0.3, () => tap('attack'));
+      hold([]);
+      after('fixWall', 0.3, () => tap('technique'));
       return;
     }
     if (!aq || aq.hidden || aq.visible === false || (aq.mem && aq.mem.scatter > 0)) { hold([]); return; }
@@ -320,13 +342,15 @@
   function fightStep(dt) {
     const ctx = W().fight;
     if (!ctx || !ctx.spec) { hold([]); return; }
-    if (B.fight.id !== ctx.spec.id || B.fight.attempt !== ctx.attempt) {
-      B.fight = { id: ctx.spec.id, attempt: ctx.attempt, t0: now() };
+    if (B.fight.ctx !== ctx || B.fight.attempt !== ctx.attempt) {
+      B.fight = { ctx, id: ctx.spec.id, attempt: ctx.attempt, t0: now() };
       note('fight', { id: ctx.spec.id, attempt: ctx.attempt });
     }
     if (W().cine) { hold([]); return; }
     const id = ctx.spec.id;
-    if (id === 'b_pro1_jotaro') fightJotaro(ctx);
+    // 试炼复用剧情战斗编号，但没有剧情机关，应由试炼打法接管。
+    if (ctx.spec.trial && B.fights[id]) B.fights[id](ctx, B.api);
+    else if (id === 'b_pro1_jotaro') fightJotaro(ctx);
     else if (id === 'b_pro2_aqua') fightAqua(ctx);
     else if (id === 'b_pro2_chase') fightChase(ctx);
     else if (B.fights[id]) B.fights[id](ctx, B.api);
@@ -340,17 +364,30 @@
     B.frame++;
     tickPulses();
     if (B.manual) { hold([]); return; }            // 测试脚本自己按键时把机器人关掉（p4_rush_loop.js）
-    if (G.scene && G.scene.name === 'title' && !G.ui.menu) { hold([]); return; }
+    if (cfg.trial && B.trialStep?.()) return;
     if (uiStep()) return;
+    // 试炼规则也在标题场景显示，先处理提示框才能进入编队。
+    if (G.scene && G.scene.name === 'title' && !G.ui.menu) { hold([]); return; }
     const w = W();
     if (w.combat && w.fight) { fightStep(dt); return; }
     if (w.free && !(G.S && G.S.busy)) { roam(dt); return; }
     hold([]);
   }
-  const orig = I.beginStep;
-  I.beginStep = function () {
+  function decide() {
     try { step(1 / 60); } catch (e) { if (!B.err) B.err = String((e && e.stack) || e); }
-    return orig.apply(this, arguments);
-  };
+  }
+  if (cfg.keyboard) {
+    // 先把决策交给 Playwright 按真实键位，再推进原始逻辑帧，不往游戏输入队列塞事件。
+    B.decide = decide;
+    const clear = I.clear;
+    I.clear = function () {
+      hold([]);
+      for (const { a } of pulses.splice(0)) send('release', a, 'botp');
+      return clear.apply(this, arguments);
+    };
+  } else {
+    const orig = I.beginStep;
+    I.beginStep = function () { decide(); return orig.apply(this, arguments); };
+  }
   note('bot_on', { cfg });
 })();

@@ -223,24 +223,6 @@
      "frames": 2,
      "fps": 10,
      "kind": "oneshot"
-    },
-    "box_jab": {
-     "row": 12,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_cross": {
-     "row": 13,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_rush": {
-     "row": 14,
-     "frames": 6,
-     "fps": 24,
-     "kind": "loop"
     }
    },
    "aliases": {},

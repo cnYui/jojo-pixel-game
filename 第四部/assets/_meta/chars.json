@@ -318,36 +318,6 @@
      "frames": 3,
      "fps": 12,
      "kind": "oneshot"
-    },
-    "box_jab": {
-     "row": 10,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_cross": {
-     "row": 11,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_upper": {
-     "row": 12,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_finish": {
-     "row": 13,
-     "frames": 4,
-     "fps": 12,
-     "kind": "oneshot"
-    },
-    "box_rush": {
-     "row": 14,
-     "frames": 6,
-     "fps": 24,
-     "kind": "loop"
     }
    },
    "aliases": {},

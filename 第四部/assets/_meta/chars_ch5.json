@@ -132,12 +132,12 @@
    "name": "天堂之门",
    "image": "chars/heavensdoor",
    "cell": [
-    31,
-    31
+    26,
+    30
    ],
    "pivot": [
-    13,
-    29
+    12,
+    28
    ],
    "animations": {
     "idle": {
@@ -208,7 +208,7 @@
     "finger": "punch",
     "write": "write"
    },
-   "top": 26,
+   "top": 23,
    "bodyW": 4,
    "kind": "stand"
   },
