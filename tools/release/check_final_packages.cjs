@@ -2,9 +2,10 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=process.argv[2];
+const parts=(process.argv[3]||'3,4,5').split(',');
 (async()=>{
   const results=[];
-  for(const name of fs.readdirSync(root).filter(n=>/^p[345]-(233|xhs)$/.test(n))){
+  for(const name of fs.readdirSync(root).filter(n=>/^p[345]-(233|xhs)$/.test(n)&&parts.includes(n[1]))){
     const directory=path.join(root,name);
     let count=0;
     const visit=folder=>{for(const entry of fs.readdirSync(folder,{withFileTypes:true})){
@@ -22,7 +23,7 @@ const root=process.argv[2];
     assert.deepEqual(JSON.parse(JSON.stringify(settled)),[{status:'fulfilled',value:4},{status:'rejected',reason:'test'}]);
     results.push({name,scripts:count,polyfill:true});
   }
-  assert.equal(results.length,6);
+  assert.equal(results.length,parts.length*2);
   fs.writeFileSync(path.join(root,'syntax-polyfill.json'),JSON.stringify({ok:true,results},null,2));
   console.log(JSON.stringify(results));
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -83,7 +83,7 @@ def compact_images(data, background=False):
     return re.sub(pattern,lambda m:converted[m[1]],text).encode('utf-8')
 
 
-def build(part, platform):
+def build(part, platform, final_out):
     key = part+'-'+platform
     source = SOURCES[part]
     with zipfile.ZipFile(TEMPLATES[key]) as old:
@@ -204,8 +204,9 @@ def build(part, platform):
             z.writestr(zipfile.ZipInfo(name,date_time=(2026,12,5,0,0,0)),value,
                        compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
     # 最后一次修改 ZIP 必须经过统一横屏门禁；此后只读验收。
+    final_target=final_out/f'{key}.zip'
     result=subprocess.check_output([sys.executable,'-B',str(ROOT/'tools/release/force_landscape.py'),
-                                    str(target),str(DEST/'out'/f'{key}.zip')],env=dict(os.environ,PYTHONUTF8='1'))
+                                    str(target),str(final_target)],env=dict(os.environ,PYTHONUTF8='1'))
     record=json.loads(result)
     record.update(source_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),
                   source_files=proof, audio=audio_stats, image_conversion='人物头像界面逐像素一致的无损 WebP；场景沿用发布配方 WebP Q80，尺寸不变',
@@ -217,9 +218,11 @@ def build(part, platform):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('--part',choices=list(SOURCES),action='append')
+    parser.add_argument('--part',choices=list(SOURCES),action='append',required=True)
     parser.add_argument('--platform',choices=['233','xhs'],action='append')
+    parser.add_argument('--final-out',type=Path,default=DEST/'out')
     args=parser.parse_args()
-    for part in args.part or SOURCES:
+    args.final_out.mkdir(parents=True,exist_ok=True)
+    for part in args.part:
         for platform in args.platform or ['233','xhs']:
-            build(part,platform)
+            build(part,platform,args.final_out)
