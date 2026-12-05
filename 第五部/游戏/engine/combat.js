@@ -533,7 +533,8 @@
     if(need)p.energy=0;p._specialCd=use.cd || 1;state(p,'special');p.iframe=999;
     // 角色自己的必杀：本体摆出招姿势（承太郎指人、乔瑟夫伸手放藤……kit.special.pose，默认逻辑名 special）；剧情专用 U 自己摆
     if(!(story && use===s))play(p,use.pose||'special');const old=W().cine;W().cine={by:p};emit('special',{who:p});
-    try{if(G.uifx && G.uifx.cutin)await Promise.race([G.uifx.cutin({cid:p.cid,stand:p.standId,portrait:p.cid,title:use.title || use.name,skillText:use.skillText,colours:use.colours,bg:use.bg,dur:CFG.cutin}),G.until(()=>run!==G.runId)]);if(run!==G.runId)return false;W().cine={by:'special-run',owner:p};const C=createC(p);if(story && use===s)await Promise.race([use.run(G.S,p,c,C),G.until(()=>run!==G.runId||ctx()!==c)]);else await Promise.race([use.run(p,C),G.until(()=>run!==G.runId||ctx()!==c)]);return true;}
+    // 同章结束战斗或进入下一场也会使切入失效，不能由旧任务重新锁住自由移动。
+    try{if(G.uifx && G.uifx.cutin)await Promise.race([G.uifx.cutin({cid:p.cid,stand:p.standId,portrait:p.cid,title:use.title || use.name,skillText:use.skillText,colours:use.colours,bg:use.bg,dur:CFG.cutin}),G.until(()=>run!==G.runId||ctx()!==c)]);if(run!==G.runId||ctx()!==c)return false;W().cine={by:'special-run',owner:p};const C=createC(p);if(story && use===s)await Promise.race([use.run(G.S,p,c,C),G.until(()=>run!==G.runId||ctx()!==c)]);else await Promise.race([use.run(p,C),G.until(()=>run!==G.runId||ctx()!==c)]);return true;}
     catch(e){if(cancelled(e))return false;throw e;}
     finally {if(run===G.runId&&ctx()===c){p.iframe=Math.max(CFG.hurt.getupIframe,p.invuln || 0);if(!p.dead)idle(p);W().cine=old || null;}}
   }
