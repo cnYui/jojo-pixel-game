@@ -170,11 +170,13 @@ def build(part, platform):
     assert n==1
     html=html.replace('#loading { position: fixed;', '#loading { position: absolute;')
     # 将源码外壳归一到统一门禁识别的旧结构，再由门禁完整删除旋转提示。
-    a,b=html.index('  #tc-rotate {'),html.index('  #tc-toast {')
-    html=html[:a]+ROTATE_CSS+html[b:]
-    html=html.replace('<body>','<body>\n<div id="rot">')
-    first=re.search(r'<script\b',html).start()
-    html=html[:first]+'</div>\n'+html[first:]
+    if '  #tc-rotate {' in html:
+        a,b=html.index('  #tc-rotate {'),html.index('  #tc-toast {')
+        html=html[:a]+ROTATE_CSS+html[b:]
+    if '<div id="rot">' not in html:
+        html=html.replace('<body>','<body>\n<div id="rot">')
+        first=re.search(r'<script\b',html).start()
+        html=html[:first]+'</div>\n'+html[first:]
     html=re.sub(r'<script\b[^>]*>.*?</script>\s*','',html,flags=re.S)
     html=re.sub(r'<!--.*?-->','',html,flags=re.S)
     scripts=[]

@@ -222,7 +222,7 @@
    "kind": "char"
   },
   "ph8_rohan": {
-   "name": "岸边露伴（占位）",
+   "name": "岸边露伴",
    "image": "chars/rohan",
    "cell": [
     34,
@@ -303,7 +303,7 @@
    "kind": "char"
   },
   "ph8_joseph": {
-   "name": "乔瑟夫（占位）",
+   "name": "乔瑟夫",
    "image": "chars/joseph_old",
    "cell": [
     32,
@@ -382,7 +382,7 @@
    "kind": "char"
   },
   "ph8_kosaku": {
-   "name": "川尻浩作（占位）",
+   "name": "川尻浩作",
    "image": "chars/kawajiri",
    "cell": [
     34,

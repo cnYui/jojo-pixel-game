@@ -126,6 +126,14 @@ def patch_core(s):
 
 
 def patch_touch(s):
+    # 第四部源码已处理输入与方向；门禁仍核对坐标入口和平台触摸边界。
+    if 'T.landscape = true;' in s:
+        for expected, count in [('G.rect(', 6), ('G.pt(e.clientX, e.clientY)', 1), ('G.layoutFrame();', 1)]:
+            if s.count(expected) != count:
+                raise ValueError('源码横屏触控结构不符合预期：' + expected)
+        if '!root.contains(e.target)' not in s:
+            raise ValueError('缺少平台触摸边界')
+        return s
     # 原版触控和已接入坐标转换的触控分别检查，不能把第四、五部的额外按键覆盖掉。
     source_variant = 'const w = innerWidth, h = innerHeight;' in s
     if source_variant:
@@ -166,7 +174,8 @@ def patch_html(s):
         s = replace(s, ROTATE_CSS, '')
     elif 'tc-portrait' in s:
         raise ValueError('未知的提示 CSS')
-    s = replace(s, '<div id="tc-rotate"><i></i><div>请把手机横过来玩<small>横屏才看得全画面和按键</small></div></div>\n', '')
+    if '<div id="tc-rotate">' in s:
+        s = replace(s, '<div id="tc-rotate"><i></i><div>请把手机横过来玩<small>横屏才看得全画面和按键</small></div></div>\n', '')
     if '  /* 竖着拿：请横过来 */' in s:
         s = replace(s, '  /* 竖着拿：请横过来 */\n', '')
     if 'font-size: max(10px, calc(var(--d) * .19));' in s:
@@ -211,9 +220,13 @@ def patch_files(files):
     changes = {}
     for name, transform in [('engine/core.js', patch_core), ('engine/touch.js', patch_touch), ('index.html', patch_html)]:
         changes[name] = transform(files[name].decode('utf-8')).encode('utf-8')
-    changes['main.js'] = replace(files['main.js'].decode('utf-8'),
-        'document.body.appendChild(document.createElement("div"))',
-        'document.getElementById("rot").appendChild(document.createElement("div"))').encode('utf-8')
+    main = files['main.js'].decode('utf-8')
+    if 'document.body.appendChild(document.createElement("div"))' in main:
+        main = replace(main, 'document.body.appendChild(document.createElement("div"))',
+                       'document.getElementById("rot").appendChild(document.createElement("div"))')
+    elif 'document.getElementById("rot").appendChild(document.createElement("div"))' not in main:
+        raise ValueError('未知 loading 容器')
+    changes['main.js'] = main.encode('utf-8')
     if 'ark_support.js' in files:
         changes['ark_support.js'] = patch_support(files['ark_support.js'].decode('utf-8')).encode('utf-8')
     elif 'xhs_abilities.js' in files:
