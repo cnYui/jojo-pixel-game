@@ -227,10 +227,15 @@
       if (fight && (fight.storyU || p.energy >= 100)) {
         const sp = fight.spec?.kitOverride?.[p.cid]?.special || p.kit?.special || G.KITS[p.cid]?.special;
         const prompt = G.jpFx?.prompt(sp, p) || (sp && sp.prompt) || '按 U！';
+        const font = G.jpFx?.font(f12(), prompt) || f12();
+        // 提示放在右侧血条和环境槽下方，避免 ACT3 长招式名被 HUD 遮住。
+        const safe = tsafe(), oy = safe && safe.sys < UW - 2 ? 34 : 0;
+        const rightBottom = this.gauge ? (this.timer ? 66 : 34) + oy : this.timer ? 34 + oy : 0;
+        const promptY = Math.max(y0 + 30, this.boss ? 48 : 0, rightBottom + 6);
         g.save();
-        g.translate(262, y0 + 30);
-        g.scale(Math.min(1, 365 / Math.max(1, f12().width(prompt))), 1);
-        f12().draw(g, prompt, 0, 0, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+        g.translate(262, promptY);
+        g.scale(Math.min(1, 365 / Math.max(1, font.width(prompt))), 1);
+        font.draw(g, prompt, 0, 0, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
         g.restore();
       }
     },
@@ -344,7 +349,8 @@
       const gold = c.n >= 20;
       const numCol = gold ? '#ffd040' : '#ffffff';
       const big = c.word != null ? (c.word ? c.word + ' ×' + c.n : '×' + c.n) : String(c.n);
-      const im = f16().bake(big, numCol, { outline: gold ? '#3a1a00' : '#1a1030' });
+      const font = G.jpFx?.font(f16(), big) || f16();
+      const im = font.bake(big, numCol, { outline: gold ? '#3a1a00' : '#1a1030' });
       const sc = 2 + (c.pop > 0 ? c.pop / 0.1 * 0.6 : 0);
       const jx = c.n >= 50 ? Math.round(Math.random() * 2 - 1) : 0, jy = c.n >= 50 ? Math.round(Math.random() * 2 - 1) : 0;
       const w = Math.round(im.width * sc), h = Math.round(im.height * sc);

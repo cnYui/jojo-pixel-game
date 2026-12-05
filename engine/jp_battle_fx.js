@@ -16,9 +16,21 @@
       (words().heroes || {})[actor?.cid] || '');
   };
   const boxed = actor => !!actor?.stand?.atlas?.has('box_rush');
+  const fonts = new WeakMap();
   G.jpFx = {
     text: translate,
     skill: label,
+    font(base, text) {
+      const meta = words().font?.[base.size];
+      if (!meta || !/[\u30a0-\u30ff]/.test(text)) return base;
+      if (!fonts.has(base)) {
+        const font = new G.Font(base.size, meta);
+        // 日文、拉丁字母和数字全部走独立黑体，中文按键说明仍沿用原字库。
+        font.extra = base;
+        fonts.set(base, font);
+      }
+      return fonts.get(base);
+    },
     prompt(special, actor) {
       const name = label(special, actor);
       const prompt = translate(special?.prompt || '按 U！');
@@ -45,9 +57,16 @@
       for(let i=list.length-2;i>=0;i--)if(list[i].jpGroup===group&&(group==='hit'||list[i].jpActor===actor))list.splice(i,1);
     },
     hitWord(c, att, target, move) {
-      if (!c?.data || !att || move.word || move.airBomb) return;
+      if (!c?.data || !att || move.airBomb) return;
+      const finisher = move.fxHit === 'finisher';
+      if (finisher && G.uifx) {
+        // 终结命中也要收掉剧情手动喊字；有自带终结字时只保留本次刚生成的那张。
+        const current = move.word && G.uifx.words.slice().reverse().find(w => w.word === translate(move.word) && w.t === 0);
+        G.uifx.words = G.uifx.words.filter(w => !w.m?.image?.startsWith('ui/jp/') || w === current);
+      }
+      if (move.word) return;
       const time = G.clk.ui;
-      if (time < (c.data.jpNextWord || 0)) return;
+      if (!finisher && time < (c.data.jpNextWord || 0)) return;
       c.data.jpNextWord = time + .29;
       const sid = att.standId || att.stand?.id;
       const key = (sid || '').includes('thehand') && (move.stand === 'erase' || move.slot === 'fin' || move.slot === 'special') ? 'ガオン' :

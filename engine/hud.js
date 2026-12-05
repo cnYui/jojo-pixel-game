@@ -230,10 +230,11 @@
       if (fight && (fight.storyU || p.energy >= 100)) {
         const sp = fight.spec?.kitOverride?.[p.cid]?.special || p.kit?.special || G.KITS[p.cid]?.special;
         const prompt = G.jpFx?.prompt(sp, p) || (sp && sp.prompt) || '按 U！';
+        const font = G.jpFx?.font(f12(), prompt) || f12();
         g.save();
         g.translate(262, y0 + 30);
-        g.scale(Math.min(1, 365 / Math.max(1, f12().width(prompt))), 1);
-        f12().draw(g, prompt, 0, 0, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
+        g.scale(Math.min(1, 365 / Math.max(1, font.width(prompt))), 1);
+        font.draw(g, prompt, 0, 0, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
         g.restore();
       }
       // 放水是输两次后的隐藏救济，玩家需要知道自己正在放水（敌方伤害已降低），也方便测试器 / 截图核对。
@@ -353,7 +354,8 @@
       const gold = c.n >= 20;
       const numCol = gold ? '#ffd040' : '#ffffff';
       const big = c.word != null ? (c.word ? c.word + ' ×' + c.n : '×' + c.n) : String(c.n);
-      const im = f16().bake(big, numCol, { outline: gold ? '#3a1a00' : '#1a1030' });
+      const font = G.jpFx?.font(f16(), big) || f16();
+      const im = font.bake(big, numCol, { outline: gold ? '#3a1a00' : '#1a1030' });
       const sc = 2 + (c.pop > 0 ? c.pop / 0.1 * 0.6 : 0);
       const jx = c.n >= 50 ? Math.round(Math.random() * 2 - 1) : 0, jy = c.n >= 50 ? Math.round(Math.random() * 2 - 1) : 0;
       const w = Math.round(im.width * sc), h = Math.round(im.height * sc);

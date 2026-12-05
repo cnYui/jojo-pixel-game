@@ -971,7 +971,8 @@
       const t = c.t;
       if (c.o.skillText) {
         if (t < .12) return;
-        const word = G.f16.bake(c.o.skillText, '#fff2cb', {outline:'#25132c'});
+        const font = G.jpFx?.font(f16(), c.o.skillText) || f16();
+        const word = font.bake(c.o.skillText, '#fff2cb', {outline:'#25132c'});
         const scale = Math.min(2, 600 / word.width);
         g.save(); g.globalAlpha = clamp01((c.dur-t)/.12);
         g.fillStyle = '#231428'; g.fillRect(0,273,640,60);

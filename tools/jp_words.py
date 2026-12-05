@@ -130,21 +130,22 @@ def build(game, font):
         key = f'ui/jp/echo_{i}'
         images[key] = png(styled(text, font, 20, ('#edffcf', '#91d85f')))
         echoes.append(key)
-    chars = set(''.join(texts)) | set('ザ・ワールドハーミットパープル無駄')
+    # 日文整串使用同一字重；连打数字、ACT 和标点也不能退回宋体。
+    chars = set(''.join(texts)) | set('ザ・ワールドハーミットパープル無駄 ×0123456789')
     for size in [12, 16]:
         old = data['font'][str(size)]
-        missing = sorted(chars - set(old['glyphs']))
+        glyph_chars = sorted(chars)
         cell, lh, asc = size + 2, old['lh'], old['asc']
-        atlas = Image.new('RGBA', (32 * cell, max(lh, ((len(missing) + 31) // 32) * lh)))
+        atlas = Image.new('RGBA', (32 * cell, max(lh, ((len(glyph_chars) + 31) // 32) * lh)))
         face = ImageFont.truetype(str(font), size)
         glyphs = {}
-        for i, ch in enumerate(missing):
+        for i, ch in enumerate(glyph_chars):
             tile = Image.new('L', (cell, lh))
             draw = ImageDraw.Draw(tile)
             draw.fontmode = '1'
             draw.text((0, asc), ch, font=face, fill=255, anchor='ls')
             if not tile.getbbox() and ch.strip():
-                raise ValueError(f'{size}px 补充字形为空：{ch}')
+                raise ValueError(f'{size}px 日文字形为空：{ch}')
             x, y = i % 32 * cell, i // 32 * lh
             atlas.paste('white', (x, y, x + cell, y + lh), tile)
             glyphs[ch] = [x, y, min(cell, round(face.getlength(ch)))]
@@ -163,7 +164,7 @@ def build(game, font):
               '})();\n')
     path = game / 'data/jp_words.js'
     path.write_text(output, encoding='utf-8', newline='\n')
-    print(f'{path}：{len(sfx)} 张字图，补充字 {[(s,len(m["glyphs"])) for s,m in fonts.items()]}')
+    print(f'{path}：{len(sfx)} 张字图，日文整字库 {[(s,len(m["glyphs"])) for s,m in fonts.items()]}')
 
 
 if __name__ == '__main__':

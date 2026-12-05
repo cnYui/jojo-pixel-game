@@ -1,12 +1,15 @@
 """包 5 行为验收：生产底座的固定 60 Hz 输入测试，保存结果与当前竞技场截图。"""
 import sys
+import argparse
 sys.dont_write_bytecode = True
 from pathlib import Path
 import json
 from playwright.sync_api import sync_playwright
 HERE=Path(__file__).resolve().parent
-OUT=HERE/'_out'
-OUT.mkdir(exist_ok=True)
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--out',type=Path,default=HERE/'_out')
+OUT=parser.parse_args().out
+OUT.mkdir(parents=True,exist_ok=True)
 errors=[]
 results=[]
 def check(name, ok, detail):
