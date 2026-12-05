@@ -132,7 +132,7 @@
     hold([]);
   };
 
-  // ------------------------------------------------------------------ 第 4 战段 B：商店街（J3 打碎啤酒箱 → 按住 L 按 J 修复 → 打到它跑）
+  // 商店街：J3 打碎啤酒箱，按 I 修复，再打退表面。
   B.fights.b04b_surface = (ctx) => {
     const d = ctx.data, p = P(), sf = enemy('surface'), fb = B.fight;
     if (!p || !sf || !sf.visible) return hold([]);
@@ -147,8 +147,8 @@
       return;
     }
     if (!d.trap) {
-      hold(['guard']);
-      after('trapJ', 0.35, () => tap('attack'));
+      hold([]);
+      after('trapFix', 0.35, () => tap('technique'));
       return;
     }
     if (dodgeIf(sf, fb)) return;

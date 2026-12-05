@@ -72,15 +72,12 @@
     if (d.tether && !d.uUsed) { api.hold([]); if (ctx.storyU) api.after('burn', 0.4, () => api.tap('special')); return; }
     const th = api.toHit(yk);
     const busy = !!(yk.tele || yk.atk);
-    // 她在出招：按住 L 格挡（头发抓的地面圈也能挡），不按 J（按住 L 按 J 会贴字）
+    // 她出招时用 L 格挡，空当用 I 贴字。
     if (busy && th < 0.5) { api.hold(['guard']); fb.guardT = api.now(); return; }
     if (api.now() - (fb.guardT || -9) < 0.25) { api.hold(['guard']); return; }
-    // 每隔一会儿在脚下贴一个字：按住 L、按 J
     const traps = (d.traps || []).length;
     if (traps < 2 && api.now() - (fb.trapT || -9) > 5) {
-      if (fb.trapStep !== 1) { api.hold(['guard']); fb.trapStep = 1; fb.trapAt = api.now(); return; }
-      if (api.now() - fb.trapAt < 0.12) { api.hold(['guard']); return; }
-      api.hold(['guard']); api.tap('attack'); fb.trapStep = 0; fb.trapT = api.now(); return;
+      api.hold([]); api.tap('technique'); fb.trapT = api.now(); return;
     }
     const dx = yk.x - p.x, adx = Math.abs(dx);
     if (!p.atk && (adx > 30 || adx < 10 || Math.abs(p.y - yk.y) > 4)) { api.go(yk.x - Math.sign(dx || 1) * 22, yk.y, 4); return; }

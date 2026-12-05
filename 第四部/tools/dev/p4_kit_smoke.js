@@ -1,6 +1,6 @@
 // 共用招式组的冒烟测试：亿泰·轰炸空间、康一·回音 ACT1（engine/p4_moves.js）真按一遍键，看招式能不能出、有没有报错。
 //   借序章的水中项链战当场地（机器人快进到开打，然后关掉机器人），放一个不动的木桩，把亿泰、康一拉进队伍换成队长，按键走 G.input 同一条路径：
-//     亿泰：J ×3 → 连按 J 进连打 → 按住 L 按 J 拉近 → K 削步 → 攒满能量按 U
+//     亿泰：J ×3 → 连按 J 进连打 → I 拉近 → K 削步 → 攒满能量按 U
 //     康一：J ×3（射拟声字）→ 攒满能量按 U（大音量）
 //   判据：每一项都要看到对应的状态 / 位移 / 伤害，页面不能报错。
 //   用法：node 第四部/tools/dev/p4_kit_smoke.js [--out 输出目录]   有一项没过或报错时退出码 1
@@ -63,9 +63,9 @@ const DRIVE = async (cid) => {
     // 拉近：木桩放在 100 px 外，按住 L 再按 J
     await place(100);
     const d0 = Math.round(Math.abs(dummy.x - P().x));
-    I.press('guard'); await run(6); I.press('attack'); await run(3); I.release('attack'); await run(12);
+    await tap('technique'); await run(21);
     out.checks.pull = [d0, Math.round(Math.abs(dummy.x - P().x))];
-    I.release('guard'); await run(10);
+    await run(10);
     // 削步：往右按 K，位移 ≈ 64
     await place(200);
     const px0 = P().x;

@@ -197,7 +197,9 @@
           fill(g, x, y, w, h, cursor === i ? accent : '#6e5a7c');
           fill(g, x + 1, y + 1, w - 2, h - 2, active ? '#47354d' : '#302338');
           const kit = actorKit(cid, act), atlas = G.atlas(kit.standId || cid);
-          atlas.draw(g, 'pose', atlas.frameAt('pose', G.clk.ui), x + 78, y + 64, { scale: 1.3 });
+          // 名册中的替身未必有 pose，沿用已有动作，避免选择界面产生缺帧回退。
+          const pose = atlas.has('pose') ? 'pose' : atlas._first;
+          atlas.draw(g, pose, atlas.frameAt(pose, G.clk.ui), x + 78, y + 64, { scale: 1.3 });
           text(g, name, x + 10, y + 63, '#fff0d9', true);
           text(g, standName(cid, act), x + 10, y + 86, accent);
           if (active) text(g, cid === MAIN ? '必选' : '已选', x + 104, y + 8, accent);
@@ -250,7 +252,10 @@
       dart(c, e, p); if (e.phaseI === 2) bomb(c, p.x, p.y, 23);
       return;
     }
-    G.AI.tele(e, stage.moves[c.data.cycle % stage.moves.length]);
+    const id = stage.moves[c.data.cycle % stage.moves.length], move = G.MOVES[id];
+    const atlas = e.atlasFor(move.body);
+    // 极恶中队的弹道原本由士兵、坦克执行；试炼改由形兆本体出招，身体姿势用现有指挥帧。
+    G.AI.tele(e, atlas.has(move.body) ? id : { ...move, body: atlas.has('cmd') ? 'cmd' : atlas._first });
   }
   function enemy(stage) {
     const source = G.KITS[stage.kit] || {};
@@ -295,6 +300,9 @@
     final: '留意触爆和空气弹的落点，等预警消失再贴近。',
     dart: '横向离开准星，再追上老鼠。',
   };
+  // 触屏右上角有全屏和暂停按钮，训练栏的绘制与命中一起左移，避免复位被遮挡。
+  const practiceControls = () => G.touch?.on ? { swap: 250, target: 350, reset: 450, end: G.touch.safe.sys - 8 } :
+    { swap: 327, target: 422, reset: 530, end: 640 };
   async function defeat(number, name) {
     const ads = G.ads;
     let supported = false;
@@ -379,12 +387,13 @@
     const panel = P.overlay((g) => {
       const c = G.world.fight;
       if (!c?.spec.practice) return;
+      const controls = practiceControls();
       fill(g, 0, 0, 640, 39, '#21182d');
       text(g, row[1], 16, 7, '#fff0d9', true);
       text(g, standName(cid, act), 149, 12, row[3]);
-      text(g, 'Q 换人', 338, 13);
-      text(g, c.data.moving ? 'T 对练中' : 'T 固定靶', 435, 13);
-      text(g, 'R 复位', 552, 13);
+      text(g, 'Q 换人', controls.swap + 11, 13);
+      text(g, c.data.moving ? 'T 对练中' : 'T 固定靶', controls.target + 13, 13);
+      text(g, 'R 复位', controls.reset + 12, 13);
       fill(g, 0, 321, 640, 39, '#21182d');
       const kit = actorKit(cid, act), a = G.party.get(allyId);
       text(g, 'J 普攻　 ' + (kit.technique ? 'I ' + kit.technique.name + '　 ' : '') +
@@ -413,10 +422,10 @@
           c.on('hit', ({ att, t }) => { if (att === c.player && t === c.boss) c.data.hits++; });
         },
         tick(c) {
-          const I = G.input, tap = I.tap, top = tap && tap.y < 39;
-          if (I.hit('practiceReset') || top && tap.x >= 530) { queueMicrotask(() => G.startPractice(cid)); return; }
-          if (I.hit('swap') || top && tap.x >= 327 && tap.x < 422) { queueMicrotask(() => G.openPractice(cid)); return; }
-          if (I.hit('practiceTarget') || top && tap.x >= 422 && tap.x < 530) {
+          const I = G.input, tap = I.tap, controls = practiceControls(), top = tap && tap.y < 39 && tap.x < controls.end;
+          if (I.hit('practiceReset') || top && tap.x >= controls.reset) { queueMicrotask(() => G.startPractice(cid)); return; }
+          if (I.hit('swap') || top && tap.x >= controls.swap && tap.x < controls.target) { queueMicrotask(() => G.openPractice(cid)); return; }
+          if (I.hit('practiceTarget') || top && tap.x >= controls.target && tap.x < controls.reset) {
             c.data.moving = !c.data.moving; c.data.next = c.t + 1;
           }
           c.player.energy = 100;

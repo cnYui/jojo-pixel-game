@@ -178,7 +178,14 @@
         return mk(this.anims.idle ? 'idle' : this._first, a, { f: +logical });
       }
       let r = null;
-      if (skin) { r = this._try(skin + '_' + logical); if (r) return r; }
+      if (skin) {
+        r = this._try(skin + '_' + logical);
+        if (r) return r;
+        // 别名也要继承变装，例如格挡映射到 cmd，实际应取 white_cmd。
+        const base = this._try(logical);
+        const variant = base && this._try(skin + '_' + base.name);
+        if (variant) return { ...base, name: variant.name, a: variant.a };
+      }
       r = this._try(logical);
       if (r) return r;
       const fb = G.FALLBACK[logical];

@@ -5,6 +5,8 @@
 //     node 第四部/tools/dev/p4_play.js --out 输出目录 [--read 0.25] [--fail-chase 2] [--size 960x540]
 //     node 第四部/tools/dev/p4_play.js --record 输出目录/序章.webm --size 1920x1080 --read 1
 //     node 第四部/tools/dev/p4_play.js --chapter ch2 --out 输出目录      只跑一章（标题停一下就直接进这一章，打完回标题）
+//     加 --keyboard：通过 Playwright 键盘事件从标题选章；--through ch1 连续走「继续下一章」。
+//     --keyboard --trial --storage 实际通关存档.json --url 同源预览地址：实际完成十八场试炼。
 //     加 --clean（和 --record 一起用）：画面上藏掉对话框、旁白、操作提示和目标箭头，录宣传片素材用；--read 0.25 让对白读得快
 //   加 --achievements 用独立浏览器上下文走正式版成就逻辑，把解锁写入报告。
 //   输出：剧情标记截图（编号_标记.png）、report.json（标记、战斗、机器人日志、报错、缺图缺字、连打拳声漏停 rushLoopLeaks）。
@@ -31,11 +33,20 @@ const TITLE_WAIT = parseFloat(opt('--title-wait', RECORD ? '4' : '0.5'));
 const STOP_AFTER = parseFloat(opt('--stop-after', '0'));      // 试录用：实时模式下录这么多秒就停
 const DLG_SHOTS = parseInt(opt('--dlg-shots', '0'), 10);        // 每隔几句对白截一张（看对白框的排版）
 const CHAPTER = opt('--chapter', null);                          // 只跑一章：ch1 … ch11、final（不给就从标题选「从序章开始」）
+const THROUGH = opt('--through', null);                         // 从起始章按「继续下一章」连续玩到指定章。
 const ACHIEVEMENTS = flag('--achievements');
+const KEYBOARD = flag('--keyboard');
+const URL = opt('--url', null);
+const TRIAL = flag('--trial');
+const STORAGE = opt('--storage', undefined);
+const KEYS = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown', attack: 'j',
+  dodge: 'k', guard: 'l', special: 'u', swap: 'q', technique: 'i', ok: 'Enter', pause: 'Escape' };
+if (KEYBOARD && RECORD) throw new Error('--keyboard 不支持实时录屏');
+if (TRIAL && (!KEYBOARD || !STORAGE || CHAPTER)) throw new Error('试炼需 --keyboard --trial --storage 已实际通关的存档，且不指定章节');
 const REC_JS = path.resolve(__dirname, '..', '..', '..', 'tools', 'dev', 'record', 'recorder.js');
 
 fs.mkdirSync(OUT, { recursive: true });
-const report = { started: new Date().toISOString(), mode: RECORD ? 'record' : 'fast', read: READ, failChase: FAIL_CHASE,
+const report = { started: new Date().toISOString(), mode: KEYBOARD ? 'keyboard' : RECORD ? 'record' : 'fast', read: READ, failChase: FAIL_CHASE,
   marks: [], stages: [], fights: [], notes: [], errors: [], console: [], missing: {}, rushLoopLeaks: [], end: null };
 const log = (...a) => console.log('[' + ((Date.now() - T0) / 1000).toFixed(1) + 's]', ...a);
 const T0 = Date.now();
@@ -105,12 +116,31 @@ const PAGE_HELPERS = (withAchievements) => {
     }
     return frames;
   };
+  window.__runKeyboard = async (frames) => {
+    const bot = window.__bot;
+    const count = window.__marks.length;
+    for (let i = 0; i < frames; i++) {
+      if (!window.__keysPending) bot.decide();
+      if (bot.keys?.length) {
+        window.__keysPending = true;
+        return bot.keys.splice(0);
+      }
+      window.__keysPending = false;
+      G.dbg.tick(1);
+      await yieldTask();
+      if (window.__marks.length !== count) break;
+    }
+    return null;
+  };
 };
 const STATE = () => {
   const s = G.dbg.snapshot(), b = window.__bot || {};
   return {
     clk: Math.round(G.clk.ui * 10) / 10, scene: s.scene, stage: s.stage, free: s.free, busy: s.busy, combat: s.combat,
-    fightId: s.fightId, fightHint: s.fightHint, hp: s.hp, leader: s.leader, px: s.px, py: s.py, dlg: s.dlg, ddone: s.ddone, narr: s.narr, notice: s.notice,
+    fightId: s.fightId, fightHint: s.fightHint || (G.world.fight?.spec.trial ? {
+      bossHp: G.world.fight.boss?.hp, lead: G.world.player?.cid,
+      party: G.party.members.map(a => [a.cid, Math.round(a.hp)]),
+    } : null), hp: s.hp, leader: s.leader, px: s.px, py: s.py, dlg: s.dlg, ddone: s.ddone, narr: s.narr, notice: s.notice,
     menu: s.menu, menuItems: s.menuItems, qte: s.qte && s.qte.type, hint: s.hint, timer: s.timer, gauge: s.gauge,
     missingImg: s.missingImg, missingGlyph: s.missingGlyph, missingHead: s.missingHead, missingSfx: s.missingSfx, fallbacks: s.fallbacks,
     evTotals: s.evTotals, loopErrors: (G.dbg.events || []).filter((e) => /error/.test(e.type)).map((e) => e.type + ':' + (e.msg || e.where || '')),
@@ -120,9 +150,9 @@ const STATE = () => {
 };
 
 (async () => {
-  const { srv, url } = await serve();
+  const { srv, url } = URL ? { srv: null, url: URL.replace(/\/?$/, '/') } : await serve();
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const page = await browser.newPage({ viewport: { width: VW, height: VH } });
+  const page = await browser.newPage({ viewport: { width: VW, height: VH }, storageState: STORAGE });
   page.on('console', (m) => { if (m.type() === 'error') { report.console.push(m.text()); log('[console.error]', m.text()); } });
   page.on('pageerror', (e) => { report.errors.push(String(e.stack || e.message)); log('[pageerror]', e.message); });
   let recFiles = null;
@@ -135,13 +165,15 @@ const STATE = () => {
     });
     for (const fp of [RECORD, RECORD.replace(/\.webm$/, '') + '_bgm.webm', RECORD.replace(/\.webm$/, '') + '_sfx.webm']) if (fs.existsSync(fp)) fs.unlinkSync(fp);
   }
-  await page.goto(url + (ACHIEVEMENTS ? 'index.html' : 'index.html?autotest=1'));
+  await page.goto(url + (ACHIEVEMENTS || KEYBOARD ? 'index.html' : 'index.html?autotest=1'));
   await page.waitForFunction(() => window.G && G.booted && G.ui.menu, null, { timeout: 60000 });
+  if (TRIAL && !await page.evaluate(() => G.progress.clear)) throw new Error('没有终章通关记录');
   // 声音要一次真的按键才解锁（input.js 在 keydown 里 unlock）：按一下 Shift，不对应任何动作
   await page.keyboard.press('Shift');
   await page.waitForTimeout(300);
   await page.evaluate(PAGE_HELPERS, ACHIEVEMENTS);
-  await page.evaluate((c) => { window.__botCfg = c; }, { read: READ, failChase: FAIL_CHASE, assist: true, titleWait: TITLE_WAIT, chapter: CHAPTER });
+  await page.evaluate((c) => { window.__botCfg = c; if (c.keyboard) G.dbg.hold = true; },
+    { read: READ, failChase: FAIL_CHASE, assist: true, titleWait: TITLE_WAIT, chapter: CHAPTER, through: THROUGH, keyboard: KEYBOARD, trial: TRIAL });
   await page.addScriptTag({ path: path.join(__dirname, 'p4_bot.js') });
   for (const f of fs.readdirSync(__dirname).filter((n) => /^p4_bot_.+\.js$/.test(n)).sort()) await page.addScriptTag({ path: path.join(__dirname, f) });
   if (RECORD) {
@@ -157,7 +189,7 @@ const STATE = () => {
     await page.screenshot({ path: fp });
   };
   if (!RECORD) await shot('title');
-  if (CHAPTER) {
+  if (CHAPTER && !KEYBOARD) {
     // 只跑一章：标题停一会儿（录像要看得到标题），再直接进这一章
     if (RECORD) await page.waitForTimeout(TITLE_WAIT * 1000); else await page.evaluate((n) => window.__run(n), Math.max(1, Math.round(TITLE_WAIT * 60)));
     const ok = await page.evaluate((k) => {
@@ -169,8 +201,30 @@ const STATE = () => {
     log('直接进章', CHAPTER);
   }
   const t0 = Date.now();
+  const physical = new Map();
+  async function keyboardStep() {
+    for (let i = 0; i < 32; i++) {
+      const keys = await page.evaluate(() => window.__runKeyboard(30));
+      if (!keys) break;
+      for (const [kind, action, source] of keys) {
+        const key = KEYS[action];
+        if (!key) throw new Error('未绑定的测试键位：' + action);
+        if (kind === 'tap') {
+          await page.keyboard.press(key);
+        } else {
+          const id = action + ':' + source;
+          const physicalKey = source === 'botp' && action === 'guard' ? 'c' : key;
+          if (kind === 'press' && !physical.has(id)) {
+            physical.set(id, physicalKey);
+            await page.keyboard.down(physicalKey);
+          } else if (kind === 'release' && physical.delete(id)) await page.keyboard.up(physicalKey);
+        }
+      }
+    }
+  }
   for (;;) {
     if (RECORD) await page.waitForTimeout(250);
+    else if (KEYBOARD) await keyboardStep();
     else await page.evaluate((n) => window.__run(n), 30);
     const s = await page.evaluate(STATE);
     for (const n of s.botNotes) { report.notes.push(n); if (!/^(menu|task|task_done)$/.test(n.k)) log('bot', JSON.stringify(n)); }
@@ -222,8 +276,14 @@ const STATE = () => {
     await page.waitForFunction(() => window.G && G.booted && G.ui.menu);
     report.achievementReopened = await page.evaluate(() => (G.store.get('p4-ach', null) || {}).unlocked || []);
   }
-  report.chapter = CHAPTER || 'prologue';
-  report.expectedMarks = await page.evaluate((k) => { const r = G.STORY[k]; return (r && r.marks) || null; }, report.chapter);
+  report.chapter = TRIAL ? 'trial' : CHAPTER || 'prologue';
+  report.expectedMarks = TRIAL ? null : await page.evaluate(({ chapter, through }) => {
+    const start = G.CHAPTERS.findIndex(c => c.key === chapter), end = through ? G.CHAPTERS.findIndex(c => c.key === through) : start;
+    if (end < start) throw new Error('连续路线的终点章无效');
+    return G.CHAPTERS.slice(start, end + 1).flatMap(c => G.STORY[c.key]?.marks || []);
+  }, { chapter: report.chapter, through: THROUGH });
+  report.through = THROUGH;
+  if (TRIAL) report.trialRecord = await page.evaluate(() => G.store.get('p4-trial', null));
   if (report.expectedMarks) { const seen = new Set(report.marks.map((m) => m.mark)); report.missingMarks = report.expectedMarks.filter((m) => !seen.has(m)); }
   const bad = [];
   if (!report.end || !report.end.ok) bad.push('没打完：' + (report.end ? report.end.why : '?'));
@@ -233,15 +293,17 @@ const STATE = () => {
   if (report.loopErrors) bad.push('主循环报错');
   if (report.rushLoopLeaks.length) bad.push('拳声漏停 ' + report.rushLoopLeaks.length);
   if (report.missingMarks && report.missingMarks.length) bad.push('缺标记 ' + report.missingMarks.join(','));
+  if (TRIAL && (!report.trialRecord?.clears || !report.notes.some(note => note.k === 'trial_clear'))) bad.push('没有完成本轮试炼');
   if (ACHIEVEMENTS && !report.achievementIds.includes('chapter_' + report.chapter)) bad.push('缺章节成就 ' + report.chapter);
   if (ACHIEVEMENTS && report.achievementFailures.length) bad.push('失败时提前解锁 ' + report.achievementFailures.join(','));
   if (ACHIEVEMENTS && !report.achievementToast) bad.push('未画出解锁提示');
   if (ACHIEVEMENTS && JSON.stringify(report.achievementIds) !== JSON.stringify(report.achievementReopened)) bad.push('重开后成就不一致');
   report.ok = !bad.length; report.bad = bad;
+  if (report.ok && KEYBOARD && !TRIAL) await page.context().storageState({ path: path.join(OUT, 'route-storage.json') });
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));
   log('报告', path.join(OUT, 'report.json'), '标记', report.marks.length, '报错', report.errors.length + report.console.length, '拳声漏停', report.rushLoopLeaks.length);
   log(report.ok ? '通过' : '没通过：' + bad.join('；'));
   process.exitCode = report.ok ? 0 : 1;
   await browser.close();
-  srv.close();
+  srv?.close();
 })().catch((e) => { console.error(e); process.exit(1); });
