@@ -77,7 +77,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=GAME / 'tools/_playtest/lint_story.json')
     args = parser.parse_args()
-    errors, files = [], sorted((GAME / 'engine').glob('*.js')) + sorted((GAME / 'story').glob('*.js')) + [GAME / 'main.js']
+    errors, files = [], sorted((GAME / 'engine').glob('*.js')) + sorted((GAME / 'story').glob('*.js')) + sorted((GAME / 'src').rglob('*.js')) + [GAME / 'main.js']
     def fail(path, line, kind, detail):
         errors.append({'file': str(path.relative_to(GAME)), 'line': line, 'kind': kind, 'detail': detail})
     meta = {}
@@ -99,7 +99,7 @@ def main():
         if syntax.returncode: fail(path, 1, 'syntax', syntax.stderr.strip())
         tokens_by_file[path] = lex(text)
         if re.search(r'\.filter\s*=', text): fail(path, 1, 'canvas_filter', '禁止 canvas filter 赋值')
-        if path.parent.name == 'story':
+        if path.parent.name in ('story', 'stages'):
             declared_stages.update(re.findall(r'\b(?:ST|STAGES)\.([A-Za-z0-9_]+)\s*=', text))
             declared_stages.update(re.findall(r"(?:id\s*:\s*|['\"])([A-Za-z0-9_]+_(?:pro|fin|ch\d+[a-z]?))['\"]?\s*[:,]", text))
     html = GAME / 'index.html'

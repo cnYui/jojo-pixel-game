@@ -81,7 +81,7 @@ def step_bg_fixture(B):
 
 
 def step_font_fixture(B):
-    if B.cached("font", [os.path.join(GAME, "story"), os.path.join(GAME, "engine"), os.path.join(GAME, "main.js"),
+    if B.cached("font", [os.path.join(GAME, "story"), os.path.join(GAME, "engine"), os.path.join(GAME, "src"), os.path.join(GAME, "main.js"),
                          B.registry, os.path.join(B.meta, "chars.json"), os.path.join(TOOLS, "ui_jojo.py"),
                          os.path.abspath(__file__)]):
         return

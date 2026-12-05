@@ -19,6 +19,7 @@ def charset():
     chars = set((p3.get('12') or {}).get('glyphs', {}).keys())
     game = os.path.join(L.P4, '游戏')
     files = [os.path.join(game, 'main.js')] + glob.glob(os.path.join(game, 'engine', '*.js')) + glob.glob(os.path.join(game, 'story', '*.js'))
+    files += glob.glob(os.path.join(game, 'src', '**', '*.js'), recursive=True)
     for fp in files:
         with open(fp, encoding='utf-8') as fh:
             for ch in fh.read():

@@ -1099,8 +1099,8 @@ def collect_font_chars(B, extra_text=""):
             if ch not in src:
                 src[ch] = where
 
-    for pat in ("story/*.js", "engine/*.js", "main.js"):
-        for f in sorted(glob.glob(os.path.join(B.game, pat))):
+    for pat in ("story/*.js", "engine/*.js", "src/**/*.js", "main.js"):
+        for f in sorted(glob.glob(os.path.join(B.game, pat), recursive=True)):
             try:
                 txt = strip_js_comments(open(f, encoding="utf-8").read())
             except Exception as e:
@@ -1161,7 +1161,7 @@ def build_font_atlas(B, chars, fixture_skip_missing=False):
 
 
 def step_font(B):
-    inputs = [os.path.join(B.game, "story"), os.path.join(B.game, "engine"), os.path.join(B.game, "main.js"),
+    inputs = [os.path.join(B.game, "story"), os.path.join(B.game, "engine"), os.path.join(B.game, "src"), os.path.join(B.game, "main.js"),
               B.registry, os.path.join(B.meta, "chars.json"), os.path.join(HERE, "ui_jojo.py")]
     if B.cached("font", inputs):
         return

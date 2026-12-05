@@ -314,7 +314,8 @@ PUNCT = '…—「」『』（）！？，。、：；“”‘’·～＋－×�
 
 def collect_chars(extra):
     chars = set()
-    files = glob.glob(os.path.join(GAME, 'engine', '*.js')) + glob.glob(os.path.join(HERE, '*.js'))
+    files = (glob.glob(os.path.join(GAME, 'engine', '*.js')) + glob.glob(os.path.join(GAME, 'src', '**', '*.js'), recursive=True)
+             + glob.glob(os.path.join(HERE, '*.js')))
     for f in files:
         chars.update(c for c in open(f, encoding='utf-8').read() if ord(c) > 127)
     for s in extra:

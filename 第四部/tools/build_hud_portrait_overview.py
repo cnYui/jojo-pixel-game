@@ -22,7 +22,7 @@ def build(out):
     images, _ = json.JSONDecoder().raw_decode(text[pos:])
     combat = set()
     pattern = re.compile(r"\b(?:cid|actor|hero|player):\s*['\"]([^'\"]+)['\"]")
-    for source in (ROOT / '游戏/story').glob('*.js'):
+    for source in [*(ROOT / '游戏/story').glob('*.js'), *(ROOT / '游戏/src').rglob('*.js')]:
         for match in pattern.finditer(source.read_text('utf-8')):
             if match[1] in meta['chars']:
                 combat.add(match[1])

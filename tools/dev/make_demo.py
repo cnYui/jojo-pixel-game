@@ -71,6 +71,12 @@ def collect():
             p = os.path.join(d, n)
             if os.path.isfile(p) and n.endswith('.js'):
                 files.append((sub + '/' + n, p))
+    for root, dirs, names in os.walk(os.path.join(GAME, 'src')):
+        dirs.sort()
+        for n in sorted(names):
+            if n.endswith('.js'):
+                p = os.path.join(root, n)
+                files.append((os.path.relpath(p, GAME).replace(os.sep, '/'), p))
     md = os.path.join(GAME, 'data', 'music')
     for n in sorted(os.listdir(md)):
         if n.endswith('.js') and n not in EXCLUDE_MUSIC:

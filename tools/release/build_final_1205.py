@@ -88,7 +88,7 @@ def build(part, platform, final_out):
     source = SOURCES[part]
     with zipfile.ZipFile(TEMPLATES[key]) as old:
         legacy = {n:old.read(n) for n in old.namelist()}
-    extra = {n:v for n,v in legacy.items() if n.endswith('.js') and not n.startswith(('data/','engine/','story/')) and n!='main.js'}
+    extra = {n:v for n,v in legacy.items() if n.endswith('.js') and not n.startswith(('data/','engine/','story/','src/')) and n!='main.js'}
     # 分享模块引用现有平台海报，不能只复制脚本而漏掉它实际读取的图片。
     if platform=='xhs':
         extra.update({n:v for n,v in legacy.items() if n.startswith('assets/share_art/') and not n.endswith('/')})
@@ -105,7 +105,7 @@ def build(part, platform, final_out):
     files = {}
     proof = {}
     # 分包索引包含动态场景、音乐和人像，全部来自当前源文件。
-    selected = {p.relative_to(source).as_posix():p for folder in ['data','engine','story']
+    selected = {p.relative_to(source).as_posix():p for folder in ['data','engine','story','src']
                 for p in (source/folder).rglob('*.js')}
     selected['main.js'] = source/'main.js'
     for name,path in selected.items():

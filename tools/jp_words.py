@@ -108,8 +108,8 @@ def build(game, font):
     translations = dict(TRANSLATIONS)
     texts = set(EXTRA + list(translations.values()) + list(SKILLS.values()) + list(HEROES.values()) + list(TITLES.values()))
     # 完整收集带标点的运行时拟声，避免翻译后的变体退回白色兜底。
-    for folder in ['engine', 'story']:
-        for file in (game / folder).glob('*.js'):
+    for folder in ['engine', 'story', 'src']:
+        for file in (game / folder).rglob('*.js'):
             source = file.read_text(encoding='utf-8')
             for match in re.finditer(r'''(?:\bword\s*:\s*|(?:sfxText|uifx\.sfx|C\.word)\(\s*)(['"])(.*?)\1''', source):
                 original = match[2]
