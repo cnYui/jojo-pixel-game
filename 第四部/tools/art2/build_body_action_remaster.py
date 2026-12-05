@@ -85,6 +85,53 @@ RIGS = {
         'face': {'lip': (41, 24), 'brow': (41, 19)}, 'head_box': (23, 9, 55, 41),
         'short': True,
     },
+    'rohan': {
+        'near': ((33, 26), (31, 33), (32, 40)), 'far': ((39, 26), (42, 33), (45, 40)),
+        'fore': ((39, 42), (40, 49), (42, 55)), 'rear': ((34, 42), (32, 49), (31, 55)),
+        'near_mask': [(31, 24), (35, 26), (34, 35), (37, 42), (34, 46), (29, 45), (27, 37), (28, 30)],
+        'far_mask': [(44, 35), (48, 38), (48, 44), (44, 44)],
+        'fore_mask': [(37, 41), (44, 41), (49, 58), (38, 58), (38, 49)],
+        'rear_mask': [(30, 42), (38, 42), (36, 51), (37, 58), (27, 58), (27, 49)],
+        'split': 42, 'jacket': (117, 71, 128),
+        'seam': [(33, 36), (35, 33), (38, 35), (40, 41), (33, 43)],
+        'face': {'lip': (42, 18), 'brow': (41, 15)}, 'head_box': (21, 4, 53, 36),
+        'variants': ('ph8_rohan', 'ph11_rohan', 'fin_rohan'),
+    },
+    'keicho': {
+        'near': ((32, 23), (31, 30), (32, 36)), 'far': ((39, 23), (41, 30), (43, 36)),
+        'fore': ((38, 41), (39, 48), (40, 55)), 'rear': ((33, 41), (32, 48), (33, 55)),
+        'near_mask': [(30, 21), (34, 21), (34, 29), (34, 33), (35, 38), (34, 40), (29, 39), (28, 32), (28, 28)],
+        'far_mask': [(42, 34), (45, 34), (45, 39), (42, 39)],
+        'fore_mask': [(36, 40), (42, 40), (45, 58), (36, 58)],
+        'rear_mask': [(29, 40), (36, 40), (35, 51), (38, 58), (29, 58)],
+        'split': 40, 'jacket': (36, 42, 36),
+        'seam': [(33, 26), (35, 26), (35, 31), (34, 38), (32, 38)],
+        'face': {'lip': (41, 15), 'brow': (40, 12)}, 'head_box': (22, 3, 54, 35),
+        'aim_y': -4, 'variants': ('fin_keicho',),
+    },
+    'kira': {
+        'near': ((33, 26), (31, 32), (33, 38)), 'far': ((39, 26), (41, 32), (44, 38)),
+        'fore': ((37, 42), (37, 48), (40, 55)), 'rear': ((33, 42), (32, 48), (33, 55)),
+        'near_mask': [(31, 24), (34, 25), (34, 30), (34, 35), (37, 39), (35, 42), (29, 41), (28, 33), (29, 28)],
+        'far_mask': [(43, 35), (46, 35), (47, 41), (42, 42)],
+        'fore_mask': [(36, 41), (40, 41), (46, 58), (36, 58), (35, 49)],
+        'rear_mask': [(29, 41), (36, 41), (36, 48), (34, 51), (37, 58), (28, 58)],
+        'split': 41, 'jacket': (97, 75, 139), 'seam': [(33, 29), (35, 29), (37, 41), (33, 42)],
+        'face': {'lip': (43, 18), 'brow': (43, 14)}, 'head_box': (22, 4, 54, 36),
+        'variants': ('ph7_kira',),
+    },
+    'kawajiri': {
+        'near': ((32, 24), (30, 32), (32, 37)), 'far': ((39, 24), (42, 32), (44, 37)),
+        'fore': ((38, 42), (38, 49), (41, 55)), 'rear': ((33, 42), (32, 49), (31, 55)),
+        'near_mask': [(30, 22), (34, 23), (34, 29), (33, 35), (36, 36), (36, 40), (31, 42), (28, 38), (27, 32), (28, 27)],
+        'far_mask': [(43, 35), (46, 35), (47, 40), (42, 41)],
+        'fore_mask': [(36, 41), (41, 41), (46, 58), (36, 58), (35, 49)],
+        'rear_mask': [(30, 41), (36, 41), (35, 50), (36, 58), (28, 58)],
+        'split': 41, 'jacket': (181, 201, 209),
+        'seam': [(33, 25), (35, 25), (35, 36), (37, 41), (33, 42), (32, 39)],
+        'face': {'lip': (42, 18), 'brow': (42, 14)}, 'head_box': (22, 4, 54, 36),
+        'aim_y': -2, 'variants': ('ph8_kosaku', 'ph11_kosaku', 'fin_kira'),
+    },
 }
 
 # 每帧定义重心位移、近手与远手的腕点；非运动逻辑不依赖这些坐标。
@@ -100,7 +147,13 @@ POSES = {
     'dizzy': [((-1, 0), (31, 24), (50, 31)), ((1, 0), (37, 26), (46, 23))],
     'sit_chair': [((1, 6), (38, 46), (48, 46)), ((1, 6), (39, 46), (48, 46))],
     'bow': [((2, 2), (34, 43), (46, 44))],
+    'kneel': [((1, 7), (40, 46), (45, 47))],
+    'write': [((0, 0), (41, 36), (44, 36)), ((0, 0), (43, 35), (44, 37)), ((1, 0), (43, 37), (45, 36))],
+    'laugh': [((0, -1), (37, 35), (43, 37)), ((-1, 0), (39, 32), (44, 36))],
+    'throw': [((-2, 0), (23, 24), (48, 29)), ((3, 0), (53, 25), (45, 36))],
+    'punch': [((-2, 0), (33, 31), (48, 32)), ((4, 0), (54, 27), (44, 33))],
 }
+ROHAN_SHOCK = [POSES['shock'][0], ((1, 1), (26, 29), (46, 25))]
 
 
 def read_js(path):
@@ -207,12 +260,15 @@ class Body:
         output.alpha_composite(transform(palm, wrist, end, turn))
 
     def pose(self, action, frame):
-        shift, near, far = POSES['point' if action == 'cmd' else action][frame]
+        shift, near, far = self.action_poses(action)[frame]
         if self.rig is RIGS['jotaro4']:
             # 白大衣肩线比校服高，目标腕点跟着肩线向上移，踢腿时保留原裤脚片。
             near, far = offset(near, (0, -4)), offset(far, (0, -4))
         if self.rig.get('short'):
             near, far = offset(near, (0, 4)), offset(far, (0, 4))
+        if self.rig.get('aim_y') and action not in ('sit', 'sit_chair', 'kneel'):
+            # 肩线高的角色沿用自己肘腕的相对高度，出拳不落到腰间。
+            near, far = (offset(point, (0, self.rig['aim_y'])) for point in (near, far))
         output = Image.new('RGBA', SIZE)
         self.arm(output, 'far', shift, far)
         if action == 'sit':
@@ -222,12 +278,16 @@ class Body:
             # 椅面上的大腿向前伸、脚仍落地；不复用盘坐的身高。
             self.leg(output, 'rear', (36, 48), (45, 55), -1)
             self.leg(output, 'fore', (40, 49), (49, 55), -1)
+        elif action == 'kneel':
+            # 承重腿前屈，另一膝着地，便于剧情接倒地动作。
+            self.leg(output, 'rear', (35, 49), (29, 55), 1)
+            self.leg(output, 'fore', (40, 49), (46, 54), -1)
         elif action == 'kick':
             self.leg(output, 'rear', (34, 44), (32, 55), 1)
             self.leg(output, 'fore', (37, 44), (43, 48) if frame == 0 else (49, 43), -1, 0 if frame == 0 else -math.pi / 6)
         else:
             output.alpha_composite(self.legs)
-        if action not in ('sit', 'sit_chair', 'kick') and shift != (0, 0):
+        if action not in ('sit', 'sit_chair', 'kneel', 'kick') and shift != (0, 0):
             # 肩线倾斜、脚不动时，在腰下渐收位移，免得躯干横移后脱离裤腿。
             for y in range(self.rig['split'] - 5, self.rig['split'] + 3):
                 ratio = (self.rig['split'] + 2 - y) / 7
@@ -244,7 +304,7 @@ class Body:
             fold = region(output, (0, 0, 80, line))
             output.paste((0, 0, 0, 0), (0, 0, 80, line))
             output.alpha_composite(transform(fold, (37, line), (37, line + 1), .63))
-        if action in ('shock', 'hurt'):
+        if action in ('shock', 'hurt', 'laugh'):
             lip = offset(self.rig['face']['lip'], shift)
             ImageDraw.Draw(output).line((lip, offset(lip, (1, 1))), fill=self.ink)
         if action == 'down':
@@ -256,6 +316,12 @@ class Body:
             if lowest != PIVOT[1]:
                 output = transform(output, (38, lowest), PIVOT)
         return output
+
+    def action_poses(self, action):
+        # 只有露伴的吃惊是循环两帧，保留其它人原来的一帧停格。
+        if action == 'shock' and self.rig is RIGS['rohan']:
+            return ROHAN_SHOCK
+        return POSES['point' if action == 'cmd' else action]
 
     def head(self, emotion, talking):
         # 头像直接取发顶、脸和胸针原像素，表情只在角色现有暖色与轮廓色间切换。
@@ -326,6 +392,25 @@ def build_starplat(source, meta):
             'heads': {'normal': [png_uri(tile) for tile in portrait_frames]}}
 
 
+def build_sheet(body, animations):
+    columns = max(entry['frames'] for entry in animations.values())
+    sheet = Image.new('RGBA', (80 * columns, 64 * (1 + max(entry['row'] for entry in animations.values()))))
+    for action, animation in animations.items():
+        count, row = animation['frames'], animation['row']
+        if action in ('idle', 'walk', 'run', 'dodge'):
+            source = body.clip('walk' if action == 'run' else action)
+            indices = [2] if action == 'dodge' else [len(source) * i // count for i in range(count)]
+            frames = [source[index] for index in indices]
+        else:
+            assert len(body.action_poses(action)) == count, action
+            frames = [body.pose(action, i) for i in range(count)]
+        for index, frame in enumerate(frames):
+            validate(frame, body.palette)
+            sheet.paste(frame, (index * 80, row * 64))
+    return {'image': png_uri(sheet), 'cell': SIZE, 'pivot': PIVOT, 'heightPx': body.specs['heightPx'],
+            'poses': {action: row['frames'] for action, row in animations.items()}}
+
+
 def build():
     meta = read_js(DATA / 'data_meta.js')['chars']
     movement = read_js(DATA / 'body-remaster.js')['actors']
@@ -338,21 +423,6 @@ def build():
         # 康一沿用已确认的较矮少年尺度，不拉长到承太郎同高。
         assert height in ((45, 46) if rig.get('short') else (52, 53))
         animations = meta[actor]['animations']
-        columns = max(entry['frames'] for entry in animations.values())
-        sheet = Image.new('RGBA', (80 * columns, 64 * (1 + max(entry['row'] for entry in animations.values()))))
-        rows = {}
-        for action, animation in animations.items():
-            count, row = animation['frames'], animation['row']
-            if action in ('idle', 'walk', 'run', 'dodge'):
-                source = body.clip('walk' if action == 'run' else action)
-                frames = [source[index] for index in ([2] if action == 'dodge' else [len(source) * i // count for i in range(count)])]
-            else:
-                assert len(POSES['point' if action == 'cmd' else action]) == count, action
-                frames = [body.pose(action, i) for i in range(count)]
-            for index, frame in enumerate(frames):
-                validate(frame, body.palette)
-                sheet.paste(frame, (index * 80, row * 64))
-            rows[action] = count
         heads = {}
         cutins = {}
         for emotion in meta[actor]['heads']:
@@ -368,14 +438,15 @@ def build():
                 else:
                     large = frames[0].resize((128, 128), NEAREST)
                 cutins[f'{emotion}/{size}'] = png_uri(large)
-        result[actor] = {'image': png_uri(sheet), 'cell': SIZE, 'pivot': PIVOT,
-                         'heightPx': body.specs['heightPx'], 'poses': rows, 'heads': heads,
-                         'portraits': cutins}
+        result[actor] = {**build_sheet(body, animations), 'heads': heads, 'portraits': cutins}
         for variant in rig.get('variants', ()):
-            # 剧情副本指向同一张图，仍使用自己的动画行及帧率。
-            for action, row in meta[variant]['animations'].items():
-                assert row['row'] == animations[action]['row'] and row['frames'] <= rows[action]
-            result[variant] = {'source': actor}
+            declared = meta[variant]['animations']
+            if all(row['row'] == animations[action]['row'] and row['frames'] <= animations[action]['frames']
+                   for action, row in declared.items()):
+                result[variant] = {'source': actor}
+            else:
+                # 终章吉良的行顺序不同，重新排同源帧而非改运行时的行号。
+                result[variant] = {**build_sheet(body, declared), 'heads': heads, 'portraits': cutins}
     result['starplat'] = build_starplat(ROOT.parent / 'data/starplat-remaster.js', meta['starplat'])
     return result
 

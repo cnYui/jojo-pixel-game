@@ -27,11 +27,16 @@ async function review() {
       return [id, { top: atlas.topPx(), animations: meta.animations, cell: meta.cell, pivot: meta.pivot, bodyW: meta.bodyW, amap: meta.amap }];
     })));
     assert.deepEqual(await contract(page), await contract(baseline), '换图不能改角色判定尺寸、动画行号或时序');
-    const ids = await page.evaluate(() => Object.keys(window.JOJO_P4_ACTION_ART));
+    const available = await page.evaluate(() => Object.keys(window.JOJO_P4_ACTION_ART));
+    const ids = process.argv.length > 3 ? process.argv.slice(3) : available;
     assert.ok(ids.length);
+    for (const id of ids) assert.ok(available.includes(id), `未登记的替图：${id}`);
     const results = [];
     for (const id of ids) {
-      const backdrop = ['starplat', 'jotaro4'].includes(id) ? 'budou_gate' : 'morning_corner';
+      // 选角色实际出场地，避免深色服饰只在中性底上检查。
+      const backdrop = id.includes('rohan') ? 'rohan_studio' : id.includes('keicho') ? 'nijimura_hall'
+        : id.includes('kosaku') || id === 'kawajiri' ? 'kawajiri_house'
+        : id.includes('kira') ? 'street_crossing' : ['starplat', 'jotaro4'].includes(id) ? 'budou_gate' : 'morning_corner';
       const legacy = await drawSheet(baseline, id, backdrop, false);
       const current = await drawSheet(page, id, backdrop, true);
       assert.equal(current.count, legacy.count);
@@ -53,10 +58,15 @@ async function review() {
         const vs = G.remasteredPortrait(id, 'vs');
         const cutin = G.remasteredPortrait(id, 'cutin');
         const calls = window.JOJO_BODY_PREVIEW.calls();
+        const atlas = G.atlas(id);
+        const expected = [...new Set(Object.keys(atlas.anims).map(name => atlas.resolve(name).name))];
+        const replaced = Object.keys(calls).filter(key => key.startsWith(id + ':art:')).map(key => key.split(':').at(-1));
+        const expectedRaw = Object.fromEntries(Object.entries(atlas.anims).map(([name, row]) => [name, spec.poses[name]]));
         return { portraits: [all.flatMap(head => head || []).length, closeup?.w, vs?.w, cutin?.w],
-          replaced: Object.keys(calls).filter(key => key.startsWith(id + ':art:')).length };
+          expected, replaced, expectedRaw };
       }, id);
-      assert.equal(titleAndPortraits.replaced, current.actions);
+      assert.deepEqual(titleAndPortraits.replaced.sort(), titleAndPortraits.expected.sort(), id);
+      assert.equal(Object.values(titleAndPortraits.expectedRaw).filter(Boolean).length, current.actions, id);
       results.push({ id, ...titleAndPortraits, frames: current.count });
     }
     const training = [];
@@ -100,6 +110,12 @@ function drawSheet(tab, id, backdrop, isNew) {
     const background = G.mkCanvas(320, 180);
     new G.Background(G.D.bg[backdrop]).draw(background.g, 0, 0, { t: 0, actors: [], props: [] });
     const atlas = G.atlas(id);
+    const art = window.JOJO_P4_ACTION_ART?.[id];
+    const spec = art?.source ? window.JOJO_P4_ACTION_ART[art.source] : art;
+    const raw = new G.Atlas(`art-review/${id}`, { image: spec ? `body-action/${art.source || id}` : atlas.key,
+      cell: spec?.cell || [atlas.cw, atlas.ch], pivot: spec?.pivot || [atlas.px, atlas.py], animations: atlas.anims }, 'char');
+    await G.res.preloadKeys([raw.key]);
+    const scale = spec ? atlas.topPx() / spec.heightPx : 1;
     const entries = Object.entries(atlas.anims);
     const maxFrames = Math.max(...entries.map(([, row]) => row.frames));
     const cellW = 240, cellH = 103;
@@ -118,8 +134,13 @@ function drawSheet(tab, id, backdrop, isNew) {
         tile.g.drawImage(background, 94, worldY - 42, 120, 48, 0, 0, 120, 48);
         tile.g.fillStyle = '#e7c087'; tile.g.fillRect(0, 42, 120, 1);
         // 同一脚点分别画左右；保持原实机 1×，放大只用于查看像素边缘。
-        atlas.draw(tile.g, name, frame, 25, 42, { scale: 1 });
-        atlas.draw(tile.g, name, frame, 95, 42, { scale: 1, flip: true });
+        // 画原始声明行，否则如吉良的 punch 会被正常逻辑重定向为 point，漏审真正的出拳帧。
+        raw.draw(tile.g, name, frame, 25, 42, { scale });
+        raw.draw(tile.g, name, frame, 95, 42, { scale, flip: true });
+        if (isNew && frame === 0) {
+          const probe = G.mkCanvas(80, 64);
+          atlas.draw(probe.g, name, frame, 38, 59, { scale: 1 });
+        }
         ctx.drawImage(tile, x, y, cellW, 96);
         ctx.fillText(String(frame), x + 4, y + 92);
         count++;
