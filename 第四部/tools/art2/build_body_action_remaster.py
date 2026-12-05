@@ -15,6 +15,7 @@ DATA = ROOT / '游戏/data'
 SIZE = (80, 64)
 PIVOT = (38, 59)
 NEAREST = Image.Resampling.NEAREST
+Q_CHARS = Path(__file__).with_name('q_chars')
 
 # 保留第四部旧图的深蓝发、蓝紫皮肤、红腰布与黄色甲，避免切入时变成第三部配色。
 STARPLAT_PALETTE = {
@@ -160,6 +161,46 @@ def read_js(path):
     return json.loads(path.read_text(encoding='utf-8-sig').split('=', 1)[1].strip().removesuffix(';'))
 
 
+def load_overrides(directory=Q_CHARS):
+    """角色目录是唯一扩展入口，缺输入时立即报错，避免悄悄退回旧图。"""
+    def coordinates(value):
+        # JSON 坐标读成列表，Pillow 的多边形与线段接口需要点元组。
+        if isinstance(value, list):
+            return tuple(coordinates(item) for item in value)
+        if isinstance(value, dict):
+            return {key: coordinates(item) for key, item in value.items()}
+        return value
+
+    result = {}
+    for folder in sorted(directory.iterdir()) if directory.exists() else ():
+        if not folder.is_dir() or folder.name.startswith(('.', '_')):
+            continue
+        source, config = folder / 'source.png', folder / 'rig.json'
+        if not source.is_file() or not config.is_file():
+            raise ValueError(f'{folder.name} 必须同时提供 source.png 和 rig.json')
+        rig = {**RIGS.get(folder.name, {}), **coordinates(json.loads(config.read_text(encoding='utf-8-sig')))}
+        for name in ('near', 'far', 'fore', 'rear'):
+            points = rig.get(name, [])
+            polygon = rig.get(name + '_mask', [])
+            if len(points) != 3 or len(polygon) < 3:
+                raise ValueError(f'{folder.name}/{name} 缺少三关节或蒙版')
+            for point in [*points, *polygon]:
+                if len(point) != 2 or not (0 <= point[0] < 80 and 0 <= point[1] < 64):
+                    raise ValueError(f'{folder.name}/{name} 的坐标超出 80×64')
+        for key in ('split', 'seam', 'jacket', 'face', 'head_box'):
+            if key not in rig:
+                raise ValueError(f'{folder.name} 缺少 {key}')
+        image = Image.open(source).convert('RGBA')
+        colors = {p for p in image.getdata() if p[3]}
+        box = image.getbbox()
+        if (image.size != SIZE or not box or box[3] != 59 or not 52 <= box[3] - box[1] <= 54
+                or len(colors) > 18 or (17, 21, 18, 255) not in colors
+                or not set(image.getchannel('A').getdata()) <= {0, 255}):
+            raise ValueError(f'{folder.name} 不符合 Q 版格子、脚点、身高、色板或透明度合同')
+        result[folder.name] = (rig, image)
+    return result
+
+
 def png_uri(image):
     stream = io.BytesIO()
     image.save(stream, format='PNG', optimize=True)
@@ -203,17 +244,26 @@ def bend(start, target, upper, lower, bend_sign):
 
 
 class Body:
-    def __init__(self, specs, rig):
+    def __init__(self, specs, rig, source=None):
         self.rig = rig
         self.specs = specs
+        self.q_source = source
         self.sheet = Image.open(io.BytesIO(base64.b64decode(specs['image'].split(',', 1)[1]))).convert('RGBA')
-        self.idle = self.clip('idle')[0]
-        self.palette = sorted({pixel for pixel in self.sheet.getdata() if pixel[3] == 255})
+        self.idle = source.copy() if source is not None else self.clip('idle')[0]
+        self.height = self.idle.getbbox()[3] - self.idle.getbbox()[1]
+        self.palette = sorted({pixel for pixel in (self.idle if source is not None else self.sheet).getdata() if pixel[3] == 255})
         self.ink = min(self.palette, key=lambda rgb: sum(rgb[:3]))
         split = rig['split']
         self.torso = region(self.idle, (0, 0, 80, split + 3))
         self.legs = region(self.idle, (0, split, 80, 64))
         self.parts = {part: masked(self.idle, rig[f'{part}_mask']) for part in ('near', 'far', 'fore', 'rear')}
+        if source is not None:
+            # 长外套属于躯干；只拿蒙版内的裤腿做摆步，衣摆不会被当作小腿旋转。
+            self.torso = self.idle.copy()
+            self.legs = Image.new('RGBA', SIZE)
+            for name in ('rear', 'fore'):
+                self.torso.paste((0, 0, 0, 0), mask=self.parts[name].getchannel('A'))
+                self.legs.alpha_composite(self.parts[name])
         # 只擦旧臂所在区域；袖子原先盖住的外套边用本角色原色补一条，避免关节转开露透明洞。
         for name in ('near', 'far'):
             self.torso.paste((0, 0, 0, 0), mask=self.parts[name].getchannel('A'))
@@ -224,12 +274,50 @@ class Body:
                         outline=self.ink)
 
     def clip(self, action):
+        if self.q_source is not None:
+            count = len(self.specs['actions'][action])
+            return [self.movement(action, i, count) for i in range(count)]
         frames = []
         for entry in self.specs['actions'][action]:
             index = entry['index']
             x, y = index % self.specs['columns'] * SIZE[0], index // self.specs['columns'] * SIZE[1]
             frames.append(self.sheet.crop((x, y, x + 80, y + 64)))
         return frames
+
+    def movement(self, action, frame, count):
+        if action == 'idle':
+            # 保留已确认待机原帧，呼吸沿用它的像素，不重新绘制面部。
+            return self.idle.copy()
+        if action == 'dodge':
+            output = self.pose('guard', 0)
+            if frame in (1, 2, 3):
+                output = transform(output, (38, 42), (38, 42), -.13)
+            box = output.getbbox()
+            return transform(output, (38, box[3]), PIVOT)
+        phase = 2 * math.pi * frame / count
+        stride = math.sin(phase)
+        output = Image.new('RGBA', SIZE)
+        bob = (0, -int(abs(stride) > .6))
+        for name, direction in (('rear', -1), ('fore', 1)):
+            hip, _, foot = self.rig[name]
+            ankle = (foot[0] + round(4 * stride * direction),
+                     foot[1] - round(2 * max(0, stride * direction)))
+            self.leg(output, name, offset(hip, bob), ankle, direction)
+        self.arm(output, 'far', bob, offset(self.rig['far'][2], (-round(3 * stride), bob[1])))
+        output.alpha_composite(self.torso, bob)
+        self.arm(output, 'near', bob, offset(self.rig['near'][2], (round(3 * stride), bob[1])))
+        box = output.getbbox()
+        return transform(output, (38, box[3]), PIVOT)
+
+    def movement_spec(self):
+        # 保留原动作索引及每帧时间，运行时不需要新增角色分支。
+        sheet = Image.new('RGBA', self.sheet.size)
+        for action, entries in self.specs['actions'].items():
+            for entry, image in zip(entries, self.clip(action)):
+                validate(image, self.palette)
+                index = entry['index']
+                sheet.paste(image, (index % self.specs['columns'] * 80, index // self.specs['columns'] * 64))
+        return {**self.specs, 'image': png_uri(sheet), 'heightPx': self.height}
 
     def leg(self, output, name, start, ankle, sign, boot_angle=0):
         hip, knee, foot = self.rig[name]
@@ -261,7 +349,7 @@ class Body:
 
     def pose(self, action, frame):
         shift, near, far = self.action_poses(action)[frame]
-        if self.rig is RIGS['jotaro4']:
+        if self.rig is RIGS['jotaro4'] and self.q_source is None:
             # 白大衣肩线比校服高，目标腕点跟着肩线向上移，踢腿时保留原裤脚片。
             near, far = offset(near, (0, -4)), offset(far, (0, -4))
         if self.rig.get('short'):
@@ -283,8 +371,16 @@ class Body:
             self.leg(output, 'rear', (35, 49), (29, 55), 1)
             self.leg(output, 'fore', (40, 49), (46, 54), -1)
         elif action == 'kick':
-            self.leg(output, 'rear', (34, 44), (32, 55), 1)
-            self.leg(output, 'fore', (37, 44), (43, 48) if frame == 0 else (49, 43), -1, 0 if frame == 0 else -math.pi / 6)
+            if self.q_source is not None:
+                # 关节跟随本人的髋踝，不让新比例仍绕旧人物的膝点踢腿。
+                for name, sign in (('rear', 1), ('fore', -1)):
+                    hip, _, foot = self.rig[name]
+                    ankle = foot if name == 'rear' else offset(foot, (5, -7) if frame == 0 else (11, -12))
+                    self.leg(output, name, offset(hip, shift), ankle, sign,
+                             -math.pi / 6 if name == 'fore' and frame else 0)
+            else:
+                self.leg(output, 'rear', (34, 44), (32, 55), 1)
+                self.leg(output, 'fore', (37, 44), (43, 48) if frame == 0 else (49, 43), -1, 0 if frame == 0 else -math.pi / 6)
         else:
             output.alpha_composite(self.legs)
         if action not in ('sit', 'sit_chair', 'kneel', 'kick') and shift != (0, 0):
@@ -296,6 +392,8 @@ class Body:
             upper = region(self.torso, (0, 0, 80, self.rig['split'] - 5))
         else:
             upper = self.torso
+        if self.q_source is not None and action in ('sit', 'sit_chair', 'kneel'):
+            upper = region(upper, (0, 0, 80, self.rig['split'] + 3))
         output.alpha_composite(upper, shift)
         self.arm(output, 'near', shift, near)
         if action == 'bow':
@@ -318,6 +416,8 @@ class Body:
         return output
 
     def action_poses(self, action):
+        if action in self.rig.get('poses', {}):
+            return self.rig['poses'][action]
         # 只有露伴的吃惊是循环两帧，保留其它人原来的一帧停格。
         if action == 'shock' and self.rig is RIGS['rohan']:
             return ROHAN_SHOCK
@@ -407,21 +507,29 @@ def build_sheet(body, animations):
         for index, frame in enumerate(frames):
             validate(frame, body.palette)
             sheet.paste(frame, (index * 80, row * 64))
-    return {'image': png_uri(sheet), 'cell': SIZE, 'pivot': PIVOT, 'heightPx': body.specs['heightPx'],
+    return {'image': png_uri(sheet), 'cell': SIZE, 'pivot': PIVOT, 'heightPx': body.height,
             'poses': {action: row['frames'] for action, row in animations.items()}}
 
 
-def build():
+def build(overrides=None, movement=None):
     meta = read_js(DATA / 'data_meta.js')['chars']
-    movement = read_js(DATA / 'body-remaster.js')['actors']
+    if movement is None:
+        movement = read_js(DATA / 'body-remaster.js')['actors']
+    if overrides is None:
+        overrides = load_overrides()
+    rigs = {**RIGS, **{actor: values[0] for actor, values in overrides.items()}}
     result = {}
-    for actor, rig in RIGS.items():
-        body = Body(movement[actor], rig)
+    for actor, rig in rigs.items():
+        if actor not in movement or actor not in meta:
+            raise ValueError(f'{actor} 尚未登记移动包或角色元数据')
+        body = Body(movement[actor], rig, overrides[actor][1] if actor in overrides else None)
         assert len(body.palette) <= 18
         assert body.idle.getbbox()[3] == PIVOT[1]
         height = body.idle.getbbox()[3] - body.idle.getbbox()[1]
         # 康一沿用已确认的较矮少年尺度，不拉长到承太郎同高。
-        assert height in ((45, 46) if rig.get('short') else (52, 53))
+        assert height in ((45, 46) if rig.get('short') and actor not in overrides else (52, 53, 54))
+        if actor in overrides:
+            movement[actor] = body.movement_spec()
         animations = meta[actor]['animations']
         heads = {}
         cutins = {}
@@ -455,14 +563,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='核对已提交图集与可重复生成结果')
     args = parser.parse_args()
+    overrides = load_overrides()
+    movement_path = DATA / 'body-remaster.js'
+    movement_text = movement_path.read_text(encoding='utf-8')
+    movement = read_js(movement_path)
     content = '// 身体动作与头像从同一套第四部确认画稿生成，保持原图集行号。\n'
-    content += 'window.JOJO_P4_ACTION_ART = ' + json.dumps(build(), separators=(',', ':')) + ';\n'
+    content += 'window.JOJO_P4_ACTION_ART = ' + json.dumps(build(overrides, movement['actors']), separators=(',', ':')) + ';\n'
     target = DATA / 'body-action-remaster.js'
     if args.check:
         if target.read_text(encoding='utf-8') != content:
             raise SystemExit('动作图集未与生成器同步')
     else:
         target.write_text(content, encoding='utf-8')
+    if overrides:
+        # 复用原文件前言，保持未覆盖角色的对象内容与原运行时契约。
+        expected = movement_text.split('=', 1)[0] + '= ' + json.dumps(movement, separators=(',', ':')) + ';\n'
+        if args.check:
+            if movement_text != expected:
+                raise SystemExit('移动图集未与角色覆盖同步')
+        else:
+            movement_path.write_text(expected, encoding='utf-8')
 
 
 if __name__ == '__main__':
