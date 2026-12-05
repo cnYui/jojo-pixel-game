@@ -281,9 +281,11 @@
         const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
         g.fillStyle = i % 3 ? '#f2c94c' : '#fff6d0'; g.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
-      const frame = Math.floor(t * 2) % 2;
-      G.atlas('starplat').draw(g, 'pose', frame, 140, 146, { scale: 2, aura: { color: '#8ab0ff', t, alpha: .45 } });
-      G.atlas('jotaro').draw(g, 'pose', frame, 170, 155, { scale: 2 });
+      // 标题与战斗共用重制图集，图集就绪前由背景和菜单先显示。
+      G.drawRemasteredBody(g, 'starplat', G.atlas('starplat'), 'pose', 134, 138, {
+        scale: 2, bodyTime: t, aura: { color: '#8ab0ff', t, alpha: .45 },
+      });
+      G.drawRemasteredBody(g, 'jotaro', G.atlas('jotaro'), 'pose', 179, 144, { scale: 2, bodyTime: t });
     },
     drawUI(g) {
       const t = G.clk.ui;

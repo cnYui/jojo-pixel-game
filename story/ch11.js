@@ -314,7 +314,11 @@
     await S.wait(.2);
     // 进游戏室
     party(S, TEAM_A, 'jotaro');
-    await S.setStage('game_ch11', { x: GM('player')[0], y: footY('game_ch11', GM('player')[1]), music: 'battle' });
+    await S.fadeOut(.35);
+    await S.setStage('game_ch11', { x: GM('player')[0], y: footY('game_ch11', GM('player')[1]), fade: false, music: 'battle' });
+    // 换图沿用同一批演员，趁黑屏恢复三人，避免在走廊或游戏室突然出现。
+    for (const a of G.party.active()) a.visible = true;
+    await S.fadeIn(.4);
     S.state('crt', 1); S.state('hole', 0);
     await S.title('god_atum');
     await S.vs({ key: 'atum', hero: 'jotaro', enemy: 'telence' });
