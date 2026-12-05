@@ -15,7 +15,10 @@ function check(name, ok, detail) { checks.push({ name, ok: !!ok, detail }); }
 const route = file => '/' + path.relative(root, file).split(path.sep).map(encodeURIComponent).join('/');
 function fixture(name) {
   const source = path.join(root, 'tools/dev/p5');
-  const html = fs.readFileSync(path.join(source, name + '.html'), 'utf8').replace(/src="([^"]+)"/g, (_, relative) => {
+  // 第三部的招式表已按类拆到 src/；第五部这里仍是单个 engine/moves.js。
+  const page = fs.readFileSync(path.join(source, name + '.html'), 'utf8')
+    .replace(/(?:<script src="\.\.\/\.\.\/\.\.\/src\/[^"]+"><\/script>)+/, '<script src="../../../engine/moves.js"></script>');
+  const html = page.replace(/src="([^"]+)"/g, (_, relative) => {
     // 第五部的战斗夹具包含连打音效中断用例。
     if (name === 'arena' && relative === 'demo.js') return `src="${route(path.join(__dirname, 'fixtures/combat.js'))}"`;
     const target = relative.startsWith('../../../engine/')

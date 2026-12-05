@@ -21,7 +21,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 GAME = Path(__file__).resolve().parents[3]
-IDS = re.findall(r"id: '([a-z0-9_]+)'", (GAME / 'story' / 'trial_stages.js').read_text(encoding='utf-8'))
+IDS = re.findall(r"id: '([a-z0-9_]+)'", (GAME / 'src' / 'data' / 'chapters' / 'trial-levels.js').read_text(encoding='utf-8'))
 SNAP = """() => { const W = G.world, f = W.fight, p = W.player, U = G.ui;
   const en = f ? f.enemies().map(e => ({ cid: e.cid, hp: Math.round(e.hp), dead: !!e.dead, boss: !!e.boss, st: e.state, minHp: e.minHp })) : [];
   return { stage: G.TRIAL.run && G.TRIAL.run.stage, fid: f && f.id, fin: f && f.spec.finish, t: Math.round(W.fightT * 10) / 10, en, pHp: p ? Math.round(p.hp) : null,

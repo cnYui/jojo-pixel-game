@@ -126,6 +126,9 @@ def combat():
         def resolve(match):
             relative = match[1]
             file = GAME / 'engine' / Path(relative).name if relative.startswith('../../../engine/') else (source / relative).resolve()
+            # 第四部的招式表和第三部按同一套 src/ 文件名拆分。
+            if relative.startswith('../../../src/'):
+                file = GAME / relative.removeprefix('../../../')
             # 本地断言脚本须用隔离副本，才能补齐第四部专有的事件观察器。
             if relative in ['stubs.js', 'demo.js', 'specials.js']:
                 file = OUT / relative

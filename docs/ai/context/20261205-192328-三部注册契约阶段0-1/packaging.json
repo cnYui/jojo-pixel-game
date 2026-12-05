@@ -1,0 +1,29 @@
+{
+  "p3": {
+    "selectedJs": 178,
+    "newScripts": [
+      "engine/registry-validators.js",
+      "engine/registry.js",
+      "engine/legacy-g-adapter.js"
+    ],
+    "collectorProbeSha256": "549223d5b1fe5f1d6f42301d91f6c630e72eb1c56840727428b3065da42e81bf"
+  },
+  "p4": {
+    "selectedJs": 173,
+    "newScripts": [
+      "engine/registry-validators.js",
+      "engine/registry.js",
+      "engine/legacy-g-adapter.js"
+    ],
+    "collectorProbeSha256": "f3a53aa18e033f98f9c33a6dfd97870d277c46eff3885e101f4193468f585506"
+  },
+  "p5": {
+    "selectedJs": 109,
+    "newScripts": [
+      "engine/registry-validators.js",
+      "engine/registry.js",
+      "engine/legacy-g-adapter.js"
+    ],
+    "collectorProbeSha256": "f3a53aa18e033f98f9c33a6dfd97870d277c46eff3885e101f4193468f585506"
+  }
+}

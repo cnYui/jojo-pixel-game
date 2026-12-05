@@ -167,6 +167,7 @@ def run():
 
     sources = [(p, strip_comments(p.read_text(encoding='utf-8'))) for folder in ('story', 'engine')
                for p in sorted((GAME / folder).glob('*.js'))]
+    sources += [(p, strip_comments(p.read_text(encoding='utf-8'))) for p in sorted((GAME / 'src').rglob('*.js'))]
     sources += [(GAME / 'main.js', strip_comments((GAME / 'main.js').read_text(encoding='utf-8')))]
     fx_names = set()
     for p, s in sources:
@@ -175,12 +176,12 @@ def run():
     sfx_names = set(audio['sfx']) | {m['group'] for m in audio['sfx'].values() if m.get('group')}
     stage_names = set()
     for p, s in sources:
-        if p.name.startswith('stages'):
+        if p.parent.name == 'stages':
             stage_names.update(re.findall(r'\b(?:ST|STAGES|G\.STAGES)\.([\w]+)\s*=', s))
             stage_names.update(re.findall(rf'\b(?:stage|add)\(\s*({STR})', s))
     stage_names = {literal(n) if n[:1] in "'\"`" else n for n in stage_names}
     # 地图是纯数据注册，真实求值可以覆盖循环登记与 Object.assign；章节流程不在此执行。
-    stage_files = [str(p) for p, _ in sources if p.name.startswith('stages')]
+    stage_files = [str(p) for p, _ in sources if p.parent.name == 'stages']
     stage_js = '''const fs=require('fs'),vm=require('vm');
 const G={STAGES:{},NAMES:{}},context=vm.createContext({window:{G}});
 for(const p of JSON.parse(process.argv[1]))vm.runInContext(fs.readFileSync(p,'utf8'),context,{filename:p,timeout:1000});
@@ -188,7 +189,7 @@ process.stdout.write(JSON.stringify(G.STAGES));'''
     stage_result = subprocess.run(['node', '-e', stage_js, json.dumps(stage_files)], cwd=GAME,
                                   capture_output=True, text=True, encoding='utf-8', timeout=10)
     if stage_result.returncode:
-        issue('地图注册执行', 'stages', 'story/stages*.js', stage_result.stderr.strip())
+        issue('地图注册执行', 'stages', 'src/data/stages/*.js', stage_result.stderr.strip())
     else:
         stage_registry = json.loads(stage_result.stdout)
         stage_names.update(stage_registry)

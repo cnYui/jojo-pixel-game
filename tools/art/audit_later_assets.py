@@ -90,7 +90,7 @@ def previews(props):
 
 def literal_refs(char_ids, prop_ids):
     found, missing = [], []
-    paths = list((GAME / 'story').glob('*.js')) + list((GAME / 'engine').glob('moves*.js'))
+    paths = list((GAME / 'story').glob('*.js')) + list((GAME / 'src').rglob('*.js'))
     patterns = [re.compile(r"\bcid\s*:\s*['\"]([a-z_][a-z0-9_:]*)['\"]"),
                 re.compile(r"\b(?:[A-Za-z_]\w*\.)?prop\([^,]+,\s*['\"]([a-z_][a-z0-9_]*)['\"]")]
     for path in paths:
