@@ -1,0 +1,348 @@
+"""将第四部已确认侧向像素帧拆成关节贴图，导出身体动作和同源头像。"""
+
+import argparse
+import base64
+import io
+import json
+import math
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / '游戏/data'
+SIZE = (80, 64)
+PIVOT = (38, 59)
+NEAREST = Image.Resampling.NEAREST
+
+# 保留第四部旧图的深蓝发、蓝紫皮肤、红腰布与黄色甲，避免切入时变成第三部配色。
+STARPLAT_PALETTE = {
+    (25, 21, 38): (17, 21, 24), (43, 34, 57): (26, 27, 47),
+    (57, 49, 69): (41, 45, 83), (71, 48, 81): (31, 35, 80),
+    (88, 66, 116): (68, 67, 130), (98, 100, 64): (111, 78, 32),
+    (110, 112, 135): (120, 127, 176), (116, 55, 91): (94, 35, 51),
+    (126, 52, 82): (125, 43, 53), (132, 95, 166): (108, 104, 191),
+    (154, 123, 70): (182, 131, 54), (171, 88, 124): (58, 58, 114),
+    (179, 132, 197): (146, 141, 217), (189, 157, 85): (225, 175, 59),
+    (206, 81, 107): (214, 65, 68), (221, 172, 226): (185, 179, 238),
+    (226, 196, 125): (248, 211, 104), (247, 231, 190): (255, 237, 179),
+}
+
+# 多边形边界是逐点对照确认帧标注的，避免把金色领口误切进袖子。
+RIGS = {
+    'josuke': {
+        'near': ((33, 28), (31, 34), (31, 39)),
+        'far': ((41, 28), (43, 34), (45, 39)),
+        'fore': ((39, 44), (41, 50), (42, 55)),
+        'rear': ((35, 44), (33, 50), (31, 55)),
+        'near_mask': [(31, 26), (35, 27), (35, 35), (34, 45), (26, 45), (25, 33)],
+        'far_mask': [(43, 34), (50, 33), (50, 45), (44, 44)],
+        'fore_mask': [(39, 44), (46, 43), (50, 59), (38, 59), (38, 52)],
+        'rear_mask': [(27, 44), (40, 43), (38, 51), (36, 59), (24, 59)],
+        'split': 43, 'jacket': (19, 21, 18),
+        'seam': [(34, 28), (38, 30), (39, 41), (43, 44), (33, 45), (32, 36)],
+        'face': {'lip': (42, 17), 'brow': (41, 12)}, 'head_box': (23, 4, 55, 36),
+    },
+    'jotaro4': {
+        'near': ((33, 24), (30, 30), (30, 37)),
+        'far': ((40, 24), (42, 30), (43, 37)),
+        'fore': ((39, 43), (39, 49), (39, 55)),
+        'rear': ((33, 43), (31, 49), (30, 55)),
+        'near_mask': [(31, 22), (36, 24), (34, 28), (33, 34), (35, 41), (28, 41), (27, 33), (28, 27)],
+        'far_mask': [(42, 31), (47, 33), (47, 42), (43, 42)],
+        'fore_mask': [(37, 42), (42, 42), (45, 58), (35, 59), (35, 48)],
+        'rear_mask': [(28, 42), (36, 42), (36, 48), (32, 55), (35, 59), (24, 59), (24, 49)],
+        'split': 42, 'jacket': (213, 216, 226),
+        'seam': [(34, 25), (38, 24), (36, 32), (37, 40), (35, 44), (32, 44), (32, 35)],
+        'face': {'lip': (41, 15), 'brow': (41, 12)}, 'head_box': (23, 4, 55, 36),
+    },
+}
+
+# 每帧定义重心位移、近手与远手的腕点；非运动逻辑不依赖这些坐标。
+POSES = {
+    'point': [((0, 0), (43, 38), (54, 27)), ((1, 0), (42, 38), (56, 26))],
+    'pose': [((0, 0), (39, 35), (45, 40)), ((0, -1), (41, 34), (46, 39))],
+    'shock': [((-1, -1), (25, 26), (49, 24))],
+    'hurt': [((-4, 2), (25, 33), (47, 28))],
+    'guard': [((-1, 2), (41, 27), (43, 33))],
+    'kick': [((-3, 0), (27, 33), (46, 31)), ((-4, 0), (25, 34), (43, 30))],
+    'sit': [((0, 14), (38, 50), (47, 52)), ((0, 14), (39, 50), (48, 52))],
+    'down': [((-4, 2), (24, 32), (44, 33))],
+}
+
+
+def read_js(path):
+    return json.loads(path.read_text(encoding='utf-8-sig').split('=', 1)[1].strip().removesuffix(';'))
+
+
+def png_uri(image):
+    stream = io.BytesIO()
+    image.save(stream, format='PNG', optimize=True)
+    return 'data:image/png;base64,' + base64.b64encode(stream.getvalue()).decode('ascii')
+
+
+def offset(a, b):
+    return a[0] + b[0], a[1] + b[1]
+
+
+def masked(image, polygon):
+    mask = Image.new('L', SIZE)
+    ImageDraw.Draw(mask).polygon(polygon, fill=255)
+    output = Image.new('RGBA', SIZE)
+    output.paste(image, mask=mask)
+    return output
+
+
+def region(image, box):
+    output = Image.new('RGBA', SIZE)
+    output.paste(image.crop(box), box[:2])
+    return output
+
+
+def transform(image, old, new, angle=0):
+    cosine, sine = math.cos(angle), math.sin(angle)
+    return image.transform(SIZE, Image.Transform.AFFINE,
+                           (cosine, sine, old[0] - cosine * new[0] - sine * new[1],
+                            -sine, cosine, old[1] + sine * new[0] - cosine * new[1]), NEAREST)
+
+
+def bearing(a, b):
+    return math.atan2(b[1] - a[1], b[0] - a[0])
+
+
+def bend(start, target, upper, lower, bend_sign):
+    angle = bearing(start, target)
+    distance = max(abs(upper - lower) + .01, min(upper + lower - .01, math.dist(start, target)))
+    elbow_angle = angle + bend_sign * math.acos(max(-1, min(1, (upper**2 + distance**2 - lower**2) / (2 * upper * distance))))
+    return offset(start, (math.cos(elbow_angle) * upper, math.sin(elbow_angle) * upper)), offset(start, (math.cos(angle) * distance, math.sin(angle) * distance))
+
+
+class Body:
+    def __init__(self, specs, rig):
+        self.rig = rig
+        self.specs = specs
+        self.sheet = Image.open(io.BytesIO(base64.b64decode(specs['image'].split(',', 1)[1]))).convert('RGBA')
+        self.idle = self.clip('idle')[0]
+        self.palette = sorted({pixel for pixel in self.sheet.getdata() if pixel[3] == 255})
+        self.ink = min(self.palette, key=lambda rgb: sum(rgb[:3]))
+        split = rig['split']
+        self.torso = region(self.idle, (0, 0, 80, split + 3))
+        self.legs = region(self.idle, (0, split, 80, 64))
+        self.parts = {part: masked(self.idle, rig[f'{part}_mask']) for part in ('near', 'far', 'fore', 'rear')}
+        # 只擦旧臂所在区域；袖子原先盖住的外套边用本角色原色补一条，避免关节转开露透明洞。
+        for name in ('near', 'far'):
+            self.torso.paste((0, 0, 0, 0), mask=self.parts[name].getchannel('A'))
+            self.legs.paste((0, 0, 0, 0), mask=self.parts[name].getchannel('A'))
+        outline = ImageDraw.Draw(self.torso)
+        outline.polygon(rig['seam'],
+                        fill=min(self.palette, key=lambda rgb: sum((a - b)**2 for a, b in zip(rgb, rig['jacket']))),
+                        outline=self.ink)
+
+    def clip(self, action):
+        frames = []
+        for entry in self.specs['actions'][action]:
+            index = entry['index']
+            x, y = index % self.specs['columns'] * SIZE[0], index // self.specs['columns'] * SIZE[1]
+            frames.append(self.sheet.crop((x, y, x + 80, y + 64)))
+        return frames
+
+    def leg(self, output, name, start, ankle, sign, boot_angle=0):
+        hip, knee, foot = self.rig[name]
+        upper, lower = bend(start, ankle, math.dist(hip, knee), math.dist(knee, foot), sign)
+        source = self.parts[name]
+        shoe = region(source, (0, foot[1] + 1, 80, 64))
+        thigh = region(source, (0, hip[1] - 1, 80, knee[1] + 2))
+        calf = region(source, (0, knee[1] - 1, 80, foot[1] + 2))
+        output.alpha_composite(transform(thigh, hip, start, bearing(start, upper) - bearing(hip, knee)))
+        output.alpha_composite(transform(calf, knee, upper, bearing(upper, lower) - bearing(knee, foot)))
+        output.alpha_composite(transform(shoe, foot, lower, boot_angle))
+
+    def arm(self, output, name, shift, target):
+        shoulder, elbow, wrist = self.rig[name]
+        origin = offset(shoulder, shift)
+        middle, end = bend(origin, target, math.dist(shoulder, elbow), math.dist(elbow, wrist), 1)
+        sleeve, hand = self.parts[name], self.parts[name]
+        if name == 'far':
+            # 远肩被躯干挡住，源帧只露手；复用本人的袖片，不借用其它角色的颜色。
+            n_shoulder, n_elbow, _ = self.rig['near']
+            sleeve = transform(self.parts['near'], n_shoulder, shoulder, bearing(shoulder, elbow) - bearing(n_shoulder, n_elbow))
+        upper = region(sleeve, (0, shoulder[1] - 2, 80, elbow[1] + 2))
+        lower = region(sleeve, (0, elbow[1] - 1, 80, wrist[1] + 1))
+        palm = region(hand, (0, wrist[1] - 1, 80, wrist[1] + 5))
+        turn = bearing(middle, end) - bearing(elbow, wrist)
+        output.alpha_composite(transform(upper, shoulder, origin, bearing(origin, middle) - bearing(shoulder, elbow)))
+        output.alpha_composite(transform(lower, elbow, middle, turn))
+        output.alpha_composite(transform(palm, wrist, end, turn))
+
+    def pose(self, action, frame):
+        shift, near, far = POSES[action][frame]
+        if self.rig is RIGS['jotaro4']:
+            # 白大衣肩线比校服高，目标腕点跟着肩线向上移，踢腿时保留原裤脚片。
+            near, far = offset(near, (0, -4)), offset(far, (0, -4))
+        output = Image.new('RGBA', SIZE)
+        self.arm(output, 'far', shift, far)
+        if action == 'sit':
+            self.leg(output, 'rear', (35, 55), (46, 56), -1)
+            self.leg(output, 'fore', (39, 55), (51, 56), -1)
+        elif action == 'kick':
+            self.leg(output, 'rear', (34, 44), (32, 55), 1)
+            self.leg(output, 'fore', (37, 44), (43, 48) if frame == 0 else (49, 43), -1, 0 if frame == 0 else -math.pi / 6)
+        else:
+            output.alpha_composite(self.legs)
+        if action not in ('sit', 'kick') and shift != (0, 0):
+            # 肩线倾斜、脚不动时，在腰下渐收位移，免得躯干横移后脱离裤腿。
+            for y in range(self.rig['split'] - 5, self.rig['split'] + 3):
+                ratio = (self.rig['split'] + 2 - y) / 7
+                row = self.torso.crop((0, y, 80, y + 1))
+                output.alpha_composite(row, (round(shift[0] * ratio), y + round(shift[1] * ratio)))
+            upper = region(self.torso, (0, 0, 80, self.rig['split'] - 5))
+        else:
+            upper = self.torso
+        output.alpha_composite(upper, shift)
+        self.arm(output, 'near', shift, near)
+        if action in ('shock', 'hurt'):
+            lip = offset(self.rig['face']['lip'], shift)
+            ImageDraw.Draw(output).line((lip, offset(lip, (1, 1))), fill=self.ink)
+        if action == 'down':
+            output = output.rotate(88, NEAREST, center=(38, 36))
+            box = output.getbbox()
+            output = transform(output, ((box[0] + box[2]) // 2, box[3]), PIVOT)
+        else:
+            lowest = output.getbbox()[3]
+            if lowest != PIVOT[1]:
+                output = transform(output, (38, lowest), PIVOT)
+        return output
+
+    def head(self, emotion, talking):
+        # 头像直接取发顶、脸和胸针原像素，表情只在角色现有暖色与轮廓色间切换。
+        crop = self.rig['head_box']
+        output = self.idle.copy()
+        draw = ImageDraw.Draw(output)
+        brow, lip = (self.rig['face'][k] for k in ('brow', 'lip'))
+        if emotion == 'rage':
+            draw.line((offset(brow, (-2, -1)), offset(brow, (1, 1))), fill=self.ink)
+        if emotion == 'smile':
+            draw.line((offset(lip, (-2, 1)), lip), fill=self.ink)
+        if emotion == 'shock' or talking:
+            draw.rectangle((lip, offset(lip, (1, 1))), fill=self.ink)
+        return output.crop(crop)
+
+
+def validate(image, palette):
+    assert image.getbbox(), '空帧不能冒充动作'
+    assert not {pixel for pixel in image.getdata() if pixel[3]} - set(palette), '出现角色色板外的像素'
+    assert set(image.getchannel('A').getdata()) <= {0, 255}, '透明边不是二值'
+
+
+def build_starplat(source, meta):
+    spec = read_js(source)
+    sheet = Image.open(io.BytesIO(base64.b64decode(spec['image'].split(',', 1)[1]))).convert('RGBA')
+    recolored = Image.new('RGBA', sheet.size)
+    recolored.putdata([(*STARPLAT_PALETTE[pixel[:3]], 255) if pixel[3] else (0, 0, 0, 0) for pixel in sheet.getdata()])
+    cell_w, cell_h = (spec['cell'][key] for key in ('width', 'height'))
+    columns = max(entry['frames'] for entry in meta['animations'].values())
+    result = Image.new('RGBA', (80 * columns, 64 * len(meta['animations'])))
+    portrait_frames = []
+    counts = {}
+    for action, animation in meta['animations'].items():
+        indices = spec['poses'][action]
+        if len(indices) != animation['frames']:
+            raise ValueError(f'白金之星的 {action} 序列数与第四部不一致')
+        counts[action] = len(indices)
+        for column, index in enumerate(indices):
+            x, y = index % spec['columns'] * cell_w, index // spec['columns'] * cell_h
+            frame = recolored.crop((x, y, x + cell_w, y + cell_h))
+            box = frame.getbbox()
+            dx = PIVOT[0] - spec['pivot']['x']
+            if box[2] + dx > 80:
+                # 只压伸出的拳迹和手指，不压演员头身；两类延长帧不能越到下一格。
+                splice = 51
+                part = frame.crop((splice, 0, box[2], cell_h)).resize((80 - splice - dx, cell_h), NEAREST)
+                frame.paste((0, 0, 0, 0), (splice, 0, cell_w, cell_h))
+                frame.paste(part, (splice, 0))
+            cel = Image.new('RGBA', SIZE)
+            if action == 'fist':
+                # 独立拳头是特效贴图；保留其中心锚点，不能按人物鞋底对齐。
+                dy = PIVOT[1] - spec['pivot']['y']
+            else:
+                dy = PIVOT[1] - box[3]
+                if action == 'idle' and box[3] - box[1] < 52:
+                    frame = frame.crop((0, box[1], cell_w, box[3])).resize((cell_w, 52), NEAREST)
+                    dy = PIVOT[1] - 52
+            cel.paste(frame, (dx, dy))
+            validate(cel, [(*color, 255) for color in STARPLAT_PALETTE.values()])
+            result.paste(cel, (column * 80, animation['row'] * 64))
+            if action == 'portrait':
+                tile = Image.new('RGBA', (32, 32))
+                head = cel.crop((24, 20, 55, 54))
+                head.thumbnail((32, 32), NEAREST)
+                tile.paste(head, ((32 - head.width) // 2, 32 - head.height))
+                portrait_frames.append(tile)
+    return {'image': png_uri(result), 'cell': SIZE, 'pivot': PIVOT, 'heightPx': 52, 'poses': counts,
+            'heads': {'normal': [png_uri(tile) for tile in portrait_frames]}}
+
+
+def build():
+    meta = read_js(DATA / 'data_meta.js')['chars']
+    movement = read_js(DATA / 'body-remaster.js')['actors']
+    result = {}
+    for actor, rig in RIGS.items():
+        body = Body(movement[actor], rig)
+        assert len(body.palette) <= 18
+        assert body.idle.getbbox()[3] == PIVOT[1]
+        assert body.idle.getbbox()[3] - body.idle.getbbox()[1] in (52, 53)
+        animations = meta[actor]['animations']
+        columns = max(entry['frames'] for entry in animations.values())
+        sheet = Image.new('RGBA', (80 * columns, 64 * (1 + max(entry['row'] for entry in animations.values()))))
+        rows = {}
+        for action, animation in animations.items():
+            count, row = animation['frames'], animation['row']
+            if action in ('idle', 'walk', 'run', 'dodge'):
+                source = body.clip('walk' if action == 'run' else action)
+                frames = [source[index] for index in ([2] if action == 'dodge' else [len(source) * i // count for i in range(count)])]
+            else:
+                assert len(POSES[action]) == count, action
+                frames = [body.pose(action, i) for i in range(count)]
+            for index, frame in enumerate(frames):
+                validate(frame, body.palette)
+                sheet.paste(frame, (index * 80, row * 64))
+            rows[action] = count
+        heads = {}
+        cutins = {}
+        for emotion in meta[actor]['heads']:
+            frames = [body.head(emotion, i) for i in range(2)]
+            for frame in frames:
+                validate(frame, body.palette)
+            heads[emotion] = [png_uri(image) for image in frames]
+            for size in (120, 128):
+                if size == 120:
+                    # 32px 小图以三倍最近邻展开；预留透明边避免演出斜切时裁掉发梢。
+                    large = Image.new('RGBA', (120, 120))
+                    large.paste(frames[0].resize((96, 96), NEAREST), (12, 12))
+                else:
+                    large = frames[0].resize((128, 128), NEAREST)
+                cutins[f'{emotion}/{size}'] = png_uri(large)
+        result[actor] = {'image': png_uri(sheet), 'cell': SIZE, 'pivot': PIVOT,
+                         'heightPx': body.specs['heightPx'], 'poses': rows, 'heads': heads,
+                         'portraits': cutins}
+    result['starplat'] = build_starplat(ROOT.parent / 'data/starplat-remaster.js', meta['starplat'])
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='核对已提交图集与可重复生成结果')
+    args = parser.parse_args()
+    content = '// 身体动作与头像从同一套第四部确认画稿生成，保持原图集行号。\n'
+    content += 'window.JOJO_P4_ACTION_ART = ' + json.dumps(build(), separators=(',', ':')) + ';\n'
+    target = DATA / 'body-action-remaster.js'
+    if args.check:
+        if target.read_text(encoding='utf-8') != content:
+            raise SystemExit('动作图集未与生成器同步')
+    else:
+        target.write_text(content, encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()

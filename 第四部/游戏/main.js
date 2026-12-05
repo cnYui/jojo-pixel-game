@@ -320,6 +320,8 @@
     const el = document.getElementById('loading');
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 python3 第四部/tools/build_p4.py'; return; }
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
+    // 启动画面也会用动作重绘，先解码避免开场闪过旧版。
+    await G.preloadBodyActionArt?.();
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }
