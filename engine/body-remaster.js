@@ -95,6 +95,8 @@
       name = bodyCommands[id] || actionNames[original] || name;
       if (id === 'joseph' && logical === 'cmd_hold') name = 'vine_hold';
       if (id === 'dio' && logical === 'special') name = 'pose';
+      // 踢沙沿用剧情招式的 cmd，绘制时按招式识别，避免误套成银色战车的前冲指令。
+      if (id === 'polnareff' && person?.atkId === 'PO_SAND_KICK') return 'kick';
     }
     if (logical === 'attack' && original !== 'idle') name = actionNames[original] || name;
     if (!person || ghost) return name;

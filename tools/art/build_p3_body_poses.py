@@ -232,6 +232,21 @@ class Body:
                 return self.ground_pose(self.image, name, frame)
             if name in ('seated', 'pose'):
                 return self.move_cel('idle', frame)
+            if self.actor == 'iggy' and name == 'punch':
+                # 咬击只伸头和开合下颌；四爪保留确认稿脚点，不能用走路平移冒充出招。
+                output = self.image.copy()
+                head = region(self.image, [(37, 34), (52, 34), (52, 50), (40, 50), (37, 45)])
+                output.paste((0, 0, 0, 0), mask=head.getchannel('A'))
+                head = translate(head, (0, 1, 3, 1)[frame], 0)
+                if frame in (1, 2):
+                    draw = ImageDraw.Draw(head)
+                    dx = (0, 1, 3, 1)[frame]
+                    draw.line((45 + dx, 48, 49 + dx, 48), fill=self.image.getpixel((37, 35)))
+                    draw.point((47 + dx, 48), fill=self.image.getpixel((46, 43)))
+                    if frame == 1:
+                        draw.line((45 + dx, 49, 48 + dx, 50), fill=self.image.getpixel((44, 47)))
+                output.alpha_composite(head)
+                return output
             dx = (-2, 0, 4, 2)[frame]
             if name == 'hurt':
                 dx = -abs(dx)
