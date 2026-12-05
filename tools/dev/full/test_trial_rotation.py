@@ -93,12 +93,13 @@ def run(browser, part, out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=ROOT / 'tools/_playtest/trial_rotation')
+    parser.add_argument('--part', type=int, choices=[3,4,5], action='append')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         try:
-            for part in PARTS:
+            for part in args.part or PARTS:
                 run(browser, part, args.out)
         finally:
             browser.close()

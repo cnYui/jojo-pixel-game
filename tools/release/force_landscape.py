@@ -204,16 +204,30 @@ def patch_xhs(s, name):
 
 
 def patch_files(files):
-    if MARKER.encode() in files['engine/core.js']:
+    source_landscape = b'G.landscapeVersion' in files['engine/core.js']
+    if b'G.releaseLandscapeChecked' in files['engine/core.js'] or (MARKER.encode() in files['engine/core.js'] and not source_landscape):
         raise ValueError('此包已经处理过 force_landscape.py，拒绝重复修补')
     if files['index.html'].count(b'<div id="rot">') != 1:
         raise ValueError('缺少唯一 #rot 根容器')
     changes = {}
-    for name, transform in [('engine/core.js', patch_core), ('engine/touch.js', patch_touch), ('index.html', patch_html)]:
-        changes[name] = transform(files[name].decode('utf-8')).encode('utf-8')
-    changes['main.js'] = replace(files['main.js'].decode('utf-8'),
-        'document.body.appendChild(document.createElement("div"))',
-        'document.getElementById("rot").appendChild(document.createElement("div"))').encode('utf-8')
+    if source_landscape:
+        # 新源版已经统一显示和输入坐标；发布最后一步核验其结构，再接平台弹层。
+        core = files['engine/core.js'].decode('utf-8')
+        for required in ['G.pt =', 'G.rect =', 'G.layoutFrame =', 'G.vw', 'G.vh', 'G.toUI =']:
+            if required not in core:
+                raise ValueError('源版横屏合同缺项：' + required)
+        for required in ['G.rect(el.pad)', 'G.pt(e.clientX, e.clientY)', 'const w = G.vw, h = G.vh;']:
+            if required not in files['engine/touch.js'].decode('utf-8'):
+                raise ValueError('源版触屏合同缺项：' + required)
+        changes['engine/core.js'] = files['engine/core.js'] + b'\nG.releaseLandscapeChecked=true;\n'
+    else:
+        for name, transform in [('engine/core.js', patch_core), ('engine/touch.js', patch_touch), ('index.html', patch_html)]:
+            changes[name] = transform(files[name].decode('utf-8')).encode('utf-8')
+    main = files['main.js'].decode('utf-8')
+    if 'document.body.appendChild(document.createElement("div"))' in main:
+        changes['main.js'] = replace(main,
+            'document.body.appendChild(document.createElement("div"))',
+            'document.getElementById("rot").appendChild(document.createElement("div"))').encode('utf-8')
     if 'ark_support.js' in files:
         changes['ark_support.js'] = patch_support(files['ark_support.js'].decode('utf-8')).encode('utf-8')
     elif 'xhs_abilities.js' in files:

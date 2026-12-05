@@ -13,7 +13,7 @@ HEROES = ('jotaro', 'polnareff', 'joseph', 'kakyoin', 'avdol', 'iggy')
 # 训练场有自己的 HUD，因此借它选出角色，在独立画布调用剧情 HUD；不写回角色或画面。
 OBSERVE = '''() => {
   const actor = G.world.player;
-  const expected = G.qPortrait(actor.cid, 'dialogue0');
+  const expected = G.hud.portrait(actor.cid);
   const draw = low => {
     const canvas = G.mkCanvas(275, 64), ctx = canvas.g;
     const original = ctx.drawImage;
@@ -48,7 +48,7 @@ def main():
             page.goto(url)
             page.wait_for_function('() => G.booted && G.ui.menu?.horizontal && G.ui.menu.t > .3')
             ready = page.evaluate('() => Object.fromEntries(Object.keys(G.D.heroes).map(id => '
-                                  '[id, G.ready(G.qPortrait(id, "dialogue0"))]))')
+                                  '[id, G.ready(G.hud.portrait(id))]))')
             for key in ('ArrowRight', 'ArrowRight', 'Enter'):
                 tap(page, key)
                 page.wait_for_timeout(90)

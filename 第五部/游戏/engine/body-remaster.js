@@ -4,7 +4,8 @@
   const G = window.G;
   const actors = window.JOJO_BODY_REMASTER?.actors || {};
   const actions = window.P5_BODY_ACTIONS || {};
-  const stand = window.JOJO_STARPLAT_REMASTER;
+  // 替身统一使用原图集；即使外部误载新版数据也不启用绘制、拳影或像素覆盖。
+  const stand = null;
   const previews = new Map();
   const observed = new Map();
   let draws = 0;

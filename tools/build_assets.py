@@ -1366,6 +1366,17 @@ def step_data(B):
         name = os.path.splitext(os.path.basename(path))[0]
         B.reg_img(f"ui/q_portraits/{cid}/{name}", path, "portrait_" + cid)
     B.cur_step = step
+    # 只复用已确认的 Q 图，不重画独立背影、特写或有剧情含义的特殊造型。
+    subprocess.run([sys.executable, '-B', os.path.join(HERE, 'art', 'reuse_p3_story_art.py')], check=True)
+    B.cur_step = 'story_q'
+    for path in sorted(glob.glob(os.path.join(B.assets, 'props', 'scene_q', '*.png'))):
+        key = 'scene/' + os.path.splitext(os.path.basename(path))[0]
+        if key not in B.img_index:
+            raise ValueError('剧情复用图没有原始登记：' + key)
+        # 这是显式替换同一个运行键，移除旧登记后保留原分包归属。
+        pack = B.img_index.pop(key)['pack']
+        B.reg_img(key, path, pack)
+    B.cur_step = step
     B.save_index()
     metas = [os.path.join(B.meta, n + ".json") for n in
              ("chars", "props", "bg", "ui", "font", "fxtex", "audio", "video", "img_index")]
@@ -1389,6 +1400,8 @@ def step_data(B):
         if f.startswith(("img_bg_", "img_scene_")) and n > 8e6:
             B.warn(f"{f} {n / 1e6:.1f} MB > 8 MB（手机加载慢）")
     print(f"  合计 {tot / 1e6:.2f} MB")
+    # 正面头像是从已有立绘裁切的独立小包；随数据重建，避免入口保留陈旧图。
+    subprocess.run([sys.executable, '-B', os.path.join(HERE, 'art', 'build_hud_faces.py'), '--part', '3'], check=True)
 
 
 # ====================================================================== check

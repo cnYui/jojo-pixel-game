@@ -13,13 +13,13 @@ import http.server
 import threading
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path('D:/CodeWorkSpace/jojo-final-1205/audit/p345')
+OUT = ROOT / 'tools/_playtest/fix35/regression'
 OUT.mkdir(parents=True, exist_ok=True)
 TEMP = OUT / 'temp'
 TEMP.mkdir(exist_ok=True)
 ENV = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1',
            TEMP=str(TEMP), TMP=str(TEMP),
-           NODE_PATH=str(ROOT / 'tools/_playtest/final1205/node_modules'))
+           NODE_PATH=os.environ.get('NODE_PATH',str(ROOT / 'tools/_playtest/node/node_modules')))
 
 
 def run(item):
@@ -38,6 +38,7 @@ def run(item):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('suite', choices=['p3-routes', 'p4-routes', 'p4-modes', 'p5', 'core', 'art'])
+    p.add_argument('--part', choices=['3','4','5'], action='append', help='只运行所选部，避免写入其他工人的目录')
     args = p.parse_args()
     py = [sys.executable, '-B']
     commands = []
@@ -99,6 +100,8 @@ def main():
                     ('p4-art-contract',py+['第四部/tools/art2/check_q_char_assets.py','--baseline','230b987','--out','第四部/tools/dev/_out/final1205/q-contract']),
                     ('p4-art-review',['node','第四部/tools/dev/p4_action_art_review.cjs','第四部/tools/dev/_out/final1205/q-frames']),
                     ('p4-stands',['node','第四部/tools/dev/p4_legacy_stands.cjs','第四部/tools/dev/_out/final1205/stands'])]
+    if args.part:
+        commands = [(name,command) for name,command in commands if name[:2] in {'p'+part for part in args.part}]
     with ThreadPoolExecutor(max_workers=workers) as pool:
         results = list(pool.map(run, commands))
     (OUT/(args.suite+'.json')).write_text(json.dumps(results, ensure_ascii=False, indent=2),'utf-8')
