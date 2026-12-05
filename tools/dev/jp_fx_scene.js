@@ -93,7 +93,7 @@ window.JPFxTest = (() => {
         cut:!!G.uifx.cut,cutT:G.uifx.cut?.t,skill:G.uifx.cut?.o.skillText,damage:9999-e.hp,
         words:G.uifx.words.map(w=>({word:w.word,t:w.t,scale:w.scale,rot:w.rot,hasImage:!!w.m})),
         hits:current.hits,wordLog:current.words,events:G.dbg.events.filter(v=>['loop_error','fx_error'].includes(v.type)),
-        missingImg:[...G.dbg.missingImg],missingGlyph:[...G.dbg.missingGlyph]};
+        missingImg:[...G.dbg.missingImg],missingGlyph:[...G.dbg.missingGlyph],boxingFallbacks:[...G.dbg.animFallbacks].filter(pose=>/:box_(?:jab|cross|rush)→/.test(pose))};
     },
     warn(key) {
       const row={MR_FLAME_JET:['avdol','magred'],HG_SPLASH:['kakyoin','hiero'],HG_SPLASH_W6:['kakyoin','hiero'],

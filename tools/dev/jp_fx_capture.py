@@ -114,10 +114,13 @@ def main(argv=None):
                     '普通攻击命中或原角色无攻击':row['j']['damage']>0 or not row['kit']['attack'],
                     '原有连打可以进入':not row['kit']['rush'] or row['rushEntered'],
                     '原有U显示切入字条':not row['kit']['special'] or bool(row.get('cutin',{}).get('cut') and row.get('cutin',{}).get('skill')),
-                    '无缺图缺字和循环异常':all(not(s['missingImg'] or s['missingGlyph'] or s['events']) for s in states),
+                    '无缺图、缺字、拳击动作回退或循环异常':all(not(s['missingImg'] or s['missingGlyph'] or s['boxingFallbacks'] or s['events']) for s in states),
                 }
+                if cid=='fin_okuyasu':
+                    sounds={w['word'] for w in row['hold']['wordLog']}
+                    checks['终章亿泰连打使用拳击拟声']='バキィ' in sounds and not any(w.startswith('オラ') for w in sounds)
                 report['checks'].extend({'actor':cid,'name':k,'ok':v} for k,v in checks.items())
-            report['checks'].append({'name':'敌人预警无缺图缺字','ok':all(not(s['missingImg'] or s['missingGlyph']) for s in report['warnings'].values())})
+            report['checks'].append({'name':'敌人预警无缺图、缺字或拳击动作回退','ok':all(not(s['missingImg'] or s['missingGlyph'] or s['boxingFallbacks']) for s in report['warnings'].values())})
             if args.part in [3,4]:
                 labels=page.evaluate('''()=>{
                     const labels=[],font=G.f16,draw=font.draw;

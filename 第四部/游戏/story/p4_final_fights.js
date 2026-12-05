@@ -65,7 +65,7 @@
   K.fin_okuyasu = {
     hp: 140, speed: 62, standId: 'fin_thehand',
     combo: ['FIN_TH_J1', 'FIN_TH_J2', 'FIN_TH_J3'],
-    rush: { tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', word: 'ORA', fx: 'fists', fist: 'fin_thehand',
+    rush: { tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', word: null, fx: 'fists', fist: 'fin_thehand',
       accent: '#c8e0f2', hitSfx: 'punch', finisher: 'FIN_TH_FIN', pose: 'box_rush' },
     guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {},
     special: { name: '削掉吧', title: 'fin_okuyasu', bg: 'radial', colours: ['#1a2a5a', '#0a1230', '#2c4a9a'], run: spOkuyasu, pose: 'cmd' },
