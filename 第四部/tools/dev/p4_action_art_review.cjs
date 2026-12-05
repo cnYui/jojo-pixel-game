@@ -69,14 +69,15 @@ async function review() {
         const cutin = G.remasteredPortrait(id, 'cutin');
         const calls = window.JOJO_BODY_PREVIEW.calls();
         const atlas = G.atlas(id);
-        const expected = [...new Set(Object.keys(atlas.anims).map(name => atlas.resolve(name).name))];
+        const expected = [...new Set(Object.keys(atlas.anims).map(name => atlas.resolve(name).name))]
+          .filter(name => spec.poses[name]);
         const replaced = Object.keys(calls).filter(key => key.startsWith(id + ':art:')).map(key => key.split(':').at(-1));
         const expectedRaw = Object.fromEntries(Object.entries(atlas.anims).map(([name, row]) => [name, spec.poses[name]]));
         return { portraits: [all.flatMap(head => head || []).length, closeup?.w, vs?.w, cutin?.w],
           expected, replaced, expectedRaw };
       }, id);
       assert.deepEqual(titleAndPortraits.replaced.sort(), titleAndPortraits.expected.sort(), id);
-      assert.equal(Object.values(titleAndPortraits.expectedRaw).filter(Boolean).length, current.actions, id);
+      assert.equal(Object.values(titleAndPortraits.expectedRaw).filter(Boolean).length + current.legacyActions, current.actions, id);
       results.push({ id, ...titleAndPortraits, frames: current.count });
     }
     const training = [];
@@ -143,7 +144,10 @@ function drawSheet(tab, id, backdrop, isNew) {
     const spec = art?.source ? window.JOJO_P4_ACTION_ART[art.source] : art;
     const raw = new G.Atlas(`art-review/${id}`, { image: spec ? `body-action/${art.source || id}` : atlas.key,
       cell: spec?.cell || [atlas.cw, atlas.ch], pivot: spec?.pivot || [atlas.px, atlas.py], animations: atlas.anims }, 'char');
-    await G.res.preloadKeys([raw.key]);
+    const oldRaw = new G.Atlas(`art-review-legacy/${id}`, { image: atlas.key,
+      cell: [atlas.cw, atlas.ch], pivot: [atlas.px, atlas.py], animations: atlas.anims }, 'char');
+    const oldLogical = new G.Atlas(`art-review-logical/${id}`, atlas.m, 'char');
+    await G.res.preloadKeys([raw.key, oldRaw.key]);
     const scale = spec ? atlas.topPx() / spec.heightPx : 1;
     const entries = Object.entries(atlas.anims);
     const maxFrames = Math.max(...entries.map(([, row]) => row.frames));
@@ -154,8 +158,12 @@ function drawSheet(tab, id, backdrop, isNew) {
     ctx.fillStyle = '#fff'; ctx.font = '12px monospace'; ctx.fillText(`${id} / ${isNew ? 'new' : 'old'} / ${backdrop} / R-L`, 8, 15);
     const tile = G.mkCanvas(120, 48);
     const worldY = G.D.bg[backdrop].ground;
-    let count = 0;
+    let count = 0, legacyActions = 0;
     entries.forEach(([name, row], index) => {
+      const hasReplacement = !!spec?.poses[name];
+      const display = hasReplacement ? raw : oldRaw;
+      const displayScale = hasReplacement ? scale : 1;
+      if (!hasReplacement) legacyActions++;
       const y = 22 + index * cellH;
       ctx.fillText(`${String(row.row).padStart(2, '0')} ${name}`, 7, y + 35);
       for (let frame = 0; frame < row.frames; frame++) {
@@ -164,18 +172,35 @@ function drawSheet(tab, id, backdrop, isNew) {
         tile.g.fillStyle = '#e7c087'; tile.g.fillRect(0, 42, 120, 1);
         // 同一脚点分别画左右；保持原实机 1×，放大只用于查看像素边缘。
         // 画原始声明行，否则如吉良的 punch 会被正常逻辑重定向为 point，漏审真正的出拳帧。
-        raw.draw(tile.g, name, frame, 25, 42, { scale });
-        raw.draw(tile.g, name, frame, 95, 42, { scale, flip: true });
+        display.draw(tile.g, name, frame, 25, 42, { scale: displayScale });
+        display.draw(tile.g, name, frame, 95, 42, { scale: displayScale, flip: true });
         if (isNew && frame === 0) {
           const probe = G.mkCanvas(80, 64);
           atlas.draw(probe.g, name, frame, 38, 59, { scale: 1 });
+        }
+        if (isNew && !spec.poses[atlas.resolve(name).name]) {
+          // 旧动作必须仍走原图，包括运行时别名、左右镜像和程序绘制的像素特效。
+          for (const flip of [false, true]) {
+            const original = G.mkCanvas(80, 64), actual = G.mkCanvas(80, 64);
+            oldLogical.draw(original.g, name, frame, 38, 59, { flip });
+            atlas.draw(actual.g, name, frame, 38, 59, { flip });
+            const before = original.g.getImageData(0, 0, 80, 64).data;
+            const after = actual.g.getImageData(0, 0, 80, 64).data;
+            const beforePix = oldLogical.pix(name, frame, flip);
+            const afterPix = atlas.pix(name, frame, flip);
+            if (!before.some(Boolean) || !before.every((value, i) => value === after[i])
+                || !beforePix?.u32 || !afterPix?.u32 || beforePix.u32.length !== afterPix.u32.length
+                || !beforePix.u32.every((value, i) => value === afterPix.u32[i])) {
+              throw new Error(`${id}/${name}/${frame}/${flip} 的原图变化`);
+            }
+          }
         }
         ctx.drawImage(tile, x, y, cellW, 96);
         ctx.fillText(String(frame), x + 4, y + 92);
         count++;
       }
     });
-    return { count, actions: entries.length, image: out.toDataURL() };
+    return { count, actions: entries.length, legacyActions, image: out.toDataURL() };
   }, { id, backdrop, isNew });
 }
 

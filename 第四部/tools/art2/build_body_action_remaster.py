@@ -531,6 +531,11 @@ def build(overrides=None, movement=None):
         if actor in overrides:
             movement[actor] = body.movement_spec()
         animations = meta[actor]['animations']
+        legacy_poses = set(rig.get('legacy_poses', ()))
+        if not legacy_poses <= animations.keys():
+            raise ValueError(f'{actor} 的旧图动作名称无效：{legacy_poses - animations.keys()}')
+        # 未完成的特殊动作留在原图集，由绘制入口按原行号读取。
+        animations = {action: row for action, row in animations.items() if action not in legacy_poses}
         heads = {}
         cutins = {}
         for emotion in meta[actor]['heads']:
@@ -548,8 +553,15 @@ def build(overrides=None, movement=None):
                 cutins[f'{emotion}/{size}'] = png_uri(large)
         result[actor] = {**build_sheet(body, animations), 'heads': heads, 'portraits': cutins}
         for variant in rig.get('variants', ()):
-            declared = meta[variant]['animations']
-            if all(row['row'] == animations[action]['row'] and row['frames'] <= animations[action]['frames']
+            # 有单独目录时采用该变体自己的源帧与关节标定。
+            if variant in overrides:
+                continue
+            declared = {action: row for action, row in meta[variant]['animations'].items()
+                        if action not in legacy_poses}
+            if actor in overrides and variant in movement:
+                movement[variant] = Body(movement[variant], rig, overrides[actor][1]).movement_spec()
+            if all(action in animations and row['row'] == animations[action]['row']
+                   and row['frames'] <= animations[action]['frames']
                    for action, row in declared.items()):
                 result[variant] = {'source': actor}
             else:

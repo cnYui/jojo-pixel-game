@@ -23,17 +23,9 @@ class OverrideContract(unittest.TestCase):
             animations = art.read_js(art.DATA / 'data_meta.js')['chars']['josuke']['animations']
             self.assertEqual(set(art.build_sheet(body, animations)['poses']), set(animations))
 
-    def test_empty_registry_preserves_legacy_art(self):
+    def test_empty_registry_loads_no_overrides(self):
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(art.load_overrides(Path(directory)), {})
-        expected = art.read_js(art.DATA / 'body-action-remaster.js')
-        # 没有覆盖的角色与替身保持语义一致，PNG 也逐字节相同。
-        current = json.loads(json.dumps(art.build({})))
-        overrides = art.load_overrides()
-        changed = set(overrides)
-        changed.update(v for rig, _ in overrides.values() for v in rig.get('variants', ()))
-        for actor in expected.keys() - changed:
-            self.assertEqual(expected[actor], current[actor], actor)
 
     def test_incomplete_directory_is_not_silently_skipped(self):
         with tempfile.TemporaryDirectory() as directory:

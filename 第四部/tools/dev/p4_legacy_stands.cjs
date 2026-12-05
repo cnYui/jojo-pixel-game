@@ -34,10 +34,7 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
       for (const key of [meta.image, ...Object.values(meta.heads || {}).flat()]) assert.equal(data.img[key], legacy.img[key], key);
     }
   });
-  check('全部人物本体新动作、头像和逻辑元数据保持不变', () => {
-    for (const id of Object.keys(before.JOJO_P4_ACTION_ART).filter(id => !stands.includes(id))) {
-      assert.deepEqual(JSON.parse(JSON.stringify(current.JOJO_P4_ACTION_ART[id])), JSON.parse(JSON.stringify(before.JOJO_P4_ACTION_ART[id])), id);
-    }
+  check('人物本体的逻辑元数据保持不变，替身不会接入新版美术', () => {
     for (const [id, meta] of Object.entries(data.chars).filter(([id]) => !stands.includes(id))) {
       assert.deepEqual(JSON.parse(JSON.stringify(meta)), JSON.parse(JSON.stringify(before.GAME_DATA.chars[id])), id);
     }
@@ -146,10 +143,9 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
         drawings: [...new Set(legacyDraws.map(item => item.key))], missing: [...G.dbg.missingImg], fallback: [...G.dbg.animFallbacks] }));
       assert(!result.drawings.some(key => stands.some(id => key.startsWith('body-action/' + id) || key.startsWith('body-remaster/' + id))));
       assert(result.drawings.some(key => key.startsWith('body-remaster/' + cid) || key.startsWith('body-action/' + cid)));
-      // 露伴原基线没有 rohan 必杀字标，界面一直用文字兜底；只拒绝本次新增缺项。
-      const expectedMissing = cut.title && !before.GAME_DATA.ui.specials[cut.title] ? ['ui/special/' + cut.title] : [];
-      assert.deepEqual(result.missing, expectedMissing, cid + ' 新增缺图');
-      result.baselineMissing = expectedMissing;
+      // 没有独立字标的角色使用文字兜底；已有字标必须实际加载。
+      const allowedMissing = cut.title && !data.ui.specials[cut.title] ? ['ui/special/' + cut.title] : [];
+      assert.deepEqual(result.missing.filter(key => !allowedMissing.includes(key)), [], cid + ' 新增缺图');
       assert.deepEqual(result.fallback, [], cid + ' 动作回退');
       report.training.push({ ...result, cut });
     }

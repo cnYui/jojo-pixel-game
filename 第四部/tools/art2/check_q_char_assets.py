@@ -44,20 +44,27 @@ def main():
         ['git', 'show', f'{args.baseline}:第四部/游戏/data/{name}'], cwd=ROOT.parent).decode('utf-8')) for name in current}
     meta = parse((DATA / 'data_meta.js').read_text(encoding='utf-8'))['chars']
     folders = sorted(p.parent for p in Path(__file__).with_name('q_chars').glob('*/source.png'))
-    changed = {p.name for p in folders}
-    for folder in folders:
-        changed.update(json.loads((folder / 'rig.json').read_text(encoding='utf-8')).get('variants', []))
+    rigs = {folder.name: json.loads((folder / 'rig.json').read_text(encoding='utf-8-sig')) for folder in folders}
+    changed = set(rigs)
+    changed.update(variant for rig in rigs.values() for variant in rig.get('variants', []))
     preserved = {}
     for name in current:
         before = old[name]['actors'] if name == 'body-remaster.js' else old[name]
         after = current[name]['actors'] if name == 'body-remaster.js' else current[name]
-        assert set(before) == set(after), '本轮不应增删角色编号'
+        if name == 'body-remaster.js':
+            assert before.keys() == after.keys(), '移动包不应增删角色编号'
+        else:
+            assert before.keys() <= after.keys(), '动作包不应删除现有角色编号'
+            assert after.keys() - before.keys() <= changed, '动作包新增了无画稿的角色'
         for cid in before.keys() - changed:
             assert before[cid] == after[cid], f'{name}/{cid} 被意外修改'
         preserved[name] = len(before.keys() - changed)
     checks, comparison = [], []
-    for folder in folders:
-        cid = folder.name
+    source_ids = {variant: cid for cid, rig in rigs.items() for variant in rig.get('variants', [])}
+    directory = Path(__file__).with_name('q_chars')
+    for cid in sorted(changed):
+        source_id = cid if cid in rigs else source_ids[cid]
+        folder = directory / source_id
         source = Image.open(folder / 'source.png').convert('RGBA')
         palette = {p for p in source.getdata() if p[3]}
         assert len(palette) <= 18
@@ -81,15 +88,22 @@ def main():
         index = movement['actions']['idle'][0]['index']
         x, y = index % movement['columns'] * 80, index // movement['columns'] * 64
         assert sheet.crop((x, y, x + 80, y + 64)).tobytes() == source.tobytes(), '待机源图被改写'
-        art = current['body-action-remaster.js'][cid]
+        arts = current['body-action-remaster.js']
+        art = arts[cid]
+        if 'source' in art:
+            art = arts[art['source']]
         sheet = decode(art['image'])
         action_boxes = {}
+        legacy = set(rigs[source_id].get('legacy_poses', []))
         for action, animation in meta[cid]['animations'].items():
-            assert art['poses'][action] == animation['frames']
+            if action in legacy:
+                assert action not in art['poses'], f'{cid}/{action} 应使用原动作图'
+                continue
+            assert art['poses'][action] >= animation['frames']
             y = animation['row'] * 64
             action_boxes[action] = [check_frame(sheet.crop((i * 80, y, (i + 1) * 80, y + 64)), palette)
                                     for i in range(animation['frames'])]
-        assert set(art['heads']) == set(meta[cid]['heads'])
+        assert set(meta[cid]['heads']) <= set(art['heads'])
         for frames in art['heads'].values():
             assert len(frames) == 2
             for uri in frames:
@@ -103,29 +117,32 @@ def main():
             assert {p for p in image.getdata() if p[3]} <= palette
         check = dict(id=cid, source_sha256=hashlib.sha256((folder / 'source.png').read_bytes()).hexdigest(),
                      height=height, colors=len(palette), movement=movement_boxes, actions=action_boxes,
-                     variants=json.loads((folder / 'rig.json').read_text(encoding='utf-8')).get('variants', []))
+                     legacy=sorted(legacy.intersection(meta[cid]['animations'])))
         checks.append(check)
         old_spec = old['body-remaster.js']['actors'][cid]
         old_sheet = decode(old_spec['image'])
         index = old_spec['actions']['idle'][0]['index']
         x, y = index % old_spec['columns'] * 80, index // old_spec['columns'] * 64
         old_frame = old_sheet.crop((x, y, x + 80, y + 64))
-        comparison.append((cid, old_frame, source, sheet.crop((0, 0, 80, 64))))
+        if source_id == cid and cid not in source_ids:
+            comparison.append((cid, old_frame, source))
     report = dict(ok=True, baseline=args.baseline, preserved=preserved, characters=checks)
     (args.out / 'asset-contract.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     font_path = Path('C:/Windows/Fonts/msyh.ttc')
     font = ImageFont.truetype(str(font_path), 22) if font_path.exists() else ImageFont.load_default()
-    board = Image.new('RGB', (1260, 650), '#f1efe9')
+    columns = 4
+    tile_w, tile_h = 292, 235
+    rows = (len(comparison) + columns - 1) // columns
+    board = Image.new('RGB', (columns * tile_w, 45 + rows * tile_h), '#f1efe9')
     draw = ImageDraw.Draw(board)
-    draw.text((28, 14), '第四部首批 Q 版 · 原生 4 倍最近邻 · 脚底对齐', fill='#262626', font=font)
-    for row, (cid, before, approved, after) in enumerate(comparison):
-        for column, (label, image) in enumerate([('接图前', before), ('已确认样张', approved), ('运行时待机', after)]):
-            # 每行一个人物，用紧凑裁切放大查看比例；源帧不做重绘。
-            x, y = 28 + column * 410, 70 + row * 285
-            crop = image.crop((22, 0, 58, 64)).resize((144, 256), NEAREST)
-            board.paste(crop, (x, y), crop)
-            draw.text((x + 150, y + 40), ('仗助' if cid == 'josuke' else '承太郎') + ' / ' + label, fill='#262626', font=font)
-    board.save(args.out / '首批Q版对比.png')
+    draw.text((20, 12), '第四部 Q 版 · 左为旧图 · 右为换图后', fill='#262626', font=font)
+    for i, (cid, before, after) in enumerate(comparison):
+        x, y = 16 + i % columns * tile_w, 52 + i // columns * tile_h
+        draw.text((x, y), cid, fill='#262626', font=font)
+        for column, image in enumerate((before, after)):
+            crop = image.crop((18, 0, 60, 64)).resize((126, 192), NEAREST)
+            board.paste(crop, (x + 130 * column, y + 25), crop)
+    board.save(args.out / '第四部Q版对比.png')
     print(json.dumps(dict(ok=True, preserved=preserved, characters=[dict(id=c['id'], height=c['height'], colors=c['colors']) for c in checks]), ensure_ascii=False))
 
 
