@@ -1,10 +1,9 @@
-// 绘制层共用 Q 版图集，战斗、脚本和替身继续以现有动作时钟与判定为准。
+// 本体共用 Q 版图集；替身保留旧图，动作时钟与判定继续由原逻辑驱动。
 (() => {
   'use strict';
   const G = window.G;
   const actors = window.JOJO_BODY_REMASTER.actors;
   const { poses, images } = window.JOJO_BODY_COMBAT;
-  const platinum = window.JOJO_STARPLAT_REMASTER;
   const sheets = new Map();
   const observed = new Map();
   const sourceDraw = G.Atlas.prototype.draw;
@@ -35,6 +34,9 @@
     kennyg: 'cast',
   };
   let active = null;
+  // 黄色节制的铠甲登记在拉巴索人物图集内，必须与裸本体的新图分开处理。
+  const legacyStandForm = (id, atlas, logical, options) => id === 'rubbersoul' &&
+    (options.skin === 'armor' || /^(armor|slime)_/.test(atlas.resolve(logical, options.skin).name));
 
   function makeSheet(id, spec, image) {
     G.D.img[id] = image;
@@ -47,11 +49,10 @@
   }
 
   function sheetsFor(id) {
+    if (G.D.chars[id]?.kind === 'stand' || G.D.stands[id]) return;
     if (sheets.has(id)) return sheets.get(id);
     let result;
-    if (id === 'starplat' && platinum) {
-      result = { stand: makeSheet('stand-remaster/' + id, platinum, platinum.image) };
-    } else if (actors[id]) {
+    if (actors[id]) {
       const spec = actors[id];
       result = { move: makeSheet('body-remaster/' + id, spec, spec.image) };
       if (images[id]) result.combat = makeSheet('body-combat/' + id, spec, images[id]);
@@ -144,25 +145,14 @@
   }
 
   function drawRemaster(g, id, atlas, logical, frame, x, y, options, person, ghost, seconds) {
+    if (legacyStandForm(id, atlas, logical, options)) return false;
     const remaster = sheetsFor(id);
     if (!remaster) return false;
     const top = person ? person.topPx() : atlas.topPx();
     const source = atlas.resolve(logical, options.skin);
-    if (remaster.stand) {
-      const clip = platinum.poses[source.name];
-      // 独立拳影与其它飞出的特效仍走原效果尺寸。
-      if (!clip || source.name === 'fist' || !remaster.stand.atlas.ready()) return false;
-      const n = frame ?? atlas.frameAt(logical, seconds || 0, 1, options.skin);
-      const index = clip[Math.max(0, Math.min(clip.length - 1, n))];
-      return drawCel(remaster.stand, index, g, x, y, options, top, id, source.name, ghost);
-    }
     if (!remaster.move.atlas.ready()) return false;
     const spec = actors[id];
-    const isArmor = id === 'rubbersoul' && (options.skin === 'armor' || String(logical).startsWith('armor_') || logical === 'slime_idle');
-    if (isArmor) options = { ...options, outline: options.outline || '#c5a443',
-      tint: options.tint || { color: '#d6ad30', k: .38 } };
-    const motion = moveNames[logical] || (!actionNames[logical] && moveNames[source.name]) ||
-      (isArmor && ({ armor_idle: 'idle', armor_walk: 'walk', slime_idle: 'idle' })[logical]);
+    const motion = moveNames[logical] || (!actionNames[logical] && moveNames[source.name]);
     if (motion) {
       const clip = spec.actions[motion];
       let age = seconds == null ? (frame || 0) * 100 : seconds * 1000;
@@ -201,10 +191,10 @@
     const id = person?.cid || this.id;
     const seconds = person && !ghost && person.frozen == null ? person.animT * person.animSpeed : null;
     // 肖像资源在对话、大招和对阵页有独立入口。
-    if (!String(logical).startsWith('portrait') && (actors[id] || id === 'starplat')) {
+    if (!String(logical).startsWith('portrait') && actors[id] &&
+        G.D.chars[id]?.kind !== 'stand' && !G.D.stands[id] && !legacyStandForm(id, this, logical, options)) {
       if (drawRemaster(g, id, this, logical, frame, x, y, options, person, ghost, seconds)) return;
-      // 未加载的替身拳影继续交给 FX，在其它情况只等新图集解码。
-      if (id !== 'starplat' || this.resolve(logical, options.skin).name !== 'fist') return;
+      return;
     }
     return sourceDraw.call(this, g, logical, frame, x, y, options);
   };
@@ -215,7 +205,7 @@
   window.JOJO_BODY_PREVIEW = {
     ready(id) {
       const data = sheetsFor(id);
-      return !!(data?.stand?.atlas.ready() || (data?.move?.atlas.ready() && data?.combat?.atlas.ready()));
+      return !!(data?.move?.atlas.ready() && data?.combat?.atlas.ready());
     },
     calls() { return Object.fromEntries(observed); },
     ids: Object.keys(actors),

@@ -1357,8 +1357,12 @@ def step_data(B):
     register_title_ui(B)
     B.cur_step = "q_portraits"
     B.drop_step_images(B.cur_step)
+    chars_meta = B.load_meta("chars", {}) or {}
     for path in sorted(glob.glob(os.path.join(B.assets, "ui", "q_portraits", "*", "*.png"))):
         cid = os.path.basename(os.path.dirname(path))
+        # 新替身立绘留作输入，但不登记进运行包，避免重建后恢复换图接线。
+        if chars_meta.get("chars", {}).get(cid, {}).get("kind") == "stand" or cid in chars_meta.get("stands", {}):
+            continue
         name = os.path.splitext(os.path.basename(path))[0]
         B.reg_img(f"ui/q_portraits/{cid}/{name}", path, "portrait_" + cid)
     B.cur_step = step
