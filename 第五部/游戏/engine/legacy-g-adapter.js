@@ -31,7 +31,7 @@
       const record = { id, legacy: legacy('MOVES', id, value) };
       const mapped = { slot: 'slot', reach: 'range', dmg: 'damage', energy: 'energy', word: 'jpText' };
       for (const [from, to] of Object.entries(mapped)) if (own(value, from)) record[to] = value[from];
-      // [99,99] 是旧引擎关闭命中窗口的哨兵，不是九十九秒的前摇。
+      // [99,99] 在旧引擎里表示关闭命中窗口，不是九十九秒的前摇。
       if (Array.isArray(value.active) && !(value.melee === false && value.active[0] === 99 && value.active[1] === 99)) {
         record.windupMs = value.active[0] * 1000;
         record.activeMs = (value.active[1] - value.active[0]) * 1000;
@@ -85,7 +85,7 @@
   else {
     root.JoJo = root.JoJo || {};
     root.JoJo.legacy = api;
-    // 契约诊断只交给测试读取；错误记录不能打断现有游戏的启动。
+    // 检查记录只交给测试读取；记下的错误不能打断现有游戏的启动。
     try { api.result = importLegacy(root.G || {}, root.JoJo.data); }
     catch (error) { api.result = { errors: [{ code: 'import', message: String(error) }] }; }
   }

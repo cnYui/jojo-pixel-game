@@ -109,6 +109,7 @@ GitHub Actions 会检查资源打包、资源合同、战斗和大招回归，�
 | `src/data/stages/`、`chapters/` | 地图几何；星尘试炼关卡表 |
 | `src/story/` | 章节机关的公共辅助 |
 | `第四部/游戏/src/data/{moves,heroes,enemies}/ch*`、`final-*` | 第四部各章自己的招式、角色和敌人；战斗机关仍在 `第四部/游戏/story/p4_*_fights.js` |
+| `第五部/游戏/src/` | 第五部的招式、角色、敌人、地图，分法同第三、四部 |
 | `data/` | 构建出来的内嵌资源（图片、声音都是 base64，`file://` 也能读） |
 | `assets/` | 构建用的图片 / 声音（`chars_new/`、`props_new/` 是游戏自己画的） |
 | `tools/` | 构建、美术、测试脚本 |

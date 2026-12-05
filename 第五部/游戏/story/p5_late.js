@@ -28,6 +28,8 @@
   };
   B.tick=(c,dt)=>{
     oldTick(c,dt);const d=c.data,e=c.boss,p=c.player,I=G.input;
+    // Boss 已经离场的帧和 p5_boss.js 一样直接返回，否则下面读 e.phaseI 会在主循环里报错。
+    if(!e)return;
     if(d.mechanism==='prosciutto'){
       d.age=Math.min(100,d.age+dt*(e.phaseI?3:2));p.speed=d.baseSpeed*(d.age>=100?.5:1);
       for(const ice of d.ice)if(c.t>=ice.ready&&Math.abs(p.x-ice.x)<25&&I.okHit()){
