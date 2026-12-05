@@ -20,5 +20,6 @@
     ]
   },
   "variants": ["tmp6_joseph", "ph8_joseph", "fin_joseph"],
-  "legacy_poses": ["camera", "hold", "lie"]
+  "legacy_poses": ["camera", "hold", "lie"],
+  "preserve_legacy": true
 }

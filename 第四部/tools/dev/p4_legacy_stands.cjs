@@ -50,6 +50,38 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
   try {
     await page.goto(url);
     await page.waitForFunction(() => G.booted && G.ui.menu?.t > .3);
+    report.finalBoxing = await page.evaluate(() => {
+      // 终章两套旧图各接刺拳、直拳，保持招式时钟并限制在旧图真实帧数内。
+      const rows = [];
+      for (const [body, id] of [['kira', 'killerqueen'], ['okuyasu', 'thehand']]) {
+        const owner = new G.Actor(body, 100, 140);
+        for (const logical of ['box_jab', 'box_cross']) {
+          const stand = new G.Stand(owner, id);
+          const sequence = [[0, .05], [1, .1], [99, 99]];
+          owner.atk = { standSeq: sequence };
+          stand.act(logical, { seq: sequence });
+          const frames = [];
+          for (const time of [.02, .08, .12]) {
+            owner.atkT = time;
+            stand.poseT = 0;
+            frames.push(stand.frame());
+          }
+          const resolved = stand.atlas.resolve(stand.artPose);
+          rows.push({ id, logical, artPose: stand.artPose, frames, last: resolved.a.frames - 1,
+            fallback: !!resolved.fell, image: stand.atlas.key });
+        }
+      }
+      return rows;
+    });
+    check('终章四组旧图拳击适配不回退，按攻击时钟取帧且末帧不越界', () => {
+      assert.equal(report.finalBoxing.length, 4);
+      for (const row of report.finalBoxing) {
+        assert.equal(row.artPose, 'punch');
+        assert.equal(row.fallback, false);
+        assert.deepEqual(row.frames, [0, 1, row.last]);
+        assert.equal(row.image, 'chars/' + row.id);
+      }
+    });
     await page.screenshot({ path: path.join(out, 'title.png') });
     report.pixels = await page.evaluate(stands => {
       const results = [];

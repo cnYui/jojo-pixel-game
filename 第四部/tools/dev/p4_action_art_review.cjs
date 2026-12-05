@@ -24,7 +24,8 @@ async function review() {
       for (const file of ['body-action-remaster.js', 'body-remaster.js']) {
         const body = execFileSync('git', ['show', `${process.env.JOJO_ART_BASELINE}:第四部/游戏/data/${file}`],
           { cwd: path.resolve(__dirname, '../../..'), maxBuffer: 20 * 1024 * 1024 }).toString('utf8');
-        await baseline.route(`**/${file}`, route => route.fulfill({ contentType: 'text/javascript', body }));
+        // 数据包和绘制引擎同名，路径必须限定 data，避免旧页失去绘制适配器。
+        await baseline.route(`**/data/${file}`, route => route.fulfill({ contentType: 'text/javascript', body }));
       }
     } else {
       await baseline.route('**/body-action-remaster.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
@@ -174,6 +175,11 @@ function drawSheet(tab, id, backdrop, isNew) {
         // 画原始声明行，否则如吉良的 punch 会被正常逻辑重定向为 point，漏审真正的出拳帧。
         display.draw(tile.g, name, frame, 25, 42, { scale: displayScale });
         display.draw(tile.g, name, frame, 95, 42, { scale: displayScale, flip: true });
+        const visible = G.mkCanvas(240, 160);
+        display.draw(visible.g, name, frame, 100, 100, { scale: displayScale });
+        if (!visible.g.getImageData(0, 0, visible.width, visible.height).data.some(value => value)) {
+          throw new Error(`${id}/${name}/${frame} 的对比帧没有实际人物像素`);
+        }
         if (isNew && frame === 0) {
           const probe = G.mkCanvas(80, 64);
           atlas.draw(probe.g, name, frame, 38, 59, { scale: 1 });

@@ -212,9 +212,34 @@
     35
   ],
   "variants": [
-    "ph7_yukako"
+    "ph7_yukako",
+    "yukako_sil"
   ],
   "aim_y": 2,
+  "styles": {
+    "grey": {
+      "mask": [[37, 5], [43, 5], [47, 7], [50, 11], [48, 15], [44, 14], [40, 13], [38, 18], [36, 24], [33, 25], [32, 31], [29, 38], [26, 41], [24, 39], [26, 33], [25, 28], [26, 23], [29, 19], [26, 15], [27, 11], [32, 7]],
+      "replace": {
+        "#1b2522": "#73757c",
+        "#585868": "#b5b6bb",
+        "#282838": "#555761",
+        "#383848": "#9699a0"
+      }
+    },
+    "white": {
+      "mask": [[37, 5], [43, 5], [47, 7], [50, 11], [48, 15], [44, 14], [40, 13], [38, 18], [36, 24], [33, 25], [32, 31], [29, 38], [26, 41], [24, 39], [26, 33], [25, 28], [26, 23], [29, 19], [26, 15], [27, 11], [32, 7]],
+      "replace": {
+        "#1b2522": "#c0c2c3",
+        "#585868": "#f4f1ea",
+        "#282838": "#898c94",
+        "#383848": "#d9dadd"
+      }
+    },
+    "silhouette": { "mode": "silhouette", "color": "#111518" }
+  },
+  "action_variants": { "grey_": "grey", "white_": "white" },
+  "head_variants": { "wnormal": ["white", "normal"], "wshock": ["white", "shock"] },
+  "variant_styles": { "yukako_sil": "silhouette" },
   "poses": {
     "blush": [
       [
@@ -247,21 +272,5 @@
       ]
     ]
   },
-  "验收说明": "仅黑发本体及 ph7_yukako 可供审阅。灰发、白发及 yukako_sil 未完成，单源帧管线不能恢复多色发态与剪影；不得把本目录按全状态完成直接集成。",
-  "legacy_poses": [
-    "grey_idle",
-    "grey_walk",
-    "grey_run",
-    "grey_cmd",
-    "grey_hurt",
-    "grey_down",
-    "grey_blush",
-    "white_idle",
-    "white_walk",
-    "white_run",
-    "white_cmd",
-    "white_hurt",
-    "white_down",
-    "white_blush"
-  ]
+  "验收说明": "黑发、灰发、白发共享同一轮廓源；剪影变体由相同源帧保留透明外形后整体换成墨色。"
 }

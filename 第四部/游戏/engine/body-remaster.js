@@ -114,8 +114,11 @@
   };
 
   G.Atlas.prototype.draw = function (context, logical, frame, x, y, options = {}) {
-    // 基础动作包不含剧情变装。整次绘制走原图集，残影也不会变回默认造型。
-    if (options.skin) return sourceDraw.call(this, context, logical, frame, x, y, options);
+    // 变装先查同源状态动作；未覆盖状态仍保留原图，避免误用默认造型的移动包。
+    if (options.skin) {
+      if (drawAction(this, context, logical, frame, x, y, options)) return;
+      return sourceDraw.call(this, context, logical, frame, x, y, options);
+    }
     const person = active?.person;
     const name = aliases[logical];
     const data = name && person?.atlas === this && prepare(person.cid);

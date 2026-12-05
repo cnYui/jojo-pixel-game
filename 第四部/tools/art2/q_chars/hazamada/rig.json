@@ -271,9 +271,10 @@
           24
         ]
       ]
+    ],
+    "knocked": [
+      [[-2, 2], [25, 36], [48, 37]]
     ]
   },
-  "legacy_poses": [
-    "knocked"
-  ]
+  "pose_modes": {"knocked": "down"}
 }

@@ -179,6 +179,9 @@ def load_overrides(directory=Q_CHARS):
         if not source.is_file() or not config.is_file():
             raise ValueError(f'{folder.name} 必须同时提供 source.png 和 rig.json')
         rig = {**RIGS.get(folder.name, {}), **coordinates(json.loads(config.read_text(encoding='utf-8-sig')))}
+        if rig.get('preserve_legacy'):
+            # 素材尚未达到 Q 版标准时，明确保留游戏原图，不把临时稿写入运行包。
+            continue
         for name in ('near', 'far', 'fore', 'rear'):
             points = rig.get(name, [])
             polygon = rig.get(name + '_mask', [])
@@ -207,6 +210,10 @@ def png_uri(image):
     return 'data:image/png;base64,' + base64.b64encode(stream.getvalue()).decode('ascii')
 
 
+def decode_uri(uri):
+    return Image.open(io.BytesIO(base64.b64decode(uri.split(',', 1)[1]))).convert('RGBA')
+
+
 def offset(a, b):
     return a[0] + b[0], a[1] + b[1]
 
@@ -222,6 +229,60 @@ def masked(image, polygon):
 def region(image, box):
     output = Image.new('RGBA', SIZE)
     output.paste(image.crop(box), box[:2])
+    return output
+
+
+def pixel_color(value):
+    """把配置里的 #RRGGBB 转为 RGB；仅用于给已有像素换色。"""
+    value = value.removeprefix('#')
+    return tuple(int(value[index:index + 2], 16) for index in (0, 2, 4))
+
+
+def apply_style(image, style):
+    """从角色确认帧派生配色状态，不生成新的形状或像素。"""
+    result = image.copy()
+    if style.get('mode') == 'silhouette':
+        color = pixel_color(style.get('color', '#111518'))
+        result.putdata([(*color, pixel[3]) if pixel[3] else (0, 0, 0, 0)
+                        for pixel in result.getdata()])
+        return result
+    mask = Image.new('L', image.size)
+    ImageDraw.Draw(mask).polygon(style['mask'], fill=255)
+    selected = mask.getdata()
+    replacements = {pixel_color(source): pixel_color(target)
+                    for source, target in style['replace'].items()}
+    result.putdata([((*replacements.get(pixel[:3], pixel[:3]), pixel[3])
+                     if covered and pixel[3] else pixel)
+                    for pixel, covered in zip(image.getdata(), selected)])
+    return result
+
+
+def preserved_legacy_ids(directory=Q_CHARS):
+    """读取明确要求继续使用原图的角色及其剧情副本编号。"""
+    result = set()
+    for folder in sorted(directory.iterdir()) if directory.exists() else ():
+        config = folder / 'rig.json'
+        if not folder.is_dir() or folder.name.startswith(('.', '_')) or not config.is_file():
+            continue
+        rig = json.loads(config.read_text(encoding='utf-8-sig'))
+        if rig.get('preserve_legacy'):
+            result.add(folder.name)
+            result.update(rig.get('variants', ()))
+    return result
+
+
+def rotate_grounded(image, angle, center):
+    """先留足旋转空间再落地，防止原格边界先裁掉头发、手脚。"""
+    padded = Image.new('RGBA', (SIZE[0] * 3, SIZE[1] * 3))
+    padded.alpha_composite(image, SIZE)
+    rotated = padded.rotate(angle, NEAREST, center=offset(center, SIZE))
+    box = rotated.getbbox()
+    tile = rotated.crop(box)
+    position = (PIVOT[0] - tile.width // 2, PIVOT[1] - tile.height)
+    if position[0] <= 0 or position[0] + tile.width >= SIZE[0] or position[1] <= 0:
+        raise ValueError(f'旋转后姿态无法完整放入动作格：{tile.size}')
+    output = Image.new('RGBA', SIZE)
+    output.alpha_composite(tile, position)
     return output
 
 
@@ -272,6 +333,26 @@ class Body:
         outline.polygon(rig['seam'],
                         fill=min(self.palette, key=lambda rgb: sum((a - b)**2 for a, b in zip(rgb, rig['jacket']))),
                         outline=self.ink)
+        self.accessories = {}
+        for action, accessory in rig.get('accessories', {}).items():
+            source_path = ROOT / accessory['source']
+            source = Image.open(source_path).convert('RGBA')
+            width, height = accessory['cell']
+            frames = accessory.get('frames', [accessory.get('frame', 0)])
+            images = []
+            for frame_index in frames:
+                image = source.crop((frame_index * width, accessory['row'] * height,
+                                     (frame_index + 1) * width, (accessory['row'] + 1) * height))
+                mask = Image.new('L', image.size)
+                ImageDraw.Draw(mask).polygon(accessory['mask'], fill=255)
+                item = Image.new('RGBA', image.size)
+                item.paste(image, mask=mask)
+                palette = self.palette
+                item.putdata([min(palette, key=lambda color: sum((a - b) ** 2
+                    for a, b in zip(pixel[:3], color[:3]))) if pixel[3] else pixel
+                    for pixel in item.getdata()])
+                images.append(item.crop(item.getbbox()) if item.getbbox() else item)
+            self.accessories[action] = (images, accessory)
 
     def clip(self, action):
         if self.q_source is not None:
@@ -347,7 +428,73 @@ class Body:
         output.alpha_composite(transform(lower, elbow, middle, turn))
         output.alpha_composite(transform(palm, wrist, end, turn))
 
+    def pose_mode(self, action, frame):
+        modes = self.rig.get('pose_modes', {}).get(action)
+        if isinstance(modes, (list, tuple)):
+            if not modes:
+                raise ValueError(f'{action} 的 pose_modes 不可为空')
+            return modes[frame % len(modes)]
+        return modes
+
+    def crawl(self, frame):
+        # 头保持原朝向，躯干横置；手脚沿用本人的关节切片，避免横放站姿冒充爬行。
+        center = (38, self.rig['split'])
+        waist = self.rig.get('crawl_waist', (28, 44))
+
+        def rotated(point):
+            return waist[0] - (point[1] - center[1]), waist[1] + point[0] - center[0]
+
+        output = Image.new('RGBA', SIZE)
+        phase = frame % 2
+        old = self.rig['far'][0]
+        shoulder = rotated(old)
+        self.arm(output, 'far', (shoulder[0] - old[0], shoulder[1] - old[1]),
+                 (shoulder[0] + (5 if phase else -2), 57))
+        for name, sign in (('rear', -1), ('fore', 1)):
+            hip = rotated(self.rig[name][0])
+            ankle = (hip[0] - 8 + (phase * 4 if name == 'fore' else -phase * 4),
+                     56 if name == 'fore' else 52)
+            self.leg(output, name, hip, ankle, sign)
+        neck = self.rig['near'][0][1]
+        output.alpha_composite(transform(region(self.torso, (0, neck - 2, 80, self.rig['split'] + 3)),
+                                         center, waist, math.pi / 2))
+        output.alpha_composite(transform(region(self.idle, (0, 0, 80, neck)),
+                                         (38, neck - 1), self.rig.get('crawl_head', (45, 43))))
+        old = self.rig['near'][0]
+        shoulder = rotated(old)
+        self.arm(output, 'near', (shoulder[0] - old[0], shoulder[1] - old[1]),
+                 (shoulder[0] + (-2 if phase else 5), 55))
+        box = output.getbbox()
+        return transform(output, (38, box[3]), PIVOT)
+
     def pose(self, action, frame):
+        mode = self.pose_mode(action, frame)
+        if mode == 'crawl':
+            return self.crawl(frame)
+        if mode == 'down':
+            # 倒地直接旋转完整源帧，保证手脚与躯干连续。
+            angle = self.rig.get('pose_angles', {}).get(action, 88)
+            if isinstance(angle, (list, tuple)):
+                angle = angle[frame % len(angle)]
+            center = self.rig.get('pose_pivots', {}).get(action, (38, self.rig['split']))
+            return rotate_grounded(self.idle, angle, center)
+        if mode == 'airborne':
+            # 浮空按最近邻轻微缩放原帧后抬离地面，给发顶留出空间并保住全身像素。
+            scale = self.rig.get('airborne_scale', 1)
+            if isinstance(scale, (list, tuple)):
+                scale = scale[frame % len(scale)]
+            if scale == 1:
+                output = self.idle.copy()
+            else:
+                width, height = (max(1, round(size * scale)) for size in SIZE)
+                reduced = self.idle.resize((width, height), NEAREST)
+                output = Image.new('RGBA', SIZE)
+                output.alpha_composite(reduced, ((SIZE[0] - width) // 2, SIZE[1] - height))
+            box = output.getbbox()
+            gap = self.rig.get('airborne_gap', 3)
+            if isinstance(gap, (list, tuple)):
+                gap = gap[frame % len(gap)]
+            return transform(output, (38, box[3]), (PIVOT[0], box[3] - gap))
         shift, near, far = self.action_poses(action)[frame]
         if self.rig is RIGS['jotaro4'] and self.q_source is None:
             # 白大衣肩线比校服高，目标腕点跟着肩线向上移，踢腿时保留原裤脚片。
@@ -359,7 +506,13 @@ class Body:
             near, far = (offset(point, (0, self.rig['aim_y'])) for point in (near, far))
         output = Image.new('RGBA', SIZE)
         self.arm(output, 'far', shift, far)
-        if action == 'sit':
+        leg_poses = self.rig.get('leg_poses', {}).get(action)
+        if leg_poses:
+            frame_legs = leg_poses[frame % len(leg_poses)]
+            for name, direction in (('rear', -1), ('fore', 1)):
+                hip, ankle = frame_legs[name]
+                self.leg(output, name, offset(hip, shift), offset(ankle, shift), direction)
+        elif action == 'sit':
             self.leg(output, 'rear', (35, 55), (46, 56), -1)
             self.leg(output, 'fore', (39, 55), (51, 56), -1)
         elif action == 'sit_chair':
@@ -405,14 +558,17 @@ class Body:
         if action in ('shock', 'hurt', 'laugh'):
             lip = offset(self.rig['face']['lip'], shift)
             ImageDraw.Draw(output).line((lip, offset(lip, (1, 1))), fill=self.ink)
+        accessory = self.accessories.get(action)
+        if accessory:
+            images, config = accessory
+            item = images[frame % len(images)].resize(config['size'], NEAREST)
+            output.alpha_composite(item, config['position'])
         if action == 'down':
-            output = output.rotate(88, NEAREST, center=(38, 36))
-            box = output.getbbox()
-            output = transform(output, ((box[0] + box[2]) // 2, box[3]), PIVOT)
-        else:
-            lowest = output.getbbox()[3]
-            if lowest != PIVOT[1]:
-                output = transform(output, (38, lowest), PIVOT)
+            # 保留未声明整帧姿态的既有倒地行为，避免扩展管线让其他人物站着倒地。
+            return rotate_grounded(output, 88, (38, 36))
+        lowest = output.getbbox()[3]
+        if lowest != PIVOT[1]:
+            output = transform(output, (38, lowest), PIVOT)
         return output
 
     def action_poses(self, action):
@@ -492,20 +648,32 @@ def build_starplat(source, meta):
             'heads': {'normal': [png_uri(tile) for tile in portrait_frames]}}
 
 
-def build_sheet(body, animations):
+def build_sheet(body, animations, action_bodies=None):
+    action_bodies = action_bodies or {}
     columns = max(entry['frames'] for entry in animations.values())
     sheet = Image.new('RGBA', (80 * columns, 64 * (1 + max(entry['row'] for entry in animations.values()))))
     for action, animation in animations.items():
+        source_action, action_body = action, body
+        for prefix, state in body.rig.get('action_variants', {}).items():
+            if action.startswith(prefix):
+                source_action = action[len(prefix):]
+                action_body = action_bodies[state]
+                break
         count, row = animation['frames'], animation['row']
-        if action in ('idle', 'walk', 'run', 'dodge'):
-            source = body.clip('walk' if action == 'run' else action)
-            indices = [2] if action == 'dodge' else [len(source) * i // count for i in range(count)]
+        if source_action in ('idle', 'walk', 'run', 'dodge'):
+            source = action_body.clip('walk' if source_action == 'run' else source_action)
+            indices = [2] if source_action == 'dodge' else [len(source) * i // count for i in range(count)]
             frames = [source[index] for index in indices]
         else:
-            assert len(body.action_poses(action)) == count, action
-            frames = [body.pose(action, i) for i in range(count)]
+            mode_spec = action_body.rig.get('pose_modes', {}).get(source_action)
+            if isinstance(mode_spec, (list, tuple)) and len(mode_spec) != count:
+                raise ValueError(f'{action} 的 pose_modes 帧数应为 {count}，实际为 {len(mode_spec)}')
+            modes = [action_body.pose_mode(source_action, frame) for frame in range(count)]
+            if not all(mode in ('down', 'crawl', 'airborne') for mode in modes):
+                assert len(action_body.action_poses(source_action)) == count, action
+            frames = [action_body.pose(source_action, i) for i in range(count)]
         for index, frame in enumerate(frames):
-            validate(frame, body.palette)
+            validate(frame, action_body.palette)
             sheet.paste(frame, (index * 80, row * 64))
     return {'image': png_uri(sheet), 'cell': SIZE, 'pivot': PIVOT, 'heightPx': body.height,
             'poses': {action: row['frames'] for action, row in animations.items()}}
@@ -517,7 +685,9 @@ def build(overrides=None, movement=None):
         movement = read_js(DATA / 'body-remaster.js')['actors']
     if overrides is None:
         overrides = load_overrides()
-    rigs = {**RIGS, **{actor: values[0] for actor, values in overrides.items()}}
+    legacy = preserved_legacy_ids()
+    rigs = {**{actor: rig for actor, rig in RIGS.items() if actor not in legacy},
+            **{actor: values[0] for actor, values in overrides.items()}}
     result = {}
     for actor, rig in rigs.items():
         if actor not in movement or actor not in meta:
@@ -536,12 +706,20 @@ def build(overrides=None, movement=None):
             raise ValueError(f'{actor} 的旧图动作名称无效：{legacy_poses - animations.keys()}')
         # 未完成的特殊动作留在原图集，由绘制入口按原行号读取。
         animations = {action: row for action, row in animations.items() if action not in legacy_poses}
+        action_bodies = {}
+        for state, style in rig.get('styles', {}).items():
+            source = apply_style(body.idle, style)
+            action_bodies[state] = Body(movement[actor], rig, source)
         heads = {}
         cutins = {}
         for emotion in meta[actor]['heads']:
-            frames = [body.head(emotion, i) for i in range(2)]
+            head_body, expression = body, emotion
+            if emotion in rig.get('head_variants', {}):
+                state, expression = rig['head_variants'][emotion]
+                head_body = action_bodies[state]
+            frames = [head_body.head(expression, i) for i in range(2)]
             for frame in frames:
-                validate(frame, body.palette)
+                validate(frame, head_body.palette)
             heads[emotion] = [png_uri(image) for image in frames]
             for size in (120, 128):
                 if size == 120:
@@ -551,10 +729,37 @@ def build(overrides=None, movement=None):
                 else:
                     large = frames[0].resize((128, 128), NEAREST)
                 cutins[f'{emotion}/{size}'] = png_uri(large)
-        result[actor] = {**build_sheet(body, animations), 'heads': heads, 'portraits': cutins}
+        result[actor] = {**build_sheet(body, animations, action_bodies), 'heads': heads, 'portraits': cutins}
         for variant in rig.get('variants', ()):
+            if variant in legacy:
+                continue
             # 有单独目录时采用该变体自己的源帧与关节标定。
             if variant in overrides:
+                continue
+            if variant in rig.get('variant_styles', {}):
+                variant_meta = meta.get(variant)
+                if variant_meta is None:
+                    raise ValueError(f'{variant} 尚未登记角色元数据')
+                source = apply_style(body.idle, rig['styles'][rig['variant_styles'][variant]])
+                variant_specs = movement.get(variant, movement[actor])
+                variant_body = Body(variant_specs, rig, source)
+                declared = variant_meta['animations']
+                variant_heads = {emotion: [png_uri(variant_body.head(emotion, talking))
+                                           for talking in (False, True)]
+                                  for emotion in variant_meta['heads']}
+                variant_cutins = {}
+                for emotion, frames in variant_heads.items():
+                    for size in (120, 128):
+                        if size == 120:
+                            large = Image.new('RGBA', (120, 120))
+                            large.paste(decode_uri(frames[0]).resize((96, 96), NEAREST), (12, 12))
+                        else:
+                            large = decode_uri(frames[0]).resize((128, 128), NEAREST)
+                        variant_cutins[f'{emotion}/{size}'] = png_uri(large)
+                result[variant] = {**build_sheet(variant_body, declared),
+                                   'heads': variant_heads, 'portraits': variant_cutins}
+                if variant in movement:
+                    movement[variant] = variant_body.movement_spec()
                 continue
             declared = {action: row for action, row in meta[variant]['animations'].items()
                         if action not in legacy_poses}
@@ -579,6 +784,8 @@ def main():
     movement_path = DATA / 'body-remaster.js'
     movement_text = movement_path.read_text(encoding='utf-8')
     movement = read_js(movement_path)
+    for actor in preserved_legacy_ids():
+        movement['actors'].pop(actor, None)
     content = '// 身体动作与头像从同一套第四部确认画稿生成，保持原图集行号。\n'
     content += 'window.JOJO_P4_ACTION_ART = ' + json.dumps(build(overrides, movement['actors']), separators=(',', ':')) + ';\n'
     target = DATA / 'body-action-remaster.js'

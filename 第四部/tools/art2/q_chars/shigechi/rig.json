@@ -273,7 +273,8 @@
       ]
     ]
   },
-  "legacy_poses": [
-    "crawl"
-  ]
+  "pose_modes": {"crawl": "crawl"},
+  "crawl_waist": [28, 44],
+  "crawl_head": [45, 43],
+  "验收说明": "爬行保留原头部朝向，横置躯干并用本人关节切片交替撑地。"
 }

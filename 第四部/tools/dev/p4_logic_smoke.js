@@ -204,9 +204,27 @@ async function touchPoint(page, x, y) {
     for (const row of report.skins) {
       assert(row.resolved.startsWith(row.skin + '_'), row.action + ' 丢失变装');
       assert(row.calls.some(call => call.kind === 'ghost'), row.action + ' 未验证残影');
-      assert(row.calls.every(call => call.atlas === 'yukako' && call.row === row.row), row.action + ' 被基础动作覆盖');
+      assert(row.calls.every(call => call.atlas === 'body-action/yukako' && call.row === row.row), row.action + ' 未使用同源 Q 版变装');
     }
     check('由花子灰发、白发的九种动作与残影均保留变装');
+    report.hairPortraits = await page.evaluate(() => {
+      const rows = {};
+      for (const emotion of ['normal', 'wnormal', 'wshock']) {
+        const image = G.head('yukako', emotion)[0];
+        const canvas = G.mkCanvas(32, 32);
+        canvas.g.drawImage(image, 0, 0);
+        const pixels = canvas.g.getImageData(0, 0, 32, 32).data;
+        let white = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 3] && pixels[i] > 180 && pixels[i + 1] > 180 && pixels[i + 2] > 180) white++;
+        }
+        rows[emotion] = white;
+      }
+      return rows;
+    });
+    assert(report.hairPortraits.wnormal > report.hairPortraits.normal + 20, '白发对白头像仍是黑发');
+    assert(report.hairPortraits.wshock > report.hairPortraits.normal + 20, '白发吃惊头像仍是黑发');
+    check('由花子白发对白和吃惊头像使用同源白发配色');
     assert.deepEqual(report.errors, []);
     report.ok = true;
   } finally { await browser.close(); }

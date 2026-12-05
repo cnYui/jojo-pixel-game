@@ -231,8 +231,13 @@
   "variants": [
     "mikitaka_tmp"
   ],
-  "poses": {},
-  "legacy_poses": [
-    "float"
-  ]
+  "poses": {
+    "float": [
+      [[0, 0], [36, 29], [47, 30]],
+      [[0, 0], [36, 27], [47, 28]]
+    ]
+  },
+  "pose_modes": {"float": ["airborne", "airborne"]},
+  "airborne_gap": [5, 8],
+  "airborne_scale": [0.93, 0.9]
 }

@@ -1,6 +1,7 @@
 """验证覆盖目录的失败边界，避免并行接图时漏输入后静默使用旧画稿。"""
 import json
 from pathlib import Path
+import copy
 import tempfile
 import unittest
 
@@ -26,6 +27,90 @@ class OverrideContract(unittest.TestCase):
     def test_empty_registry_loads_no_overrides(self):
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(art.load_overrides(Path(directory)), {})
+
+    def test_preserve_legacy_skips_q_export_and_tracks_variants(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / 'joseph_old'
+            folder.mkdir()
+            art.Image.new('RGBA', art.SIZE, (17, 21, 18, 255)).save(folder / 'source.png')
+            (folder / 'rig.json').write_text(json.dumps({
+                'preserve_legacy': True,
+                'variants': ['tmp6_joseph', 'ph8_joseph', 'fin_joseph'],
+            }), encoding='utf-8')
+            self.assertEqual(art.load_overrides(Path(directory)), {})
+            self.assertEqual(art.preserved_legacy_ids(Path(directory)), {
+                'joseph_old', 'tmp6_joseph', 'ph8_joseph', 'fin_joseph',
+            })
+
+    def test_full_frame_pose_modes_keep_source_pixels_and_raise_characters(self):
+        overrides = art.load_overrides()
+        for actor, action, mode in (('tamami', 'crawl', 'crawl'),
+                                    ('shigechi', 'crawl', 'crawl'),
+                                    ('hazamada', 'knocked', 'down'),
+                                    ('mikitaka', 'float', 'airborne')):
+            rig, source = overrides[actor]
+            body = art.Body(art.read_js(art.DATA / 'body-remaster.js')['actors'][actor], rig, source)
+            frame = body.pose(action, 0)
+            box = frame.getbbox()
+            self.assertIsNotNone(box, actor)
+            self.assertTrue(set(frame.getchannel('A').getdata()) <= {0, 255}, actor)
+            self.assertLessEqual({p for p in frame.getdata() if p[3]}, set(body.palette), actor)
+            if mode == 'crawl':
+                source_box = source.getbbox()
+                self.assertGreaterEqual(box[2] - box[0], source_box[2] - source_box[0], actor)
+                self.assertLessEqual(box[3] - box[1], source_box[3] - source_box[1] - 8, actor)
+                self.assertNotEqual(body.pose(action, 0).tobytes(), body.pose(action, 1).tobytes(), actor)
+            if mode == 'airborne':
+                self.assertLess(box[3], art.PIVOT[1], actor)
+                frames = [body.pose(action, i) for i in range(2)]
+                boxes = [frame.getbbox() for frame in frames]
+                bottoms = [box[3] for box in boxes]
+                self.assertEqual(bottoms, [art.PIVOT[1] - 5, art.PIVOT[1] - 8], actor)
+                self.assertTrue(all(box[1] > 0 for box in boxes), actor)
+
+    def test_pose_modes_reject_empty_or_wrong_frame_counts(self):
+        specs = art.read_js(art.DATA / 'body-remaster.js')['actors']['mikitaka']
+        rig, source = art.load_overrides()['mikitaka']
+        broken = copy.deepcopy(rig)
+        broken['pose_modes']['float'] = []
+        body = art.Body(specs, broken, source)
+        with self.assertRaisesRegex(ValueError, '不可为空'):
+            body.pose_mode('float', 0)
+        broken['pose_modes']['float'] = ['airborne']
+        body = art.Body(specs, broken, source)
+        animations = art.read_js(art.DATA / 'data_meta.js')['chars']['mikitaka']['animations']
+        with self.assertRaisesRegex(ValueError, '帧数应为 2'):
+            art.build_sheet(body, animations)
+
+    def test_rotation_keeps_extremities_and_default_down_is_horizontal(self):
+        # 四个角的极值色模拟头、手、脚，旋转前不能先在 80×64 格内裁切。
+        source = art.Image.new('RGBA', art.SIZE)
+        for point, color in zip(((24, 5), (53, 5), (24, 58), (53, 58)),
+                                ((255, 0, 0, 255), (0, 255, 0, 255),
+                                 (0, 0, 255, 255), (255, 255, 0, 255))):
+            art.ImageDraw.Draw(source).rectangle((*point, point[0] + 1, point[1] + 1), fill=color)
+        frame = art.rotate_grounded(source, 90, (38, 44))
+        self.assertEqual({p for p in source.getdata() if p[3]}, {p for p in frame.getdata() if p[3]})
+        rig, idle = art.load_overrides()['josuke']
+        specs = art.read_js(art.DATA / 'body-remaster.js')['actors']['josuke']
+        box = art.Body(specs, rig, idle).pose('down', 0).getbbox()
+        self.assertGreater(box[2] - box[0], box[3] - box[1])
+
+    def test_color_states_and_newspaper_come_from_existing_pixels(self):
+        overrides = art.load_overrides()
+        rig, source = overrides['yukako']
+        for name in ('grey', 'white'):
+            styled = art.apply_style(source, rig['styles'][name])
+            self.assertEqual(styled.getchannel('A').tobytes(), source.getchannel('A').tobytes())
+            self.assertNotEqual(styled.tobytes(), source.tobytes())
+        silhouette = art.apply_style(source, rig['styles']['silhouette'])
+        self.assertEqual({p[:3] for p in silhouette.getdata() if p[3]}, {(17, 21, 24)})
+        ryohei, r_source = overrides['ryohei']
+        body = art.Body(art.read_js(art.DATA / 'body-remaster.js')['actors']['ryohei'], ryohei, r_source)
+        frames, config = body.accessories['read']
+        self.assertEqual(len(frames), 2)
+        self.assertEqual(config['source'], 'assets/chars_full/ryohei.png')
+        self.assertTrue(all(frame.getbbox() for frame in frames))
 
     def test_incomplete_directory_is_not_silently_skipped(self):
         with tempfile.TemporaryDirectory() as directory:

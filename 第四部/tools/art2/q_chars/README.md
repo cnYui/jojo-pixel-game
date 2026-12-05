@@ -1,8 +1,8 @@
 # Q 版角色覆盖
 
-每个角色只新增自己的 `<id>/source.png` 与 `<id>/rig.json`，不改公共生成器。目录名必须是 `游戏/data/data_meta.js` 和 `body-remaster.js` 已登记的角色编号。缺文件、坐标越界或素材不合格都会报错；未新增目录的角色沿用内置定义。替身完全保留当前 `body-action-remaster.js` 中的内容。
+每个角色只新增自己的 `<id>/source.png` 与 `<id>/rig.json`。目录名必须是 `游戏/data/data_meta.js` 和 `body-remaster.js` 已登记的角色编号。缺文件、坐标越界或素材不合格都会报错；未新增目录的角色沿用内置定义。`preserve_legacy: true` 会保留游戏原图，目录仅作待完成素材记录，不向运行包输出该角色及其 `variants`。替身完全保留当前 `body-action-remaster.js` 中的内容。
 
-`source.png` 是内置图像生成工具制作并完成像素处理的朝右待机原生帧：80×64、pivot (38,59)、鞋底最后一行 y=58、实高 52–54 px、头高约 18–20 px、约 2.7–3 头身、二值透明、不透明色不超过 18、轮廓 #111512。不可通过代码手画角色。关节拆分、最近邻旋转及拼接只使用源帧像素；新目录中的第一张待机帧始终原样保留。
+`source.png` 是图像模型制作并完成逐像素处理的朝右待机原生帧：80×64、pivot (38,59)、鞋底最后一行 y=58、实高 52–54 px、头高约 18–20 px、约 2.7–3 头身，以康一的母亲为头身比例基准、以康一为线条和色板基准、二值透明、不透明色不超过 18、轮廓 #111512。不可通过代码手画角色。关节拆分、最近邻旋转及拼接只使用源帧像素；新目录中的第一张待机帧始终原样保留。
 
 `rig.json` 的坐标均为源帧的原生像素，朝右；JSON 数组不含注释。可以覆盖内置同名角色的部分字段；新角色必须提供全部字段：
 
@@ -27,7 +27,11 @@
 
 `near/far` 分别是近臂、远臂的肩、肘、腕；`fore/rear` 是前后腿的髋、膝、踝。四个 `_mask` 多边形只包含对应肢体，外套下摆留在躯干。`split` 是腰部接缝行，`jacket` 是被袖子遮住的衣服底色，`seam` 是补缝多边形；补缝从源帧色板取最近色。`face` 给原有表情管线定位眉眼与嘴，`head_box` 必须裁出 32×32 的同源头像。`variants` 是共用该人物的剧情角色编号；行顺序相同就复用图集，否则按变体元数据重新排帧。可选 `aim_y` 调整动作腕点，`short` 沿用矮角色的腕点补偿。
 
-可选 `poses` 按动作名覆盖腕点序列，每帧是 `[重心位移, 近腕目标, 远腕目标]`；帧数必须等于元数据，例如露伴的两帧 `shock` 需在自己的目录配置。这样特殊姿态也不必修改公共文件。
+可选 `poses` 按动作名覆盖腕点序列，每帧是 `[重心位移, 近腕目标, 远腕目标]`；帧数必须等于元数据，例如露伴的两帧 `shock` 需在自己的目录配置。`leg_poses` 可为指定动作逐帧指定前后腿的髋点和脚踝；常规姿态由手臂、腿部源图分片拼接。
+
+`pose_modes` 可逐动作指定特殊姿态：`down` 先扩展画布再旋转整张源帧，防止手脚在旋转前被格边裁掉；`crawl` 保留头部朝向、横置躯干，按本人关节切片交替撑地，`crawl_waist` 和 `crawl_head` 可定位腰与颈的目标点；`airborne` 用最近邻轻微缩放整帧再抬离地面，抬升像素由 `airborne_gap` 指定、每帧缩放比由 `airborne_scale` 指定。数组可逐帧设置不同模式；未声明的倒地动作仍保留既有倒地处理。
+
+`styles` 可通过调色蒙版替换已有像素颜色或生成单色剪影；`action_variants` 将动作前缀接到配色状态，`variant_styles` 给剧情变体指定配色，`head_variants` 把对白表情接到 `[配色状态, 基础表情]`，以免白发本体配黑发头像。运行时带 `skin` 的本体与残影优先消费这些状态动作，缺少该状态时继续取原图。`accessories` 从已存在的角色图集裁取道具帧、按蒙版量化到本角色色板，再放到指定尺寸和位置；道具本身必须来自源素材，不在代码里绘制。
 
 `legacy_poses` 可列出本角色仍需要使用原图集的动作，例如持有独立道具的动作。未单独配置的剧情变体同步生成移动帧，并沿用这些动作的原图；独立配置的变体可自行声明。
 
@@ -37,6 +41,8 @@
 python -B 第四部/tools/art2/build_body_action_remaster.py
 python -B 第四部/tools/art2/build_body_action_remaster.py --check
 python -B 第四部/tools/art2/test_q_char_overrides.py
+python -B 第四部/tools/art2/check_q_char_assets.py --baseline bf5465a
+python -B 第四部/tools/art2/review_q_char_followup.py --baseline bf5465a
 node 第四部/tools/dev/p4_action_art_review.cjs 第四部/tools/dev/_out/q-review josuke jotaro4
 ```
 
