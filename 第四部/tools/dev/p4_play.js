@@ -299,7 +299,8 @@ const STATE = () => {
   if (ACHIEVEMENTS && !report.achievementToast) bad.push('未画出解锁提示');
   if (ACHIEVEMENTS && JSON.stringify(report.achievementIds) !== JSON.stringify(report.achievementReopened)) bad.push('重开后成就不一致');
   report.ok = !bad.length; report.bad = bad;
-  if (report.ok && KEYBOARD && !TRIAL) await page.context().storageState({ path: path.join(OUT, 'route-storage.json') });
+  // 路线已真实抵达终点时保存自然产生的存档，便于战后试炼接续回归；失败详情仍单独留在 report.json。
+  if (report.end?.ok && KEYBOARD && !TRIAL) await page.context().storageState({ path: path.join(OUT, 'route-storage.json') });
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2));
   log('报告', path.join(OUT, 'report.json'), '标记', report.marks.length, '报错', report.errors.length + report.console.length, '拳声漏停', report.rushLoopLeaks.length);
   log(report.ok ? '通过' : '没通过：' + bad.join('；'));

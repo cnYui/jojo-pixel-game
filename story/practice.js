@@ -22,7 +22,9 @@
   function box(g, x, y, w, h, color) { g.fillStyle = color; g.fillRect(x, y, w, h); }
   function portrait(g, id, x, y, scale) {
     const atlas = G.atlas(id);
-    atlas.draw(g, 'pose', atlas.frameAt('pose', G.clk.ui), x, y, { scale });
+    // 训练卡只取图集实际有的姿势，避免选人时为其他角色登记动作回退。
+    const action = atlas.has('pose') ? 'pose' : atlas.has('idle') ? 'idle' : Object.keys(atlas.anims)[0];
+    atlas.draw(g, action, atlas.frameAt(action, G.clk.ui), x, y, { scale });
   }
   const tile = i => ({ x: 18 + i % 4 * 153, y: 53 + Math.floor(i / 4) * 120, w: 145, h: 112 });
   P.select = key => {

@@ -5,8 +5,13 @@
   if (!G.D) return;
   // 替身即使被旧缓存重新登记，也不能覆盖旧图集、拳影或头像。
   const isStand = id => G.D.chars[id]?.kind === 'stand' || !!G.D.stands[id];
-  const actors = Object.fromEntries(Object.entries(window.JOJO_BODY_REMASTER?.actors || {}).filter(([id]) => !isStand(id)));
   const art = Object.fromEntries(Object.entries(window.JOJO_P4_ACTION_ART || {}).filter(([id]) => !isStand(id)));
+  // 没有整套动作的 NPC 整人沿用旧图，防止行走时突然换成另一套形象。
+  const completeArt = id => {
+    const spec = art[id]?.source ? art[art[id].source] : art[id];
+    return !!spec && Object.keys(G.D.chars[id]?.animations || {}).every(name => spec.poses[name]);
+  };
+  const actors = Object.fromEntries(Object.entries(window.JOJO_BODY_REMASTER?.actors || {}).filter(([id]) => !isStand(id) && completeArt(id)));
   const previews = new Map();
   const actionAtlases = new Map();
   const observed = new Map();

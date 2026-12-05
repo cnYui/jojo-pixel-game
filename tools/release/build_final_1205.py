@@ -181,8 +181,12 @@ def build(part, platform, final_out):
         html,n=re.subn(r'#screen\s*\{[^}]+\}',lambda _:screen_style,html)
         assert n==1
         html=html.replace('#loading { position: fixed;', '#loading { position: absolute;')
-        a,b=html.index('  #tc-rotate {'),html.index('  #tc-toast {')
-        html=html[:a]+ROTATE_CSS+html[b:]
+        # 第四部已移除旋转提示；仅旧外壳需要归一后交给最后门禁删除。
+        if '  #tc-rotate {' in html:
+            a,b=html.index('  #tc-rotate {'),html.index('  #tc-toast {')
+            html=html[:a]+ROTATE_CSS+html[b:]
+    # 已有容器不能再包一层，否则触屏坐标和平台弹层会重复旋转。
+    if '<div id="rot">' not in html:
         html=html.replace('<body>','<body>\n<div id="rot">')
         first=re.search(r'<script\b',html).start()
         html=html[:first]+'</div>\n'+html[first:]

@@ -17,6 +17,10 @@
   };
   const boxed = actor => !!actor?.stand?.atlas?.has('box_rush');
   const fonts = new WeakMap();
+  // 这些剧情短句用现有字库排字，明确登记为文字资源，保留原文且无需新增图片素材。
+  for (const text of ['呜……', '……呜', '躲开了', '喵——！', '呜呜……', '我讨厌你', '扯！', '啊', '吸', '抓住了', '挣开了！']) {
+    if (!G.D.ui.sfx[text]) G.D.ui.sfx[text] = {text, size:16};
+  }
   G.jpFx = {
     text: translate,
     skill: label,

@@ -29,14 +29,14 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
   check('24 套替身元数据、图集及头像与历史旧版完全一致', () => {
     assert.equal(stands.length, 24);
     for (const id of stands) {
-      assert.deepEqual(JSON.parse(JSON.stringify(data.chars[id])), JSON.parse(JSON.stringify(legacy.chars[id])), id);
+      assert.deepEqual(JSON.parse(JSON.stringify(data.chars[id])), JSON.parse(JSON.stringify({ ...legacy.chars[id], name: legacy.chars[id].name.replace('（占位）', '') })), id);
       const meta = legacy.chars[id];
       for (const key of [meta.image, ...Object.values(meta.heads || {}).flat()]) assert.equal(data.img[key], legacy.img[key], key);
     }
   });
   check('人物本体的逻辑元数据保持不变，替身不会接入新版美术', () => {
     for (const [id, meta] of Object.entries(data.chars).filter(([id]) => !stands.includes(id))) {
-      assert.deepEqual(JSON.parse(JSON.stringify(meta)), JSON.parse(JSON.stringify(before.GAME_DATA.chars[id])), id);
+      assert.deepEqual(JSON.parse(JSON.stringify(meta)), JSON.parse(JSON.stringify({ ...before.GAME_DATA.chars[id], name: before.GAME_DATA.chars[id].name.replace('（占位）', '') })), id);
     }
     assert(stands.every(id => !current.JOJO_P4_ACTION_ART[id] && !current.JOJO_BODY_REMASTER.actors[id]));
     assert(stands.every(id => !data.packs['portrait_' + id] && !data.portraitRemaster.actors[id]));

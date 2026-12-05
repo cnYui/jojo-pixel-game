@@ -635,10 +635,11 @@
       const jx = (hash(k, w.seed, 1) * 2 - 1) * w.jitter, jy = (hash(k, w.seed, 2) * 2 - 1) * w.jitter;
       const a = clamp01((w.dur - w.t) / 0.12);
       const x = p.x + w.dx + jx + w.drift[0] * w.t, y = p.y + w.dy + jy + w.drift[1] * w.t;
-      const im = imgOf(w.m);
+      const im = w.m?.text ? null : imgOf(w.m);
       if (im) blit(g, im, x, y, { alpha: a, scale: sc, rot: -w.rot });
       else {
-        const b = f16().bake(w.word, '#fff', { outline: '#000' });
+        // 已登记的剧情文字直接用共享字库，未登记资源仍由 sfx() 记录缺项。
+        const b = f16().bake(w.m?.text || w.word, '#fff', { outline: '#000' });
         blit(g, b, x, y, { alpha: a, scale: 2 * sc, rot: -w.rot });
       }
     },

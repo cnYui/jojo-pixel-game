@@ -464,7 +464,7 @@
    "kind": "char"
   },
   "ph7_kira": {
-   "name": "吉良吉影（占位）",
+   "name": "吉良吉影",
    "image": "chars/kira",
    "cell": [
     34,
@@ -554,7 +554,7 @@
    "kind": "char"
   },
   "ph7_killerqueen": {
-   "name": "杀手皇后（占位）",
+   "name": "杀手皇后",
    "image": "chars/ph7_killerqueen",
    "cell": [
     73,
@@ -643,7 +643,7 @@
    "kind": "stand"
   },
   "ph7_yukako": {
-   "name": "山岸由花子（占位）",
+   "name": "山岸由花子",
    "image": "chars/yukako",
    "cell": [
     31,
@@ -712,7 +712,7 @@
    "kind": "char"
   },
   "ph7_okuyasu": {
-   "name": "虹村亿泰（占位）",
+   "name": "虹村亿泰",
    "image": "chars/okuyasu",
    "cell": [
     33,

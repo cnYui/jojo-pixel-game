@@ -113,7 +113,7 @@
     await S.wait(0.9);
     for (let i = 0; i < 3; i++) {
       S.sfx('sparkle', 0.6);
-      S.fx('sparkle', { x: yk.x, y: yk.y - 30, n: 6 }, { life: 0.5 });
+      S.fx('sparkles', { x: yk.x, y: yk.y - 30, n: 6 }, { life: 0.5 });
       await S.wait(0.35);
     }
     S.flash(0.2, 0.6, '#ffe0f0');
@@ -534,7 +534,7 @@
     const e3 = S.spawn('echoes3', p.x - 14, p.y - 1, { id: 'echoes3_cut', facing: -1, alpha: 0, shadow: false });
     e3.z = 6;
     S.sfx('stand_summon_star', 0.7);
-    S.fx('sparkle', { x: e3.x, y: e3.y - 24, n: 8 }, { life: 0.6 });
+    S.fx('sparkles', { x: e3.x, y: e3.y - 24, n: 8 }, { life: 0.6 });
     await S.animate(0.6, (k) => { e3.alpha = k; e3.z = 6 + 8 * k; });
     S.standCard('echoes3', { y: NAME_TOP });
     S.cue('sting_reveal');
@@ -706,7 +706,7 @@
       const want = Math.min(door[0], Math.max(trail.x, pl.x + 70));
       trail.x += Math.sign(want - trail.x) * Math.min(Math.abs(want - trail.x), 90 * dt);
       tr.x = trail.x; tr.y = 158; tr.z = 18 + Math.round(Math.sin(now() * 6) * 3);
-      if (Math.random() < 0.2) S.fx('sparkle', { x: tr.x, y: tr.y - tr.z, n: 1 }, { life: 0.3 });
+      if (Math.random() < 0.2) S.fx('sparkles', { x: tr.x, y: tr.y - tr.z, n: 1 }, { life: 0.3 });
       return false;
     });
     G.world.stage.triggers.push({ x0: door[0] - 40, x1: 980, run: async () => { F().trailEnd = true; } });
@@ -718,7 +718,7 @@
     const tr = S.actor('trail');
     S.hint(null);
     G.world.stage.triggers.length = 0;
-    if (tr) { S.fx('sparkle', { x: tr.x, y: tr.y - 18, n: 8 }, { life: 0.5 }); S.sfx('glass_break', 0.4); tr.remove = true; }
+    if (tr) { S.fx('sparkles', { x: tr.x, y: tr.y - 18, n: 8 }, { life: 0.5 }); S.sfx('glass_break', 0.4); tr.remove = true; }
     S.mark('ch7_trail_end');
     S.face(p, 1);
     await S.say('josuke', '光……断了？！', { expr: 'shock' });

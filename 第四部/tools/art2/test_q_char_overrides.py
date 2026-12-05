@@ -44,9 +44,7 @@ class OverrideContract(unittest.TestCase):
 
     def test_full_frame_pose_modes_keep_source_pixels_and_raise_characters(self):
         overrides = art.load_overrides()
-        for actor, action, mode in (('tamami', 'crawl', 'crawl'),
-                                    ('shigechi', 'crawl', 'crawl'),
-                                    ('hazamada', 'knocked', 'down'),
+        for actor, action, mode in (('hazamada', 'knocked', 'down'),
                                     ('mikitaka', 'float', 'airborne')):
             rig, source = overrides[actor]
             body = art.Body(art.read_js(art.DATA / 'body-remaster.js')['actors'][actor], rig, source)
@@ -67,6 +65,20 @@ class OverrideContract(unittest.TestCase):
                 bottoms = [box[3] for box in boxes]
                 self.assertEqual(bottoms, [art.PIVOT[1] - 5, art.PIVOT[1] - 8], actor)
                 self.assertTrue(all(box[1] > 0 for box in boxes), actor)
+
+    def test_rejected_crawl_characters_keep_whole_legacy_set(self):
+        overrides = art.load_overrides()
+        for actor in ('tamami', 'shigechi'):
+            self.assertNotIn(actor, overrides)
+            self.assertIn(actor, art.preserved_legacy_ids())
+
+    def test_read_has_no_rejected_floating_pixels(self):
+        rig, source = art.load_overrides()['ryohei']
+        body = art.Body(art.read_js(art.DATA / 'body-remaster.js')['actors']['ryohei'], rig, source)
+        for frame in range(2):
+            image = body.pose('read', frame)
+            for rect in rig['clear_rects']['read']:
+                self.assertIsNone(image.crop(rect).getbbox())
 
     def test_pose_modes_reject_empty_or_wrong_frame_counts(self):
         specs = art.read_js(art.DATA / 'body-remaster.js')['actors']['mikitaka']

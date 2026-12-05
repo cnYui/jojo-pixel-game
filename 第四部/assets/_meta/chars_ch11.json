@@ -126,7 +126,7 @@
    "kind": "stand"
   },
   "ph11_hayato": {
-   "name": "川尻早人（占位）",
+   "name": "川尻早人",
    "image": "chars/hayato",
    "cell": [
     27,
@@ -206,7 +206,7 @@
    "kind": "char"
   },
   "ph11_kosaku": {
-   "name": "川尻浩作（占位）",
+   "name": "川尻浩作",
    "image": "chars/kawajiri",
    "cell": [
     34,
@@ -264,7 +264,7 @@
    "kind": "char"
   },
   "ph11_shinobu": {
-   "name": "川尻忍（占位）",
+   "name": "川尻忍",
    "image": "chars/shinobu",
    "cell": [
     20,
@@ -321,7 +321,7 @@
    "kind": "char"
   },
   "ph11_rohan": {
-   "name": "岸边露伴（占位）",
+   "name": "岸边露伴",
    "image": "chars/rohan",
    "cell": [
     34,
@@ -408,7 +408,7 @@
    "kind": "char"
   },
   "ph11_okuyasu": {
-   "name": "虹村亿泰（占位）",
+   "name": "虹村亿泰",
    "image": "chars/okuyasu",
    "cell": [
     33,
@@ -476,7 +476,7 @@
    "kind": "char"
   },
   "ph11_reimi": {
-   "name": "杉本铃美（占位）",
+   "name": "杉本铃美",
    "image": "chars/reimi",
    "cell": [
     30,
@@ -533,7 +533,7 @@
    "kind": "char"
   },
   "ph11_killerq": {
-   "name": "杀手皇后（占位）",
+   "name": "杀手皇后",
    "image": "chars/ph11_killerq",
    "cell": [
     73,

@@ -566,6 +566,9 @@ class Body:
         if action == 'down':
             # 保留未声明整帧姿态的既有倒地行为，避免扩展管线让其他人物站着倒地。
             return rotate_grounded(output, 88, (38, 36))
+        # 逐帧验收确认的游离像素用局部擦除处理，不改相连的身体与道具。
+        for rect in self.rig.get('clear_rects', {}).get(action, []):
+            output.paste((0, 0, 0, 0), tuple(rect))
         lowest = output.getbbox()[3]
         if lowest != PIVOT[1]:
             output = transform(output, (38, lowest), PIVOT)
