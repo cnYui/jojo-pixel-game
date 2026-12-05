@@ -56,69 +56,9 @@
   function eHit() { if (G.input.hit('ok')) { G.input.consume('ok'); return true; } return false; }
 
   // ================================================================ 亿泰 · 轰炸空间（终章暂代 kit：数值照仗助，伤害略高、走速慢一点）
-  const HAND = '#8ab0ff', HAND2 = '#4a70d0';
-  M.FIN_TH_J1 = G.boxing.move({ ...M.SP_J1, accent: HAND }, 'box_jab');
-  M.FIN_TH_J2 = G.boxing.move({ ...M.SP_J2, accent: HAND }, 'box_cross');
-  M.FIN_TH_J3 = Object.assign({}, M.SP_J3, { accent: HAND2, dmg: 22, guard: 'pierce', word: '削！' });
-  M.FIN_TH_FIN = Object.assign({}, M.SP_FIN, { accent: HAND2, word: '削！！' });
-  M.FIN_TH_U_FIN = Object.assign({}, M.SP_U_FIN, { accent: HAND2, word: '削掉！！' });
-  K.fin_okuyasu = {
-    hp: 140, speed: 62, standId: 'fin_thehand',
-    combo: ['FIN_TH_J1', 'FIN_TH_J2', 'FIN_TH_J3'],
-    rush: { tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', word: null, fx: 'fists', fist: 'fin_thehand',
-      accent: '#c8e0f2', hitSfx: 'punch', finisher: 'FIN_TH_FIN', pose: 'box_rush' },
-    guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {},
-    special: { name: '削掉吧', title: 'fin_okuyasu', bg: 'radial', colours: ['#1a2a5a', '#0a1230', '#2c4a9a'], run: spOkuyasu, pose: 'cmd' },
-    explore: { pose: 'punch' }, grunt: 'grunt_jotaro',
-  };
-  // 削掉吧：连削三次，每次把对手拉到面前再一抹
-  async function spOkuyasu(p, C) {
-    for (let i = 0; i < 3; i++) {
-      const t = C.target(200);
-      if (t) { t.x = p.x + p.facing * 30; t.y = p.y; }
-      G.audio.sfx('void_eat', { vol: 0.8 });
-      C.stand('punch', { dx: 22, seq: [[2, 99]] });
-      const hit = C.hitArea(C.front(0, 60, 14), 'FIN_TH_U_FIN');
-      if (hit.length) C.shake(4, f(12));
-      await C.wait(0.3);
-    }
-  }
   R.okuyasuKit = () => K.fin_okuyasu;
 
   // ================================================================ 吉良吉影 · 杀手皇后（敌方）
-  //   冲拳：杀手皇后往前一扑（预警 0.45 s）。触爆：杀手皇后摸一下地面，那里亮一圈粉光，2 s 后炸（ctx.data.addBomb 由各段的 tick 管）
-  M.KQ_PUNCH = G.boxing.move({
-    slot: 'enemy', body: 'point', stand: 'punch', standSeq: [[1, f(3)], [2, 99]], standDx: 18,
-    warn: { tier: 'W1', dur: 0.45 }, dur: 0.45 + f(26), active: [0.45, 0.45 + f(10)],
-    melee: false, dash: { dist: 56, time: f(9), w: 8 }, dmg: 14, push: 14, guard: 'normal',
-    sfx: 'whoosh', sfxHit: 'punch_heavy', fxHit: 'light', accent: '#f4b8cc', shake: [1, f(6)],
-  }, 'box_jab');
-  M.KQ_TOUCH = {
-    slot: 'enemy', body: 'point', stand: 'punch', standSeq: [[2, 99]], standDx: 14,
-    warn: { tier: 'W1', dur: 0.35 }, dur: 0.35 + f(30), active: [0.35, 0.35 + f(4)], melee: false, dmg: 0, guard: 'normal',
-    sfx: 'whoosh', accent: '#f4b8cc',
-    onStart(e, ctx) {
-      if (ctx && ctx.data.addBomb) ctx.data.addBomb(e.x + e.facing * 30, e.y);
-    },
-  };
-  K.e_fin_kira = {
-    hp: 1500, speed: 44, moves: ['KQ_PUNCH', 'KQ_TOUCH'], koStyle: 'none', idle: 'idle',
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player, st = G.world.stage;
-      if (!p || !st || m.hold || d.kiraHold) return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      e.facing = p.x > e.x ? 1 : -1;
-      const dx = Math.abs(p.x - e.x), keep = d.kiraKeep || 46;
-      if (dx > keep + 10 || Math.abs(p.y - e.y) > 6) G.AI.approach(e, p, keep, dt);
-      else if (dx < 24) G.combat.walkTo(e, G.clamp(p.x + (e.x < p.x ? -keep : keep), st.x0 + 10, st.x1 - 10), e.y, dt, e.speed);
-      else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
-      m.gap = (m.gap == null ? 1.4 : m.gap) - dt;
-      if (m.gap > 0 || G.combat.tokens() >= 2) return true;
-      if (d.addBomb && (d.bombs || []).length < (d.maxBombs || 1) && Math.random() < 0.35) { G.AI.tele(e, 'KQ_TOUCH'); m.gap = 2.4; }
-      else if (dx <= 72 && Math.abs(p.y - e.y) <= 10) { G.AI.tele(e, 'KQ_PUNCH'); m.gap = d.kiraGap || 1.9; }
-      return true;
-    },
-  };
 
   // ================================================================ 画在 UI 层的东西（世界坐标 → UI 坐标）
   const w2u = (x, y, z) => (G.cam && G.cam.w2u ? G.cam.w2u(x, y, z || 0) : { x: x * 2, y: y * 2 });

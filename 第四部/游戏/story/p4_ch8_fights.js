@@ -31,22 +31,6 @@
   const ARENA = [150, 510];
   const BACK_Y = 144;                 // 在相框里时站在可走带最靠里的一条（画在家具后面）
   const VIEW_HALF = 36;               // 取景框半宽：他倒地时，框里只能有他一个人
-  const DOWN_T = 4.2;                 // 摔出相框以后躺多久
-  const SEPIA = { color: '#a08050', k: 0.35 };
-
-  // 探身挥一道白光：近身 8 伤（伤害系数 ×1.1 另外乘）。往前扑 36 px
-  M.YH_SLASH = {
-    slot: 'enemy', body: 'throw', stand: null, warn: { tier: 'W1', dur: 0.6 }, dur: 0.6 + f(24), active: [0.6, 0.6 + f(8)],
-    melee: false, dash: { dist: 36, time: f(8), w: 10 }, dmg: 8, push: 10, guard: 'normal',
-    sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#f4ecd8', shake: [1, f(6)],
-  };
-  // 远了就扔茶杯：横着飞，L 挡得住，精准格挡打回去
-  M.YH_CUP = {
-    slot: 'enemy', body: 'throw', stand: null, warn: { tier: 'W1', dur: 0.55 }, dur: 0.55 + f(20), active: [0.55, 0.56], melee: false,
-    fireAt: [0.55], sfx: 'whoosh', sfxVol: 0.5,
-    shot: { kind: 'img', image: 'props/teacup', speed: 170, life: 2.4, r: 4, hitR: [6, 6, 18], dmg: 6, push: 6, guard: 'normal', reflect: true },
-    shotFrom(e) { const p = G.world.player; return { x: e.x + e.facing * 8, y: p ? p.y : e.y, z: 16 }; },
-  };
 
   function inFrame(e, fr, S) {
     const m = e.mem;
@@ -55,74 +39,6 @@
     e.x = fr.x; e.y = BACK_Y; e.z = Math.max(0, 146 - fr.y - 16);
     e.alpha = 0.8; e.scale = 0.8; e.play('idle');
     if (S) { S.fx('glint', { x: fr.x, y: fr.y, size: 8 }, { life: 0.3 }); S.sfx('card_flip', 0.4); }
-  }
-  // 从相框里探出来：落到地面那一条（站在队长同一排），这时开始打得到
-  function leanOut(e) {
-    const p = player(), m = e.mem;
-    m.mode = 'lean'; m.t = 0;
-    e.z = 0; e.scale = 1; e.alpha = 1; e.untargetable = false;
-    e.y = G.clamp(p ? p.y : 156, 146, 172);
-    e.facing = p && p.x > e.x ? 1 : -1;
-    if (G.fx) G.fx.spawn('smoke', { x: e.x, y: e.y - 14, n: 5, colour: '#e8dcc0', rise: 10, life: 0.5 }, { by: e });
-    const near = p && Math.abs(p.x - e.x) < 70;
-    G.AI.tele(e, near ? 'YH_SLASH' : 'YH_CUP');
-  }
-  K.e_yoshihiro = {
-    hp: 9999, speed: 40, moves: ['YH_SLASH', 'YH_CUP'], koStyle: 'none', idle: 'idle', armor: true,
-    dmgMul: () => 0.02,
-    // 在相框里：拳头穿过去。探出来以后被打中：摔出相框（倒地，可以拍照了）
-    onHitBy(t, att) {
-      const m = t.mem;
-      if (m.mode === 'frame' || m.mode === 'down') { t.evadeWord = m.mode === 'frame' ? '打不到照片！' : null; return 'evade'; }
-      knockDown(t, att);
-      return null;
-    },
-    brain(e, dt, ctx) {
-      const m = e.mem, d = ctx ? ctx.data : {}, S = G.S;
-      e.tint = SEPIA;
-      if (!m.mode) inFrame(e, FRAMES[0], null);
-      m.t = (m.t || 0) + dt;
-      if (m.mode === 'down') {
-        if (e.state === 'idle') e.play('down');
-        if (m.t >= DOWN_T) { d.downT = 0; inFrame(e, FRAMES[(FRAMES.indexOf(m.frame) + 1) % FRAMES.length], S); }
-        else d.downT = DOWN_T - m.t;
-        return true;
-      }
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      if (m.mode === 'frame') {
-        e.play('idle');
-        const p = player();
-        if (p) e.facing = p.x > e.x ? 1 : -1;
-        m.gap -= dt;
-        // 换相框：多半挑离队长最近的那个，偶尔钻到最远的（画中画）
-        if (m.gap <= 0) {
-          const near = FRAMES.slice().sort((a, b) => Math.abs(a.x - (p ? p.x : 300)) - Math.abs(b.x - (p ? p.x : 300)));
-          const fr = Math.random() < 0.7 ? near[0] : near[near.length - 1];
-          if (fr !== m.frame && Math.random() < 0.5) { inFrame(e, fr, S); m.gap = 0.5; return true; }
-          leanOut(e);
-        }
-        return true;
-      }
-      if (m.mode === 'lean') { m.mode = 'out'; m.t = 0; e.play('idle'); return true; }
-      if (m.mode === 'out') {
-        // 出手以后露在外面 1.2 s：这就是打他的机会
-        e.play('idle');
-        if (m.t >= 1.2) inFrame(e, m.frame, S);
-        return true;
-      }
-      return true;
-    },
-  };
-  function knockDown(e, att) {
-    const m = e.mem, ctx = G.world.fight, d = ctx ? ctx.data : {};
-    m.mode = 'down'; m.t = 0;
-    e.atk = null; e.tele = null; e.untargetable = false;
-    const dir = att && att.x < e.x ? 1 : -1;
-    e.x = G.clamp(e.x + dir * 40, ARENA[0] + 20, ARENA[1] - 20);
-    e.play('down');
-    d.knocks = (d.knocks || 0) + 1; d.downT = DOWN_T;
-    G.S.sfx('thud', 0.8); G.S.shake(2, 0.2);
-    G.S.sfxText('砰', e, { dur: 0.6 });
   }
   // 取景框里除了他还有谁（队长和队友都算；拍照的人自己也不能在框里）
   const crowd = (e) => members().filter((a) => a.visible !== false && !a.remove && Math.abs(a.x - e.x) < VIEW_HALF && Math.abs(a.y - e.y) < 22);
@@ -387,4 +303,7 @@
     return res;
   };
   R.cine = cine;
+
+  // 本章 src/data/ 里的招式、角色和敌人要用的机关和常量。
+  R.shared = { player, inFrame, FRAMES, ARENA };
 })();

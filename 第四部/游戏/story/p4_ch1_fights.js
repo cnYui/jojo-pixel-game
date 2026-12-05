@@ -39,50 +39,7 @@
   // =====================================================================================================================
   const Y1 = { arena: [130, 620], ok: [430, 158], jo: [300, 160], rack: [264, 146], wall: [204, 140] };
   const LOW = 0.3, FLOOR = 0.25;
-  // 削：右手举过头 0.5 s（地上一道白色竖裂），往前一抹。不能格挡
-  const erase = (warn) => ({
-    slot: 'enemy', body: 'cmd', stand: 'erase', standDx: 14, warn: { tier: 'W1', dur: warn }, dur: warn + f(22), active: [warn, warn + f(8)],
-    reach: [0, 76], depth: 12, dmg: 18, push: 14, guard: 'none', sfx: 'whoosh', sfxHit: 'void_eat', fxHit: 'heavy', accent: '#9ab0ff',
-    shake: [3, f(10)], word: null,
-  });
-  M.OK_ERASE = erase(0.5);
-  M.OK_ERASE_FAST = erase(0.35);
-  // 拉近：两人之间地上一道黑缝 0.4 s；判定那一刻仗助不在闪避里，就被拉到亿泰面前（onStart 处理），接一次快的削
-  M.OK_PULL = {
-    slot: 'enemy', body: 'cmd', stand: 'pull', standDx: 14, warn: { tier: 'W3', dur: 0.4 }, dur: f(20), active: [0, f(2)], melee: false, dmg: 0,
-    sfx: 'void_eat', onStart: (a) => pullStart(a),
-  };
-  // 扔砖：削掉墙角，砖头从墙角飞向亿泰（tick 里飞）
-  M.OK_BRICK = {
-    slot: 'enemy', body: 'cmd', stand: 'erase', standDx: 14, warn: { tier: 'W3', dur: 0.5 }, dur: f(24), active: [0, f(2)], melee: false, dmg: 0,
-    sfx: 'void_eat', onStart: (a) => brickStart(a),
-  };
   let F1 = null;                 // 这一次尝试的战斗上下文（onStart 拿不到 ctx.data 以外的东西）
-  K.e_okuyasu = {
-    hp: 700, speed: 54, standId: 'thehand', moves: [], koStyle: 'none', idle: 'idle', poiseMax: 60,
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = player();
-      if (!p || d.won) return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      e.facing = p.x > e.x ? 1 : -1;
-      if (m.chain) { const id = m.chain; m.chain = null; G.AI.tele(e, id, { target: p }); return true; }
-      const dx = Math.abs(p.x - e.x), low = e.hp <= e.maxHp * LOW;
-      // 保持 40 px 左右：近了削得到，远了用拉近和扔砖
-      if (dx > 46 || Math.abs(p.y - e.y) > 6) G.AI.approach(e, p, 38, dt);
-      else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
-      m.gap = (m.gap == null ? 1.4 : m.gap) - dt;
-      if (m.gap > 0 || G.combat.tokens() >= 1) return true;
-      const al = aligned(e, p, d);
-      let id;
-      if (low) id = 'OK_PULL';                                  // 开发脚本：低血时只用拉近
-      else if (al && Math.random() < 0.7) id = 'OK_PULL';       // 脑子不好使：看见人站在前面就想拉
-      else if (dx < 56) { const r = Math.random(); id = r < 0.62 ? 'OK_ERASE' : r < 0.82 ? 'OK_PULL' : 'OK_BRICK'; }
-      else id = Math.random() < 0.55 ? 'OK_PULL' : 'OK_BRICK';
-      G.AI.tele(e, id, { target: p });
-      m.gap = (low ? 1.6 : 1.5) + Math.random() * 0.8;
-      return true;
-    },
-  };
   const potsLeft = () => 6 - ((G.world.stage.state || {}).pots_gone || 0);
   // 花盆架、仗助、亿泰在一条线上（花盆架在仗助背后、亿泰在仗助前面），y 差不超过 14
   function aligned(e, p, d) {
@@ -297,63 +254,6 @@
   // =====================================================================================================================
   // 坏公司的兵：步兵 / 坦克 / 直升机（两段共用）
   // =====================================================================================================================
-  const shotAt = (a, tg, speed) => {
-    const t = tg || player();
-    const ang = t ? Math.atan2((t.y - a.y), (t.x - a.x)) : (a.facing < 0 ? Math.PI : 0);
-    return { ang, speed };
-  };
-  // 子弹 / 炮弹 / 导弹自己画（px 层）：小、亮、看得清方向
-  const drawBullet = (P, x, y, s) => { const px = G.px; px.rect(P, x - 1, y - 1, 2, 2, '#fff0a0', 1); px.line(P, x, y, x - s.vx * 0.03, y - s.vy * 0.03, '#ffb040', 0.7, 1); };
-  const drawShell = (P, x, y, s) => { const px = G.px; px.rect(P, x - 2, y - 2, 4, 4, '#3a3a30', 1); px.rect(P, x - 1, y - 1, 2, 2, '#e0c060', 1); px.line(P, x, y, x - s.vx * 0.05, y - s.vy * 0.05, '#c0b090', 0.5, 2); };
-  const drawMissile = (P, x, y, s) => {
-    const px = G.px, sp = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / sp, uy = s.vy / sp;
-    px.line(P, x - ux * 5, y - uy * 5, x + ux * 2, y + uy * 2, '#d8dccc', 1, 2);
-    px.rect(P, Math.round(x + ux * 2) - 1, Math.round(y + uy * 2) - 1, 2, 2, '#e04030', 1);
-    for (let i = 1; i <= 3; i++) px.rect(P, Math.round(x - ux * (5 + i * 3)), Math.round(y - uy * (5 + i * 3)), 2, 2, i === 1 ? '#ffb040' : '#a0a098', 0.8 - i * 0.2);
-  };
-  const BULLET = { kind: 'bc', r: 1, dmg: 2, push: 2, speed: 170, life: 3, hitR: [4, 5, 22], guard: 'normal', sfxHit: 'punch', fxHit: 'light', accent: '#ffe080', draw: drawBullet };
-  M.BC_VOLLEY = {
-    slot: 'enemy', body: 'aim', stand: null, warn: { tier: 'W3', dur: 0.5 }, dur: 0.6, active: [0, f(2)], melee: false,
-    fireAt: [0.02], shot: BULLET, shotMod: (a) => shotAt(a, a.mem.tgt, 170), fireSfx: { name: 'gunshot', vol: 0.25, rate: 1.6 },
-  };
-  // 贴地扫射（段 2 ①）：贴着地面飞（z 低，按住 L 照样挡得住；跳不过去，只能 K 或挡）
-  M.BC_SWEEP = Object.assign({}, M.BC_VOLLEY, { shotMod: (a) => ({ ang: a.facing < 0 ? Math.PI : 0, speed: 150 }) });
-  M.BC_SHELL = {
-    slot: 'enemy', body: 'aim', stand: null, warn: { tier: 'W3', dur: 0.6 }, dur: 0.8, active: [0, f(2)], melee: false,
-    fireAt: [0.02], shot: { kind: 'bc', r: 2, dmg: 10, push: 16, speed: 130, life: 4, hitR: [5, 6, 24], guard: 'normal', sfxHit: 'explosion', fxHit: 'heavy',
-      explodeFx: 0.6, accent: '#ffb040', draw: drawShell },
-    shotMod: (a) => shotAt(a, a.mem.tgt, 130), fireSfx: { name: 'explosion', vol: 0.35, rate: 1.4 },
-  };
-  M.BC_MISSILE = {
-    slot: 'enemy', body: 'aim', stand: null, warn: { tier: 'W3', dur: 0.5 }, dur: 0.7, active: [0, f(2)], melee: false,
-    fireAt: [0.02], shot: { kind: 'bc', tag: 'missile', r: 2, dmg: 14, push: 18, speed: 62, homing: 1.1, life: 5, hitR: [5, 6, 26], guard: 'normal',
-      sfxHit: 'explosion', fxHit: 'heavy', explodeFx: 0.7, accent: '#ff8040', draw: drawMissile, reflect: false },
-    shotMod: (a) => shotAt(a, a.mem.tgt, 62), fireSfx: { name: 'whoosh', vol: 0.5, rate: 0.7 },
-  };
-  // 直升机点射（段 2 ②）：快、准，打中手臂 → J 伤害 −30% 5 s
-  M.BC_SNIPE = {
-    slot: 'enemy', body: 'aim', stand: null, warn: { tier: 'W3', dur: 0.45 }, dur: 0.6, active: [0, f(2)], melee: false,
-    fireAt: [0.02], shot: Object.assign({}, BULLET, { dmg: 5, speed: 220, tag: 'snipe' }), shotMod: (a) => shotAt(a, player(), 220),
-    fireSfx: { name: 'gunshot', vol: 0.35, rate: 1.3 },
-  };
-  // 一个兵的 brain：走到自己的位置（mem.home），开火由战斗 tick 统一下令（mem.order = 招式 id）
-  const unitBrain = (e, dt) => {
-    const m = e.mem, p = player();
-    if (!p) return true;
-    if (e.state !== 'idle' && e.state !== 'walk') return true;
-    if (e.fly) e.z = e.fly.z + Math.round(Math.sin(G.clk.world * 3 + e.uid) * 2);
-    const h = m.home;
-    if (h && Math.hypot(h[0] - e.x, h[1] - e.y) > 2) G.combat.walkTo(e, h[0], h[1], dt, e.speed);
-    else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
-    const tg = m.tgt || p;
-    e.facing = tg.x > e.x ? 1 : -1;
-    if (m.order) { const id = m.order; m.order = null; G.AI.tele(e, id, { target: tg }); }
-    return true;
-  };
-  K.e_bc_soldier = { hp: 6, speed: 34, moves: [], koStyle: 'fly', idle: 'idle', brain: unitBrain };
-  K.e_bc_tank = { hp: 40, speed: 22, moves: [], koStyle: 'fly', idle: 'idle', armor: true, brain: unitBrain };
-  K.e_bc_heli = { hp: 30, speed: 30, moves: [], koStyle: 'fly', idle: 'idle', fly: { z: 22 }, brain: unitBrain };
-  K.e_keicho = { hp: 500, speed: 0, moves: [], koStyle: 'none', idle: 'point', brain: (e) => { const p = player(); if (p) e.facing = p.x > e.x ? 1 : -1; return true; } };
   let uN = 0;
   const unit = (kind, x, y, home, o = {}) => Object.assign({
     kit: 'e_bc_' + kind, cid: 'badco_' + kind, id: 'bc_' + kind + '_' + (++uN), name: { soldier: '步兵', tank: '坦克', heli: '直升机' }[kind],
@@ -712,4 +612,7 @@
       c.data.armT = 5; p.dmgOut = 0.7;
     });
   }
+
+  // 本章 src/data/ 里的招式、角色和敌人要用的机关和常量。
+  R.shared = { pullStart, brickStart, player, LOW, aligned };
 })();

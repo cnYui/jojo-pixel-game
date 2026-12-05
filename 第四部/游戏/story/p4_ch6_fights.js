@@ -22,10 +22,6 @@
   const OKU = () => (G.P4CH6CID ? G.P4CH6CID.OKU() : 'okuyasu');
   const ROHAN = 'rohan';
 
-  // 本章新上场的两个“队长”：重清（第 10 战只能爬）和一只丰收（纽扣段）。没有招式：J / U 由战斗自己接管
-  K.shigechi = K.shigechi || { hp: 80, speed: 20, combo: [], guard: null, chords: {}, dodge: {}, special: null, explore: null, grunt: null };
-  K.harvest = K.harvest || { hp: 10, speed: 52, combo: [], guard: null, chords: {}, dodge: {}, special: null, explore: null, grunt: null };
-
   // 在战斗里插一段演出（同序章 p4_pro_fights.js 的 cine）
   async function cine(ctx, fn) {
     const w = G.world, run = G.runId;

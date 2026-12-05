@@ -161,51 +161,6 @@
   // =====================================================================================================================
   // 公路之星的招式和 brain
   // =====================================================================================================================
-  M.HS_PUNCH = {
-    slot: 'enemy', body: 'punch', stand: null, warn: { tier: 'W1', dur: 0.35 }, dur: 0.35 + f(24), active: [0.35, 0.35 + f(8)],
-    melee: false, dash: { dist: 40, time: f(8), w: 8 }, dmg: 10, push: 12, guard: 'normal',
-    sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#ff9cbc', shake: [1, f(6)],
-  };
-  M.HS_LUNGE = Object.assign({}, M.HS_PUNCH, { warn: { tier: 'W1', dur: 0.4 }, dur: 0.4 + f(24), active: [0.4, 0.4 + f(10)], dash: { dist: 60, time: f(10), w: 8 }, dmg: 6 });
-  // 抓人：红圈 0.6 s，抓中由剧情接（连按 J 挣开）；伤害只有 1，吸养分在 tick 里算
-  M.HS_GRAB = {
-    slot: 'enemy', body: 'reach', stand: null, warn: { tier: 'W3', dur: 0.6 }, dur: 0.6 + f(24), active: [0.6, 0.6 + f(10)],
-    melee: false, dash: { dist: 44, time: f(8), w: 10 }, dmg: 1, push: 0, guard: 'normal', grab: true,
-    sfx: 'whoosh', sfxHit: 'drain', fxHit: 'light', accent: '#ff9cbc',
-  };
-  // 隧道里的脚印形态：一直贴着追，偶尔扑一下；被打散时（m.scatter）不动
-  K.e_highway_feet = {
-    hp: 999, speed: 56, moves: ['HS_LUNGE'], koStyle: 'none', idle: 'idle', armor: true,
-    brain(e, dt, ctx) {
-      const m = e.mem, p = G.world.player;
-      if (!p || m.scatter > 0 || m.hold) return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      const dx = p.x - e.x;
-      if (Math.abs(dx) > 12 || Math.abs(p.y - e.y) > 4) G.combat.walkTo(e, p.x - Math.sign(dx || 1) * 8, p.y, dt, e.speed * (ctx && ctx.assist ? 0.85 : 1));
-      e.facing = dx > 0 ? 1 : -1;
-      m.gap = (m.gap == null ? 3 : m.gap) - dt;
-      if (m.gap <= 0 && Math.abs(dx) < 70 && Math.abs(dx) > 24 && Math.abs(p.y - e.y) < 8) { G.AI.tele(e, 'HS_LUNGE'); m.gap = 3 + Math.random() * 2; }
-      return true;
-    },
-  };
-  K.e_highway = {
-    hp: 420, speed: 48, moves: ['HS_PUNCH', 'HS_GRAB'], koStyle: 'none', idle: 'idle',
-    brain(e, dt, ctx) {
-      const m = e.mem, p = G.world.player;
-      if (!p || m.hold || (m.stun || 0) > 0) { m.stun = Math.max(0, (m.stun || 0) - dt); return true; }
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      const dx = p.x - e.x;
-      e.facing = dx > 0 ? 1 : -1;
-      if (Math.abs(dx) > 34 || Math.abs(p.y - e.y) > 5) G.AI.approach(e, p, 28, dt);
-      else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
-      m.gap = (m.gap == null ? 1.6 : m.gap) - dt;
-      if (m.gap > 0 || Math.abs(dx) > 56 || Math.abs(p.y - e.y) > 10) return true;
-      m.n = (m.n || 0) + 1;
-      G.AI.tele(e, m.n % 3 === 0 ? 'HS_GRAB' : 'HS_PUNCH');
-      m.gap = (ctx && ctx.assist ? 2.4 : 1.8) + Math.random() * 0.6;
-      return true;
-    },
-  };
   function scatter(S, e, sec) {
     if (!e || e.mem.scatter > 0) return;
     e.mem.scatter = sec; e.atk = null; e.tele = null; e.state = 'idle';

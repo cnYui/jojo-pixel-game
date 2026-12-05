@@ -44,28 +44,13 @@
   };
 
   // ======================================================================= 客串：支仓未起隆（地球风与火）
-  //   不能出拳（J 只是比划一下，伤害 1）；U 由战斗自己处理（变磁铁 / 变电线），kit 里不挂必杀，免得走切入
-  M.MK_POKE = Object.assign({}, M.SP_J1, { slot: 'J1', stand: null, standSeq: null, dmg: 1, push: 2, energy: 0, accent: '#a0e0e0', reach: [4, 26],
-    sfxHit: 'blip', word: null });
   const mkKit = { hp: 100, speed: 66, standId: null, combo: ['MK_POKE', 'MK_POKE', 'MK_POKE'], rush: null,
     guard: { pose: 'guard' }, guardAttack: null, chords: {}, parry: {}, dodge: {}, special: null, explore: { pose: 'point' }, grunt: null };
   // 第9章给未起隆登记过一个不打架的最小 kit（只有 hp、speed，没有 combo）。合并以后它比本章先载入，
   //   用 || 会把本章的 kit 挡掉，第15战他当队友时 updateAlly 读 combo 就报错：没有 combo 就换成本章的
   if (!K.mikitaka || !K.mikitaka.combo) K.mikitaka = Object.assign({}, K.mikitaka, mkKit);
-  K.mikitaka_tmp = mkKit;
 
   // ======================================================================= 客串：喷上裕也（公路之星）
-  //   J 公路之星连踢（伤害低）；U 吸养分（能量 100）由战斗自己处理：自己和仗助回血、紧张槽 −40
-  const HS = '#ff70a0';
-  M.HS_J1 = Object.assign({}, M.SP_J1, { accent: HS, dmg: 6, word: null });
-  M.HS_J2 = Object.assign({}, M.SP_J2, { accent: HS, dmg: 6 });
-  M.HS_J3 = Object.assign({}, M.SP_J3, { accent: HS, dmg: 11, word: '咚！' });
-  M.HS_FIN = Object.assign({}, M.SP_FIN, { accent: HS, dmg: 10, word: '咚!!' });
-  const yuKit = (stand) => ({ hp: 100, speed: 70, standId: stand, combo: ['HS_J1', 'HS_J2', 'HS_J3'],
-    rush: { tick: f(5), dmg: 2, push: 1, reach: [6, 50], depth: 10, loop: 'ora_loop', word: '咚', fx: 'fists', fist: stand, accent: '#ffc0d8', hitSfx: 'punch', finisher: 'HS_FIN' },
-    guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {}, special: null, explore: { pose: 'point' }, grunt: null });
-  K.yuya = K.yuya || yuKit('highway');
-  K.yuya_tmp = yuKit('highway_tmp');
 
   // =====================================================================================================================
   // 第 15 战 Superfly（b15_superfly）：送电铁塔中层的梁上，仗助 ⇄ 未起隆；丰大 HP 800
@@ -86,61 +71,6 @@
   };
   R.ground = () => { const st = G.world.stage; st.yMin = 142; st.yMax = 176; st.camY = 0; st.ground = 150; };
 
-  // ---- 丰大的招
-  M.TY_KICK = { slot: 'enemy', body: 'cmd', stand: null, warn: { tier: 'W1', dur: 0.45 }, dur: 0.45 + f(26), active: [0.45, 0.45 + f(6)],
-    melee: true, from: 'body', reach: [0, 40], depth: 8, dmg: 10, push: 16, guard: 'normal', sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#8cd88c' };
-  M.TY_BOLTS = { slot: 'enemy', body: 'cmd', stand: null, warn: { tier: 'W4', dur: 0.5 }, dur: 0.9, active: [0.5, 0.53], melee: false, fireAt: [0.5],
-    shot: { kind: 'bullet', n: 3, spread: 10, speed: 140, dmg: 7, life: 1.8, hitR: [3, 5, 18], colour: '#c8ccd8' }, sfx: 'metal_crunch', sfxVol: 0.5 };
-  // 铁架里伸出钢条横扫：W2 预警 0.6 s，够得远（90 px）
-  M.TY_BAR = { slot: 'enemy', body: 'idle', stand: null, warn: { tier: 'W2', dur: 0.6 }, dur: 0.6 + f(30), active: [0.6, 0.6 + f(8)],
-    melee: true, from: 'body', reach: [0, 90], depth: 10, dmg: 12, push: 22, guard: 'normal', sfx: 'metal_crunch', sfxHit: 'punch_heavy', fxHit: 'heavy',
-    accent: '#c8ccd8', shake: [2, f(10)], word: '锵！' };
-
-  K.e_toyohiro = {
-    hp: 800, speed: 50, moves: ['TY_KICK', 'TY_BOLTS', 'TY_BAR'], koStyle: 'none', idle: 'idle', armor: false,
-    // 在铁架里：打不动，力气从铁架弹回来（打的人自己挨）
-    dmgMul: (t) => (t.mem.merged ? 0 : 1),
-    onHitBy(t, att, m) {
-      if (!t.mem.merged || !att || att.team === 'enemy') return null;
-      const now = G.clk.world;
-      if (now - (t.mem.reflT || -9) < 0.3) return null;
-      t.mem.reflT = now;
-      const dmg = Math.min(12, Math.max(3, Math.round((m.dmg || 4) * 0.8)));
-      G.defer(0.05, () => {
-        if (G.world.fight && att.hp > 0) G.combat.hit(null, att, { slot: 'enemy', dmg, push: 8, guard: 'none', sfxHit: 'metal_crunch', fxHit: 'light', accent: '#8cd88c' });
-      });
-      G.S.sfxText('弹回来了！', att, { dur: 0.6 });
-      const c = G.world.fight;
-      if (c && c.data) c.data.reflects = (c.data.reflects || 0) + 1;
-      return null;
-    },
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player, st = G.world.stage;
-      if (!p || !st || m.hold || d.phase === 'B') return true;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      // 钻进铁架 / 出来：段 C 待在里面更久
-      const inT = d.phase === 'C' ? 4 : 3, outT = d.phase === 'C' ? 3.5 : 6 + Math.random() * 2;
-      m.mt = (m.mt || 0) + dt;
-      if (!m.merged && m.mt >= (m.outFor || outT)) { R.merge(e, true); m.mt = 0; m.inFor = inT; }
-      else if (m.merged && m.mt >= (m.inFor || inT)) { R.merge(e, false); m.mt = 0; m.outFor = outT; }
-      e.facing = p.x > e.x ? 1 : -1;
-      m.gap = (m.gap == null ? 1.6 : m.gap) - dt;
-      if (m.merged) {
-        // 在铁架里顺着梁慢慢挪，隔一会儿扔一把螺栓
-        G.combat.walkTo(e, G.clamp(p.x + (e.x < p.x ? -70 : 70), st.x0 + 6, st.x1 - 6), e.y, dt, 30);
-        if (m.gap <= 0 && G.combat.tokens() < 2) { G.AI.tele(e, 'TY_BOLTS'); m.gap = 1.6; }
-        return true;
-      }
-      const dx = Math.abs(p.x - e.x);
-      if (dx > 34 || Math.abs(p.y - e.y) > 4) G.AI.approach(e, p, 28, dt);
-      else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
-      if (m.gap > 0 || G.combat.tokens() >= 2) return true;
-      const pick = dx < 40 ? (Math.random() < 0.6 ? 'TY_KICK' : 'TY_BAR') : dx < 90 ? 'TY_BAR' : 'TY_BOLTS';
-      G.AI.tele(e, pick);
-      m.gap = 1.5 + Math.random() * 0.8;
-      return true;
-    },
-  };
   R.merge = (e, on) => {
     e.mem.merged = on;
     e.alpha = on ? 0.45 : 1;
@@ -346,65 +276,6 @@
   // =====================================================================================================================
   const MH = { arena: [20, 378], shred: [424, 150], feed: [378, 150], bin: [424, 122], papers: [[150, 150], [300, 160]] };
   R.MH = MH;
-  M.TE_SHURIKEN = { slot: 'enemy', body: 'point', stand: null, warn: { tier: 'W4', dur: 0.45 }, dur: 0.8, active: [0.45, 0.48], melee: false, fireAt: [0.45],
-    shot: { kind: 'bullet', n: 3, spread: 12, speed: 170, dmg: 6, life: 1.6, hitR: [3, 5, 18], colour: '#fbf8ef' }, sfx: 'whoosh' };
-  // 陷阱纸：打开往前一扔，纸上画的东西冒出来（火往前滚、纸蝎子爬、地上一道电光）
-  const trap = (kind, shot) => ({ slot: 'enemy', body: 'point', stand: null, warn: { tier: 'W4', dur: 0.6 }, dur: 1.0, active: [0.6, 0.63], melee: false,
-    fireAt: [0.6], shot, sfx: 'card_flip', trap: kind });
-  M.TE_FIRE = trap(0, { kind: 'bullet', n: 1, speed: 90, dmg: 9, life: 2.2, hitR: [6, 6, 20], colour: '#ff9a2a' });
-  M.TE_SCORP = trap(1, { kind: 'bullet', n: 3, spread: 18, speed: 60, dmg: 5, life: 3, hitR: [4, 4, 8], colour: '#5a3020' });
-  M.TE_SPARK = trap(2, { kind: 'bullet', n: 1, speed: 200, dmg: 8, life: 1.4, hitR: [4, 8, 10], colour: '#fff6a0' });
-  const TRAP_WORD = ['火！', '蝎子！', '电！'];
-  K.e_terunosuke = {
-    hp: 800, speed: 56, moves: ['TE_SHURIKEN', 'TE_FIRE', 'TE_SCORP', 'TE_SPARK'], koStyle: 'none', idle: 'idle',
-    // 平时是“纸做的”：挨打只掉 20%；闭上一只眼（害怕）的时候掉全血（段 3 一直在怕）
-    dmgMul: (t) => (t.mem.fear || t.mem.terrified ? 1 : 0.2),
-    brain(e, dt, ctx) {
-      const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player, st = G.world.stage;
-      if (!p || !st || m.hold) return true;
-      // 恐惧的小动作：每 5–7 s 闭一次眼（2 s）；前 1 s 让裕也的鼻子先闻到
-      if (!m.terrified) {
-        m.fearIn = (m.fearIn == null ? 4 : m.fearIn) - dt;
-        if (!m.fear && m.fearIn <= 1 && !m.sniffed) { m.sniffed = true; d.sniffT = G.clk.world; }
-        if (!m.fear && m.fearIn <= 0) { m.fear = true; m.fearLeft = 2.5; e.emote = { text: '（闭上一只眼）', t: 2, color: '#ffe0f0' }; }
-        if (m.fear) { m.fearLeft -= dt; if (m.fearLeft <= 0) { m.fear = false; m.sniffed = false; m.fearIn = 4 + Math.random() * 2; } }
-      }
-      if (m.hopT) m.hopT = Math.max(0, m.hopT - dt) || 0;
-      if (e.state !== 'idle' && e.state !== 'walk') return true;
-      e.facing = p.x > e.x ? 1 : -1;
-      // 闭眼的那 2.5 s 他僵在原地（怕得动不了）：这就是打他的机会
-      if (m.fear && !m.terrified) { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); return true; }
-      // 拉开 80 px：离太近就往后跳
-      const dx = Math.abs(p.x - e.x);
-      const keep = m.terrified ? 50 : 80;
-      if (dx < keep - 20 || dx > keep + 30 || Math.abs(p.y - e.y) > 6) {
-        // 不往墙角里缩：靠墙了就从玩家头顶跳到另一边去（免得被堵在角落里谁都动不了）
-        let tx = p.x + (e.x < p.x ? -keep : keep);
-        if ((tx < st.x0 + 30 || tx > st.x1 - 30) && !m.hopT) { m.hopT = 2.5; G.S.fx('burst', { x: e.x, y: e.y - 16, n: 8, speed: 30, colours: ['#fbf8ef', '#ddd6c4'], life: 0.5 }); tx = p.x + (e.x < p.x ? keep : -keep); e.x = G.clamp(tx, st.x0 + 30, st.x1 - 30); G.S.sfx('whoosh', 0.5); }
-        G.combat.walkTo(e, G.clamp(tx, st.x0 + 30, st.x1 - 30), p.y, dt, e.speed);
-      }
-      else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
-      m.gap = (m.gap == null ? 1.6 : m.gap) - dt;
-      if (m.gap > 0 || G.combat.tokens() >= 2 || m.fear) return true;
-      const r = Math.random();
-      const id = r < 0.35 ? 'TE_SHURIKEN' : r < 0.6 ? 'TE_FIRE' : r < 0.8 ? 'TE_SCORP' : 'TE_SPARK';
-      G.AI.tele(e, id);
-      const mv = M[id];
-      if (mv.trap != null) {
-        // 陷阱纸打开的那一下：纸上画的东西冒出来（道具一闪），紧张 +12
-        G.defer(0.55, () => {
-          if (!G.world.fight) return;
-          const pr = T().prop(G.S, 'paper_trap', e.x + e.facing * 14, e.y + 0.5, { id: 'te_trap', frame: mv.trap, z: 6 });
-          G.S.sfxText(TRAP_WORD[mv.trap], pr, { dur: 0.6 });
-          G.defer(0.6, () => { pr.remove = true; });
-          const c = G.world.fight;
-          if (c && c.gauge && player() && player().cid === 'josuke' && c.data.part === 1) c.gauge.add(12);
-        });
-      }
-      m.gap = m.terrified ? 2.4 : 1.8 + Math.random() * 0.8;
-      return true;
-    },
-  };
   // 裕也的鼻子：小动作出现前 1 s，辉之辅头顶闪一下粉色的「嗅」（裕也在场才有）
   let sniffH = null;
   function sniffOverlay() {
@@ -655,4 +526,7 @@
     for (const a of G.world.stage.actors) if (a.id && /^(mh_pp|mh_strip|te_trap)/.test(a.id)) a.remove = true;
     return res;
   };
+
+  // 本章 src/data/ 里的招式、角色和敌人要用的机关和常量。
+  R.shared = { mkKit, T, player };
 })();
