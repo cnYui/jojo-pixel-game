@@ -233,7 +233,7 @@ process.stdout.write(JSON.stringify(G.STAGES));'''
     ]
     for path, s in sources:
         # 资源定义自身不算调用，内部同名变量不能误判为图集/音效。
-        scan = not (path.name in ('atlas.js', 'audio.js', 'fx.js', 'fx_mid.js', 'ui_cards.js'))
+        scan = not (path.name in ('atlas.js', 'audio.js', 'fx_mid.js') or re.fullmatch(r'(fx|ui_cards)(_[a-h])?\.js', path.name))
         if scan:
             for kind, pattern in patterns:
                 for m in re.finditer(pattern, s):
