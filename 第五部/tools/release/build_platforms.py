@@ -11,6 +11,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2] / 'tools/release'))
+from runtime_parts import script_parts, transform_parts
 BASE = HERE / 'build' / 'dist-audio'
 UPLOAD = HERE / 'upload'
 PORTRAIT_INDEX = 'engine/p5-portrait-index.js'
@@ -122,6 +124,7 @@ def check_iq_files(files):
 def build(platform, base, upload, revision):
     files = {p.relative_to(base).as_posix(): p.read_bytes() for p in base.rglob('*') if p.is_file()}
     html = files['index.html'].decode('utf-8')
+    audio_parts = set(script_parts(files, 'engine/audio.js'))
     if PORTRAIT_INDEX in files and platform != 'xhs':
         # 小红书的基础包要求静态登记脚本。其他包保留资源，按出场加载。
         html = re.sub(r'(?m)^<script src="data/img_portrait_[a-z0-9_]+\.js"></script>\n', '', html)
@@ -135,11 +138,10 @@ def build(platform, base, upload, revision):
     else:
         html = replace_one(html, AUDIO_TAG, '')
         del files['engine/audio_xhs.js']
-        audio = files['engine/audio.js'].decode()
-        files['engine/audio.js'] = replace_one(
-            audio, 'comp.connect(window.XHS_AUDIO ? window.XHS_AUDIO.out(ctx) : ctx.destination);',
+        files.update(transform_parts(files, 'engine/audio.js', lambda text: replace_one(
+            text, 'comp.connect(window.XHS_AUDIO ? window.XHS_AUDIO.out(ctx) : ctx.destination);',
             'comp.connect(ctx.destination);',
-        ).encode()
+        )))
     if platform == '233':
         html = replace_one(html, '</style>', ARK_CSS + '</style>')
         html = strip_html_comments(html)
@@ -151,7 +153,7 @@ def build(platform, base, upload, revision):
         for name, value in list(files.items()):
             if not name.endswith('.js') or name.startswith('data/') or name == 'iq_orient.js':
                 continue
-            value = transform_js(base / name, whitespace_only=True) if name != 'engine/audio.js' else value
+            value = transform_js(base / name, whitespace_only=True) if name not in audio_parts else value
             files[name] = rename_iq(value.decode()).encode()
         for name, value in files.items():
             if not name.endswith('.js'):

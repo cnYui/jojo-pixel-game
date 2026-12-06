@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import tempfile
 import zipfile
+from runtime_parts import script_text, transform_parts
 
 
 MARKER = "force-landscape-v1"
@@ -213,15 +214,15 @@ def patch_xhs(s, name):
 
 
 def patch_files(files):
-    source_landscape = b'G.landscapeVersion' in files['engine/core.js']
-    if b'G.releaseLandscapeChecked' in files['engine/core.js'] or (MARKER.encode() in files['engine/core.js'] and not source_landscape):
+    core = script_text(files, 'engine/core.js')
+    source_landscape = 'G.landscapeVersion' in core
+    if 'G.releaseLandscapeChecked' in core or (MARKER in core and not source_landscape):
         raise ValueError('此包已经处理过 force_landscape.py，拒绝重复修补')
     if files['index.html'].count(b'<div id="rot">') != 1:
         raise ValueError('缺少唯一 #rot 根容器')
     changes = {}
     if source_landscape:
         # 新源版已经统一显示和输入坐标；发布最后一步核验其结构，再接平台弹层。
-        core = files['engine/core.js'].decode('utf-8')
         for required in ['G.pt =', 'G.rect =', 'G.layoutFrame =', 'G.vw', 'G.vh', 'G.toUI =']:
             if required not in core:
                 raise ValueError('源版横屏合同缺项：' + required)
@@ -230,7 +231,8 @@ def patch_files(files):
                 raise ValueError('源版触屏合同缺项：' + required)
         changes['engine/core.js'] = files['engine/core.js'] + b'\nG.releaseLandscapeChecked=true;\n'
     else:
-        for name, transform in [('engine/core.js', patch_core), ('engine/touch.js', patch_touch), ('index.html', patch_html)]:
+        changes.update(transform_parts(files, 'engine/core.js', patch_core))
+        for name, transform in [('engine/touch.js', patch_touch), ('index.html', patch_html)]:
             changes[name] = transform(files[name].decode('utf-8')).encode('utf-8')
     main = files['main.js'].decode('utf-8')
     if 'document.body.appendChild(document.createElement("div"))' in main:

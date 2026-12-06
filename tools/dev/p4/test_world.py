@@ -32,7 +32,7 @@ def runtime_page():
     target.parent.mkdir(parents=True, exist_ok=True)
     scripts = [
         '../_fixture/data_meta.js', '../_fixture/img_core.js', '../_fixture/img_bg_fixture.js',
-        '../../../../engine/core.js', '../../../../engine/res.js', '../../../../engine/input.js',
+        '../../../../engine/core_a.js', '../../../../engine/core.js', '../../../../engine/res.js', '../../../../engine/input.js',
         '../../../../engine/px_a.js', '../../../../engine/px.js', '../stub_fx.js', '../../../../engine/atlas.js', '../../../../engine/bg.js',
         '../../../../engine/world_a.js', '../../../../engine/world_b.js', '../../../../engine/world.js', '../../../../engine/stand.js', '../../../../engine/party.js',
         '../stub_game.js', '../runtime_adapter.js', '../demo.js',

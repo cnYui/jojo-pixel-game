@@ -1,6 +1,6 @@
 r"""打 demo（体验版）发布包：默认序章 + 第1章。
 
-    python -B tools\dev\make_demo.py                # 输出 游戏素材\JoJo\发布\JoJo星尘斗士_体验版_<日期-时间>\ + 同名 .zip
+    python -B tools\dev\make_demo.py                # 输出 当前克隆\发布\JoJo星尘斗士_体验版_<日期-时间>\ + 同名 .zip
     python -B tools\dev\make_demo.py --last 1       # 开放到第几章（0 = 只有序章，1 = 到第1章）
     python -B tools\dev\make_demo.py --no-zip
 
@@ -21,14 +21,14 @@ sys.dont_write_bytecode = True
 import argparse  # noqa: E402
 import json  # noqa: E402
 import os  # noqa: E402
+import re  # noqa: E402
 import shutil  # noqa: E402
 import time  # noqa: E402
 import zipfile  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))     # tools\dev
 GAME = os.path.dirname(os.path.dirname(HERE))         # 游戏
-JOJO = os.path.dirname(GAME)                          # 游戏素材\JoJo
-OUT_ROOT = os.path.join(JOJO, '发布')
+OUT_ROOT = os.path.join(GAME, '发布')
 
 EXCLUDE_MUSIC = {'title_song.js'}                     # STAND PROUD：不随发布包分发
 MAIN_TAG = '<script src="main.js"></script>'
@@ -107,7 +107,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--last', type=int, default=1, help='开放到第几章（0 = 序章）')
     ap.add_argument('--no-zip', action='store_true')
-    ap.add_argument('--out-root', default=OUT_ROOT, help=r'输出到哪个文件夹（默认 游戏素材\JoJo\发布）')
+    ap.add_argument('--out-root', default=OUT_ROOT, help=r'输出到哪个文件夹（默认 当前克隆\发布）')
     a = ap.parse_args()
 
     gd = game_data()
@@ -150,6 +150,10 @@ def main():
     for rel in ('main.js', 'data/data_meta.js', 'data/img_core.js', 'data/sfx.js', 'data/music/title.js', 'engine/core.js', 'story/prologue.js', 'story/ch01.js'):
         if not os.path.exists(os.path.join(out, *rel.split('/'))):
             bad.append('缺 ' + rel)
+    # 页面依赖的全部分片都必须进入体验包，避免只核对保留原名的最后一份。
+    for rel in re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', html):
+        if not os.path.isfile(os.path.join(out, *rel.split('/'))):
+            bad.append('缺脚本 ' + rel)
     for p in (gd.get('packs') or {}).values():
         if p.get('file') and not os.path.exists(os.path.join(out, *p['file'].split('/'))):
             bad.append('缺图片包 ' + p['file'])
