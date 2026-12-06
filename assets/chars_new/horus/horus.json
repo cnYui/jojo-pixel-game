@@ -3,39 +3,39 @@
   "name": "荷鲁斯神",
   "work": "JoJo",
   "image": "horus.png",
-  "cell": [48, 52],
-  "pivot": [24, 52],
+  "cell": [
+    98,
+    62
+  ],
+  "pivot": [
+    44,
+    59
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
       "frames": 2,
       "fps": 3,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "荷鲁斯神：idle"
+      "kind": "loop"
     },
     "hurt": {
       "row": 1,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "荷鲁斯神：hurt"
+      "kind": "static"
     },
     "down": {
       "row": 2,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "荷鲁斯神：down"
+      "kind": "static"
     },
     "attack": {
       "row": 3,
       "frames": 2,
       "fps": 3,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "荷鲁斯神：attack"
+      "kind": "oneshot"
     }
   },
   "aliases": {

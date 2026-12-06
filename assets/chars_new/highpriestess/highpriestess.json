@@ -3,25 +3,27 @@
   "name": "女教皇",
   "work": "JoJo",
   "image": "highpriestess.png",
-  "cell": [62, 44],
-  "pivot": [23, 42],
+  "cell": [
+    86,
+    68
+  ],
+  "pivot": [
+    28,
+    65
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
       "frames": 2,
       "fps": 3,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "High Priestess: metallic shape-shifting stand, flowing purple hair, huge shark-tooth grin, serpent tail (36x40)"
+      "kind": "loop"
     },
     "attack": {
       "row": 1,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "后续补帧：highpriestess.attack"
+      "kind": "oneshot"
     }
   },
   "aliases": {},

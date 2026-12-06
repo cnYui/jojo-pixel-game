@@ -3,24 +3,27 @@
   "name": "灰塔",
   "work": "JoJo",
   "image": "towergray.png",
-  "cell": [26, 12],
-  "pivot": [8, 6],
+  "cell": [
+    55,
+    23
+  ],
+  "pivot": [
+    22,
+    20
+  ],
   "facing": "right",
   "animations": {
     "fly": {
       "row": 0,
       "frames": 2,
       "fps": 16,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Tower of Gray: tiny stag-beetle stand w/ mandibles + needle tongue, buzzing wings (16x12, anchor centre)"
+      "kind": "loop"
     },
     "needle": {
       "row": 1,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "Tower of Gray strike: needle tongue shot out 10px (26x12, anchor = body centre like fly)"
+      "kind": "static"
     }
   },
   "aliases": {},

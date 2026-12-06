@@ -1,0 +1,20 @@
+{
+  "id": "justice",
+  "cell": [
+    86,
+    68
+  ],
+  "pivot": [
+    37,
+    65
+  ],
+  "animations": {
+    "skull": {
+      "row": 0,
+      "frames": 2,
+      "fps": 3,
+      "kind": "loop"
+    }
+  },
+  "image": "justice.png"
+}

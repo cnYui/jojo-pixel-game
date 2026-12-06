@@ -150,7 +150,8 @@ def assemble(stand_id):
 def write_source(stand_id, sheet, animations, cell, pivot):
     folder = ROOT / 'assets/chars_new' / stand_id
     meta_path = folder / f'{stand_id}.json'
-    meta = json.loads(meta_path.read_text('utf-8'))
+    folder.mkdir(parents=True, exist_ok=True)
+    meta = json.loads(meta_path.read_text('utf-8')) if meta_path.exists() else {'id': stand_id}
     meta['cell'], meta['pivot'] = cell, pivot
     meta['animations'] = animations
     meta['image'] = f'{stand_id}.png'

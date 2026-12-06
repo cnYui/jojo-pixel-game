@@ -1,0 +1,26 @@
+{
+  "id": "cream",
+  "cell": [
+    86,
+    68
+  ],
+  "pivot": [
+    19,
+    65
+  ],
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 2,
+      "fps": 3,
+      "kind": "loop"
+    },
+    "void": {
+      "row": 1,
+      "frames": 2,
+      "fps": 12,
+      "kind": "loop"
+    }
+  },
+  "image": "cream.png"
+}

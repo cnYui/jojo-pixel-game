@@ -3,40 +3,39 @@
   "name": "死神13",
   "work": "JoJo",
   "image": "death13.png",
-  "cell": [71, 70],
-  "pivot": [26, 54],
+  "cell": [
+    90,
+    72
+  ],
+  "pivot": [
+    33,
+    69
+  ],
   "facing": "right",
   "animations": {
     "float": {
       "row": 0,
       "frames": 2,
       "fps": 4,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Death 13: floating clown-masked reaper, jester hat w/ bells, tattered cloak, scythe; f1 bob up + LALALA mouth (42x52)"
+      "kind": "loop"
     },
     "hurt": {
       "row": 1,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "后续补帧：death13.hurt"
+      "kind": "static"
     },
     "swing": {
       "row": 2,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "后续补帧：death13.swing"
+      "kind": "oneshot"
     },
     "portrait": {
       "row": 3,
       "frames": 2,
       "fps": 8,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "剧情近景对话头像：静态 / 说话"
+      "kind": "loop"
     }
   },
   "aliases": {},
@@ -46,8 +45,14 @@
       "emotion": "normal",
       "frames": 2,
       "fps": 8,
-      "size": [32, 32],
-      "files": ["头像/portrait_0.png", "头像/portrait_1.png"],
+      "size": [
+        32,
+        32
+      ],
+      "files": [
+        "头像/portrait_0.png",
+        "头像/portrait_1.png"
+      ],
       "desc": "剧情近景对话头像：静态 / 说话"
     }
   ],

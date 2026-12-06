@@ -1,0 +1,20 @@
+{
+  "id": "geb",
+  "cell": [
+    60,
+    29
+  ],
+  "pivot": [
+    25,
+    26
+  ],
+  "animations": {
+    "claw": {
+      "row": 0,
+      "frames": 3,
+      "fps": 8,
+      "kind": "oneshot"
+    }
+  },
+  "image": "geb.png"
+}

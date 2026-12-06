@@ -3,47 +3,45 @@
   "name": "愚者",
   "work": "JoJo",
   "image": "fool.png",
-  "cell": [78, 74],
-  "pivot": [32, 54],
+  "cell": [
+    89,
+    67
+  ],
+  "pivot": [
+    39,
+    64
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
       "frames": 2,
       "fps": 4,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "The Fool: sand beast, dog mask, feather headdress, wheel foreleg (48x40)"
+      "kind": "loop"
     },
     "glide": {
       "row": 1,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "wings spread gliding (64x40, anchor centre) - riders sit on its back"
+      "kind": "static"
     },
     "claw": {
       "row": 2,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "sand claw: 0 sand foreleg raised over the mask, three talons open; 1 talons slammed into the ground ~25 px ahead, sand spray (body / wheel / hind leg as idle)"
+      "kind": "oneshot"
     },
     "slam": {
       "row": 3,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "sand slam: 0 rearing up, wheel leg lifted, a huge sand fist raised above the headdress; 1 the fist smashed into the ground ~29 px ahead, big sand burst"
+      "kind": "oneshot"
     },
     "wall": {
       "row": 4,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "后续补帧：fool.wall"
+      "kind": "static"
     }
   },
   "aliases": {},

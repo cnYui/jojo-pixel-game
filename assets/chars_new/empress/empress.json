@@ -3,106 +3,93 @@
   "name": "女帝",
   "work": "JoJo",
   "image": "empress.png",
-  "cell": [34, 46],
-  "pivot": [16, 30],
+  "cell": [
+    64,
+    46
+  ],
+  "pivot": [
+    21,
+    43
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
       "frames": 2,
       "fps": 3,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "女帝：idle"
+      "kind": "loop"
     },
     "bite": {
       "row": 1,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "女帝：bite"
+      "kind": "static"
     },
     "hurt": {
       "row": 2,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "女帝：hurt"
+      "kind": "static"
     },
     "down": {
       "row": 3,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "女帝：down"
+      "kind": "static"
     },
     "l0_bite": {
       "row": 4,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "女帝：l0_bite"
+      "kind": "static"
     },
     "l0_idle": {
       "row": 5,
       "frames": 2,
       "fps": 3,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "女帝：l0_idle"
+      "kind": "loop"
     },
     "l1_bite": {
       "row": 6,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "女帝：l1_bite"
+      "kind": "static"
     },
     "l1_idle": {
       "row": 7,
       "frames": 2,
       "fps": 3,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "女帝：l1_idle"
+      "kind": "loop"
     },
     "l2_bite": {
       "row": 8,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "女帝：l2_bite"
+      "kind": "static"
     },
     "l2_idle": {
       "row": 9,
       "frames": 2,
       "fps": 3,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "女帝：l2_idle"
+      "kind": "loop"
     },
     "l3_bite": {
       "row": 10,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "女帝：l3_bite（第 3 级，最大：尖耳、怒眼、獠牙、带爪的两只手，含描边 32×30）"
+      "kind": "static"
     },
     "l3_idle": {
       "row": 11,
       "frames": 2,
       "fps": 3,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "女帝：l3_idle（第 3 级，最大：尖耳、怒眼、獠牙、带爪的两只手，含描边 32×30）"
+      "kind": "loop"
     },
     "portrait": {
       "row": 12,
       "frames": 2,
       "fps": 8,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "剧情近景对话头像：静态 / 说话"
+      "kind": "loop"
     }
   },
   "aliases": {
@@ -115,8 +102,14 @@
       "emotion": "normal",
       "frames": 2,
       "fps": 8,
-      "size": [32, 32],
-      "files": ["头像/portrait_0.png", "头像/portrait_1.png"],
+      "size": [
+        32,
+        32
+      ],
+      "files": [
+        "头像/portrait_0.png",
+        "头像/portrait_1.png"
+      ],
       "desc": "剧情近景对话头像：静态 / 说话"
     }
   ],

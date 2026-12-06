@@ -3,47 +3,45 @@
   "name": "力量",
   "work": "JoJo",
   "image": "strength.png",
-  "cell": [70, 44],
-  "pivot": [29, 42],
+  "cell": [
+    82,
+    31
+  ],
+  "pivot": [
+    36,
+    28
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
       "frames": 2,
       "fps": 2,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Strength: big orangutan, cheek-pad face, knuckle stance (f0) / smug grin scratching head (f1); 40x40"
+      "kind": "loop"
     },
     "walk": {
       "row": 1,
       "frames": 4,
       "fps": 6,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "指关节撑地走 4 帧：近侧手臂 + 后腿 / 远侧手臂 + 前腿成对交替，抬起那一对的帧身体上浮 1 px（身体、头、毛色照 idle）"
+      "kind": "loop"
     },
     "hurt": {
       "row": 2,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "受击后仰：头甩到后面、眼睛挤成 > <、张嘴，两臂一上一前甩开"
+      "kind": "static"
     },
     "down": {
       "row": 3,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "仰面倒地、头朝左（头部转 90°：叉叉眼吐舌），肚皮朝天、两腿翘起"
+      "kind": "static"
     },
     "attack": {
       "row": 4,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "0 蓄力：后仰、拳头抡到头顶后面、张嘴吼；1 出拳：前扑、拳头砸到身前（拳心约 pivot 右 28 px、离地 16 px）"
+      "kind": "oneshot"
     }
   },
   "aliases": {},
