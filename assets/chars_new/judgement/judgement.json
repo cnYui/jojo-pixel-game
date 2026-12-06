@@ -3,33 +3,33 @@
   "name": "审判",
   "work": "JoJo",
   "image": "judgement.png",
-  "cell": [66, 70],
-  "pivot": [25, 54],
+  "cell": [
+    96,
+    72
+  ],
+  "pivot": [
+    28,
+    64
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 2,
+      "frames": 4,
       "fps": 3,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Judgement: chrome genie-robot rising from a gold lamp, visor eyes, grille grin, \"three wishes\" fingers; f1 eyes/smoke shift"
+      "kind": "loop"
     },
     "attack": {
       "row": 1,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "后续补帧：judgement.attack"
+      "kind": "oneshot"
     },
     "portrait": {
       "row": 2,
       "frames": 2,
       "fps": 8,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "剧情近景对话头像：静态 / 说话"
+      "kind": "loop"
     }
   },
   "aliases": {},
@@ -39,8 +39,14 @@
       "emotion": "normal",
       "frames": 2,
       "fps": 8,
-      "size": [32, 32],
-      "files": ["头像/portrait_0.png", "头像/portrait_1.png"],
+      "size": [
+        32,
+        32
+      ],
+      "files": [
+        "头像/portrait_0.png",
+        "头像/portrait_1.png"
+      ],
       "desc": "剧情近景对话头像：静态 / 说话"
     }
   ],

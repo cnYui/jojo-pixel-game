@@ -3,32 +3,33 @@
   "name": "暗蓝之月",
   "work": "JoJo",
   "image": "darkbluemoon.png",
-  "cell": [74, 30],
-  "pivot": [29, 15],
+  "cell": [
+    96,
+    72
+  ],
+  "pivot": [
+    28,
+    64
+  ],
   "facing": "right",
   "animations": {
     "swim": {
       "row": 0,
-      "frames": 2,
+      "frames": 4,
       "fps": 6,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Dark Blue Moon: scaly blue fish-man swimming right, fins + webbed claw; f1 leg kick (48x24, anchor centre)"
+      "kind": "loop"
     },
     "hurt": {
       "row": 1,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "后续补帧：darkbluemoon.hurt"
+      "kind": "static"
     },
     "attack": {
       "row": 2,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "后续补帧：darkbluemoon.attack"
+      "kind": "oneshot"
     }
   },
   "aliases": {},

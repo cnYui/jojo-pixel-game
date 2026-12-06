@@ -3,47 +3,45 @@
   "name": "阿图姆神",
   "work": "JoJo",
   "image": "atum.png",
-  "cell": [62, 66],
-  "pivot": [31, 50],
+  "cell": [
+    96,
+    72
+  ],
+  "pivot": [
+    28,
+    64
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 2,
+      "frames": 4,
       "fps": 3,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "阿图姆神：idle"
+      "kind": "loop"
     },
     "walk": {
       "row": 1,
       "frames": 4,
       "fps": 6,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "阿图姆神：walk"
+      "kind": "loop"
     },
     "hurt": {
       "row": 2,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "阿图姆神：hurt"
+      "kind": "static"
     },
     "down": {
       "row": 3,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "阿图姆神：down"
+      "kind": "static"
     },
     "portrait": {
       "row": 4,
       "frames": 2,
       "fps": 8,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "阿图姆神：portrait"
+      "kind": "loop"
     }
   },
   "aliases": {
@@ -55,8 +53,14 @@
       "emotion": "normal",
       "frames": 2,
       "fps": 8,
-      "size": [32, 32],
-      "files": ["头像/portrait_0.png", "头像/portrait_1.png"],
+      "size": [
+        32,
+        32
+      ],
+      "files": [
+        "头像/portrait_0.png",
+        "头像/portrait_1.png"
+      ],
       "desc": "阿图姆神：portrait"
     }
   ],

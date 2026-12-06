@@ -3,47 +3,45 @@
   "name": "绿色法皇",
   "work": "JoJo",
   "image": "hiero.png",
-  "cell": [81, 60],
-  "pivot": [29, 56],
+  "cell": [
+    96,
+    72
+  ],
+  "pivot": [
+    28,
+    64
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 2,
+      "frames": 4,
       "fps": 5,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Hierophant Green floating, ribbon tendrils wave, 2f (40x56)"
+      "kind": "loop"
     },
     "cast": {
       "row": 1,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "Emerald Splash: 0 hands together glowing, 1 emeralds fly (56x56, body x=20)"
+      "kind": "loop"
     },
     "block": {
       "row": 2,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "guard: both hands spread open in front (the vertical threads are drawn at runtime)"
+      "kind": "static"
     },
     "hurt": {
       "row": 3,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "recoil: leaning back, arms flung behind"
+      "kind": "static"
     },
     "whip": {
       "row": 4,
       "frames": 2,
       "fps": 12,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "tentacle whip: 0 near arm flung out, tendrils lash forward; 1 tendrils curl back (body x=20)"
+      "kind": "oneshot"
     }
   },
   "aliases": {},

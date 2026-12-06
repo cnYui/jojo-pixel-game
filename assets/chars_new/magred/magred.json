@@ -3,55 +3,51 @@
   "name": "红色魔术师",
   "work": "JoJo",
   "image": "magred.png",
-  "cell": [92, 60],
-  "pivot": [28, 58],
+  "cell": [
+    96,
+    72
+  ],
+  "pivot": [
+    28,
+    64
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 2,
+      "frames": 4,
       "fps": 6,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Magician's Red: bird head, fireball in each hand, 2f flicker (40x56)"
+      "kind": "loop"
     },
     "punch": {
       "row": 1,
       "frames": 2,
       "fps": 18,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "J1/J2 flame punch: 0 wind-up (fists burning), 1 cross punch with fire trail (64 wide, body x=20)"
+      "kind": "oneshot"
     },
     "cast": {
       "row": 2,
       "frames": 2,
       "fps": 10,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "both hands thrust forward, fire burst (64x56, body x=20)"
+      "kind": "loop"
     },
     "block": {
       "row": 3,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "guard: forearms up before the beak, small fire wall rising in front"
+      "kind": "static"
     },
     "hurt": {
       "row": 4,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "recoil: leaning back, arms flung behind"
+      "kind": "static"
     },
     "heavy": {
       "row": 5,
       "frames": 2,
       "fps": 10,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "heavy punch: 0 wind-up, near fist cocked behind the head gathering a big fireball; 1 lunging straight, fireball bursting in front of the fist (fist 27 px ahead of body x=20, 34 px up)"
+      "kind": "oneshot"
     }
   },
   "aliases": {},

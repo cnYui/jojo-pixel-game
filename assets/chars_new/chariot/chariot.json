@@ -3,63 +3,57 @@
   "name": "银色战车",
   "work": "JoJo",
   "image": "chariot.png",
-  "cell": [85, 68],
-  "pivot": [23, 66],
+  "cell": [
+    96,
+    72
+  ],
+  "pivot": [
+    28,
+    64
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 2,
+      "frames": 4,
       "fps": 4,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Silver Chariot en garde, rapier raised, 2f bob (52x56, body x=20)"
+      "kind": "loop"
     },
     "thrust": {
       "row": 1,
       "frames": 3,
       "fps": 12,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "0 draw back, 1 full lunge, 2 flurry of afterimage blades (64x56, body x=20)"
+      "kind": "oneshot"
     },
     "hurt": {
       "row": 2,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "recoil: leaning back, rapier swung down"
+      "kind": "static"
     },
     "bare_idle": {
       "row": 3,
-      "frames": 2,
+      "frames": 4,
       "fps": 4,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "armour OFF: slim skeletal silver body, low fast stance, 2f bob (use with skin \"bare\")"
+      "kind": "loop"
     },
     "bare_thrust": {
       "row": 4,
       "frames": 3,
       "fps": 12,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "armour OFF thrust: 0 draw back, 1 lightning lunge, 2 flurry of afterimage blades"
+      "kind": "oneshot"
     },
     "parry": {
       "row": 5,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "stance / parry: rapier held upright before the body (logical \"block\"; also the guard-stance pose)"
+      "kind": "static"
     },
     "slash": {
       "row": 6,
       "frames": 2,
       "fps": 16,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "diagonal slash: 0 rapier raised overhead, 1 cut down-forward with a silver arc"
+      "kind": "oneshot"
     }
   },
   "aliases": {},

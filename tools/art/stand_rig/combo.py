@@ -90,6 +90,11 @@ def fist_pixels(colors, heading):
 
 
 class StandSkin:
+    neck = None          # 自动蒙皮会写入：头部转轴（缺省取肩点上方）
+    stance = None        # 自动蒙皮会写入：(远腿踝 x, 近腿踝 x, 踝 y)，缺省沿用白金之星的站距
+    follow = 0.0         # 自动蒙皮：踝点跟着躯干前冲的比例（替身悬浮，不必钉在地上）
+    keep_hand = False    # True：手部保留原画，不换成统一的拳头
+
     def __init__(self, subject):
         self.config = SKINS[subject]
         sheet = Image.open(HERE / 'skins' / f'{subject}-spritesheet.png').convert('RGBA')
@@ -136,8 +141,12 @@ class StandSkin:
             wrist = point_at(elbow, lengths[1], b)
             if chain.endswith('Leg'):
                 # 踝点固定在地平线。腿部只复用原骨架的弯膝方向，避免挥拳时后脚被拉离地面。
-                x = PIVOT[0] + ((9 + load * 4) if chain == 'farLeg' else (-9 - load * 2))
-                ankle = (x, PIVOT[1] - 5)
+                if self.stance:
+                    x = self.stance[0] + load * 4 if chain == 'farLeg' else self.stance[1] - load * 2
+                    ankle = (x + root[0] * self.follow, self.stance[2] + min(0, root[1] - 3.5) * self.follow)
+                else:
+                    x = PIVOT[0] + ((9 + load * 4) if chain == 'farLeg' else (-9 - load * 2))
+                    ankle = (x, PIVOT[1] - 5)
                 if ankles and chain in ankles:
                     ankle = ankles[chain]
                 elbow = knee_for(start, ankle, lengths, elbow)
@@ -155,7 +164,10 @@ class StandSkin:
 
         def draw_chain(chain):
             for i, part in enumerate(self.layers[chain]):
-                if i == 2 and not chain.endswith('Leg'):
+                if i == 2 and not chain.endswith('Leg') and self.keep_hand:
+                    a, b = self.bones[chain][1:3]
+                    place(part, self.bones[chain][2], starts[chain][2], headings[chain][1] - angle(a, b))
+                elif i == 2 and not chain.endswith('Leg'):
                     wrist = starts[chain][i]
                     heading = headings[chain][1]
                     center = point_at(wrist, 2.2, heading)
@@ -176,7 +188,7 @@ class StandSkin:
         draw_chain('far')
         draw_pad('far', 'farPad')
         place(self.layers['torso'][0], self.hips, local_hips, tilt)
-        neck = add(self.shoulders, (1, -4))
+        neck = self.neck or add(self.shoulders, (1, -4))
         place(self.layers['head'][0], neck, add(local_hips, turn(sub(neck, self.hips), tilt)), tilt * .36)
         draw_chain('near')
         draw_pad('near', 'nearPad')
@@ -270,7 +282,10 @@ def extra_poses(subject, reference):
 
 def bake(subject):
     """返回 ({行名: [帧]}, {行名: 接触点信息})。行名为 combo 的原名，由调用方映射到游戏动作名。"""
-    skin = StandSkin(subject)
+    return bake_skin(StandSkin(subject), subject)
+
+
+def bake_skin(skin, subject):
     reference = load_motion()
     reference = {name: frames for name, frames in reference.items()}
     frames = {'idle': skin.idle()}

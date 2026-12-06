@@ -3,25 +3,27 @@
   "name": "倒吊人",
   "work": "JoJo",
   "image": "hangedman.png",
-  "cell": [66, 56],
-  "pivot": [25, 54],
+  "cell": [
+    96,
+    72
+  ],
+  "pivot": [
+    28,
+    64
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 2,
+      "frames": 4,
       "fps": 4,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Hanged Man: bandaged mummy stand, burning red eyes, wrist blade forward; f1 floats 1px up + strips wave (draw inside mirrors/puddles)"
+      "kind": "loop"
     },
     "attack": {
       "row": 1,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "后续补帧：hangedman.attack"
+      "kind": "oneshot"
     }
   },
   "aliases": {},

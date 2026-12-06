@@ -58,6 +58,38 @@ RIG_STANDS = {
 }
 
 
+# 其余人形替身：原画 + 关节标注自动蒙皮（stand_rig/auto.py），动作表沿用旧图集的行名和帧数，
+# 这样 amap、招式的 standSeq 和测试都不用动。行 = (动作名, [(烘焙行, 帧序号)...], 帧率, 类型)。
+IDLE4 = [('idle', i) for i in range(4)]
+GENERIC_STANDS = {
+    'magred': {'rows': [
+        ('idle', IDLE4, 6, 'loop'), ('punch', [('left', 0), ('left', 1)], 18, 'oneshot'),
+        ('cast', [('reach', 0), ('finger', 0)], 10, 'loop'), ('block', [('block', 0)], 1, 'static'),
+        ('hurt', [('hurt', 0)], 1, 'static'), ('heavy', [('heavy', 0), ('heavy', 1)], 10, 'oneshot')]},
+    'chariot': {'rows': [
+        ('idle', IDLE4, 4, 'loop'), ('thrust', [('right', 0), ('right', 1), ('right', 2)], 12, 'oneshot'),
+        ('hurt', [('hurt', 0)], 1, 'static'), ('bare_idle', IDLE4, 4, 'loop'),
+        ('bare_thrust', [('right', 0), ('right', 1), ('right', 2)], 12, 'oneshot'),
+        ('parry', [('block', 0)], 1, 'static'), ('slash', [('heavy', 0), ('heavy', 1)], 16, 'oneshot')]},
+    'hiero': {'rows': [
+        ('idle', IDLE4, 5, 'loop'), ('cast', [('reach', 0), ('finger', 0)], 8, 'loop'),
+        ('block', [('block', 0)], 1, 'static'), ('hurt', [('hurt', 0)], 1, 'static'),
+        ('whip', [('right', 0), ('right', 1)], 12, 'oneshot')]},
+    'hangedman': {'rows': [
+        ('idle', IDLE4, 4, 'loop'), ('attack', [('left', 0), ('left', 1)], 8, 'oneshot')]},
+    'judgement': {'rows': [
+        ('idle', IDLE4, 3, 'loop'), ('attack', [('left', 0), ('left', 1)], 8, 'oneshot'),
+        ('portrait', [('portrait', 0), ('portrait', 1)], 8, 'loop')]},
+    'atum': {'rows': [
+        ('idle', IDLE4, 3, 'loop'), ('walk', [('idle', 0), ('walk', 0), ('idle', 2), ('walk', 1)], 6, 'loop'),
+        ('hurt', [('hurt', 0)], 1, 'static'), ('down', [('hurt', 0)], 1, 'static'),
+        ('portrait', [('portrait', 0), ('portrait', 1)], 8, 'loop')]},
+    'darkbluemoon': {'rows': [
+        ('swim', IDLE4, 6, 'loop'), ('hurt', [('hurt', 0)], 1, 'static'),
+        ('attack', [('left', 0), ('left', 1)], 8, 'oneshot')]},
+}
+
+
 def bust(image, pivot):
     """剧情插画里的半身像（story/prologue.js 用 starplat.portrait）：取待机图上半身，脚点落回 pivot。"""
     box = image.getbbox()
@@ -68,10 +100,38 @@ def bust(image, pivot):
     return cell
 
 
+def baked_frames(stand_id):
+    import combo
+    if stand_id in GENERIC_STANDS:
+        import auto
+        folder = HERE / 'stand_rig/s3' / stand_id
+        skin = auto.AutoSkin(folder / 'source.png', folder / 'rig-notes.json')
+        frames, _ = combo.bake_skin(skin, 'auto')
+        # 走路：两只脚轮流前后摆（用站立图 + 近战的受击重心前后各挪一格）
+        frames['walk'] = [skin.draw({k: [(0, 0)] + [combo.sub(b, v[0]) for b in v[1:]] for k, v in skin.bones.items()},
+                                    (0, 0), t, 0, None, False,
+                                    {'farLeg': (skin.stance[0] + d, skin.stance[2]), 'nearLeg': (skin.stance[1] - d, skin.stance[2])})[0]
+                          for t, d in ((.02, 3), (-.02, -3))]
+        return frames
+    return combo.bake(RIG_STANDS[stand_id]['skin'])[0]
+
+
 def assemble(stand_id):
     import combo
+    if stand_id in GENERIC_STANDS:
+        frames = baked_frames(stand_id)
+        frames['portrait'] = [bust(frames['idle'][i], combo.PIVOT) for i in (0, 2)]
+        rows = GENERIC_STANDS[stand_id]['rows']
+        cw, ch = combo.CELL
+        sheet = Image.new('RGBA', (cw * COLUMNS, ch * len(rows)))
+        animations = {}
+        for row, (name, picks, fps, kind) in enumerate(rows):
+            for col, (source, index) in enumerate(picks):
+                sheet.alpha_composite(frames[source][index], (col * cw, row * ch))
+            animations[name] = {'row': row, 'frames': len(picks), 'fps': fps, 'kind': kind}
+        return sheet, animations, list(combo.CELL), list(combo.PIVOT)
     spec = RIG_STANDS[stand_id]
-    frames, _ = combo.bake(spec['skin'])
+    frames = baked_frames(stand_id)
     frames['portrait'] = [bust(frames['idle'][i], combo.PIVOT) for i in (0, 2)]
     cw, ch = combo.CELL
     sheet = Image.new('RGBA', (cw * COLUMNS, ch * len(spec['rows'])))
@@ -152,12 +212,13 @@ def build(stand_id):
     small, small_cell, small_pivot = shrink.shrink_sheet(sheet, cell, pivot, CK)
     small.save(ROOT / 'assets/chars' / f'{stand_id}.png')
     patch_image(stand_id, small)
-    patch_meta(stand_id, animations, small_cell, small_pivot, RIG_STANDS[stand_id]['amap'], small)
+    patch_meta(stand_id, animations, small_cell, small_pivot,
+               RIG_STANDS[stand_id]['amap'] if stand_id in RIG_STANDS else {}, small)
     print('ok', stand_id, small_cell, small_pivot, len(animations), 'rows')
 
 
 def main():
-    ids = sys.argv[1:] or list(RIG_STANDS)
+    ids = sys.argv[1:] or list(RIG_STANDS) + list(GENERIC_STANDS)
     for stand_id in ids:
         build(stand_id)
 

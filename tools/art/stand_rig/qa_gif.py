@@ -37,13 +37,20 @@ def main():
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
     for sid in sys.argv[2:]:
         meta, sheet = load(sid)
-        idle = [('idle', i, 160) for i in range(4)] * 2
+        first = 'idle' if 'idle' in meta['animations'] else 'swim'
+        idle = [(first, i, 160) for i in range(4)] * 2
         combo = ([('idle', 0, 300)] + [('punch', 0, 100), ('punch', 1, 70), ('punch', 2, 170), ('punch2', 0, 100), ('punch2', 1, 70),
                  ('punch2', 2, 170), ('upper', 0, 150), ('upper', 1, 130), ('upper', 2, 200), ('idle', 0, 400)])
+        # 没有 punch2 / intro 等行的替身（旧图集的招式表）：普攻行依次播一遍
+        hit = [n for n in ('punch', 'attack', 'thrust', 'whip', 'slash', 'heavy', 'claw', 'slam', 'bite') if n in meta['animations']]
+        if hit and 'punch2' not in meta['animations']:
+            combo = [(first, 0, 300)] + [(n, i, 110) for n in hit for i in range(meta['animations'][n]['frames'])] + [(first, 0, 400)]
         ult = ([('idle', 0, 300), ('intro', 0, 130), ('intro', 1, 170), ('intro', 2, 200), ('dash', 0, 70), ('dash', 1, 70)]
                + [('rush', i % 2, 100) for i in range(10)] + [('fin', 0, 100), ('fin', 1, 140), ('fin', 2, 260), ('idle', 0, 400)])
         for tag, plan in (('idle', idle), ('combo', combo), ('ultimate', ult)):
-            gif(out / f'{sid}-{tag}.gif', seq(meta, sheet, plan))
+            frames = seq(meta, sheet, plan)
+            if frames:
+                gif(out / f'{sid}-{tag}.gif', frames)
         rows = [(n, a['frames']) for n, a in meta['animations'].items()]
         cw, ch = meta['cell']
         W = max(f for _, f in rows)
