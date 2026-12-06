@@ -34,9 +34,18 @@ def build():
     text = (DATA / 'img_core.js').read_text('utf-8')
     original = json.JSONDecoder().raw_decode(text.split('Object.assign(D.img,', 1)[1])[0]
     images, actors = {}, {}
+    flare = ROOT / 'assets/hud_front_flare'
+    flare_ids = {p.stem for p in flare.glob('*.png')}
     for cid, actor in meta['chars'].items():
         front = ALIASES.get(cid, cid)
-        if front in FRONTS:
+        if front == 'highway_tmp':
+            front = 'highway'
+        if front in flare_ids:
+            # 2026-12-06 补画的正面头像（32×32）。
+            image = Image.open(flare / f'{front}.png').convert('RGBA')
+            origin = f'assets/hud_front_flare/{front}.png'
+            confirmed = True
+        elif front in FRONTS:
             source = ROOT / 'assets/portraits_remaster' / front / 'dialogue.png'
             image = Image.open(source).convert('RGBA')
             origin = source.relative_to(ROOT).as_posix()

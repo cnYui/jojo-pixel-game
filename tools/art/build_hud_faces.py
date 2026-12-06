@@ -76,6 +76,12 @@ def build(part):
             faces['jotaro4'] = crop(Image.open(source))
             records['jotaro4'] = {'source': source.relative_to(ROOT).as_posix(),
                 'origin': '第四部/游戏/data/img_portrait_jotaro4.js:portraits_remaster/jotaro4/cutin', 'front': True}
+    # 2026-12-06 补画的正面头像（32×32），优先于缺图框；替身一律不用。
+    flare = (ROOT/'assets/ui/hud_front_flare') if part == 3 else (ROOT/'第五部/assets/hud_front_flare')
+    for source in sorted(flare.glob('*.png')):
+        cid = source.stem
+        faces[cid] = Image.open(source).convert('RGBA')
+        records[cid] = {'source': source.relative_to(ROOT).as_posix(), 'front': True}
     packed = {}
     for path in sorted((game/'data').glob('img_*.js')):
         text = path.read_text('utf-8')
