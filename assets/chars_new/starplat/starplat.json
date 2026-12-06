@@ -3,92 +3,105 @@
   "name": "白金之星",
   "work": "JoJo",
   "image": "starplat.png",
-  "cell": [116, 68],
-  "pivot": [30, 64],
+  "cell": [
+    96,
+    72
+  ],
+  "pivot": [
+    28,
+    64
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
       "frames": 4,
       "fps": 6,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "Star Platinum floating guard stance, 4f bob (40x56)"
+      "kind": "loop"
     },
     "punch": {
       "row": 1,
       "frames": 3,
       "fps": 12,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "0 wind-up, 1 jab (far arm), 2 cross (near arm); 64x56, body at x=20"
+      "kind": "oneshot"
     },
     "rush": {
       "row": 2,
       "frames": 2,
       "fps": 16,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "ORA rush: afterimage fists blur, 2f alternate fast; 64x56"
+      "kind": "loop"
     },
     "block": {
       "row": 3,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "high guard: both forearms up in front of the face (blocking knives/fire)"
+      "kind": "static"
     },
     "pose": {
       "row": 4,
       "frames": 2,
       "fps": 4,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "arms crossed stand reveal"
+      "kind": "loop"
     },
     "hurt": {
       "row": 5,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "recoil: leaning back, arms flung behind"
+      "kind": "static"
     },
     "finger": {
       "row": 6,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "后续补帧：starplat.finger"
+      "kind": "static"
     },
     "fist": {
       "row": 7,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "single fist 10x8 facing right (for fx rush)"
+      "kind": "static"
     },
     "reach": {
       "row": 8,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "reach / grab: near arm shot straight out, hand open (74 wide, body x=20)"
+      "kind": "static"
     },
     "upper": {
       "row": 9,
       "frames": 3,
       "fps": 12,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "J3 rising uppercut: 0 crouch wind-up (fist sunk at the hip), 1 drive (fist up past the face, shouting), 2 follow-through (fist above the head, body stretched)"
+      "kind": "oneshot"
+    },
+    "punch2": {
+      "row": 10,
+      "frames": 3,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "fin": {
+      "row": 11,
+      "frames": 3,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "intro": {
+      "row": 12,
+      "frames": 3,
+      "fps": 1,
+      "kind": "static"
+    },
+    "dash": {
+      "row": 13,
+      "frames": 2,
+      "fps": 1,
+      "kind": "static"
     },
     "portrait": {
-      "row": 10,
+      "row": 14,
       "frames": 2,
       "fps": 8,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "32x32 bust: 0 stern, 1 shouting ORA"
+      "kind": "loop"
     }
   },
   "aliases": {},
@@ -98,8 +111,14 @@
       "emotion": "normal",
       "frames": 2,
       "fps": 8,
-      "size": [32, 32],
-      "files": ["头像/portrait_0.png", "头像/portrait_1.png"],
+      "size": [
+        32,
+        32
+      ],
+      "files": [
+        "头像/portrait_0.png",
+        "头像/portrait_1.png"
+      ],
       "desc": "32x32 bust: 0 stern, 1 shouting ORA"
     }
   ],
