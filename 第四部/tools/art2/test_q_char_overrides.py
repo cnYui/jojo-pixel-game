@@ -66,11 +66,17 @@ class OverrideContract(unittest.TestCase):
                 self.assertEqual(bottoms, [art.PIVOT[1] - 5, art.PIVOT[1] - 8], actor)
                 self.assertTrue(all(box[1] > 0 for box in boxes), actor)
 
-    def test_rejected_crawl_characters_keep_whole_legacy_set(self):
+    def test_approved_crawl_frames_keep_original_action_keys(self):
         overrides = art.load_overrides()
         for actor in ('tamami', 'shigechi'):
-            self.assertNotIn(actor, overrides)
-            self.assertIn(actor, art.preserved_legacy_ids())
+            rig, source = overrides[actor]
+            self.assertNotIn(actor, art.preserved_legacy_ids())
+            body = art.Body(art.read_js(art.DATA / 'body-remaster.js')['actors'][actor], rig, source)
+            frames = art.read_js(art.DATA / 'data_meta.js')['chars'][actor]['animations']['crawl']['frames']
+            self.assertEqual(frames, 2)
+            for i, path in enumerate(rig['source_frames']['crawl']):
+                approved = art.Image.open(art.ROOT / path).convert('RGBA')
+                self.assertEqual(body.pose('crawl', i).tobytes(), approved.tobytes())
 
     def test_read_has_no_rejected_floating_pixels(self):
         rig, source = art.load_overrides()['ryohei']
