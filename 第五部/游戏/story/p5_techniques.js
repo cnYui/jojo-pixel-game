@@ -148,19 +148,38 @@
     switch(id) {
       case 'giorno': case 'bucciarati': {
         c.data.specials=(c.data.specials||0)+1;
+        const goldExperience=id==='giorno'&&p.stand?.atlas?.has('ultimate_finish');
         if(id==='giorno')S.mark('p5_muda_start');
+        // 新绑骨替身有“起势”行：先压低身位约 0.5 秒，再前冲、连打、终结（时序取第六部石之自由）
+        const intro=async()=>{
+          if(!p.stand?.atlas?.has('intro'))return;
+          C.stand('intro',{dx:10,seq:[[0,.17],[1,.34],[2,99]]});
+          await C.wait(.5);
+        };
         if(id==='bucciarati') {
           if(Math.abs(e.x-p.x)>145||Math.abs(e.y-p.y)>22){act(c,'reach');break;}
           e.rootT=2.4;mark(c,'bind',e.x,e.y,1.25);
+          await intro();
+          if(!C.valid())return;
           await C.dash(bound(c,e.x-dir*30),e.y,.17);
-        }
+        } else await intro();
         if(!C.valid())return;
         p.facing=dir;
+        if(goldExperience) {
+          // 前冲只移动替身演出。连打仍用本体原本的攻击范围。
+          C.stand('dash',{dx:16,seq:[[0,.05],[1,99]]});
+          await C.wait(.1);
+          if(!C.valid())return;
+        }
         await C.rush(1.35,{tick:.1,dmg:6,word:id==='giorno'?'ムダムダ':'アリアリ',wordInterval:.32,reach:[0,60],depth:17,push:0,hitSfx:'punch'});
         if(!C.valid())return;
-        C.stand('box_finish',{dx:20,seq:[[1,.08],[2,.17],[3,99]]});
+        const finishTime=.22;
+        if(goldExperience) {
+          // 保持水平伸拳，拳尖闪光随图集最后一帧出现。
+          C.stand('ultimate_finish',{dx:20,seq:[[0,.08],[1,finishTime-1/60],[2,99]]});
+        } else C.stand('box_finish',{dx:20,seq:[[1,.08],[2,.17],[3,99]]});
         if(Math.abs(e.x-p.x)<62&&Math.abs(e.y-p.y)<18)hit(c,e,18,{sfxHit:'punch_heavy'});
-        await C.wait(.22);
+        await C.wait(finishTime);
         if(!C.valid())return;
         if(id==='giorno')S.mark('p5_muda_end');p.stand?.idle();break;
       }
