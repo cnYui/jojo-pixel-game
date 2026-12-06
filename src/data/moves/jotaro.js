@@ -14,8 +14,9 @@
     sfx: 'whoosh', sfxHit: 'punch', sfxSeed: 0, fxHit: 'light', accent: '#ffd83c', shake: [1, f(6)],
   };
   // J2 直拳：同上，替身多冲 4 px，判定 6–42
+  //   2026-12-06：第二拳换近侧手，替身用单独的 punch2 动作（石之自由同款三段普攻：刺拳 / 换手直拳 / 上勾）
   M.SP_J2 = Object.assign({}, M.SP_J1, {
-    slot: 'J2', standDx: 18, reach: [6, 42], sfxSeed: 1, sfxRate: 1.08,
+    slot: 'J2', stand: 'punch2', standDx: 18, reach: [6, 42], sfxSeed: 1, sfxRate: 1.08,
   });
   // J3 上勾拳：9 / 4 / 16，判定 6–46，伤害 18，击退 24 + 小浮空（z 10，24f），顿帧 6f 全局，ORA!
   //   替身前冲 24 px（upper 帧的拳头在替身身前 20 px：拳头 ≈ 本体前 44 px，和判定 46 对齐；以前 16，拳头只到 36）
@@ -29,15 +30,16 @@
   };
   // 连打终结：6 / 4 / 24，判定 6–54 ±10，16 / 40 / 8f 全局（CFG.fin），受击者紫色闪 2f
   //   替身前冲 24 px（punch 帧 2 的拳头在替身身前 31 px → 本体前 55 px，对齐判定 54）
+  //   2026-12-06：替身用 fin 动作（蓄拳 → 终结直拳 → 收势），拳头在 5–14f 之间伸到最远，盖住判定 6–10f
   M.SP_FIN = {
-    slot: 'fin', body: 'cmd', stand: 'punch', standSeq: [[2, 99]], standDx: 24, dur: f(34), active: [f(6), f(10)],
+    slot: 'fin', body: 'cmd', stand: 'fin', standSeq: [[0, f(5)], [1, f(14)], [2, 99]], standDx: 24, dur: f(34), active: [f(6), f(10)],
     from: 'body', reach: [6, 54], depth: 10, dmg: 16, push: 40, launch: { z: 22, t: f(36) }, energy: 4, poiseDmg: 25,
     stopAll: f(8), link: 99, cancel: f(10), step: 4, sfx: 'whoosh', sfxHit: 'crit', fxHit: 'finisher', accent: '#c080ff',
     shake: [3, f(15)], bump: 0.08, word: 'ORA!!', flashTarget: f(2),
   };
   // U 终结一拳（必杀里用）：伤害 30、击退 60、浮空 16、12f 全局 + 0.2 s 定格、invert → purple
   M.SP_U_FIN = {
-    slot: 'special', body: 'cmd', stand: 'punch', dur: f(30), active: [0, f(4)], from: 'body', reach: [0, 64], depth: 14,
+    slot: 'special', body: 'cmd', stand: 'fin', dur: f(30), active: [0, f(4)], from: 'body', reach: [0, 64], depth: 14,
     dmg: 30, push: 60, launch: { z: 16, t: f(40) }, energy: 0, poiseDmg: 999, stopAll: 0, guard: 'none',
     sfxHit: 'ko_hit', fxHit: 'finisher', accent: '#c080ff', shake: [6, f(30)], bump: 0.2, word: 'ORA!!!', flashTarget: f(2),
   };

@@ -3,79 +3,105 @@
   "name": "世界",
   "work": "JoJo",
   "image": "theworld.png",
-  "cell": [76, 62],
-  "pivot": [26, 58],
+  "cell": [
+    96,
+    72
+  ],
+  "pivot": [
+    28,
+    64
+  ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
       "frames": 4,
       "fps": 6,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "The World floating, fists low, 4f bob (40x56)"
+      "kind": "loop"
     },
     "punch": {
       "row": 1,
       "frames": 3,
       "fps": 12,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "0 wind-up, 1 jab, 2 cross; 64x56, body at x=20"
+      "kind": "oneshot"
     },
     "rush": {
       "row": 2,
       "frames": 2,
       "fps": 16,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "MUDA rush: afterimage fists blur, 2f; 64x56"
+      "kind": "loop"
     },
     "pose": {
       "row": 3,
       "frames": 2,
       "fps": 4,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "ZA WARUDO arms-spread pose (56x56, body centre x=28)"
+      "kind": "loop"
     },
     "hurt": {
       "row": 4,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "后续补帧：theworld.hurt"
+      "kind": "static"
     },
     "crack": {
       "row": 5,
       "frames": 2,
       "fps": 6,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "The World cracking apart (0 first cracks, 1 shattering)"
+      "kind": "loop"
     },
     "fist": {
       "row": 6,
       "frames": 1,
       "fps": 1,
-      "kind": "static",
-      "desc": "single fist 10x8 facing right (for fx rush)"
+      "kind": "static"
     },
     "kick": {
       "row": 7,
       "frames": 2,
       "fps": 8,
-      "kind": "oneshot",
-      "seamless": false,
-      "desc": "后续补帧：theworld.kick"
+      "kind": "oneshot"
+    },
+    "punch2": {
+      "row": 8,
+      "frames": 3,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "upper": {
+      "row": 9,
+      "frames": 3,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "fin": {
+      "row": 10,
+      "frames": 3,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "intro": {
+      "row": 11,
+      "frames": 3,
+      "fps": 1,
+      "kind": "static"
+    },
+    "dash": {
+      "row": 12,
+      "frames": 2,
+      "fps": 1,
+      "kind": "static"
+    },
+    "block": {
+      "row": 13,
+      "frames": 1,
+      "fps": 1,
+      "kind": "static"
     },
     "portrait": {
-      "row": 8,
+      "row": 14,
       "frames": 2,
       "fps": 8,
-      "kind": "loop",
-      "seamless": true,
-      "desc": "32x32 bust: 0 stern, 1 shouting MUDA"
+      "kind": "loop"
     }
   },
   "aliases": {},
@@ -85,8 +111,14 @@
       "emotion": "normal",
       "frames": 2,
       "fps": 8,
-      "size": [32, 32],
-      "files": ["头像/portrait_0.png", "头像/portrait_1.png"],
+      "size": [
+        32,
+        32
+      ],
+      "files": [
+        "头像/portrait_0.png",
+        "头像/portrait_1.png"
+      ],
       "desc": "32x32 bust: 0 stern, 1 shouting MUDA"
     }
   ],
