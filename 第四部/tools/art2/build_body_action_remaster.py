@@ -196,7 +196,7 @@ def load_overrides(directory=Q_CHARS):
         image = Image.open(source).convert('RGBA')
         colors = {p for p in image.getdata() if p[3]}
         box = image.getbbox()
-        if (image.size != SIZE or not box or box[3] != 59 or not 52 <= box[3] - box[1] <= 54
+        if (image.size != SIZE or not box or box[3] != 59 or box[3] - box[1] not in rig.get('native_heights', (52, 53, 54))
                 or len(colors) > 18 or (17, 21, 18, 255) not in colors
                 or not set(image.getchannel('A').getdata()) <= {0, 255}):
             raise ValueError(f'{folder.name} 不符合 Q 版格子、脚点、身高、色板或透明度合同')
@@ -304,15 +304,46 @@ def bend(start, target, upper, lower, bend_sign):
     return offset(start, (math.cos(elbow_angle) * upper, math.sin(elbow_angle) * upper)), offset(start, (math.cos(angle) * distance, math.sin(angle) * distance))
 
 
+def despeckle(image, minimum=6):
+    # 切片旋转后会甩出几个像素的碎屑，八邻域连通块太小的直接擦掉。
+    pixels = image.load()
+    todo = {(x, y) for x in range(image.width) for y in range(image.height) if pixels[x, y][3]}
+    while todo:
+        stack = [todo.pop()]
+        blob = list(stack)
+        while stack:
+            x, y = stack.pop()
+            for point in [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]:
+                if point in todo:
+                    todo.remove(point)
+                    stack.append(point)
+                    blob.append(point)
+        if len(blob) < minimum:
+            for point in blob:
+                pixels[point] = (0, 0, 0, 0)
+    return image
+
+
 class Body:
     def __init__(self, specs, rig, source=None):
         self.rig = rig
         self.specs = specs
         self.q_source = source
+        self.source_frames = {}
+        for action, files in rig.get('source_frames', {}).items():
+            frames = [Image.open(ROOT / file).convert('RGBA') for file in files]
+            for image in frames:
+                if image.size != SIZE or not image.getbbox() or image.getbbox()[3] != PIVOT[1]:
+                    raise ValueError(f'{action} 的独立原画不符合格子和脚点合同')
+                if not set(image.getchannel('A').getdata()) <= {0, 255}:
+                    raise ValueError(f'{action} 的独立原画透明度不是二值')
+            self.source_frames[action] = frames
         self.sheet = Image.open(io.BytesIO(base64.b64decode(specs['image'].split(',', 1)[1]))).convert('RGBA')
         self.idle = source.copy() if source is not None else self.clip('idle')[0]
         self.height = self.idle.getbbox()[3] - self.idle.getbbox()[1]
         self.palette = sorted({pixel for pixel in (self.idle if source is not None else self.sheet).getdata() if pixel[3] == 255})
+        self.palette = sorted(set(self.palette) | {pixel for frames in self.source_frames.values()
+            for image in frames for pixel in image.getdata() if pixel[3]})
         self.ink = min(self.palette, key=lambda rgb: sum(rgb[:3]))
         split = rig['split']
         self.torso = region(self.idle, (0, 0, 80, split + 3))
@@ -333,6 +364,28 @@ class Body:
         outline.polygon(rig['seam'],
                         fill=min(self.palette, key=lambda rgb: sum((a - b)**2 for a, b in zip(rgb, rig['jacket']))),
                         outline=self.ink)
+        if rig.get('auto'):
+            # 自动标定的手臂蒙版不贴合衣服：身体轮廓内部不挖洞，用衣服色补住，外缘的手臂才擦掉。
+            arms = Image.new('L', SIZE)
+            for name in ('near', 'far'):
+                ImageDraw.Draw(arms).polygon(rig[f'{name}_mask'], fill=255)
+            fill = min(self.palette, key=lambda rgb: sum((a - b)**2 for a, b in zip(rgb, rig['jacket'])))
+            self.torso = self.idle.copy()
+            for name in ('rear', 'fore'):
+                self.torso.paste((0, 0, 0, 0), mask=self.parts[name].getchannel('A'))
+            for y in range(rig['near'][0][1], split + 1):
+                body = [x for x in range(80) if self.idle.getpixel((x, y))[3] and not arms.getpixel((x, y))]
+                if not body:
+                    continue
+                for x in range(80):
+                    if arms.getpixel((x, y)) and self.idle.getpixel((x, y))[3]:
+                        inside = any(0 < x - other <= 4 for other in body) and any(0 < other - x <= 4 for other in body)
+                        edge = x - 1 in body or x + 1 in body
+                        self.torso.putpixel((x, y), fill if inside else self.ink if edge else (0, 0, 0, 0))
+        # 腰带一圈按原位垫底，上身起伏时不会露出横缝。
+        self.hips = region(self.idle, (0, split - 3, 80, split + 3))
+        for name in ('near', 'far'):
+            self.hips.paste((0, 0, 0, 0), mask=self.parts[name].getchannel('A'))
         self.accessories = {}
         for action, accessory in rig.get('accessories', {}).items():
             source_path = ROOT / accessory['source']
@@ -369,6 +422,15 @@ class Body:
         if action == 'idle':
             # 保留已确认待机原帧，呼吸沿用它的像素，不重新绘制面部。
             return self.idle.copy()
+        if self.rig.get('cycle'):
+            # 车轮和车架保持完整，只有源帧中的腿片围绕膝点踩踏。
+            output = self.idle.copy()
+            config = self.rig['cycle']
+            patch = masked(self.idle, config['mask'])
+            output.paste((0, 0, 0, 0), mask=patch.getchannel('A'))
+            angle = math.sin(2 * math.pi * frame / count) * .18
+            output.alpha_composite(transform(patch, config['knee'], config['knee'], angle))
+            return output
         if action == 'dodge':
             output = self.pose('guard', 0)
             if frame in (1, 2, 3):
@@ -379,14 +441,24 @@ class Body:
         stride = math.sin(phase)
         output = Image.new('RGBA', SIZE)
         bob = (0, -int(abs(stride) > .6))
+        if self.rig.get('auto'):
+            output.alpha_composite(self.hips)
         for name, direction in (('rear', -1), ('fore', 1)):
             hip, _, foot = self.rig[name]
             ankle = (foot[0] + round(4 * stride * direction),
                      foot[1] - round(2 * max(0, stride * direction)))
             self.leg(output, name, offset(hip, bob), ankle, direction)
-        self.arm(output, 'far', bob, offset(self.rig['far'][2], (-round(3 * stride), bob[1])))
-        output.alpha_composite(self.torso, bob)
-        self.arm(output, 'near', bob, offset(self.rig['near'][2], (round(3 * stride), bob[1])))
+        if self.rig.get('auto'):
+            # 走路只动腿，上身用完整原画，脸和手保持干净。
+            upper = self.idle.copy()
+            for name in ('rear', 'fore'):
+                upper.paste((0, 0, 0, 0), mask=self.parts[name].getchannel('A'))
+            output.alpha_composite(upper, bob)
+            despeckle(output)
+        else:
+            self.arm(output, 'far', bob, offset(self.rig['far'][2], (-round(3 * stride), bob[1])))
+            output.alpha_composite(self.torso, bob)
+            self.arm(output, 'near', bob, offset(self.rig['near'][2], (round(3 * stride), bob[1])))
         box = output.getbbox()
         return transform(output, (38, box[3]), PIVOT)
 
@@ -468,7 +540,18 @@ class Body:
         return transform(output, (38, box[3]), PIVOT)
 
     def pose(self, action, frame):
+        if action in self.source_frames:
+            return self.source_frames[action][frame].copy()
+        if action == 'ride' and self.rig.get('cycle'):
+            return self.movement('walk', frame, 4)
         mode = self.pose_mode(action, frame)
+        if self.rig.get('auto') and mode is None and action in ('hurt', 'down'):
+            # 受击和倒地用整张原画后仰或放倒，拆手臂会碎成片。
+            if action == 'down':
+                return rotate_grounded(self.idle, 88, (38, 36))
+            output = transform(self.idle, PIVOT, (PIVOT[0] - 1, PIVOT[1]), (-.12, -.2, -.07)[frame % 3])
+            output = despeckle(output)
+            return transform(output, (38, output.getbbox()[3]), PIVOT)
         if mode == 'crawl':
             return self.crawl(frame)
         if mode == 'down':
@@ -506,6 +589,8 @@ class Body:
             near, far = (offset(point, (0, self.rig['aim_y'])) for point in (near, far))
         output = Image.new('RGBA', SIZE)
         self.arm(output, 'far', shift, far)
+        if self.rig.get('auto') and action not in ('sit', 'sit_chair', 'kneel'):
+            output.alpha_composite(self.hips)
         leg_poses = self.rig.get('leg_poses', {}).get(action)
         if leg_poses:
             frame_legs = leg_poses[frame % len(leg_poses)]
@@ -569,6 +654,8 @@ class Body:
         # 逐帧验收确认的游离像素用局部擦除处理，不改相连的身体与道具。
         for rect in self.rig.get('clear_rects', {}).get(action, []):
             output.paste((0, 0, 0, 0), tuple(rect))
+        if self.rig.get('auto'):
+            despeckle(output)
         lowest = output.getbbox()[3]
         if lowest != PIVOT[1]:
             output = transform(output, (38, lowest), PIVOT)
@@ -663,8 +750,14 @@ def build_sheet(body, animations, action_bodies=None):
                 action_body = action_bodies[state]
                 break
         count, row = animation['frames'], animation['row']
-        if source_action in ('idle', 'walk', 'run', 'dodge'):
-            source = action_body.clip('walk' if source_action == 'run' else source_action)
+        if source_action in action_body.source_frames:
+            frames = action_body.source_frames[source_action]
+            if len(frames) != count:
+                raise ValueError(f'{action} 的独立原画帧数应为 {count}')
+        elif source_action == 'ride' and action_body.rig.get('cycle'):
+            frames = [action_body.pose(source_action, i) for i in range(count)]
+        elif source_action in ('idle', 'walk', 'run', 'dodge') or (source_action == 'talk' and source_action not in action_body.rig.get('poses', {})):
+            source = action_body.clip('walk' if source_action == 'run' else 'idle' if source_action == 'talk' else source_action)
             indices = [2] if source_action == 'dodge' else [len(source) * i // count for i in range(count)]
             frames = [source[index] for index in indices]
         else:
@@ -693,14 +786,19 @@ def build(overrides=None, movement=None):
             **{actor: values[0] for actor, values in overrides.items()}}
     result = {}
     for actor, rig in rigs.items():
-        if actor not in movement or actor not in meta:
-            raise ValueError(f'{actor} 尚未登记移动包或角色元数据')
+        if actor not in meta:
+            raise ValueError(f'{actor} 尚未登记角色元数据')
+        if actor not in movement:
+            if actor not in overrides:
+                raise ValueError(f'{actor} 尚未登记移动包')
+            # 曾整人回退或只用旧图的角色复用标准移动时序，不修改原动画元数据。
+            movement[actor] = dict(movement['josuke'])
         body = Body(movement[actor], rig, overrides[actor][1] if actor in overrides else None)
-        assert len(body.palette) <= 18
+        assert len({p for p in body.idle.getdata() if p[3]}) <= 18
         assert body.idle.getbbox()[3] == PIVOT[1]
         height = body.idle.getbbox()[3] - body.idle.getbbox()[1]
         # 康一沿用已确认的较矮少年尺度，不拉长到承太郎同高。
-        assert height in ((45, 46) if rig.get('short') and actor not in overrides else (52, 53, 54))
+        assert height in rig.get('native_heights', ((45, 46) if rig.get('short') and actor not in overrides else (52, 53, 54)))
         if actor in overrides:
             movement[actor] = body.movement_spec()
         animations = meta[actor]['animations']

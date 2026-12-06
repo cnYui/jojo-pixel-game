@@ -1,0 +1,380 @@
+[
+  {
+    "part": 3,
+    "id": "alessi",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/alessi/source.png",
+    "target": "tools/art/q_chars/alessi/source.png",
+    "sha256": "95b32f7e10c1d67d05d6b8c08a9f28571fe0eda004474a21a529fbb56ca66d87"
+  },
+  {
+    "part": 3,
+    "id": "avdol",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/avdol/source.png",
+    "target": "tools/art/q_chars/avdol/source.png",
+    "sha256": "d588e517b7e3dce4eb1525080370b6ad2f4addf1b280dcc8ecbdff48564eaaa6"
+  },
+  {
+    "part": 3,
+    "id": "chaka",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/chaka/source.png",
+    "target": "tools/art/q_chars/chaka/source.png",
+    "sha256": "a592acff131c80b6950e867e863004156a8bdfc5ba8b4fcf6e6d8766761f1603"
+  },
+  {
+    "part": 3,
+    "id": "dio",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/dio/source.png",
+    "target": "tools/art/q_chars/dio/source.png",
+    "sha256": "73b3003ebe46527cba74762c3cb3278818457156ad7d26ca6bb4c9632d4837e1"
+  },
+  {
+    "part": 3,
+    "id": "joseph",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/joseph/source.png",
+    "target": "tools/art/q_chars/joseph/source.png",
+    "sha256": "4e6473f5781d558176852dbf2abf7b6600a96733d4218b24938529c16fd3fda5"
+  },
+  {
+    "part": 3,
+    "id": "jotaro",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/jotaro/source.png",
+    "target": "tools/art/q_chars/jotaro/source.png",
+    "sha256": "2f4e3dc58ac731097edc37675ac6d2523efb4a5853fd84314219680077eee542"
+  },
+  {
+    "part": 3,
+    "id": "kakyoin",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/kakyoin/source.png",
+    "target": "tools/art/q_chars/kakyoin/source.png",
+    "sha256": "4fdb77ceb444459d5592de6a274b6399e3e34f85116b594c1fad4f42fa1a8d2b"
+  },
+  {
+    "part": 3,
+    "id": "khan",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/khan/source.png",
+    "target": "tools/art/q_chars/khan/source.png",
+    "sha256": "c874b45d415ded650ab0924fe09d7253414c9cc849792ab86fa44844d5fbfdd3"
+  },
+  {
+    "part": 3,
+    "id": "mariah",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/mariah/source.png",
+    "target": "tools/art/q_chars/mariah/source.png",
+    "sha256": "8dd760c380eb20b614fa58704168cf8e9b087249ddf01e53405d63486103d006"
+  },
+  {
+    "part": 3,
+    "id": "midler",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/midler/source.png",
+    "target": "tools/art/q_chars/midler_back/source.png",
+    "sha256": "545425b3be2662d679048326b4f31e057b08c46cd85fef88604362e57090c144"
+  },
+  {
+    "part": 3,
+    "id": "nukesaku",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/nukesaku/source.png",
+    "target": "tools/art/q_chars/nukesaku/source.png",
+    "sha256": "41d52da73ddba13036f920449e30b2f9f15dbc2cf01bf01f3fb9309a0854571d"
+  },
+  {
+    "part": 3,
+    "id": "polnareff",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/polnareff/source.png",
+    "target": "tools/art/q_chars/polnareff/source.png",
+    "sha256": "4b104a3349d4317983ecceecae365c551361714c8a19525228a5419cade7485c"
+  },
+  {
+    "part": 3,
+    "id": "rubbersoul",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/rubbersoul/source.png",
+    "target": "tools/art/q_chars/rubbersoul/source.png",
+    "sha256": "fdb02f4b955e719673e87375cbd9743247542a598b056bcf839018745a500a15"
+  },
+  {
+    "part": 3,
+    "id": "vanilla",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/vanilla/source.png",
+    "target": "tools/art/q_chars/vanilla/source.png",
+    "sha256": "4735eac3beab3eea5314e8dd7b78f75c234724d7b8a8f7270b506b0dbf46b6b0"
+  },
+  {
+    "part": 3,
+    "id": "cameo",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/cameo/source.png",
+    "target": "tools/art/q_chars/cameo/source.png",
+    "sha256": "af799511268e3e2d91923a7a7b2c348bc8ffe984ca0747eee0161f0ed078d72a"
+  },
+  {
+    "part": 3,
+    "id": "devo",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/devo/source.png",
+    "target": "tools/art/q_chars/devo/source.png",
+    "sha256": "7853ba6493afaa377862c29441103f24581e3d38f16f47160a69aba6fd6b8023"
+  },
+  {
+    "part": 3,
+    "id": "fake_tennille",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/fake_tennille/source.png",
+    "target": "tools/art/q_chars/fake_tennille/source.png",
+    "sha256": "20762c03d68910952995392d2e9113d0706b0317269a4c186cb965af3847639c"
+  },
+  {
+    "part": 3,
+    "id": "holhorse",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/holhorse/source.png",
+    "target": "tools/art/q_chars/holhorse/source.png",
+    "sha256": "f52fdd3288b54da2508398ea8a31bfaa69dfe00efce373761a11798431f6ca31"
+  },
+  {
+    "part": 3,
+    "id": "jgeil",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/jgeil/source.png",
+    "target": "tools/art/q_chars/jgeil/source.png",
+    "sha256": "ace9cfcecd2de1bc881f50be8a594a3b37e02c06a8ebc31383271bfca0aeed96"
+  },
+  {
+    "part": 3,
+    "id": "kennyg",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/kennyg/source.png",
+    "target": "tools/art/q_chars/kennyg/source.png",
+    "sha256": "3ccc6980a086f84e30a4230497fcf48ba2c52cede2f3ee4c6bad60b2f1794877"
+  },
+  {
+    "part": 3,
+    "id": "ndoul",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/ndoul/source.png",
+    "target": "tools/art/q_chars/ndoul/source.png",
+    "sha256": "26f3a99e15a0be28e05f54273d216294aa80abed09922e306e4e162efc93351a"
+  },
+  {
+    "part": 3,
+    "id": "nena",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/nena/source.png",
+    "target": "tools/art/q_chars/nena/source.png",
+    "sha256": "12842f209639a7a1b375ba5d6778df09208632296fbf9f6d53402ba03e71ef95"
+  },
+  {
+    "part": 3,
+    "id": "steelydan",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/steelydan/source.png",
+    "target": "tools/art/q_chars/steelydan/source.png",
+    "sha256": "d72d34c2a635a15c963003322e69b438c501ef3585c054190543d0187449b7d2"
+  },
+  {
+    "part": 3,
+    "id": "telence",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/telence/source.png",
+    "target": "tools/art/q_chars/telence/source.png",
+    "sha256": "fb5e84c2be4984e3acd20fd1145ba4dea2853f45c6b05f56514e95d15f37ea33"
+  },
+  {
+    "part": 4,
+    "id": "biker_a",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/biker_a/source.png",
+    "target": "第四部/tools/art2/q_chars/biker_a/source.png",
+    "sha256": "edc07cf0a0b57c150bc3fda628b2979025ca63bf646a6407a9b7a6bbacc8d0ba"
+  },
+  {
+    "part": 4,
+    "id": "biker_b",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/biker_b/source.png",
+    "target": "第四部/tools/art2/q_chars/biker_b/source.png",
+    "sha256": "c76448f21d5d72ee15ec51e39bd1a19608720c465761d4e5bb53b32bed170fdc"
+  },
+  {
+    "part": 4,
+    "id": "captain",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/captain/source.png",
+    "target": "第四部/tools/art2/q_chars/captain/source.png",
+    "sha256": "50f681cf34c1e1e057f5d77b5385840b9c5fea732bc71f01d6a64e8292087a6c"
+  },
+  {
+    "part": 4,
+    "id": "clerk",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/clerk/source.png",
+    "target": "第四部/tools/art2/q_chars/clerk/source.png",
+    "sha256": "b0f33f3693bd25ba29e957e4ff1bf889b215b1f2f145fc0f33eb1c5352c58d98"
+  },
+  {
+    "part": 4,
+    "id": "crew_a",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/crew_a/source.png",
+    "target": "第四部/tools/art2/q_chars/crew_a/source.png",
+    "sha256": "d4ead426a56b6fd78280891ff10a61ce0cb690fffcde803ebb8bfefaaf943daf"
+  },
+  {
+    "part": 4,
+    "id": "crew_b",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/crew_b/source.png",
+    "target": "第四部/tools/art2/q_chars/crew_b/source.png",
+    "sha256": "33d9a45130c78f3752c74794041ffec9ee4bfcd11b7ac8cd3c30ec92d42daae4"
+  },
+  {
+    "part": 4,
+    "id": "crew_c",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/crew_c/source.png",
+    "target": "第四部/tools/art2/q_chars/crew_c/source.png",
+    "sha256": "45aefb107eb24f4b6a9d74e050c298944f0a15e953c670c371235f6f91c17311"
+  },
+  {
+    "part": 4,
+    "id": "crew_oto",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/crew_oto/source.png",
+    "target": "第四部/tools/art2/q_chars/crew_oto/source.png",
+    "sha256": "f3fd55d0f9408ca6d658f17fa1ee101ca6564afcbb7e1f51e867340b76a2507f"
+  },
+  {
+    "part": 4,
+    "id": "fan_a",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/fan_a/source.png",
+    "target": "第四部/tools/art2/q_chars/fan_a/source.png",
+    "sha256": "bf5ee85d0df5da794187bf09bb7e6da835a7685d08a21fa9ed34eff9857c3f47"
+  },
+  {
+    "part": 4,
+    "id": "fan_b",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/fan_b/source.png",
+    "target": "第四部/tools/art2/q_chars/fan_b/source.png",
+    "sha256": "b75f25d7763aefdc9da7cc283ca11ea614e2d26da21d0e26043a2a5d52148021"
+  },
+  {
+    "part": 4,
+    "id": "fin_joseph",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/fin_joseph/source.png",
+    "target": "第四部/tools/art2/q_chars/fin_joseph/source.png",
+    "sha256": "022700d31263a805c8069673874f8c4203f7e728d216dee928ca6711cd987844"
+  },
+  {
+    "part": 4,
+    "id": "fisher",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/fisher/source.png",
+    "target": "第四部/tools/art2/q_chars/fisher/source.png",
+    "sha256": "117375d78903dea6154d03a1962acc8fd24e822e82cfd2f1d3b3fa04bda2b96e"
+  },
+  {
+    "part": 4,
+    "id": "flirt",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/flirt/source.png",
+    "target": "第四部/tools/art2/q_chars/flirt/source.png",
+    "sha256": "22bbd983371fe9ca0221e9a2e909c9f0b2fc69cbcd25df8dddacc7ace6402062"
+  },
+  {
+    "part": 4,
+    "id": "joseph_old",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/joseph_old/source.png",
+    "target": "第四部/tools/art2/q_chars/joseph_old/source.png",
+    "sha256": "d7727ea3384074f672bb96f6aa64bad80f65dfe301e6a6c1217b67998672f8f2"
+  },
+  {
+    "part": 4,
+    "id": "kid",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/kid/source.png",
+    "target": "第四部/tools/art2/q_chars/kid/source.png",
+    "sha256": "896458aa80c852ec2392852e6e38db2ca69e16698dc282f7c30c04dc65cc82df"
+  },
+  {
+    "part": 4,
+    "id": "kid_umb",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/kid_umb/source.png",
+    "target": "第四部/tools/art2/q_chars/kid_umb/source.png",
+    "sha256": "ce0e39c2c7a892f183c292c49ba905b44b498973119de6a6c3a9b5f4420fe23a"
+  },
+  {
+    "part": 4,
+    "id": "koichi_bike",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/koichi_bike/source.png",
+    "target": "第四部/tools/art2/q_chars/koichi_bike/source.png",
+    "sha256": "83d5107fce39d7f06e036eb0fe0164b6ac128348664ee34f61ea6f609d35bd32"
+  },
+  {
+    "part": 4,
+    "id": "nurse9",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/nurse9/source.png",
+    "target": "第四部/tools/art2/q_chars/nurse9/source.png",
+    "sha256": "7c4f97d0cf8c0e923e5ce029aede0cb29d9e0dc22ed9542b2325867f6a7747c1"
+  },
+  {
+    "part": 4,
+    "id": "paramedic",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/paramedic/source.png",
+    "target": "第四部/tools/art2/q_chars/paramedic/source.png",
+    "sha256": "02b97816501ac723f633d544c28190352d87059d2fe9ce7ca55fc06c5fb48f68"
+  },
+  {
+    "part": 4,
+    "id": "ph8_joseph",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/ph8_joseph/source.png",
+    "target": "第四部/tools/art2/q_chars/ph8_joseph/source.png",
+    "sha256": "a7c94ff419b285e5fea7199e0c42adcf7c155bf365f64a65bb1b18650fb511c4"
+  },
+  {
+    "part": 4,
+    "id": "robber",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/robber/source.png",
+    "target": "第四部/tools/art2/q_chars/robber/source.png",
+    "sha256": "df42c3dd44327a423776fbbd1c02631eb468a30b239911c3f1d0205c98bc8df0"
+  },
+  {
+    "part": 4,
+    "id": "shigechi_crawl_0",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/shigechi_crawl_0/source.png",
+    "target": "第四部/tools/art2/q_chars/shigechi/crawl_0.png",
+    "sha256": "e81ec46fd9401bde160ee0246238f58922d6f19f70fd04a3f75ebaa2490f093e"
+  },
+  {
+    "part": 4,
+    "id": "shigechi_crawl_1",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/shigechi_crawl_1/source.png",
+    "target": "第四部/tools/art2/q_chars/shigechi/crawl_1.png",
+    "sha256": "3583bdbdc8badd4c3101ebcb25a23c758e662565af3e10ab4fd2417689328199"
+  },
+  {
+    "part": 4,
+    "id": "spw_a",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/spw_a/source.png",
+    "target": "第四部/tools/art2/q_chars/spw_a/source.png",
+    "sha256": "ec566f6af8d331666a2ebdfdddc867a1a9582d327b93c5a1f3df8ec1673306ad"
+  },
+  {
+    "part": 4,
+    "id": "tailor",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4v2/tailor/source.png",
+    "target": "第四部/tools/art2/q_chars/tailor/source.png",
+    "sha256": "2d432e93d796ca616cda26c8e63c4e08aeec9b4b1531216a5e43651c8bb1c61c"
+  },
+  {
+    "part": 4,
+    "id": "tamami_crawl_0",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/tamami_crawl_0/source.png",
+    "target": "第四部/tools/art2/q_chars/tamami/crawl_0.png",
+    "sha256": "d298ce27e4acba67c0226e0cf0f98870faebf61835d3658c66c01f370a6809f3"
+  },
+  {
+    "part": 4,
+    "id": "tamami_crawl_1",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/tamami_crawl_1/source.png",
+    "target": "第四部/tools/art2/q_chars/tamami/crawl_1.png",
+    "sha256": "489948b9aca3e3bffca63ec46fbb43f335e53f0fee451f9449287b486ab0b584"
+  },
+  {
+    "part": 4,
+    "id": "thug_a",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/thug_a/source.png",
+    "target": "第四部/tools/art2/q_chars/thug_a/source.png",
+    "sha256": "ed0284000d264b3fc408e54c08156132a5725324009e3bc7148f34c97a1792f8"
+  },
+  {
+    "part": 4,
+    "id": "thug_b",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/thug_b/source.png",
+    "target": "第四部/tools/art2/q_chars/thug_b/source.png",
+    "sha256": "1cb23c17e5cfe09879d70a26d30d7dcbb213cc5545f5454f4bf7a276d1d8bfa8"
+  },
+  {
+    "part": 4,
+    "id": "tmp6_joseph",
+    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p4/tmp6_joseph/source.png",
+    "target": "第四部/tools/art2/q_chars/tmp6_joseph/source.png",
+    "sha256": "382d93d78a58beb1e912cfdcd5dea86e14c44c0376afb6066209d969a3b7f538"
+  }
+]

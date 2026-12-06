@@ -51,7 +51,8 @@ def main():
     legacy_ids = {cid for cid, rig in rigs.items() if rig.get('preserve_legacy')}
     legacy_ids.update(variant for cid, rig in rigs.items() if rig.get('preserve_legacy')
                       for variant in rig.get('variants', []))
-    legacy_ids.add('koichi_bike')
+    if 'koichi_bike' not in rigs:
+        legacy_ids.add('koichi_bike')
     changed = set(rigs) - legacy_ids
     changed.update(variant for rig in rigs.values() if not rig.get('preserve_legacy')
                    for variant in rig.get('variants', []))
@@ -60,7 +61,8 @@ def main():
         before = old[name]['actors'] if name == 'body-remaster.js' else old[name]
         after = current[name]['actors'] if name == 'body-remaster.js' else current[name]
         if name == 'body-remaster.js':
-            assert before.keys() - legacy_ids == after.keys(), '移动包只可移除明确保留原图的角色编号'
+            assert before.keys() - legacy_ids <= after.keys(), '移动包只可移除明确保留原图的角色编号'
+            assert after.keys() - before.keys() <= changed, '移动包新增了无画稿的角色'
         else:
             assert before.keys() - legacy_ids <= after.keys(), '动作包只可移除明确保留原图的角色编号'
             assert after.keys() - before.keys() <= changed, '动作包新增了无画稿的角色'
@@ -82,8 +84,13 @@ def main():
         assert len(palette) <= 18
         assert (17, 21, 18, 255) in palette
         height = source.getbbox()[3] - source.getbbox()[1]
-        assert 52 <= height <= 54
+        assert height in rigs[source_id].get('native_heights', (52, 53, 54))
         action_palette = set(palette)
+        for files in rigs[source_id].get('source_frames', {}).values():
+            for file in files:
+                image = Image.open(ROOT / file).convert('RGBA')
+                assert len({p for p in image.getdata() if p[3]}) <= 18
+                action_palette.update(p for p in image.getdata() if p[3])
         if cid in rigs[source_id].get('variant_styles', {}):
             style = rigs[source_id]['styles'][rigs[source_id]['variant_styles'][cid]]
             if style.get('mode') == 'silhouette':
@@ -94,10 +101,10 @@ def main():
         prior = old['body-remaster.js']['actors'].get(cid)
         movement_boxes = {}
         if movement is not None:
-            assert prior is not None, f'{cid} 不应新增移动角色'
-            assert movement['actions'] == prior['actions'], '动作时序或索引改变'
+            reference = prior or old['body-remaster.js']['actors']['josuke']
+            assert movement['actions'] == reference['actions'], '动作时序或索引改变'
             for key in ('cell', 'pivot', 'columns'):
-                assert movement[key] == prior[key], key
+                assert movement[key] == reference[key], key
             sheet = decode(movement['image'])
             for action, frames in movement['actions'].items():
                 movement_boxes[action] = []

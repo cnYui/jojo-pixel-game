@@ -379,6 +379,11 @@
     45,
     43
   ],
-  "preserve_legacy": true,
-  "验收说明": "2026-12-05：爬行动作有残脸或肢体破碎，整人回退旧图，避免新旧动作混用。"
+  "验收说明": "爬行改用本轮验收的两张独立原画，保留 crawl 的原行号、帧数和脚点。",
+  "source_frames": {
+    "crawl": [
+      "tools/art2/q_chars/tamami/crawl_0.png",
+      "tools/art2/q_chars/tamami/crawl_1.png"
+    ]
+  }
 }

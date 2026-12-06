@@ -5,6 +5,8 @@ import io
 import json
 import math
 from pathlib import Path
+import sys
+import copy
 
 from PIL import Image, ImageDraw
 
@@ -118,11 +120,12 @@ def hinge(shoulder, target, joints):
 
 
 class Body:
-    def __init__(self, image, spec, actor):
+    def __init__(self, image, spec, actor, rig=None):
         self.image = image
         self.actor = actor
         self.height = spec['heightPx']
         self.low = actor in ('iggy', 'mannish')
+        self.q_body = None
         self.movement = spec['actions']
         self.sheet = Image.open(io.BytesIO(base64.b64decode(spec['image'].split(',', 1)[1]))).convert('RGBA')
         self.scale = self.height / 52
@@ -133,6 +136,9 @@ class Body:
         candidate = ((max(left + 3, 32), 29), (max(left + 2, 30), 35), (max(left + 3, 31), 41))
         self.near = ARMS.get(actor, tuple((x, round(58 - (58 - y) * q)) for x, y in candidate))
         self.far = tuple((min(right - 1, x + round(d * q)), y) for (x, y), d in zip(self.near, (10, 14, 15)))
+        if rig:
+            self.near = tuple(map(tuple, rig['near']))
+            self.far = tuple(map(tuple, rig['far']))
         upper_y = round(58 - 33 * q)
         self.head = region(image, [(0, 0), (79, 0), (79, upper_y), (0, upper_y)])
         self.near_parts = self.parts(self.near, 1)
@@ -150,6 +156,8 @@ class Body:
                       (fx - 1, fy + 4 * q), (right, fy + 4 * q)], fill=255)
         self.core.paste((0, 0, 0, 0), mask=mask)
         self.bottom = round(58 - 18 * q)
+        if rig:
+            self.bottom = rig['split']
         self.upper = self.core.crop((0, 0, 80, self.bottom + 1))
         self.lower_y = self.bottom - 2
         self.lower = self.core.crop((0, self.lower_y, 80, 64))
@@ -157,6 +165,20 @@ class Body:
                                         (54, 58), (40, 58), (35, self.bottom + 6)])
         self.back_leg = region(self.core, [(0, self.bottom), (39, self.bottom),
                                        (38, 58), (0, 58)])
+        if rig:
+            # 新原画沿用第四部已验收的关节切片，避免旧的宽袖蒙版切入新脸和长发。
+            sys.path.insert(0, str(ROOT / '第四部/tools/art2'))
+            import build_body_action_remaster as q4
+            bound = copy.deepcopy(rig)
+            bound['poses'] = {}
+            for name, entries in POSES.items():
+                bound['poses'][name] = [((round(x * q), round(y * q)),
+                    (self.near[0][0] + round(near[0] * q), self.near[0][1] + round(near[1] * q)),
+                    (self.far[0][0] + round(far[0] * q), self.far[0][1] + round(far[1] * q)))
+                    for x, y, near, far in entries]
+            bound['poses']['sit'] = bound['poses']['seated']
+            bound['pose_modes'] = {'down': 'down'}
+            self.q_body = q4.Body(spec, bound, image)
 
     def parts(self, joints, factor):
         shoulder, elbow, wrist = joints
@@ -227,6 +249,15 @@ class Body:
 
     def pose(self, name, frame, values):
         x, y, near, far = values
+        if self.q_body is not None:
+            action = 'sit' if name == 'seated' else 'kneel' if name == 'rise_ground' and frame < 2 else 'pose' if name == 'rise_ground' else name
+            index = frame if name != 'rise_ground' or frame < 2 else 0
+            output = self.q_body.pose(action, index)
+            if name in ('shoot', 'axe', 'slash', 'book', 'camera', 'cherry'):
+                hand = (self.near[0][0] + (near[0] + x) * self.scale,
+                        self.near[0][1] + (near[1] + y) * self.scale)
+                self.prop(output, hand, name, frame)
+            return output
         if self.low:
             if name == 'down':
                 return self.ground_pose(self.image, name, frame)
@@ -286,6 +317,9 @@ def indexed(image):
 
 
 def compile_poses():
+    sys.path.insert(0, str(ROOT / '第四部/tools/art2'))
+    import build_body_action_remaster as q4
+    overrides = q4.load_overrides(Path(__file__).with_name('q_chars'))
     # 所有人共用帧号，运行时只要读角色的 PNG 和动作映射。
     index = 0
     poses = {}
@@ -296,7 +330,9 @@ def compile_poses():
     for actor, spec in load_actors().items():
         raw = base64.b64decode(spec['image'].split(',', 1)[1])
         source = Image.open(io.BytesIO(raw)).convert('RGBA').crop((0, 0, *SIZE))
-        cell = Body(source, spec, actor)
+        source_actor = {'fake_jotaro': 'jotaro', 'polnareff_possessed': 'polnareff'}.get(actor, actor)
+        rig = overrides[source_actor][0] if source_actor in overrides else None
+        cell = Body(source, spec, actor, rig)
         atlas = Image.new('RGBA', (COLS * SIZE[0], math.ceil(index / COLS) * SIZE[1]))
         for name, indices in poses.items():
             for frame, slot in enumerate(indices):
