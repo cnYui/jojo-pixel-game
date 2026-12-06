@@ -8,11 +8,13 @@ import shutil
 import subprocess
 import re
 import zipfile
+from runtime_parts import script_parts, script_text
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[2]
-DEST=Path('D:/CodeWorkSpace/jojo-final-1205')
+# 与本克隆的构建输出一致，避免把历史目录里的旧包当成本轮产物。
+DEST=ROOT/'发布/final1205'
 
 
 def parse(path):
@@ -135,7 +137,10 @@ def packages():
                     assert ref in names or platform=='233' and ref=='https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js',ref
                 assert all('src="'+required+'"' in html for required in ['data/jp_words.js','engine/jp_battle_fx.js'])
                 assert not re.search(r'<script(?![^>]*\bsrc=)[^>]*>',html)
-                assert b'force-landscape-v1' in package.read('engine/core.js')
+                runtime = {n:package.read(n) for n in names if n.startswith('engine/') or n=='index.html'}
+                for rel in ['engine/core.js', 'engine/audio.js', 'engine/combat.js']:
+                    script_parts(runtime, rel)
+                assert 'force-landscape-v1' in script_text(runtime, 'engine/core.js')
                 if platform=='xhs':
                     assert archive.stat().st_size<10*1024*1024
             digest=hashlib.sha256(archive.read_bytes()).hexdigest()

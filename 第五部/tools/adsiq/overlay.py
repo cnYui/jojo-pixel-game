@@ -8,6 +8,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[1] / '游戏'
+sys.path.insert(0, str(HERE.parents[2] / 'tools/release'))
+from runtime_parts import transform_parts
 
 OLD_FAILED = """      const opts=['再来一次','回到标题'];if(attempt+1>=G.combat.CFG.assistAfter)opts.push('放水再来');let choice=1;try{choice=await Promise.race([G.ui.openMenu(null,opts),G.until(()=>!active()).then(()=>1)]);}catch(e){if(!G.cancelled(e))throw e;}
       if(!active()||choice===1)return false;if(choice===2)assist=true;attempt++;G.post.filter('sepia',null);W.cine=null;return true;"""
@@ -60,13 +62,14 @@ PATCHES = {
         ("          await guard(G.until(()=>outcome||(!phaseBusy&&!W.cine&&!c.enemies().some(alive))));if(!active())break;\n          if(outcome==='lose'){lost=true;break;}if(outcome==='win')break;",
          """          do{
             await guard(G.until(()=>outcome||(!phaseBusy&&!W.cine&&!c.enemies().some(alive))));if(!active())break;
-            if(outcome==='lose'){const action=await failed();if(action==='resume')continue;lost=action==='retry';break;}
+            if(outcome==='lose'){if(spec.trial){lost=true;break;}const action=await failed();if(action==='resume')continue;lost=action==='retry';break;}
             break;
           }while(active());
           if(!active()||outcome==='lose')break;if(outcome==='win')break;"""),
-        ("        if(!spec.waves.length){W.combat=true;await guard(G.until(()=>outcome));if(!active())break;lost=outcome==='lose';}\n        if(lost){if(await failed())continue;break;}",
-         """        if(!spec.waves.length){W.combat=true;do{await guard(G.until(()=>outcome));if(!active())break;if(outcome==='lose'){const action=await failed();if(action==='resume')continue;lost=action==='retry';}break;}while(active());}
+        ("        if(!spec.waves.length){W.combat=true;await guard(G.until(()=>outcome));if(!active())break;lost=outcome==='lose';}\n        if(lost){if(spec.trial){result='failed';break;}if(await failed())continue;break;}",
+         """        if(!spec.waves.length){W.combat=true;do{await guard(G.until(()=>outcome));if(!active())break;if(outcome==='lose'){if(spec.trial){lost=true;break;}const action=await failed();if(action==='resume')continue;lost=action==='retry';}break;}while(active());}
         if(!active())break;
+        if(lost&&spec.trial){result='failed';break;}
         if(lost)continue;
         if(outcome==='lose')break;"""),
         ('      listeners.clear();const i=W.ticks.indexOf(tick);',
@@ -131,19 +134,29 @@ def apply(game_dir):
     for name in ('ads.js', 'iq_ad.js'):
         if (game / 'engine' / name).exists():
             raise ValueError('广告层已存在，禁止重复应用')
-    changes = []
-    for rel, pairs in PATCHES.items():
+    files = {'index.html': (game / 'index.html').read_bytes()}
+    for rel in PATCHES:
         path = game / rel
-        text = path.read_bytes().decode('utf-8')
-        nl = '\r\n' if '\r\n' in text else '\n'
-        for old, new in pairs:
-            old, new = old.replace('\n', nl), new.replace('\n', nl)
-            if text.count(old) != 1:
-                raise ValueError(f'{rel} 锚点命中 {text.count(old)} 次，必须恰好一次：{old[:70]}')
-            text = text.replace(old, new)
-        changes.append((path, text.encode('utf-8')))
-    for path, value in changes:
-        path.write_bytes(value)
+        files[rel] = path.read_bytes()
+        if path.suffix == '.js':
+            files.update({p.relative_to(game).as_posix(): p.read_bytes()
+                          for p in path.parent.glob(path.stem + '_[a-h].js')})
+    changes = {}
+    for rel, pairs in PATCHES.items():
+        def patch(text):
+            nl = '\r\n' if '\r\n' in text else '\n'
+            for old, new in pairs:
+                old, new = old.replace('\n', nl), new.replace('\n', nl)
+                if text.count(old) != 1:
+                    raise ValueError(f'{rel} 锚点命中 {text.count(old)} 次，必须恰好一次：{old[:70]}')
+                text = text.replace(old, new)
+            return text
+        if rel.endswith('.js'):
+            changes.update(transform_parts(files, rel, patch))
+        else:
+            changes[rel] = patch(files[rel].decode('utf-8')).encode('utf-8')
+    for rel, value in changes.items():
+        (game / rel).write_bytes(value)
     for name in ('ads.js', 'iq_ad.js'):
         (game / 'engine' / name).write_bytes((HERE / name).read_bytes())
 

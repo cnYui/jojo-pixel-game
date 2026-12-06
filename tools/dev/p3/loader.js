@@ -4,10 +4,10 @@
 (function () {
   const ENGINE = '../../../engine/';
   const LIST = [
-    [ENGINE + 'core.js', true], [ENGINE + 'res.js', true], [ENGINE + 'input.js', true], [ENGINE + 'audio.js', false],
-    [ENGINE + 'px.js', true], [ENGINE + 'fx.js', false], [ENGINE + 'post.js', false], [ENGINE + 'atlas.js', true], [ENGINE + 'bg.js', false],
+    [ENGINE + 'core_a.js', true], [ENGINE + 'core.js', true], [ENGINE + 'res.js', true], [ENGINE + 'input.js', true], [ENGINE + 'audio_a.js', false], [ENGINE + 'audio.js', false],
+    [ENGINE + 'px_a.js', true], [ENGINE + 'px.js', true], [ENGINE + 'fx_a.js', false], [ENGINE + 'fx_b.js', false], [ENGINE + 'fx_c.js', false], [ENGINE + 'fx_d.js', false], [ENGINE + 'fx_e.js', false], [ENGINE + 'fx_f.js', false], [ENGINE + 'fx.js', false], [ENGINE + 'post.js', false], [ENGINE + 'atlas.js', true], [ENGINE + 'bg.js', false],
     ['stubs.js', true],
-    [ENGINE + 'font.js', true], [ENGINE + 'ui.js', true], [ENGINE + 'ui_cards.js', true], [ENGINE + 'hud.js', true],
+    [ENGINE + 'font.js', true], [ENGINE + 'ui_a.js', true], [ENGINE + 'ui_b.js', true], [ENGINE + 'ui.js', true], [ENGINE + 'ui_cards_a.js', true], [ENGINE + 'ui_cards_b.js', true], [ENGINE + 'ui_cards_c.js', true], [ENGINE + 'ui_cards.js', true], [ENGINE + 'hud.js', true],
     ['demo.js', true],
   ];
   window.__load = [];

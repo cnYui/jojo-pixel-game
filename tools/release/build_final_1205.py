@@ -13,6 +13,7 @@ import sys
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from force_landscape import ROTATE_CSS
+from runtime_parts import script_parts, script_text, transform_parts
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -137,27 +138,34 @@ def build(part, platform, final_out):
           function(reason){return {status:'rejected',reason:reason};});
       }));};
     })();\n'''
-    core = files['engine/core.js'].decode('utf-8')
+    files['index.html'] = html.encode('utf-8')
+    core = script_text(files, 'engine/core.js')
     if platform=='xhs':
         # 平台云存档只收集各部原有前缀；源码通用前缀会使存档被静默漏收。
         if core.count('"jojo-"') != (1 if part=='p3' else 2):
             raise ValueError('源码存档通用前缀缺失或重复')
-        core=core.replace('"jojo-"',json.dumps(f'jojo-{part}-first-'))
-        files['engine/core.js']=core.encode('utf-8')
-    old_core = legacy['engine/core.js'].decode('utf-8').replace('\r\n','\n')
+        files.update(transform_parts(files, 'engine/core.js',
+                     lambda text: text.replace('"jojo-"',json.dumps(f'jojo-{part}-first-'))))
+    old_core = script_text(legacy, 'engine/core.js').replace('\r\n','\n')
     source_landscape = 'G.landscapeVersion' in core
     if not source_landscape:
-        start,end = core.index('  G.scale = 2;'), core.index('  G.cam =')
         a,b = old_core.index('  G.scale = 2;'),old_core.index('  G.cam =')
         layout = old_core[a:b]
         # 旧源版仍复用历史发布布局；新源版必须保留自身经过实测的坐标转换。
         layout = layout.replace('G.W * s) G.screen.width = G.W * s;', 'G.UW) G.screen.width = G.UW;')
         layout = layout.replace('G.H * s) G.screen.height = G.H * s;', 'G.UH) G.screen.height = G.UH;')
         assert 'G.screen.width = G.UW' in layout
-        files['engine/core.js'] = (core[:start]+layout+core[end:]).encode('utf-8')
+        def patch_layout(text):
+            start,end = text.index('  G.scale = 2;'),text.index('  G.cam =')
+            return text[:start]+layout+text[end:]
+        files.update(transform_parts(files, 'engine/core.js', patch_layout))
     if platform=='xhs':
-        files['engine/audio.js']=compile_js(audio.patch_engine((source/'engine/audio.js').read_text('utf-8'))).encode('utf-8')
-        pos=ordered.index('engine/audio.js')
+        audio_source = {'index.html': (source/'index.html').read_bytes()}
+        audio_source.update({name:(source/name).read_text('utf-8').encode('utf-8')
+                             for name in script_parts(files, 'engine/audio.js')})
+        patched_audio = transform_parts(audio_source, 'engine/audio.js', audio.patch_engine)
+        files.update({name:compile_js(value).encode('utf-8') for name,value in patched_audio.items()})
+        pos=ordered.index(script_parts(files, 'engine/audio.js')[0])
         ordered.insert(pos,'engine/audio_xhs.js')
     elif 'engine/ads.js' not in ordered:
         ordered.insert(ordered.index('engine/fight.js'),'engine/ads.js')
