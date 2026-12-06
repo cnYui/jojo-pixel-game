@@ -1,15 +1,7 @@
-// 第六至九章招式保留镰刀节拍、妖刀记招与儿童无替身的差别。
+// 第 6–9 章敌人配置和 AI（含妖刀记招）；招式数值在 src/data/moves/ch06-09-enemies.js。
 'use strict';
 (function () {
-  const G = window.G, M = G.MOVES, K = G.KITS, f = n => n / 60;
-  const slash = (body, damage, tier = 'W1', frames = 20, guard = 'normal', accent = '#ffffff') => ({ slot: 'enemy', body,
-    dur: f(frames + 28), active: [f(frames), f(frames + 6)], warn: { tier, dur: f(frames) },
-    from: 'body', reach: [0, 76], depth: 14, dmg: damage, push: 12, guard, cd: 1.3, weight: 2,
-    sfx: 'whoosh', sfxHit: 'slash', fxHit: 'heavy', accent });
-  M.DEATH_SCYTHE = slash('swing', 18, 'W2', 98); M.DEATH_SCYTHE.sfx = 'lalala';
-  M.CLAY_POUNCE = slash('attack', 10, 'W1', 20); M.JUDGEMENT_FIST = Object.assign(slash('attack', 12, 'W3', 40), {
-    melee: false, hazardAt: 0, hazard(e) { const p = G.world.player; return { shape: 'ellipse', x: p.x, y: p.y,
-      rx: 18, ry: 9, warn: f(40), dur: f(8), dmg: 12, once: true, guard: 'normal', parry: true, fxActive: 'clay_fist', sfx: 'clay_crumble' }; } });
+  const G = window.G, K = G.KITS;
   K.death13 = { hp: 1000, speed: 30, fly: {z:12,bob:8}, moves: ['DEATH_SCYTHE'], brain(e, dt, c) {
     if (!dt) return true; const p = c.player; e.x = 160 + Math.sin(c.t * .65) * 104; e.z = 12 + Math.sin(c.t * 2) * 8;
     if (e.rootT > 0) return true;
@@ -24,26 +16,7 @@
   } };
   K.judgement = { hp: 1000, speed: 32, moves: ['JUDGEMENT_FIST', 'CLAY_POUNCE'] };
   K.clay = { hp: 9999, speed: 24, moves: ['CLAY_POUNCE'] };
-  M.PRIESTESS_POUNCE = slash('attack', 12, 'W1', 20);
   K.highpriestess = { hp: 9999, speed: 54, moves: ['PRIESTESS_POUNCE'] };
-  M.AN_SLASH = slash('slash', 12); M.AN_PIERCE = slash('slash', 18, 'W5', 36, 'none', '#b568f2');
-  // combat.beginDash 用 dist / time 算速度：以前写 speed: 260、没有 time → 速度 NaN，恰卡 / 卡恩一用突进坐标就变成 NaN、从画面上消失（打不到也看不见）。
-  //   line：沿 W4 预警画出来的那条红线冲；melee: false：只按冲刺路径判定，不再额外吃一次 76 px 的挥刀判定。
-  M.AN_DASH = Object.assign(slash('slash', 14, 'W4', 30), { melee: false, dash: { dist: 150, time: 150 / 260, w: 8, line: true } });
-  // 这两招只给被附身的波鲁纳雷夫（图集动作叫 attack，没有 slash）
-  M.AN_TWIN = Object.assign(slash('attack', 10), { hits: 2, every: .14 });
-  M.AN_THRUST_P = slash('attack', 18, 'W5', 24, 'parryOnly', '#b568f2');
-  M.AN_THRUST_P.onParried = (enemy, player, c) => {
-    if (!c || c.data.bladeBusy) return true;
-    G.MID.task(c, async () => { c.data.bladeBusy = true; G.MID.drain(c, 25);
-      if (player.hp <= 0) { c.fail('夹住刀耗尽了体力……再来一次。'); return; }
-      await G.S.say('jotaro', '刀……已经被我的身体夹住了。');
-      const win = await G.S.clash({ label: '打碎它！（连按 J）', time: 4 });
-      if (win) { G.S.fx('shatter', { src: 'prop:anubis_sword', logical: 'idle', x: enemy.x, y: enemy.y - 30, pieces: 20 }); c.end(); }
-      else G.S.hint('刀挣脱了。等紫色突刺，再精准格挡。', 6);
-      c.data.bladeBusy = false;
-    }); return true;
-  };
   for (const cid of ['chaka', 'khan', 'polnareff_possessed']) K[cid] = { hp: cid === 'chaka' ? 900 : cid === 'khan' ? 1200 : 1400,
     speed: 42, moves: cid === 'polnareff_possessed' ? ['AN_TWIN', 'AN_THRUST_P'] : ['AN_SLASH', 'AN_PIERCE', 'AN_DASH'],
     onHitBy(e, att, move, info) {
@@ -59,7 +32,6 @@
       }
       mem.push(type); if (mem.length > 3) mem.shift(); return null;
     } };
-  M.MARIAH_KICK = slash('kick', 12); M.ALESSI_AXE = slash('axe', 16, 'W2', 45);
   K.mariah = { hp: 1300, speed: 62, moves: ['MARIAH_KICK'], brain(e, dt, c) {
     if (Math.abs(e.x - c.player.x) < 50 && !e.atk && !e.tele && e.cool <= 0) { G.AI.tele(e, 'MARIAH_KICK'); e.cool = 1; return true; }
     if (!e.atk && !e.tele) { G.AI.approach(e, c.player, 96, dt); return true; } return false;
