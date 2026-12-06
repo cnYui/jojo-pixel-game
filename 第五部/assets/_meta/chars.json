@@ -2799,12 +2799,12 @@
    "name": "黄金体验",
    "image": "chars/goldexp",
    "cell": [
-    59,
-    48
+    80,
+    70
    ],
    "pivot": [
-    21,
-    44
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -2871,6 +2871,18 @@
      "row": 10,
      "frames": 6,
      "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
      "kind": "loop"
     }
    },
@@ -2937,7 +2949,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 43,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -2946,12 +2958,12 @@
    "name": "钢链手指",
    "image": "chars/stickyfingers",
    "cell": [
-    59,
-    48
+    80,
+    70
    ],
    "pivot": [
-    21,
-    44
+    31,
+    62
    ],
    "animations": {
     "idle": {
@@ -3018,6 +3030,18 @@
      "row": 10,
      "frames": 6,
      "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
      "kind": "loop"
     }
    },
@@ -3084,7 +3108,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 43,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3093,12 +3117,12 @@
    "name": "忧郁蓝调",
    "image": "chars/moodyblues",
    "cell": [
-    66,
-    49
+    80,
+    70
    ],
    "pivot": [
-    28,
-    45
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -3137,44 +3161,52 @@
      "fps": 1,
      "kind": "static"
     },
-    "rewind": {
-     "row": 6,
-     "frames": 3,
-     "fps": 6,
-     "kind": "loop"
-    },
     "box_jab": {
-     "row": 7,
+     "row": 6,
      "frames": 4,
      "fps": 12,
      "kind": "oneshot"
     },
     "box_cross": {
-     "row": 8,
+     "row": 7,
      "frames": 4,
      "fps": 12,
      "kind": "oneshot"
     },
     "box_upper": {
-     "row": 9,
+     "row": 8,
      "frames": 4,
      "fps": 12,
      "kind": "oneshot"
     },
     "box_finish": {
-     "row": 10,
+     "row": 9,
      "frames": 4,
      "fps": 12,
      "kind": "oneshot"
     },
     "box_rush": {
-     "row": 11,
+     "row": 10,
      "frames": 6,
      "fps": 24,
      "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
-   "aliases": {},
+   "aliases": {
+    "rewind": "pose"
+   },
    "heads": {
     "normal": [
      "heads/moodyblues/normal_0",
@@ -3237,7 +3269,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 44,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3450,12 +3482,12 @@
    "name": "紫烟",
    "image": "chars/purplehaze",
    "cell": [
-    60,
-    50
+    80,
+    70
    ],
    "pivot": [
-    22,
-    46
+    31,
+    62
    ],
    "animations": {
     "idle": {
@@ -3522,6 +3554,18 @@
      "row": 10,
      "frames": 6,
      "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
      "kind": "loop"
     }
    },
@@ -3588,7 +3632,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3597,12 +3641,12 @@
    "name": "辣妹",
    "image": "chars/spicegirl",
    "cell": [
-    58,
-    47
+    80,
+    70
    ],
    "pivot": [
-    20,
-    43
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -3669,6 +3713,18 @@
      "row": 10,
      "frames": 6,
      "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
      "kind": "loop"
     }
    },
@@ -3735,7 +3791,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3744,12 +3800,12 @@
    "name": "黄金体验镇魂曲",
    "image": "chars/requiem",
    "cell": [
-    64,
-    52
+    80,
+    70
    ],
    "pivot": [
-    26,
-    48
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -3788,40 +3844,46 @@
      "fps": 1,
      "kind": "static"
     },
-    "zero": {
-     "row": 6,
-     "frames": 3,
-     "fps": 8,
-     "kind": "loop"
-    },
     "box_jab": {
-     "row": 7,
+     "row": 6,
      "frames": 4,
      "fps": 12,
      "kind": "oneshot"
     },
     "box_cross": {
-     "row": 8,
+     "row": 7,
      "frames": 4,
      "fps": 12,
      "kind": "oneshot"
     },
     "box_upper": {
-     "row": 9,
+     "row": 8,
      "frames": 4,
      "fps": 12,
      "kind": "oneshot"
     },
     "box_finish": {
-     "row": 10,
+     "row": 9,
      "frames": 4,
      "fps": 12,
      "kind": "oneshot"
     },
     "box_rush": {
-     "row": 11,
+     "row": 10,
      "frames": 6,
      "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
      "kind": "loop"
     }
    },
@@ -3888,7 +3950,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -3897,12 +3959,12 @@
    "name": "绯红之王",
    "image": "chars/kingcrimson",
    "cell": [
-    59,
-    47
+    80,
+    70
    ],
    "pivot": [
-    21,
-    43
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -3970,6 +4032,18 @@
      "frames": 6,
      "fps": 24,
      "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -4035,7 +4109,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -4146,12 +4220,12 @@
    "name": "小脚",
    "image": "chars/littlefeet",
    "cell": [
-    55,
-    50
+    80,
+    70
    ],
    "pivot": [
-    21,
-    48
+    31,
+    62
    ],
    "animations": {
     "idle": {
@@ -4166,23 +4240,71 @@
      "fps": 12,
      "kind": "oneshot"
     },
-    "pose": {
+    "rush": {
      "row": 2,
+     "frames": 2,
+     "fps": 16,
+     "kind": "loop"
+    },
+    "pose": {
+     "row": 3,
      "frames": 2,
      "fps": 4,
      "kind": "loop"
     },
     "block": {
-     "row": 3,
+     "row": 4,
      "frames": 1,
      "fps": 1,
      "kind": "static"
     },
     "hurt": {
-     "row": 4,
+     "row": 5,
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -4249,7 +4371,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -4258,12 +4380,12 @@
    "name": "镜中人",
    "image": "chars/mirrorman",
    "cell": [
-    59,
-    44
+    80,
+    70
    ],
    "pivot": [
-    21,
-    43
+    31,
+    62
    ],
    "animations": {
     "idle": {
@@ -4301,6 +4423,48 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -4366,7 +4530,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -4375,12 +4539,12 @@
    "name": "壮烈成仁",
    "image": "chars/gratefuldead",
    "cell": [
-    59,
-    45
+    80,
+    70
    ],
    "pivot": [
-    21,
-    42
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -4418,6 +4582,48 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -4483,7 +4689,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 41,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -4696,12 +4902,12 @@
    "name": "白色相簿",
    "image": "chars/whitealbum",
    "cell": [
-    59,
-    47
+    80,
+    70
    ],
    "pivot": [
-    21,
-    43
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -4739,6 +4945,48 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -4804,7 +5052,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -5017,12 +5265,12 @@
    "name": "绿日",
    "image": "chars/greenday",
    "cell": [
-    60,
-    45
+    80,
+    70
    ],
    "pivot": [
-    22,
-    43
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -5060,6 +5308,48 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -5125,7 +5415,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 40,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -5134,12 +5424,12 @@
    "name": "绿洲",
    "image": "chars/oasis",
    "cell": [
-    58,
-    36
+    80,
+    70
    ],
    "pivot": [
-    19,
-    33
+    30,
+    62
    ],
    "animations": {
     "idle": {
@@ -5237,7 +5527,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 31,
+   "top": 50.0,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -5246,12 +5536,12 @@
    "name": "软机器",
    "image": "chars/softmachine",
    "cell": [
-    57,
-    51
+    80,
+    70
    ],
    "pivot": [
-    21,
-    50
+    31,
+    62
    ],
    "animations": {
     "idle": {
@@ -5266,23 +5556,71 @@
      "fps": 12,
      "kind": "oneshot"
     },
-    "pose": {
+    "rush": {
      "row": 2,
+     "frames": 2,
+     "fps": 16,
+     "kind": "loop"
+    },
+    "pose": {
+     "row": 3,
      "frames": 2,
      "fps": 4,
      "kind": "loop"
     },
     "block": {
-     "row": 3,
+     "row": 4,
      "frames": 1,
      "fps": 1,
      "kind": "static"
     },
     "hurt": {
-     "row": 4,
+     "row": 5,
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -5349,7 +5687,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -5358,12 +5696,12 @@
    "name": "工艺品",
    "image": "chars/kraftwork",
    "cell": [
-    59,
-    44
+    80,
+    70
    ],
    "pivot": [
-    21,
-    43
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -5401,6 +5739,48 @@
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -5466,7 +5846,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 42,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
@@ -5475,12 +5855,12 @@
    "name": "黑色安息日",
    "image": "chars/blacksabbath",
    "cell": [
-    49,
-    47
+    80,
+    70
    ],
    "pivot": [
-    21,
-    44
+    32,
+    62
    ],
    "animations": {
     "idle": {
@@ -5495,23 +5875,71 @@
      "fps": 12,
      "kind": "oneshot"
     },
-    "pose": {
+    "rush": {
      "row": 2,
+     "frames": 2,
+     "fps": 16,
+     "kind": "loop"
+    },
+    "pose": {
+     "row": 3,
      "frames": 2,
      "fps": 4,
      "kind": "loop"
     },
     "block": {
-     "row": 3,
+     "row": 4,
      "frames": 1,
      "fps": 1,
      "kind": "static"
     },
     "hurt": {
-     "row": 4,
+     "row": 5,
      "frames": 1,
      "fps": 1,
      "kind": "static"
+    },
+    "box_jab": {
+     "row": 6,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_cross": {
+     "row": 7,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_upper": {
+     "row": 8,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_finish": {
+     "row": 9,
+     "frames": 4,
+     "fps": 12,
+     "kind": "oneshot"
+    },
+    "box_rush": {
+     "row": 10,
+     "frames": 6,
+     "fps": 24,
+     "kind": "loop"
+    },
+    "intro": {
+     "row": 11,
+     "frames": 3,
+     "fps": 8,
+     "kind": "oneshot"
+    },
+    "dash": {
+     "row": 12,
+     "frames": 2,
+     "fps": 15,
+     "kind": "loop"
     }
    },
    "aliases": {},
@@ -5578,7 +6006,7 @@
     "fist": "punch",
     "float": "idle"
    },
-   "top": 43,
+   "top": 50,
    "bodyW": 4,
    "kind": "stand",
    "k": 1
