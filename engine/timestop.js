@@ -24,6 +24,8 @@
   const T=G.time={active:false,phase:null,by:null,t:0,o:null,immune:new Set(),queue:new Map(),
     stop(by,o={}){
       this.clear();generation=G.runId;
+      // 剧情直接时停没有 combat.special 的切入，用同一名条覆盖释放前段。
+      G.jpFx?.showSkill({title:o.lines?.start || (by?.cid === 'dio' ? 'dio_ts' : 'jotaro_ts')}, by);
       // 成就要在时停「开始」就算一次（dbg.ev 那个是自然结束才发），所以这里另发一条
       if(G.ach&&G.ach.emit)G.ach.emit('timestop',{by:by&&by.cid});
       this.active=true;this.by=by;this.o=Object.assign({dur:2,burst:.6,resume:.36,tint:'yellow',prewarn:true,sfx:'timestop',music:'tape',ticks:true,words:true},o);
