@@ -354,6 +354,146 @@
           ]
         }
       ]
+    },
+    {
+      "id": "boingo",
+      "kind": "character",
+      "batch": 302,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/boingo/side.png",
+          "sha256": "73fe6373293be8a650b8d5a3f3640c3ddbc0019f833c0c57f5553256ae308db1",
+          "targets": [
+            "art/characters_gen/p3-boingo/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anne",
+      "kind": "character",
+      "batch": 303,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/anne/side.png",
+          "sha256": "e7f555c8b8dfa7acf4abb14f51bc92ef51c44a0cd427f5bd09a0b89a6e70aead",
+          "targets": [
+            "art/characters_gen/p3-anne/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atum",
+      "kind": "stand",
+      "batch": 303,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/atum/front.png",
+          "sha256": "92fcc45f2976ae4c3f783468d5fd70b9c4b58ea356de468207a190791a3fe03b",
+          "targets": [
+            "art/stands_front/p3-atum.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/atum/hud.png",
+          "sha256": "ba8e1d3bc455ccd7a5a4e2b303d48c1e5f02ee57280db871901870f2a1d5e9ec",
+          "targets": [
+            "assets/ui/hud_front/atum.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/atum/cutin.png",
+          "sha256": "de4f6b002b0ce4d726782fc6d0ed2057a3ec1aa0c40f3d4a9854dd88a2511902",
+          "targets": [
+            "assets/ui/q_portraits/atum/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/atum/dialogue0.png",
+          "sha256": "41ba1a2d3ea3aa103615c2b05e3004927bf19463d165be99dd12d08dac9525a3",
+          "targets": [
+            "assets/ui/q_portraits/atum/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/atum/dialogue1.png",
+          "sha256": "41ba1a2d3ea3aa103615c2b05e3004927bf19463d165be99dd12d08dac9525a3",
+          "targets": [
+            "assets/ui/q_portraits/atum/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/atum/versus.png",
+          "sha256": "249f64ecd7c87ed18c75cf4ee399e2a2bf7d2df1bf088aa8618e94e4059d16b9",
+          "targets": [
+            "assets/ui/q_portraits/atum/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chariot",
+      "kind": "stand",
+      "batch": 303,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/front.png",
+          "sha256": "d728d497f48defe0757295ff1133fb90d9aae31f366e7bb7978c64f961ed9376",
+          "targets": [
+            "art/stands_front/p3-chariot.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/hud.png",
+          "sha256": "53ee4cf714be8d66af9dbb8746f4fffec21fadca6dbdc8db65b2f263f806df97",
+          "targets": [
+            "assets/ui/hud_front/chariot.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/cutin.png",
+          "sha256": "b32f96a789a03c37251211b90c9c459cecdd1ff48f7db318ed9ac3352d1c97f3",
+          "targets": [
+            "assets/ui/q_portraits/chariot/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/dialogue0.png",
+          "sha256": "644a812ce5bd05b1ed27983fed517536f363c3852556487a9e34da0006078e9d",
+          "targets": [
+            "assets/ui/q_portraits/chariot/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/dialogue1.png",
+          "sha256": "644a812ce5bd05b1ed27983fed517536f363c3852556487a9e34da0006078e9d",
+          "targets": [
+            "assets/ui/q_portraits/chariot/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/versus.png",
+          "sha256": "ff49e5ae4fd9dc46ffcd260dc792570d8ad7e45fd17aef125626d84ba842ee70",
+          "targets": [
+            "assets/ui/q_portraits/chariot/versus.png"
+          ]
+        }
+      ]
     }
   ],
   "base_commit": "4cdcd24662ba2f5be54f4ac83a2cb7f43a085aab",
