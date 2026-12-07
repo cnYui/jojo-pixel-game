@@ -2326,6 +2326,162 @@
           "operation": "copy"
         }
       ]
+    },
+    {
+      "id": "ph11_reimi",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_reimi/side.png",
+          "target": "art/characters_gen/p4-ph11_reimi/side-raw.png",
+          "sha256": "48dde40b51727d267db6e0632210557933b11a18aab9bd83bdc5ee254f386b16",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_reimi/hud.png",
+          "target": "第四部/assets/hud_front_flare/ph11_reimi.png",
+          "sha256": "187823899c820b92a1688af803fce389852b5143f1fa0614a50203a4ab2c1ca5",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_reimi/front.png",
+          "target": "第四部/assets/portraits_remaster/ph11_reimi/front.png",
+          "sha256": "d7ea3b615cd514659ada5ad27306a79937b700a2e1d87564435bc99e5be606f1",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_reimi/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "cc6d55f334f66b5dff60d76903b107072a6e3b05f8c521b428b4ef543a295d3d",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_reimi/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "b235538bd35b135c40452a0d46afd49e5a9f6f14c36cbe6c4c9c4f62a205f2d9",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_reimi/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "0121161b32494d32798f532721f62f00ab3795ed5a2d25c9a9e701b7ac2edc5a",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_reimi/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "2cec28498fb961138189fba10b0a1443d0148ce7cc2460734ef7e9fdda093f2b",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "ph11_killerq",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_killerq/side.png",
+          "target": "art/characters_gen/p4-ph11_killerq/side-raw.png",
+          "sha256": "96a19345e6cf6a9ffa8e497a640b96f82035b0ebd7d93e17b5717adeb9f04cbe",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_killerq/hud.png",
+          "target": "第四部/assets/hud_front_flare/ph11_killerq.png",
+          "sha256": "48523827b6c9ce6a6bfa9d7b9742186b134b2cc96f39edeb653603b809d750ce",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_killerq/front.png",
+          "target": "第四部/assets/portraits_remaster/ph11_killerq/front.png",
+          "sha256": "668c8f22cce2c41aaca6f4a75b99fbc1de57ba44130c10fa0d816db1e5cdcec0",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_killerq/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "94d837372490bf0aa5d5891d9cc7117d3114ba77926d76028dd619b903d2dd15",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_killerq/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "5850c38d84a124f8a7ea7081352070297ff910eecc442cc63836f2aa5b7599a4",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_killerq/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "b3daabb3bad6e836404e84fbd5b57d5ee940e2ff58267c78a7de79f80de90a61",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_killerq/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "d32e4b4a72eb794d02d069f65d69185820ec5def7534fee99e8eb861bd3339f5",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "yukako_sil",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/yukako_sil/side.png",
+          "target": "art/characters_gen/p4-yukako_sil/side-raw.png",
+          "sha256": "1603b9399fcd2b97be8c02a5e8a1dabc45343a149030ac9885c2a25e1df2b923",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/yukako_sil/hud.png",
+          "target": "第四部/assets/hud_front_flare/yukako_sil.png",
+          "sha256": "a5e2a6db55d787f9d81986f36e01ca29cc83c6b3168d240da04031696282aabe",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/yukako_sil/front.png",
+          "target": "第四部/assets/portraits_remaster/yukako_sil/front.png",
+          "sha256": "8473fd8dccfde2ce6cfb217ea19e45b9dffd4dda7eea7eeecfe9b36237bee7b6",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/yukako_sil/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "b72e4084a10948e80bca39391f59d0b973a32a451cc89068c44056f7bd5b98bd",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/yukako_sil/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "b31ba282700ce54a3cabe5533fa3fff9bfc219fc11fe7e5643d932dd212125d4",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/yukako_sil/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "49fb9b06513c95bf17e302fd4f34bbaf116212c224786e224fbb4588cb6229de",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/yukako_sil/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "51a8304e0d969e4aba7f6f3d7ab2c09ddc4f1106411462086072c5aff972ce10",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "ph7_kira",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_kira/side.png",
+          "target": "art/characters_gen/p4-ph7_kira/side-raw.png",
+          "sha256": "b0e02bc6859212ee26e2fd78b8f82b1b068ce305482483aea80a7a0347c900ef",
+          "operation": "copy"
+        }
+      ]
     }
   ]
 }
