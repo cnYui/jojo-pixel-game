@@ -110,7 +110,7 @@
 
   G.Atlas.prototype.draw = function (context, logical, frame, x, y, options = {}) {
     const person = active?.person.atlas === this ? active.person : null;
-    const next = select(this, logical, frame, options.skin, person, active?.ghost);
+    const next = select(this, logical, frame, options.skin, person, active?.ghost || !!context.captureHitSource);
     if (!next?.sheet?.ready()) return sourceDraw.call(this, context, logical, frame, x, y, options);
     const { row, col } = cell(next);
     const { original, data, name } = next;

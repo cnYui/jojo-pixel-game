@@ -237,9 +237,9 @@
       t.atk=null;t.tele=null;t._preHazard=false;cancelRush(t);t.facing=att?Math.sign(att.x-t.x)||t.facing:t.facing;
       // 浮空中又挨了一下（J3 挑起来接连打）：留在空中再托高一点（追打），不再切成 hurt 定在半空——以前 z 冻在原处，起身后一直悬着
       const air=!m.launch && !t.fly && (t.z||0)>0.5 && (t.state==='launched' || t.state==='hurt');
-      if(air){const h=Math.max(t.z+3,8),dur=.3,u0=Math.asin(Math.min(1,t.z/h))/Math.PI;state(t,'launched');play(t,'hurt');t._launch={t:u0*dur,dur,h};}
+      if(air){const h=Math.max(t.z+3,8),dur=.3,u0=Math.asin(Math.min(1,t.z/h))/Math.PI;state(t,'launched');play(t,'hurt',{restart:true});t._launch={t:u0*dur,dur,h};}
       else{
-      state(t,m.launch?'launched':'hurt');play(t,'hurt');t._hurtDur=slot==='rush'?f(4):m.push>=24?f(24):m.stun || f(12);
+      state(t,m.launch?'launched':'hurt');play(t,'hurt',{restart:true});t._hurtDur=slot==='rush'?f(4):m.push>=24?f(24):m.stun || f(12);
       if(m.launch){const d=m.launch.t || .4;t._launch={t:0,dur:d,h:m.launch.z || 16};}
       else if(m.push>=24)t._heavyDown=true;
       // 连打“锁受击”（规划 §3.2）：被连打时站着挨打，J3 留下的倒地标记清掉，倒地留给终结那一下；
@@ -368,8 +368,8 @@
     for(const id in a.moveCd)a.moveCd[id]=Math.max(0,a.moveCd[id]-dt);
     if(a.poiseMax){if(a.breakT<=1e-9)a.breakT=0;a.poiseIdleT+=dt;if(a.breakT<=0 && (a.state==='broken'||a.poiseIdleT>=2)){a.poise=a.poiseMax;a.mem.breakMul=null;if(a.state==='broken')idle(a);}}
     if(a.state==='dodge'){const d=a._dodge;d.t+=dt;const u=1-Math.pow(1-clamp(d.t/d.dur,0,1),3);W().move(a,d.x*(u-d.u),d.y*(u-d.u));d.u=u;if(d.t>=d.dur)idle(a);return true;}
-    if(a.state==='launched'){const l=a._launch;if(l){l.t+=dt;a.z=l.h*Math.sin(Math.PI*clamp(l.t/l.dur,0,1));if(l.t>=l.dur){a.z=0;a._launch=null;state(a,'down');a.downT=f(30);play(a,'down');}}return true;}
-    if(a.state==='hurt'){if(!a.fly && a.z>0)a.z=Math.max(0,a.z-150*dt);if(a.stateT>=a._hurtDur && a.stunT<=0){if(a._heavyDown){a._heavyDown=false;state(a,'down');a.downT=f(30);a.iframe=Math.max(a.iframe,f(30));play(a,'down');}else idle(a);}return true;}
+    if(a.state==='launched'){const l=a._launch;if(l){l.t+=dt;a.z=l.h*Math.sin(Math.PI*clamp(l.t/l.dur,0,1));if(l.t>=l.dur){a.z=0;a._launch=null;state(a,'down');a.downT=f(30);play(a,'down',{hitLanded:true});}}return true;}
+    if(a.state==='hurt'){if(!a.fly && a.z>0)a.z=Math.max(0,a.z-150*dt);if(a.stateT>=a._hurtDur && a.stunT<=0){if(a._heavyDown){a._heavyDown=false;state(a,'down');a.downT=f(30);a.iframe=Math.max(a.iframe,f(30));play(a,'down',{hitLanded:true});}else idle(a);}return true;}
     if(a.state==='broken')return true;
     if(a.state==='down'){
       if(a.hp<=0 && a!==W().player && a.team==='ally' && a.stateT>=2.2){a.hp=Math.round(a.maxHp*.6);a.iframe=1;idle(a);}
@@ -570,11 +570,11 @@
     //   下面收尾的那一轮替身连打直接接上；留给 updatePlayer 收的话会先放回站立，替身闪一下、本体从指挥的姿势变成站着
     if(att && att.rush){cancelRush(att);if(att.state==='rush'){att.atk=null;att.ghostOn=false;state(att,'idle');}}
     G.hitStopAll(f(18));G.post.impactSeq(o.style==='draw'?['invert']:['invert',att&&att.stand?({starplat:'purple',hiero:'green',magred:'red',chariot:'blue'}[att.stand.id] || 'purple'):'purple'],f(2),0,{force:true});
-    if(G.S && G.S.zoom && !await guard(G.S.zoom(1.35,e,-28,.2)))return;if(!valid())return;G.flash(f(8),.5);G.slowAll(.25,.6);e.ghostOn=true;ghostBurst(e,3);play(e,'hurt');
-    const x=e.x,dir=att?att.facing:1;const flight=new Promise(res=>w.anims.push({t:0,dur:.6,fn:u=>{if(valid()){e.x=x+dir*35*u;e.z=24*Math.sin(Math.PI*u);}},res}));
+    if(G.S && G.S.zoom && !await guard(G.S.zoom(1.35,e,-28,.2)))return;if(!valid())return;G.flash(f(8),.5);G.slowAll(.25,.6);e.ghostOn=true;ghostBurst(e,3);play(e,'hurt',{restart:true});e._hitFlight=0;
+    const x=e.x,dir=att?att.facing:1;const flight=new Promise(res=>w.anims.push({t:0,dur:.6,fn:u=>{if(valid()){e.x=x+dir*35*u;e.z=24*Math.sin(Math.PI*u);e._hitFlight=u;}},res}));
     if(!await guard(Promise.all([flight,att?createC(att).rush(.6,{dmg:false}):Promise.resolve()])))return;e.ghostOn=false;
     if(e.stand && e.stand.visible){fxAt(o.style==='draw'?'stand_out':'shatter',{cid:e.stand.id,x:e.stand.x,y:e.stand.y-(e.z||0)-e.stand.z,pieces:30,dur:o.style==='draw'?.25:.9},e,.9);e.stand.hide();}else if(o.style==='shatter')fxAt('shatter',{cid:e.cid,x:e.x,y:e.y-e.z,pieces:18,dur:.7},e,.7);
-    e.z=0;play(e,'down');if(G.fx)G.fx.dustAt(e.x,e.y,0,8);snd('thud');snd('ko_hit');if(!await guard(G.uifx && G.uifx.title?G.uifx.title(o.style==='draw'?'draw':'saiki',{x:320,y:230,pop:.12,dur:1.2}):G.wait(1.2,'ui')))return;snd('jingle_victory');if(G.S && G.S.zoom && !await guard(G.S.zoom(1,null,null,.2)))return;if(!valid())return;w.zoom=null;w.cine=old || null;e.onKo&&e.onKo(e);
+    e.z=0;e._hitFlight=null;play(e,'down',{hitLanded:true});if(G.fx)G.fx.dustAt(e.x,e.y,0,8);snd('thud');snd('ko_hit');if(!await guard(G.uifx && G.uifx.title?G.uifx.title(o.style==='draw'?'draw':'saiki',{x:320,y:230,pop:.12,dur:1.2}):G.wait(1.2,'ui')))return;snd('jingle_victory');if(G.S && G.S.zoom && !await guard(G.S.zoom(1,null,null,.2)))return;if(!valid())return;w.zoom=null;w.cine=old || null;e.onKo&&e.onKo(e);
   }
   function drawPixel(P,layer){if(layer!=='mid' || W().insert)return;const w=W(),cx=G.cam.x || 0,cy=G.cam.y || 0,px=G.px;
     for(const h of w.hazards)if(!h.hidden && h.phase==='warn'){const a=Math.floor(now()*16)%2?.7:.35;if(h.shape==='ellipse'){for(let i=0;i<24;i++){const t=i*Math.PI/12,t2=(i+1)*Math.PI/12;px.line(P,h.x-cx+Math.cos(t)*h.rx,h.y-cy+Math.sin(t)*h.ry,h.x-cx+Math.cos(t2)*h.rx,h.y-cy+Math.sin(t2)*h.ry,'#ff3030',a);}}else {px.line(P,h.x0-cx,h.y0-cy,h.x1-cx,h.y0-cy,'#ff3030',a);px.line(P,h.x0-cx,h.y1-cy,h.x1-cx,h.y1-cy,'#ff3030',a);}}
