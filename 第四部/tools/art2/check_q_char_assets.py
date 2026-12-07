@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
+import accepted_p4
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / '游戏/data'
@@ -82,7 +83,11 @@ def main():
         source = Image.open(folder / 'source.png').convert('RGBA')
         palette = {p for p in source.getdata() if p[3]}
         assert len(palette) <= 18
-        assert (17, 21, 18, 255) in palette
+        accepted_bodies, accepted_faces = accepted_p4.inputs()
+        if cid in accepted_bodies:
+            assert hashlib.sha256((folder / 'source.png').read_bytes()).hexdigest() == rigs[source_id]['source_sha256']
+        else:
+            assert (17, 21, 18, 255) in palette
         height = source.getbbox()[3] - source.getbbox()[1]
         assert height in rigs[source_id].get('native_heights', (52, 53, 54))
         action_palette = set(palette)
@@ -151,6 +156,10 @@ def main():
         assert set(meta[cid]['heads']) <= set(art['heads'])
         for emotion, frames in art['heads'].items():
             head_palette = set(palette)
+            # 独立正脸由模型单独验收，不要求它复用侧身原画的色板。
+            accepted_front = ROOT / f'assets/portraits_remaster/{cid}/front.png'
+            if cid in accepted_bodies or cid in accepted_faces:
+                head_palette = {p for p in Image.open(accepted_front).convert('RGBA').getdata() if p[3]}
             head_state = rigs[source_id].get('head_variants', {}).get(emotion)
             if head_state:
                 style = rigs[source_id]['styles'][head_state[0]]
@@ -167,6 +176,8 @@ def main():
             assert image.size == (size, size)
             emotion = name.split('/')[0]
             portrait_palette = set(palette)
+            if cid in accepted_bodies or cid in accepted_faces:
+                portrait_palette = {p for p in Image.open(accepted_front).convert('RGBA').getdata() if p[3]}
             head_state = rigs[source_id].get('head_variants', {}).get(emotion)
             if head_state:
                 style = rigs[source_id]['styles'][head_state[0]]

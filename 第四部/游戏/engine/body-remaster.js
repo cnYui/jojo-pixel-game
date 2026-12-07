@@ -28,8 +28,10 @@
     if (spec.source) {
       // 同一角色的剧情图集复用画稿及头像，但不共享原动画元数据。
       const base = G.D.chars[spec.source];
-      G.D.chars[id].heads = { ...base.heads };
-      G.D.chars[id].headSize = { ...base.headSize };
+      if (!G.D.portraitRemaster?.actors[id]?.inline) {
+        G.D.chars[id].heads = { ...base.heads };
+        G.D.chars[id].headSize = { ...base.headSize };
+      }
       continue;
     }
     G.D.img['body-action/' + id] = spec.image;
@@ -179,9 +181,9 @@
 
   const loadPortrait = G.loadRemasteredPortrait;
   const remasterPortrait = G.remasteredPortrait;
-  G.loadRemasteredPortrait = (id, usage, expr) => isStand(id) || artSpec(id)?.portraits ? null : loadPortrait(id, usage, expr);
+  G.loadRemasteredPortrait = (id, usage, expr) => !G.D.portraitRemaster?.actors[id]?.inline && !isStand(id) && artSpec(id)?.portraits ? null : loadPortrait(id, usage, expr);
   G.remasteredPortrait = (id, usage, expr) => {
-    if (isStand(id)) return null;
+    if (isStand(id) || G.D.portraitRemaster?.actors[id]?.inline) return remasterPortrait(id, usage, expr);
     const spec = artSpec(id);
     if (!spec?.portraits) return remasterPortrait(id, usage, expr);
     const meta = G.D.chars[id];

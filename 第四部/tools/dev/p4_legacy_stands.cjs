@@ -1,4 +1,4 @@
-// 保护全部旧资源与头像；仅允许获准替身从独立接管入口换图，白金之星锁定第三部认可的图集，其余仍逐像素核对。
+// 保护未交接的旧资源；仅允许明确清单中的替身及头像换图，其余仍逐像素核对。
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,6 +8,15 @@ const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 const { serve } = require('./serve');
 const root = path.resolve(__dirname, '../../..');
+const acceptedDir = path.join(root, '第四部/assets/accepted_p4');
+const acceptedFronts = new Set(JSON.parse(fs.readFileSync(path.join(acceptedDir, 'manifest.json'), 'utf8')).items
+  .filter(item => item.scope !== 'side').map(item => item.id));
+const hasTheHand = acceptedFronts.has('thehand');
+function acceptedHeads(id, expected) {
+  const file = path.join(acceptedDir, id, 'heads-meta.fragment.json');
+  if (fs.existsSync(file)) Object.assign(expected, JSON.parse(fs.readFileSync(file, 'utf8')));
+  return expected;
+}
 const out = path.resolve(process.argv[2] || path.join(__dirname, '_out/legacy-stands/visual'));
 const report = { checks: [], pixels: [], training: [], errors: [] };
 fs.mkdirSync(out, { recursive: true });
@@ -27,7 +36,7 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
   const data = current.GAME_DATA;
   const approved = load(['data_meta', 'img_core'].map(name => fs.readFileSync(path.join(root, 'data', `${name}.js`), 'utf8'))).GAME_DATA;
   const stands = Object.keys(data.chars).filter(id => data.chars[id].kind === 'stand' || data.stands[id]);
-  check('白金之星等于第三部认可的新图，其他 23 套替身及全部头像保持历史旧版', () => {
+  check('底层替身图集保持历史旧版，仅按明确交接字段更新头像', () => {
     assert.equal(stands.length, 24);
     for (const id of stands) {
       const expected = { ...legacy.chars[id], name: legacy.chars[id].name.replace('（占位）', '') };
@@ -36,19 +45,19 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
         for (const key of ['cell', 'pivot', 'animations']) expected[key] = approved.chars[id][key];
         expected.amap = { ...approved.chars[id].amap, ...expected.amap };
       }
-      assert.deepEqual(JSON.parse(JSON.stringify(data.chars[id])), JSON.parse(JSON.stringify(expected)), id);
+      assert.deepEqual(JSON.parse(JSON.stringify(data.chars[id])), JSON.parse(JSON.stringify(acceptedHeads(id, expected))), id);
       const meta = legacy.chars[id];
       for (const key of [meta.image, ...Object.values(meta.heads || {}).flat()]) {
         assert.equal(data.img[key], id === 'starplat' && key === meta.image ? approved.img[key] : legacy.img[key], key);
       }
     }
   });
-  check('人物本体逻辑不变，替身仍拒绝本体重绘和切入头像入口', () => {
+  check('人物本体逻辑不变，替身仅允许明确交接的独立头像', () => {
     for (const [id, meta] of Object.entries(data.chars).filter(([id]) => !stands.includes(id))) {
-      assert.deepEqual(JSON.parse(JSON.stringify(meta)), JSON.parse(JSON.stringify({ ...before.GAME_DATA.chars[id], name: before.GAME_DATA.chars[id].name.replace('（占位）', '') })), id);
+      assert.deepEqual(JSON.parse(JSON.stringify(meta)), JSON.parse(JSON.stringify(acceptedHeads(id, { ...before.GAME_DATA.chars[id], name: before.GAME_DATA.chars[id].name.replace('（占位）', '') }))), id);
     }
     assert(stands.every(id => !current.JOJO_P4_ACTION_ART[id] && !current.JOJO_BODY_REMASTER.actors[id]));
-    assert(stands.every(id => !data.packs['portrait_' + id] && !data.portraitRemaster.actors[id]));
+    assert(stands.every(id => !data.packs['portrait_' + id] && !!data.portraitRemaster.actors[id]?.inline === acceptedFronts.has(id)));
   });
 
   const { srv, url } = await serve();
@@ -85,20 +94,22 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
     check('终章四组旧图拳击适配不回退，按攻击时钟取帧且末帧不越界', () => {
       assert.equal(report.finalBoxing.length, 4);
       for (const row of report.finalBoxing) {
-        assert.equal(row.artPose, 'punch');
+        assert.equal(row.artPose, row.id === 'thehand' && hasTheHand ? row.logical : 'punch');
         assert.equal(row.fallback, false);
         assert.deepEqual(row.frames, [0, 1, row.last]);
-        assert.equal(row.image, 'chars/' + row.id);
+        assert.equal(row.image, row.id === 'thehand' && hasTheHand ? 'stand-remaster/thehand' : 'chars/' + row.id);
       }
     });
     await page.screenshot({ path: path.join(out, 'title.png') });
     const approved = ['crazyd', 'cinderella', 'aqua', 'rhcp', 'surface', 'enigma', 'boy2man',
       'harvest', 'cheaptrick', 'pearljam', 'straycat', 'badcompany', 'echoes1', 'echoes2'];
+    if (hasTheHand) approved.push('thehand');
     const remaster = await page.evaluate(() => ({ ids: Object.keys(JOJO_STAND_REMASTER.stands), aliases: JOJO_STAND_REMASTER.aliases }));
     // 白名单写死为本次裁定，不能把任意新登记都视作获准接管。
     assert.deepEqual(remaster.ids.sort(), approved.slice().sort());
     const approvedAliases = Object.fromEntries(approved.filter(id => id !== 'badcompany').map(id => [id, id]));
     Object.assign(approvedAliases, { surface_doll: 'surface', surface_cut: 'surface', badco_soldier: 'badcompany' });
+    if (hasTheHand) approvedAliases.fin_thehand = 'thehand';
     assert.deepEqual(remaster.aliases, approvedAliases, '仅允许既定运行时编号接管新图');
     const allowed = Object.keys(remaster.aliases);
     report.pixels = await page.evaluate(({ stands, allowed }) => {
@@ -127,12 +138,13 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
             count++;
           }
         }
-        if (G.remasteredPortrait(id, 'cutin') || G.loadRemasteredPortrait(id, 'vs')) throw new Error(id + ' 仍可用新头像');
+        const approvedFace = G.D.portraitRemaster.actors[id]?.inline;
+        if (!approvedFace && (G.remasteredPortrait(id, 'cutin') || G.loadRemasteredPortrait(id, 'vs'))) throw new Error(id + ' 未批准的新头像');
         results.push({ id, count, remastered });
       }
       return results;
     }, { stands, allowed });
-    check('仅白名单替身允许换图，其余动作逐像素匹配旧图，全部旧头像仍受保护', () => assert.equal(report.pixels.length, 24));
+    check('仅白名单替身允许换图，其余动作逐像素匹配旧图，未交接头像仍受保护', () => assert.equal(report.pixels.length, 24));
     // 接触表只使用游戏 Atlas，便于目视检查旧姿势和人物新图同屏时的比例。
     for (const group of [stands.slice(0, 12), stands.slice(12)]) {
       await page.setViewportSize({ width: 1280, height: group.length * 88 });
@@ -187,9 +199,15 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
       await page.keyboard.up('j');
       await page.waitForFunction(() => ['idle', 'walk'].includes(G.world.player.state) && !G.world.player.atk);
       await page.keyboard.press('u', { delay: 40 });
-      await page.waitForFunction(cid => G.uifx.cut?.cid === cid && G.uifx.cut.t > .45, cid);
+      await page.waitForFunction(cid => {
+        if (G.uifx.cut?.cid !== cid || G.uifx.cut.t <= .45) return false;
+        // 截图在并行回归时可能跨过整段切入；只冻结测试时钟，保留真实演出对象供取证。
+        G.dbg.hold = true;
+        return true;
+      }, cid);
       await page.screenshot({ path: path.join(out, `cutin-${cid}.png`) });
       const cut = await page.evaluate(() => ({ stand: G.uifx.cut.A.key, body: G.uifx.cut.hd.remastered, title: G.uifx.cut.title }));
+      await page.evaluate(() => { G.dbg.hold = false; });
       assert.equal(cut.body, true, cid + ' 本体新头像');
       const sid = { josuke: 'crazyd', okuyasu: 'thehand', koichi: 'echoes1', rohan: 'heavensdoor', jotaro4: 'starplat' }[cid];
       assert.equal(cut.stand, allowed.includes(sid) ? 'stand-remaster/' + remaster.aliases[sid] : 'chars/' + sid, cid + ' 替身切入入口');
