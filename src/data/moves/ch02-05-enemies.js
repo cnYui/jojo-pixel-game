@@ -36,5 +36,5 @@
   basic('WF_SPARK','W2',90,40,0,{melee:false,sfx:'wheel_ignite',onStart:(e,c)=>{data(c).sparkUntil=0;if(!data(c).dug){G.combat.hit(e,c.player,{slot:'enemy',dmg:40,guard:'none',reach:[0,320],sfxHit:'explosion'});}data(c).dug=false;}});
   basic('ZOMBIE_GRAB','W1',24,6,32,{root:.3});
   basic('LV_SPORE','W4',24,8,0,{melee:false,fireAt:[f(24)],shot:{kind:'gem',n:5,spread:35,speed:130,dmg:8,hitR:[3,6,18],colour:'#ffc0d8'}});
-  basic('LV_DASH','W1',16,8,0,{melee:false,dash:{dist:90,time:.4,w:6,line:true}});
+  basic('LV_DASH','W1',16,8,0,{melee:false,dash:{dist:90,time:.4,w:6,line:true},claw:'lovers'});
 })();

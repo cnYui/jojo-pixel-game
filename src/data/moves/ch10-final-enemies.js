@@ -11,7 +11,7 @@
     melee: false, fireAt: [.4], warn: { tier: 'W4', dur: .4 },
     shot: { kind: 'bullet', speed: 155, life: 3.2, homing: 2.7, dmg: 12, hitR: [3, 4, 18], colour: '#f6d552' }, sfx: 'gunshot' };
   M.PS_DIVE = { slot: 'enemy', body: 'dive', stand: null, dur: 2.5, active: [0, 2.5], melee: false,
-    diveAlongPath: 180, dmg: 18, push: 8, guard: 'normal', sfx: 'bird_screech', sfxHit: 'stab',
+    diveAlongPath: 180, claw: 'horus', dmg: 18, push: 8, guard: 'normal', sfx: 'bird_screech', sfxHit: 'stab',
     warn: { tier: 'W2', dur: f(40), path: e => e.mem.divePath },
     onParried(e, p, c) {
       e.atk = e.tele = e.mem.dash = null; e.z = 0; e.state = 'idle'; e.stunT = 1; e.mem.perch = false;
