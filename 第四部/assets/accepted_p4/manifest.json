@@ -337,6 +337,174 @@
           "operation": "copy"
         }
       ]
+    },
+    {
+      "id": "shigechi",
+      "scope": "body",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shigechi/source.png",
+          "target": "第四部/tools/art2/q_chars/shigechi/source.png",
+          "sha256": "4e96188f4366da771004497e4f33fd19ca42bb53d488f49a0ced1b91c1d35dc7",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shigechi/rig.json",
+          "target": "第四部/tools/art2/q_chars/shigechi/rig.json",
+          "sha256": "185d1a8526a79c4f96c3958228b6e11c304c00eda89902480f1e067245ba3d4d",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shigechi/body-remaster.fragment.json",
+          "target": "第四部/游戏/data/body-remaster.js",
+          "sha256": "f406ca5d38f9c956b0c090e98ae65696ce7ccfb89631783193746b14c669e68b",
+          "operation": "merge_json_member"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shigechi/body-action-remaster.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "59fd4e73cc6f7321d70680e4e47a5a200f52710ca3d3b737eded4a65aaec908d",
+          "operation": "merge_json_member"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shigechi/hud.png",
+          "target": "第四部/assets/hud_front_flare/shigechi.png",
+          "sha256": "f397a952e15e289d771f2f355073c4119c2e26e83a54c1aead85531bf5437048",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shigechi/front.png",
+          "target": "第四部/assets/portraits_remaster/shigechi/front.png",
+          "sha256": "2e4e1f93ae83041ad01d32971d416f5cc27dc12d5311967bd21378073a2e15b3",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "tmp6_joseph",
+      "scope": "body",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tmp6_joseph/source.png",
+          "target": "第四部/tools/art2/q_chars/tmp6_joseph/source.png",
+          "sha256": "83acbe0c5e4dace8a8d1f15ca3133c333aaf5bb577554bc456170e411c03b162",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tmp6_joseph/rig.json",
+          "target": "第四部/tools/art2/q_chars/tmp6_joseph/rig.json",
+          "sha256": "84674ad1968d353c01d1196d47d0ff787fcfea181f901f51172cad900d1f633e",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tmp6_joseph/body-remaster.fragment.json",
+          "target": "第四部/游戏/data/body-remaster.js",
+          "sha256": "98dce9b7f1bec6f83a57c3d5273240be9cfbe2cfc42c10b18b3e55ce2ff819e5",
+          "operation": "merge_json_member"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tmp6_joseph/body-action-remaster.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "815447754089980d9c837fb96081ca8d68a418db6a40f6327044a04d1770e32d",
+          "operation": "merge_json_member"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tmp6_joseph/hud.png",
+          "target": "第四部/assets/hud_front_flare/tmp6_joseph.png",
+          "sha256": "7b3dab2e8e6f26afec462a642247685bd07003908e0b8b39efe89cfea8637fab",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tmp6_joseph/front.png",
+          "target": "第四部/assets/portraits_remaster/tmp6_joseph/front.png",
+          "sha256": "cc04b226fc974aebcf7769b71d54ad22c18736493e564ca51815b6696cce44a3",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "ph8_joseph",
+      "scope": "body",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph8_joseph/source.png",
+          "target": "第四部/tools/art2/q_chars/ph8_joseph/source.png",
+          "sha256": "83acbe0c5e4dace8a8d1f15ca3133c333aaf5bb577554bc456170e411c03b162",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph8_joseph/rig.json",
+          "target": "第四部/tools/art2/q_chars/ph8_joseph/rig.json",
+          "sha256": "9274cbb99b5abd92cd027f19219a998c05f4e789e96b675b8c51f60187233307",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph8_joseph/body-remaster.fragment.json",
+          "target": "第四部/游戏/data/body-remaster.js",
+          "sha256": "98dce9b7f1bec6f83a57c3d5273240be9cfbe2cfc42c10b18b3e55ce2ff819e5",
+          "operation": "merge_json_member"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph8_joseph/body-action-remaster.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "b3d04e45cd1f99c6c5dacf5730839f7de38d17813a035c7fe89d96097a6b2e1e",
+          "operation": "merge_json_member"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph8_joseph/hud.png",
+          "target": "第四部/assets/hud_front_flare/ph8_joseph.png",
+          "sha256": "7b3dab2e8e6f26afec462a642247685bd07003908e0b8b39efe89cfea8637fab",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph8_joseph/front.png",
+          "target": "第四部/assets/portraits_remaster/ph8_joseph/front.png",
+          "sha256": "cc04b226fc974aebcf7769b71d54ad22c18736493e564ca51815b6696cce44a3",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "fin_joseph",
+      "scope": "body",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_joseph/source.png",
+          "target": "第四部/tools/art2/q_chars/fin_joseph/source.png",
+          "sha256": "83acbe0c5e4dace8a8d1f15ca3133c333aaf5bb577554bc456170e411c03b162",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_joseph/rig.json",
+          "target": "第四部/tools/art2/q_chars/fin_joseph/rig.json",
+          "sha256": "c9499d607a0a3fc43b88e0e44f06e2a9bed9e1c891102ec091563c4cf8cd2276",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_joseph/body-remaster.fragment.json",
+          "target": "第四部/游戏/data/body-remaster.js",
+          "sha256": "98dce9b7f1bec6f83a57c3d5273240be9cfbe2cfc42c10b18b3e55ce2ff819e5",
+          "operation": "merge_json_member"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_joseph/body-action-remaster.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "0bf1857752592b9303220aa62c0a125c4132d69442194fb419b236f9a9c7e8e1",
+          "operation": "merge_json_member"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_joseph/hud.png",
+          "target": "第四部/assets/hud_front_flare/fin_joseph.png",
+          "sha256": "7b3dab2e8e6f26afec462a642247685bd07003908e0b8b39efe89cfea8637fab",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_joseph/front.png",
+          "target": "第四部/assets/portraits_remaster/fin_joseph/front.png",
+          "sha256": "cc04b226fc974aebcf7769b71d54ad22c18736493e564ca51815b6696cce44a3",
+          "operation": "copy"
+        }
+      ]
     }
   ]
 }
