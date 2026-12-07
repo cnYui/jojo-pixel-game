@@ -369,6 +369,8 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
             "这次我也能帮忙。抓稳了，大家一起离开这里！"
           ]
         ],
+        "apparition": "notoriousbig",
+        "apparitionCue": "飞往撒丁岛的客机途中遭到替身突袭。特莉休唤醒辣妹，把机身变软，稳住了摇晃的机舱。",
         "id": "ch7_5",
         "bg": "p5_canal_walk"
       }

@@ -59,7 +59,16 @@
     }
   }
   P.campaignBattle = battle;
-  async function dialogue(S,cues){for(const [who,text,expr]of cues||[]){
+  P.campaignApparition = (S,scene,text) => {
+    if (!scene?.apparition || scene.apparitionCue !== text) return false;
+    // 同一场景重播台词也只生成一次；换场后由新场景重新接管。
+    if (G.world.stage.find('campaign_apparition')) return false;
+    S.spawn('prop:'+scene.apparition,228,157,{id:'campaign_apparition'});
+    S.mark('p5_campaign_apparition');
+    return true;
+  };
+  async function dialogue(S,cues,scene){for(const [who,text,expr]of cues||[]){
+    P.campaignApparition(S,scene,text);
     if(who)await S.say(who,text,{pos:'top',expr:expr||'normal'});else await S.narrate(text,{pos:'top'});
   }}
   async function explore(S,scene,width){
@@ -102,9 +111,9 @@
         S.party([lead],{leader:lead});await S.setStage(scene.id,{x:scene.explore?72:96,y:160,facing:1,music:'daily'});
         S.player.visible=true;S.mark(scene.id+'_scene');
         for(const [prop,x,y] of scene.props||[])S.spawn('prop:'+prop,x,y,{id:scene.id+'_'+prop});
-        if(scene.apparition){S.spawn('prop:'+scene.apparition,228,157,{id:'campaign_apparition'});S.mark('p5_campaign_apparition');}
+        if(scene.apparition&&!scene.apparitionCue){S.spawn('prop:'+scene.apparition,228,157,{id:'campaign_apparition'});S.mark('p5_campaign_apparition');}
         if(scene.eyeBeat)await S.eyeStrip(scene.eyeBeat,{dur:.42});
-        await dialogue(S,scene.say);
+        await dialogue(S,scene.say,scene);
         if(scene.explore)await explore(S,scene,width);
         if(scene.game&&!games[scene.id]?.won)await P.runGame(S,scene,{
           failed:games[scene.id]?.attempts||0,
@@ -114,7 +123,7 @@
           },
         });
         if(scene.fight)await battle(S,scene.fight,scene.fight.id);
-        await dialogue(S,scene.after);
+        await dialogue(S,scene.after,scene);
       }
       if(gameScenes.length&&gameScenes.every(({id})=>games[id]?.won&&games[id].attempts===1))G.ach.gamesDone(key);
       P.checkpoint.clear();S.mark('p5_'+key+'_clear');

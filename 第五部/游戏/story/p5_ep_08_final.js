@@ -245,6 +245,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
         ],
         "explore": "追踪银色战车镇魂曲",
         "apparition": "chariot_requiem",
+        "apparitionCue": "众人醒来时，灵魂已换了身体。银色战车镇魂曲捧着箭穿过拱门，不许任何人靠近。",
         "id": "final_3"
       },
       {
