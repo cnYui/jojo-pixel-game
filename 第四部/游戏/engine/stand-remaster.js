@@ -9,7 +9,7 @@
   // 第四部仗助的 top 为32；1倍跟随本体身高，57只用于换算原图像素。
   const BODY_REF = 32;
   const SIZE_SCALE = {
-    crazyd: 1, cinderella: 1, // 人形替身，采用标准身高。
+    crazyd: 1, cinderella: 1, thehand: 1, // 人形替身，采用标准身高。
     aqua: .8, // 水状无定形，比人小一圈。
     enigma: .8, // 原作中体型较小。
     rhcp: 1.5, // 巨大的电线怪物。

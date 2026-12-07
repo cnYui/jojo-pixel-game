@@ -1,4 +1,4 @@
-"""核对14只获准替身的动作模式、逐帧绘制、显示倍率和旧逻辑尺寸；输出写入显式目录。"""
+"""核对获准替身的动作模式、逐帧绘制、显示倍率和旧逻辑尺寸；输出写入显式目录。"""
 import functools
 import http.server
 import json
@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[2] / '游戏'
 if len(sys.argv) != 2:
     raise SystemExit('用法：python -B p4_stand_remaster_check.py <仓库外输出目录>')
 OUT = Path(sys.argv[1]).resolve()
-if OUT.is_relative_to(ROOT.parent.parent):
-    raise SystemExit('测试输出必须在当前仓库之外')
+if OUT.is_relative_to(ROOT.parent.parent) and not OUT.is_relative_to(ROOT.parent.parent / 'tools/_playtest'):
+    raise SystemExit('仓库内测试输出必须写入 tools/_playtest')
 OUT.mkdir(parents=True, exist_ok=True)
 
 DRAW = """
@@ -22,8 +22,8 @@ DRAW = """
   const spec = window.JOJO_STAND_REMASTER;
   for (const id of Object.keys(spec.aliases)) {
     const atlas = G.atlas(id), meta = G.D.chars[id], before = window.__standBase[id];
-    const modules = new Set(['crazyd', 'cinderella', 'aqua', 'enigma', 'rhcp', 'surface', 'boy2man']);
-    const expectedSizes = { crazyd: 1, cinderella: 1, aqua: .8, enigma: .8, rhcp: 1.5,
+    const modules = new Set(['crazyd', 'cinderella', 'thehand', 'aqua', 'enigma', 'rhcp', 'surface', 'boy2man']);
+    const expectedSizes = { crazyd: 1, cinderella: 1, thehand: 1, aqua: .8, enigma: .8, rhcp: 1.5,
       surface: .8, boy2man: .8, harvest: .4, cheaptrick: .6, pearljam: .6,
       straycat: .6, badcompany: .4, echoes1: .6, echoes2: .8 };
     const art = spec.aliases[id];
@@ -165,7 +165,7 @@ def main():
         page.evaluate('(value) => { window.__standBase = value; }', baseline)
         if has:
             ids = page.evaluate('Object.keys(JOJO_STAND_REMASTER.stands).sort()')
-            assert ids == sorted('crazyd cinderella aqua rhcp surface enigma boy2man harvest cheaptrick pearljam straycat badcompany echoes1 echoes2'.split()), ids
+            assert ids == sorted('crazyd cinderella thehand aqua rhcp surface enigma boy2man harvest cheaptrick pearljam straycat badcompany echoes1 echoes2'.split()), ids
             rows = page.evaluate(DRAW)
             report['rows'] = rows
             bad = [r for r in rows if r['missing'] or r['empty'] or r['registrationErrors'] or not r['ready'] or r['nativeScale'] != r['ratio']]
