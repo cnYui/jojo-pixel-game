@@ -1,5 +1,5 @@
 // 替身新画稿：二维骨骼烘出的逐帧图集（自然站立、三段普攻、连打、大招四段）接管旧替身图集的绘制。
-// 新画稿以57px原生像素显示；判定、招式时间和站位继续使用各自原逻辑尺寸。
+// 以57px人形高度为倍率基准，只缩放显示；判定、招式时间和站位继续使用各自原逻辑尺寸。
 (() => {
   'use strict';
   const G = window.G;
@@ -7,6 +7,43 @@
   if (!G?.D || !spec?.aliases) return;
   const ratios = new Map();
   const legacy = new Map();
+  const SIZE_SCALE = {
+    hiero: 1, // 法皇是人形替身。
+    chariot: 1, // 银色战车是人形替身。
+    magred: 1.25, // 红色魔术师比人高一头。
+    osiris: 1, // 奥西里斯神是人形替身。
+    atum: 1, // 阿图姆神是人形替身。
+    cream: 1.5, // 亚空瘴气是巨大的半球状怪物。
+    hangedman: 1, // 倒吊人是人形替身。
+    darkbluemoon: 1, // 暗蓝之月是人形替身。
+    judgement: 2, // 审判是巨大的灯神。
+    lovers: 0.25, // 恋人是寄生在人脑后的小东西。
+    fool: 1.25, // 愚者是沙塑的大型犬兽。
+    horus: 0.75, // 荷鲁斯神体型小于人形替身。
+    highpriestess: 0.75, // 女教皇常态体型小于人形替身。
+    empress: 0.5, // 女帝只有小孩子大小。
+    death13: 1, // 死神13以人形尺度显现。
+    justice: 1.5, // 正义是飘浮的巨大幽灵。
+    ebonydevil: 0.5, // 恶魔附身于小型人偶。
+    towergray: 0.25, // 灰塔是苍蝇大小的虫形替身。
+    seth: 1, // 塞特神按人形影子的尺度显现。
+  };
+  // 只换形象的替身沿用原动作语义；缺失的逻辑名明确指向原有行，避免静默落到 idle。
+  const ACTION_ALIASES = {
+    hiero: { punch: 'cast', punch2: 'cast', punch_heavy: 'whip', rush: 'cast', special: 'cast', pose: 'idle' },
+    chariot: { punch: 'thrust', punch2: 'thrust', punch_heavy: 'thrust', rush: 'thrust', attack: 'thrust', special: 'thrust', block: 'parry', pose: 'idle' },
+    magred: { punch2: 'punch', punch_heavy: 'heavy', rush: 'cast', special: 'cast', pose: 'idle' },
+    fool: { fly: 'glide', block: 'idle', pose: 'idle' },
+    lovers: { talk: 'idle' },
+    horus: { walk: 'idle', talk: 'idle', fly: 'idle', block: 'idle', pose: 'idle', cmd: 'idle',
+      punch: 'attack', punch2: 'attack', punch_heavy: 'attack', rush: 'attack', special: 'attack', cast: 'attack' },
+    highpriestess: { talk: 'idle', walk: 'idle', hurt: 'idle' },
+    empress: { walk: 'idle', talk: 'idle', attack: 'bite' },
+    death13: { attack: 'float', fly: 'float' },
+    justice: { attack: 'skull' },
+    ebonydevil: { attack: 'slash', cmd: 'slash', shock: 'hurt', getup: 'hurt' },
+    towergray: { attack: 'needle', cmd: 'needle', windup: 'fly', hurt: 'fly', shoot: 'needle' },
+  };
 
   for (const [id, art] of Object.entries(spec.aliases)) {
     const sheet = spec.stands[art];
@@ -31,15 +68,27 @@
     G.D.img[key] = sheet.image;
     // 旧身高留作 top：特效、判定、站位都按它算；新画稿只负责显示。
     const top = meta.top ?? sheet.heightPx;
-    ratios.set(id, 1);
+    ratios.set(id, SIZE_SCALE[art] ?? 1);
     Object.assign(meta, { image: key, cell: sheet.cell.slice(), pivot: sheet.pivot.slice(), animations: JSON.parse(JSON.stringify(sheet.animations)), top });
     // 旧图集的别名、动作映射只对旧行号有意义。
-    meta.aliases = {};
+    meta.aliases = { ...ACTION_ALIASES[art] };
     meta.amap = Object.fromEntries(Object.entries(meta.amap || {}).filter(([name]) =>
       sheet.preserveLegacyPrefixes?.some(prefix => name.startsWith(prefix))));
   }
 
-  G.preloadStandRemaster = () => G.res.preloadKeys(Object.keys(G.D.img).filter(key => key.startsWith('stand-remaster/')));
+  G.preloadStandRemaster = async () => {
+    const keys = Object.keys(G.D.img).filter(key => key.startsWith('stand-remaster/'));
+    await G.res.preloadKeys(keys);
+    for (const key of keys) {
+      const image = G.image(key);
+      // 并发 decode 偶尔会拒绝仍在加载的有效图片；等到 load/error 后按真实可绘制状态复核。
+      if (image && !image.complete) await new Promise(resolve => {
+        image.addEventListener('load', resolve, { once: true });
+        image.addEventListener('error', resolve, { once: true });
+      });
+      if (G.ready(image)) G.dbg.missingImg.delete(key);
+    }
+  };
   // 塞特神沿用原影子年龄判定，仅以自身无腿原画在地面旋转显形，不拉伸57px图。
   G.drawSethShadow = (P, x, y, dir, time, action = 'idle') => {
     if (!spec.aliases.seth) return false;
@@ -62,7 +111,7 @@
     return sourceDraw.call(this, context, logical, frame, x, y, { ...options, scale: (options.scale || 1) * ratio });
   };
 
-  // 像素特效按旧尺度读替身像素：把原生分辨率投回旧尺度，避免特效突然变大。
+  // 像素特效与绘制使用同一脚底锚点和显示倍率，不能把缩放后的像素再按旧尺度读取。
   const sourcePix = G.Atlas.prototype.pix;
   const cache = new Map();
   G.Atlas.prototype.pix = function (logical, frame, flip) {
@@ -72,13 +121,15 @@
     const pixels = sourcePix.call(this, logical, frame, flip);
     if (ratio == null || !pixels) return pixels;
     const name = this._resolve(logical).name;
-    const key = `${this.id}/${name}/${frame}/${!!flip}`;
+    const key = `${this.id}/${name}/${frame}/${!!flip}/${ratio}`;
     if (cache.has(key)) return cache.get(key);
     const w = Math.max(1, Math.round(pixels.w * ratio)), h = Math.max(1, Math.round(pixels.h * ratio));
     const ox = Math.round(pixels.ox * ratio), oy = Math.round(pixels.oy * ratio);
     const u32 = new Uint32Array(w * h);
     for (let row = 0; row < h; row++) for (let col = 0; col < w; col++) {
-      const sx = Math.floor((col - ox + .5) / ratio + pixels.ox), sy = Math.floor((row - oy + .5) / ratio + pixels.oy);
+      // 边界采样优先取前一格以贴近 Canvas 最近邻；镜像后水平方向相反。
+      const sx = Math.floor((col - ox + .5) / ratio + pixels.ox - (flip ? 0 : 1e-7));
+      const sy = Math.floor((row - oy + .5) / ratio + pixels.oy - 1e-7);
       if (sx >= 0 && sx < pixels.w && sy >= 0 && sy < pixels.h) u32[row * w + col] = pixels.u32[sy * pixels.w + sx];
     }
     const out = { u32, w, h, ox, oy };
@@ -86,29 +137,6 @@
     cache.set(key, out);
     return out;
   };
-  // 普攻只换动作帧，命中有效期仍由原招式表给出。
-  if (spec.aliases.crazyd && G.boxing) {
-    ['CD_J1','CD_J2','CD_J3','CD_FIN'].forEach((id, i) => {
-      G.MOVES[id] = G.boxing.move(G.MOVES[id], ['box_jab','box_cross','box_upper','box_finish'][i]);
-    });
-    // 大招按Skill动作顺序播放；伤害、范围和原有中断守卫沿用战斗上下文。
-    G.KITS.josuke.special.run = async (p, C) => {
-      const t=C.target(180); C.aim(t);
-      C.stand('u_intro',{dx:10,dur:.5,seq:[[0,1/6],[1,1/3],[2,99]]});
-      await C.wait(.5);
-      C.stand('u_dash',{dx:16,dur:8/60});
-      if(t) await C.dash(t.x-p.facing*30,t.y,8/60); else await C.wait(8/60);
-      await C.rush(1,{pose:'u_rush',dmg:15,tick:12/60,reach:[6,56],depth:12,word:'DORA',wordEvery:14/60,
-        visual:{reach:42,spread:34,rate:45,scale:1.35,big:.3}});
-      C.stand('u_fin',{dx:20,dur:.45,seq:[[0,26/60],[1,99]]});
-      const hit=C.hitArea(C.front(0,64,14),'CD_U_FIN');
-      if(hit.length){
-        C.fx('shockwave',{x:hit[0].x,y:hit[0].y-24,r_max:64,dur:.4,colour:'#ffd0e8'});
-        C.impact(['invert','red'],2/60,12/60); C.stopAll(12/60+.2); C.shake(6,30/60);
-      }
-      await C.wait(.45);
-    };
-  }
   window.JOJO_STAND_PREVIEW = { ids: Object.keys(spec.aliases), ratios: () => Object.fromEntries(ratios),
     legacy: (id, action) => { const old = legacy.get(id); return old?.prefixes.some(prefix => action.startsWith(prefix)) ? old.id : null; } };
 })();

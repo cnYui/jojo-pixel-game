@@ -13,7 +13,8 @@ from playwright.sync_api import sync_playwright
 from test_body_remaster import ROOT, playtest, tap, walk
 
 sys.path.insert(0, str(ROOT / 'tools/dev'))
-from stands_check import APPROVED, expected_aliases
+from stands_check import APPROVED, IMAGE_ONLY, MODULE_ACTIONS, SIZE_SCALE, expected_aliases
+from p3_stand_remaster_check import DRAW
 
 
 PIXELS = '''() => {
@@ -29,10 +30,12 @@ PIXELS = '''() => {
         const oldId = window.JOJO_STAND_PREVIEW?.legacy(id, name);
         const source = oldId ? G.D.chars[oldId] : meta;
         const [cw, ch] = meta.cell, [sw, sh] = source.cell, [px, py] = source.pivot;
-        const actual = G.mkCanvas(cw * 3, ch * 3), expected = G.mkCanvas(cw * 3, ch * 3);
-        atlas.draw(actual.g, name, frame, cw, ch, { flip });
         const ratio = oldId ? 1 : (window.JOJO_STAND_PREVIEW?.ratios()[id] ?? 1);
-        expected.g.translate(cw, ch); expected.g.scale((flip ? -1 : 1) * ratio, ratio);
+        // 放大图集要完整落在画布内，不能用被裁掉的两张空图证明像素一致。
+        const pad = Math.ceil(Math.max(cw, ch) * Math.max(1, ratio));
+        const actual = G.mkCanvas(pad * 3, pad * 3), expected = G.mkCanvas(pad * 3, pad * 3);
+        atlas.draw(actual.g, name, frame, pad, pad, { flip });
+        expected.g.translate(pad, pad); expected.g.scale((flip ? -1 : 1) * ratio, ratio);
         expected.g.drawImage(G.image(source.image), frame * sw, source.animations[name].row * sh, sw, sh, -px, -py, sw, sh);
         const a = actual.g.getImageData(0, 0, actual.width, actual.height).data;
         const b = expected.g.getImageData(0, 0, expected.width, expected.height).data;
@@ -112,6 +115,10 @@ def main():
                   bool(armor) and all(x['ok'] for x in armor), armor)
             # 直接对照构建包，避免运行时篡改未获准替身后再与自己比较而误通过。
             baseline = json.loads((ROOT / 'data/data_meta.js').read_text(encoding='utf-8').split('=', 1)[1].strip().removesuffix(';'))
+            remaster = page.evaluate(DRAW, dict(scales=SIZE_SCALE, imageOnly=sorted(IMAGE_ONLY),
+                                              moduleActions=MODULE_ACTIONS, original=baseline['chars']))
+            check('19只按模式保护原动作和模组，倍率只改显示且特效锚点与最近邻取样一致',
+                  len(remaster) == 19 and all(not r['missing'] and not r['failures'] and r['drawn'] for r in remaster), remaster)
             original_stands = {cid: meta for cid, meta in baseline['chars'].items() if meta['kind'] == 'stand'}
             guards = page.evaluate('''async ({ approved, aliases, original }) => {
               const ids = Object.keys(G.D.chars).filter(id => G.D.chars[id].kind === 'stand');
