@@ -329,6 +329,7 @@
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
     // 启动画面也会用动作重绘，先解码避免开场闪过旧版。
     await G.preloadBodyActionArt?.();
+    await G.preloadStandRemaster?.();
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }
