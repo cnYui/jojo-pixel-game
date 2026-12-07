@@ -33,7 +33,8 @@
     punch: ['attack'], rush: ['punch', 'attack'], block: ['pose'], hurt: ['idle'],
     intro: ['pose'], dash: ['rush', 'punch'],
   };
-  const ratios = new Map();
+  // 飞机沿用原图集，普通召唤、剧情和投弹演出共用同一个显示倍率。
+  const ratios = new Map([['aerosmith', 0.5]]);
   const legacy = new Map();
   const sceneProps = new Map();
 

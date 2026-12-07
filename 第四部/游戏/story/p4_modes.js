@@ -205,9 +205,9 @@
           fill(g, x, y, w, h, cursor === i ? accent : '#6e5a7c');
           fill(g, x + 1, y + 1, w - 2, h - 2, active ? '#47354d' : '#302338');
           const kit = actorKit(cid, act), standId = kit.standId || cid, atlas = G.atlas(standId);
-          // 名册中的替身未必有 pose，沿用已有动作，避免选择界面产生缺帧回退。
-          const pose = standId === 'thehand' && atlas.has('idle') ? 'idle' : atlas.has('pose') ? 'pose' : atlas._first;
-          atlas.draw(g, pose, atlas.frameAt(pose, G.clk.ui), x + 78, y + 64, { scale: 1.3 });
+          // 替身选人卡固定展示待机首帧，避免沿用出拳或战斗 pose。
+          const pose = atlas.has('idle') ? 'idle' : atlas.has('pose') ? 'pose' : atlas._first;
+          atlas.draw(g, pose, 0, x + 78, y + 64, { scale: 1.3 });
           text(g, name, x + 10, y + 63, '#fff0d9', true);
           text(g, standName(cid, act), x + 10, y + 86, accent);
           if (active) {
