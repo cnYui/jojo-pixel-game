@@ -425,6 +425,10 @@
     await S.say(rc, '……啰嗦的小鬼。来吧，先赢三局的算赢。', { expr: 'rage' });
     await S.say('oyanagi', '输一局，你的替身就归我三分之一哦。', { expr: 'smile' });
     standCard(S, 'boyiiman');
+    if (window.JOJO_STAND_REMASTER?.aliases.boy2man) {
+      oy.setStand('boy2man');
+      oy.stand?.summon({ sfx: false });
+    }
     S.cue('sting_reveal');
     S.mark('ch8_janken');
     await S.wait(0.8);
