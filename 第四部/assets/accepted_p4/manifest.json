@@ -841,6 +841,150 @@
           "operation": "merge_json_member"
         }
       ]
+    },
+    {
+      "id": "fan_b",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fan_b/front.png",
+          "target": "第四部/assets/portraits_remaster/fan_b/front.png",
+          "sha256": "35ac4ed437c014690957d6be40f8e731267724cf18c2773b2fb643c66e9bccf1",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fan_b/hud.png",
+          "target": "第四部/assets/hud_front_flare/fan_b.png",
+          "sha256": "ba1005c9d9375ccd317d9b3c8642153aeaea75705a79ec442c4614870c251704",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fan_b/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "e96ca7c791543ec071a3797d1a8b90c27b1ca730a86a19bcfd6033b360d61d38",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fan_b/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "d80853b5c1be6981ecf53f052cf6758371f0f8d035650180c24496c5b18c475f",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fan_b/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "b7e49cb60661e795a1ea961454d058d289c83acb5639458d3d918d1d7052325e",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fan_b/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "9fd7772a055430ea02cd8190fc8d937a88bcc27d6fa4e54d3533c88692c3c3d6",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "nurse9",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/nurse9/front.png",
+          "target": "第四部/assets/portraits_remaster/nurse9/front.png",
+          "sha256": "02d7221093dd1cf8fec8b45f3eb1ee645924971bcbe49734ec5d4eac46e1621b",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/nurse9/hud.png",
+          "target": "第四部/assets/hud_front_flare/nurse9.png",
+          "sha256": "56d01ec2d5dcc78dd56219c27753ac1ad3b911a845a675c1ddcd320fffd19299",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/nurse9/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "0419521de624b066413f0c78a7a8791c18ca84dcf299dac2d61cb275a53c1c6d",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/nurse9/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "0b5d19c81ad9c2428ea33414cca2c227ef16d939c91af94fc7907e5dabb1df15",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/nurse9/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "1586e53d069f1d70b1d7651cf7670d0556672b8f17c03fee2e5c50ace0f28213",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/nurse9/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "dade13d474dc5db8129599817815a98801678a06c3b2091dc2cb9666ce87c8c2",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "starplat",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/starplat/side.png",
+          "target": "art/characters_gen/p4-starplat/side-raw.png",
+          "sha256": "5abee3af9633fae96b656630956094230901dd52fa28218badb6d079c58cd8a7",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/starplat/front.png",
+          "target": "第四部/assets/portraits_remaster/starplat/front.png",
+          "sha256": "6adf20408698a6127c41a7c82afcce068f93fca21dcd50e17d00c41a8d7c4ebf",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/starplat/hud.png",
+          "target": "第四部/assets/hud_front_flare/starplat.png",
+          "sha256": "f1d5fe4ff082cec28b2d3aff275bb9b96eb7687d939e870cf17e1919f4373b26",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/starplat/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "c1dbe219e756b0fcb461800b89c325589209ddad51859bef82c750e7b34c2e95",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/starplat/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "70778f55adba51a5c1a3d81be5b86d792c62314b5d255bf743841d67f4022885",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/starplat/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "7ba8625907b2b4fdad009cebf07b27c5240bd5057910c4f506b8f57aa4fe7534",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/starplat/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "47f4dad460dd54f4d1425f8c724540d001074b390129e2833c7d741a1634158e",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "josuke",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/josuke/side.png",
+          "target": "art/characters_gen/p4-josuke/side-raw.png",
+          "sha256": "6d982c05baf1ae4e1f286a251deb827b82216657a3407ea4a258e509716bb8fe",
+          "operation": "copy"
+        }
+      ]
     }
   ]
 }
