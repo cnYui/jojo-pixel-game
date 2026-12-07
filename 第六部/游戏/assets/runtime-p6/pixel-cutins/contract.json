@@ -1,0 +1,390 @@
+{
+  "actors": {
+    "anasui": "anasui",
+    "dg-yo-yo-ma": "dg-yo-yo-ma",
+    "emporio": "emporio",
+    "emporio-early": "emporio",
+    "emporio-weather": "emporio-weather",
+    "ermes": "ermes",
+    "ff": "ff",
+    "green-baby": "green-baby",
+    "gwess": "gwess",
+    "johngalli": "johngalli",
+    "jolyne": "jolyne",
+    "jotaro": "jotaro",
+    "kenzo": "kenzo",
+    "lang": "lang",
+    "mcqueen": "mcqueen",
+    "miraschon": "miraschon",
+    "miu-miu": "miu-miu",
+    "pucci": "pucci",
+    "pucci-cmoon": "pucci-cmoon",
+    "pucci-heaven": "pucci-heaven-sea",
+    "pucci-heaven-sea": "pucci-heaven-sea",
+    "pucci-whitesnake": "pucci",
+    "rikiel": "rikiel",
+    "sports-maxx": "sports-maxx",
+    "ungalo": "ungalo",
+    "versus": "versus",
+    "weather": "weather",
+    "westwood": "westwood",
+    "whitesnake": "pucci"
+  },
+  "files": {
+    "anasui.png": {
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "5b3c2ede3edf7c6593a0b7e30bad936f06b9e0a51124d916b47e567070e52911"
+    },
+    "anasui@vs119.png": {
+      "size": [
+        119,
+        119
+      ],
+      "sha256": "cbfdf5dec4a0aca926dd8ea0e211b3e1a147b15bf012501454fd9079692403a9"
+    },
+    "dg-yo-yo-ma.png": {
+      "size": [
+        153,
+        152
+      ],
+      "sha256": "3fcb1326fc017a96cdc3abbeea4a650a8fb66b535b6a477e995dd49fe4bbabab"
+    },
+    "dg-yo-yo-ma@vs119.png": {
+      "size": [
+        120,
+        119
+      ],
+      "sha256": "84edefce370ce5b273e3e60177c44deb8dd2be11a5113cb1f926c31d460c5543"
+    },
+    "emporio.png": {
+      "size": [
+        117,
+        152
+      ],
+      "sha256": "f6f8085b74756def1797a55673cad0ef9cb177f84a389021f0f6798de8dc580f"
+    },
+    "emporio@vs119.png": {
+      "size": [
+        92,
+        119
+      ],
+      "sha256": "5582a2bc4183a97a331291dad28fedbdead525645e339fc3c12ece38c761f587"
+    },
+    "emporio-weather.png": {
+      "size": [
+        149,
+        152
+      ],
+      "sha256": "b7f4be1a0b9cbb932746ce620e52f1f182ab727627fe84c914217700322c8335"
+    },
+    "emporio-weather@vs119.png": {
+      "size": [
+        117,
+        119
+      ],
+      "sha256": "ff99afb92bd28661b7f192d149193f21f9f068a7e8dc80ea220b340822f25fe4"
+    },
+    "ermes.png": {
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "1827c7e92bfea4b410427a43187c3cff13c7a20e9934275d89332f1b7429ef8b"
+    },
+    "ermes@vs119.png": {
+      "size": [
+        119,
+        119
+      ],
+      "sha256": "9748a4329a9b748e1709d8ce921c81d0f87413610ec1fb3ea199be0551784ad7"
+    },
+    "ff.png": {
+      "size": [
+        149,
+        152
+      ],
+      "sha256": "9971bbc17ffe181e9d5fa5079cd0d21474aea6a061a219066f2e332309553288"
+    },
+    "ff@vs119.png": {
+      "size": [
+        117,
+        119
+      ],
+      "sha256": "33fcb17004090a651dd2c293e0c66e070c1ab6359a16e50628b98e9405ce99b1"
+    },
+    "green-baby.png": {
+      "size": [
+        150,
+        152
+      ],
+      "sha256": "481ef53c6bef3723cae61c133acee5e0b04f184cd7f871e0a05ddc98f0963695"
+    },
+    "green-baby@vs119.png": {
+      "size": [
+        117,
+        119
+      ],
+      "sha256": "48756ed339db49eeb98f3e2831effc8f301aeb2b5183294d48a69709bf155882"
+    },
+    "gwess.png": {
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "3143ee7aa9d7b9d73d47b0a0a9b27ff8a576669eac61b55f09d70edb5f1be218"
+    },
+    "gwess@vs119.png": {
+      "size": [
+        119,
+        119
+      ],
+      "sha256": "d28c910ad39a4467fcb6d4400ebd5d6b1107f97e1b1ce036632394941f7ddfd0"
+    },
+    "johngalli.png": {
+      "size": [
+        153,
+        152
+      ],
+      "sha256": "24b3f8fcb069303ae7deabf9c7c0ab6385719b67f50992b1cf9cb68a02152ca1"
+    },
+    "johngalli@vs119.png": {
+      "size": [
+        120,
+        119
+      ],
+      "sha256": "666452dc1d10ce4bfded4c227ee3c1fea1a2cd893917346cac5cf566e7642de2"
+    },
+    "jolyne.png": {
+      "size": [
+        149,
+        152
+      ],
+      "sha256": "152e83e9f96cf8ee7bf7bf97b4b534875c68186ca2559afa838a5dee537907e1"
+    },
+    "jolyne@vs119.png": {
+      "size": [
+        117,
+        119
+      ],
+      "sha256": "0704366be7c7efc15613e458d95c785b5bc55d6cfdf74c629e39e5c325b854e8"
+    },
+    "jotaro.png": {
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "eeac12e6095db9c95e30c9c3880632e2f06a19aea08fc15d0a3d38a9a407e9cc"
+    },
+    "jotaro@vs119.png": {
+      "size": [
+        119,
+        119
+      ],
+      "sha256": "6ee29fcde59f5df65cdff5e0ac31d5eedaca7351a02eb0f36444cc8049046dda"
+    },
+    "kenzo.png": {
+      "size": [
+        153,
+        152
+      ],
+      "sha256": "36016cc9d657d7919644bd034eca0da7fddd39a8f9634e89912350254e52c5d2"
+    },
+    "kenzo@vs119.png": {
+      "size": [
+        120,
+        119
+      ],
+      "sha256": "168632fbf51bc5e65e810ab1e42373e6d0da80c3117b65c876ed35d0d731d569"
+    },
+    "lang.png": {
+      "size": [
+        151,
+        152
+      ],
+      "sha256": "cb4182c95936baf73c893bb47d60701ffe32d031b29ed3f5779b24dd309f5470"
+    },
+    "lang@vs119.png": {
+      "size": [
+        118,
+        119
+      ],
+      "sha256": "0bc68d224ca5d2d378e03c763406f18baabc81d0c490710f145914c721359ff4"
+    },
+    "mcqueen.png": {
+      "size": [
+        153,
+        152
+      ],
+      "sha256": "3ddb07b42877b162d5ea1fde45c21f63df48b26137430580395a786afec8da52"
+    },
+    "mcqueen@vs119.png": {
+      "size": [
+        120,
+        119
+      ],
+      "sha256": "7dd919d123cd444e7cf4c09047567923c91012b2eefac30a0c58af318108029e"
+    },
+    "miraschon.png": {
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "79e6a1320a3a86143dfe42211231f6a48be2fe9b05ec5999215835132588893e"
+    },
+    "miraschon@vs119.png": {
+      "size": [
+        119,
+        119
+      ],
+      "sha256": "7e6f3c315606cac5a0f624093123258233d752ec334326242397acca5dffb573"
+    },
+    "miu-miu.png": {
+      "size": [
+        158,
+        152
+      ],
+      "sha256": "1f6f29aa68b7be6950b2928d6073873c124d59bac423e476397550cb68b05fcc"
+    },
+    "miu-miu@vs119.png": {
+      "size": [
+        123,
+        119
+      ],
+      "sha256": "60949e4d208f7eded71745a42d1fa2e1ab67c6730191dafb00c913ff4e94645f"
+    },
+    "pucci.png": {
+      "size": [
+        151,
+        152
+      ],
+      "sha256": "5b715f3b63df99cf01d781cc99fae7a2ecc6d60daf790d031d53dfc0baa765f1"
+    },
+    "pucci@vs119.png": {
+      "size": [
+        118,
+        119
+      ],
+      "sha256": "b472abcd6fe433bf4f156702e766a1ed828d33358b76276fe5bc4f07f57472ef"
+    },
+    "pucci-cmoon.png": {
+      "size": [
+        153,
+        152
+      ],
+      "sha256": "a08fcf525db83717484811e14e6ce524454aca73b847383b14571e80e67ad5db"
+    },
+    "pucci-cmoon@vs119.png": {
+      "size": [
+        119,
+        119
+      ],
+      "sha256": "1461df543781270fb86013f8b9d0d7a5c322bc26794749d91086ce539ca32910"
+    },
+    "pucci-heaven-sea.png": {
+      "size": [
+        154,
+        152
+      ],
+      "sha256": "c968ba711d81876bba90a56f1f5340a0f7b34643fb5f54f71bfbaefa1c719174"
+    },
+    "pucci-heaven-sea@vs119.png": {
+      "size": [
+        121,
+        119
+      ],
+      "sha256": "f285ea617a59c5645a7e7f4e390fce8b52d8a7d25f5a6f148bb492a24249c69a"
+    },
+    "rikiel.png": {
+      "size": [
+        158,
+        152
+      ],
+      "sha256": "a6f66abad084e6c1729d3bee2a8f10a3bd8840b9a8aa152e76910d4c6b55d3f2"
+    },
+    "rikiel@vs119.png": {
+      "size": [
+        123,
+        119
+      ],
+      "sha256": "5fcdfad11f39338527a9235ad4c55e6de9fe92c6ac1ec103eb3e6bc85b514be0"
+    },
+    "sports-maxx.png": {
+      "size": [
+        124,
+        152
+      ],
+      "sha256": "ab6f807b8251236994d4c93466b2124b317b90d303737bba491fd4ffa5a0ff69"
+    },
+    "sports-maxx@vs119.png": {
+      "size": [
+        97,
+        119
+      ],
+      "sha256": "ebdef0b2418b05d7311e6a7a63a8fcaa65e911882682a58285dc7b072f64027d"
+    },
+    "ungalo.png": {
+      "size": [
+        150,
+        152
+      ],
+      "sha256": "2e5ab2772026efb049518f3bd177b6bd4210d132682bb32a14d22dfe7c893faf"
+    },
+    "ungalo@vs119.png": {
+      "size": [
+        117,
+        119
+      ],
+      "sha256": "6a15836d73469d02a9f7764ba6e6d257cb1ca0ff1a0c4061816115dcc7e464d7"
+    },
+    "versus.png": {
+      "size": [
+        154,
+        152
+      ],
+      "sha256": "b9e2971e2563e0f26819719e3870b74ddf8f13fb21f0460622424a1277844156"
+    },
+    "versus@vs119.png": {
+      "size": [
+        120,
+        119
+      ],
+      "sha256": "e15417953f6eb919ca40406f329693ae3200cf73c701ef998c747698322fd2cd"
+    },
+    "weather.png": {
+      "size": [
+        151,
+        152
+      ],
+      "sha256": "bb1692f740f0137d5db054b6d76c0fdd3ce1cf6cc4af65046ae120bc758d2d00"
+    },
+    "weather@vs119.png": {
+      "size": [
+        118,
+        119
+      ],
+      "sha256": "9a57a48e965826cf230dc1624b8c67622076113a6a2ae5ca8441e52fab907d22"
+    },
+    "westwood.png": {
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "6a372565e32b885406c0e1b65778d2ca9f9af3bcb5c3eea3d3cf7502d9a22332"
+    },
+    "westwood@vs119.png": {
+      "size": [
+        119,
+        119
+      ],
+      "sha256": "c66bb02e6749a9fd68ec1d04ebfe845c4935e57de2a75205e901d1e58af5539e"
+    }
+  },
+  "data": {
+    "path": "data/pixel-cutins.js",
+    "bytes": 474171,
+    "sha256": "d8215ee6c2805f32f533b7d122ce4dfa983b78aa55168166c25fff81f59dbc5a"
+  }
+}

@@ -1,0 +1,680 @@
+{
+  "batch": {
+    "chapters": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "result": "pass"
+  },
+  "title": {
+    "part6": true,
+    "chapterCount": 15,
+    "names": [
+      "第1章　入监",
+      "第2章　面会室",
+      "第3章　贴纸与湿地",
+      "第4章　接球赌约",
+      "第5章　把 DISC 送到中庭",
+      "第6章　姐妹的复仇",
+      "第7章　惩罚房",
+      "第8章　绿婴与白蛇",
+      "第9章　只记得三件事",
+      "第10章　故事跑上公路",
+      "第11章　湿地上空的追击",
+      "第12章　医院地下的坠机记忆",
+      "第13章　恶魔的彩虹",
+      "第14章　新月的重力",
+      "第15章　海上与一巡"
+    ],
+    "bosses": [
+      {
+        "chapter": 1,
+        "boss": "gwess",
+        "hp": 96,
+        "moves": [
+          "line",
+          "rush"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 2,
+        "boss": "johngalli",
+        "hp": 122,
+        "moves": [
+          "aim",
+          "line"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 3,
+        "boss": "ff",
+        "hp": 138,
+        "moves": [
+          "swarm",
+          "mine"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 4,
+        "boss": "miraschon",
+        "hp": 149,
+        "moves": [
+          "line",
+          "aim"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 5,
+        "boss": "lang",
+        "hp": 172,
+        "moves": [
+          "pull",
+          "wave"
+        ],
+        "phases": 2
+      },
+      {
+        "chapter": 6,
+        "boss": "sports-maxx",
+        "hp": 92,
+        "moves": [
+          "aim",
+          "rush",
+          "swarm"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 7,
+        "boss": "kenzo",
+        "hp": 86,
+        "moves": [
+          "trap",
+          "rush"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 8,
+        "boss": "whitesnake",
+        "hp": 121,
+        "moves": [
+          "mine",
+          "line"
+        ],
+        "phases": 2
+      },
+      {
+        "chapter": 9,
+        "boss": "miu-miu",
+        "hp": 103,
+        "moves": [
+          "trap",
+          "line",
+          "aim"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 10,
+        "boss": "bohemian-shadow",
+        "hp": 128,
+        "moves": [
+          "rush",
+          "line"
+        ],
+        "phases": 2
+      },
+      {
+        "chapter": 11,
+        "boss": "rikiel",
+        "hp": 148,
+        "moves": [
+          "swarm",
+          "aim",
+          "rush"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 12,
+        "boss": "versus",
+        "hp": 166,
+        "moves": [
+          "trap",
+          "line",
+          "mine"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 13,
+        "boss": "pucci-whitesnake",
+        "hp": 183,
+        "moves": [
+          "rush",
+          "pull",
+          "aim"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 14,
+        "boss": "pucci-cmoon",
+        "hp": 203,
+        "moves": [
+          "pull",
+          "ring",
+          "wave"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 15,
+        "boss": "pucci-heaven",
+        "hp": 178,
+        "moves": [
+          "line",
+          "aim",
+          "rush"
+        ],
+        "phases": 2
+      }
+    ],
+    "loaded": 153,
+    "p6fighterData": true,
+    "stageCount": 15
+  },
+  "battles": [
+    {
+      "mode": "battle",
+      "stage": "p6_ch11",
+      "player": {
+        "cid": "jolyne",
+        "x": 187.8914920439401,
+        "hp": 101,
+        "energy": 48,
+        "state": "rush",
+        "action": "cmd"
+      },
+      "stand": "stone_free",
+      "boss": {
+        "id": "p6_rikiel",
+        "hp": 102,
+        "maxHp": 148
+      },
+      "actors": [
+        {
+          "id": "ermes",
+          "team": "ally",
+          "x": 177.36866711776258,
+          "y": 133.999920384458,
+          "visible": true,
+          "image": "p6/body/ermes",
+          "atlasReady": true
+        },
+        {
+          "id": "emporio",
+          "team": "ally",
+          "x": 177.843221910965,
+          "y": 134.00005851665077,
+          "visible": true,
+          "image": "p6/body/emporio",
+          "atlasReady": true
+        },
+        {
+          "id": "p6_rikiel",
+          "team": "enemy",
+          "x": 205.8914920439401,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/rikiel",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "jolyne",
+        "ermes",
+        "emporio"
+      ],
+      "chapter": 11,
+      "waveCount": 1,
+      "expectedWaveCount": 1,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 101,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 129.86989980698434
+      },
+      "enemyHitDamage": 9,
+      "enemyKnockbackDistance": 8.0,
+      "enemyHit": {
+        "dmg": 9,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 2,
+      "expectedAllyCount": 2,
+      "initialBossHp": 148,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_rikiel",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        }
+      ],
+      "finalBossId": "p6_rikiel",
+      "finalBossHpBeforeAttack": 102,
+      "finalBossHpAfterAttack": 60,
+      "finalBossPhaseCount": 1,
+      "expectedFinalBossPhaseCount": 1,
+      "firstBossPhaseTriggered": true
+    },
+    {
+      "mode": "battle",
+      "stage": "p6_ch12",
+      "player": {
+        "cid": "jolyne",
+        "x": 187.8914920439401,
+        "hp": 98,
+        "energy": 47,
+        "state": "rush",
+        "action": "cmd"
+      },
+      "stand": "stone_free",
+      "boss": {
+        "id": "p6_versus",
+        "hp": 124,
+        "maxHp": 166
+      },
+      "actors": [
+        {
+          "id": "ermes",
+          "team": "ally",
+          "x": 177.36920962467536,
+          "y": 133.99990424768282,
+          "visible": true,
+          "image": "p6/body/ermes",
+          "atlasReady": true
+        },
+        {
+          "id": "p6_versus",
+          "team": "enemy",
+          "x": 205.8914920439401,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/versus",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "jolyne",
+        "ermes"
+      ],
+      "chapter": 12,
+      "waveCount": 1,
+      "expectedWaveCount": 1,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 98,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 129.86989980698434
+      },
+      "enemyHitDamage": 12,
+      "enemyKnockbackDistance": 8.0,
+      "enemyHit": {
+        "dmg": 12,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 1,
+      "expectedAllyCount": 1,
+      "initialBossHp": 166,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_versus",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        }
+      ],
+      "finalBossId": "p6_versus",
+      "finalBossHpBeforeAttack": 120,
+      "finalBossHpAfterAttack": 82,
+      "finalBossPhaseCount": 1,
+      "expectedFinalBossPhaseCount": 1,
+      "firstBossPhaseTriggered": true
+    },
+    {
+      "mode": "battle",
+      "stage": "p6_ch13",
+      "player": {
+        "cid": "weather",
+        "x": 184.21763392926567,
+        "hp": 87,
+        "energy": 47,
+        "state": "rush",
+        "action": "cmd"
+      },
+      "stand": "weather-report",
+      "boss": {
+        "id": "p6_pucci-whitesnake",
+        "hp": 141,
+        "maxHp": 183
+      },
+      "actors": [
+        {
+          "id": "anasui",
+          "team": "ally",
+          "x": 174.16667222261324,
+          "y": 133.99995254746563,
+          "visible": true,
+          "image": "p6/body/anasui",
+          "atlasReady": true
+        },
+        {
+          "id": "p6_pucci-whitesnake",
+          "team": "enemy",
+          "x": 202.21763392926567,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/pucci-whitesnake",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "weather",
+        "anasui"
+      ],
+      "chapter": 13,
+      "waveCount": 1,
+      "expectedWaveCount": 1,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 87,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 128.21885325558787
+      },
+      "enemyHitDamage": 13,
+      "enemyKnockbackDistance": 7.96,
+      "enemyHit": {
+        "dmg": 13,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 1,
+      "expectedAllyCount": 1,
+      "initialBossHp": 183,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_pucci-whitesnake",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        }
+      ],
+      "finalBossId": "p6_pucci-whitesnake",
+      "finalBossHpBeforeAttack": 137,
+      "finalBossHpAfterAttack": 99,
+      "finalBossPhaseCount": 1,
+      "expectedFinalBossPhaseCount": 1,
+      "firstBossPhaseTriggered": true
+    },
+    {
+      "mode": "battle",
+      "stage": "p6_ch14",
+      "player": {
+        "cid": "jolyne",
+        "x": 184.21763392926567,
+        "hp": 98,
+        "energy": 47,
+        "state": "rush",
+        "action": "cmd"
+      },
+      "stand": "stone_free",
+      "boss": {
+        "id": "p6_pucci-cmoon",
+        "hp": 161,
+        "maxHp": 203
+      },
+      "actors": [
+        {
+          "id": "anasui",
+          "team": "ally",
+          "x": 174.16678089898866,
+          "y": 133.9999660798285,
+          "visible": true,
+          "image": "p6/body/anasui",
+          "atlasReady": true
+        },
+        {
+          "id": "emporio",
+          "team": "ally",
+          "x": 173.63439556063972,
+          "y": 134.000092908323,
+          "visible": true,
+          "image": "p6/body/emporio",
+          "atlasReady": true
+        },
+        {
+          "id": "p6_pucci-cmoon",
+          "team": "enemy",
+          "x": 202.21763392926567,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/pucci-cmoon",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "jolyne",
+        "anasui",
+        "emporio"
+      ],
+      "chapter": 14,
+      "waveCount": 1,
+      "expectedWaveCount": 1,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 98,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 128.21885325558787
+      },
+      "enemyHitDamage": 12,
+      "enemyKnockbackDistance": 8.0,
+      "enemyHit": {
+        "dmg": 12,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 2,
+      "expectedAllyCount": 2,
+      "initialBossHp": 203,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_pucci-cmoon",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        }
+      ],
+      "finalBossId": "p6_pucci-cmoon",
+      "finalBossHpBeforeAttack": 153,
+      "finalBossHpAfterAttack": 115,
+      "finalBossPhaseCount": 1,
+      "expectedFinalBossPhaseCount": 1,
+      "firstBossPhaseTriggered": true
+    },
+    {
+      "mode": "battle",
+      "stage": "p6_ch15",
+      "player": {
+        "cid": "jolyne",
+        "x": 184.21885325558787,
+        "hp": 99,
+        "energy": 47,
+        "state": "rush",
+        "action": "cmd"
+      },
+      "stand": "stone_free",
+      "boss": {
+        "id": "p6_pucci-heaven-sea",
+        "hp": 100,
+        "maxHp": 142
+      },
+      "actors": [
+        {
+          "id": "jotaro",
+          "team": "ally",
+          "x": 174.17058314509504,
+          "y": 133.99995584951827,
+          "visible": true,
+          "image": "p6/body/jotaro",
+          "atlasReady": true
+        },
+        {
+          "id": "ermes",
+          "team": "ally",
+          "x": 173.6345269348738,
+          "y": 134.0000541715753,
+          "visible": true,
+          "image": "p6/body/ermes",
+          "atlasReady": true
+        },
+        {
+          "id": "anasui",
+          "team": "ally",
+          "x": 174.17057904113403,
+          "y": 133.99947924021382,
+          "visible": true,
+          "image": "p6/body/anasui",
+          "atlasReady": true
+        },
+        {
+          "id": "emporio",
+          "team": "ally",
+          "x": 174.03546416768862,
+          "y": 134.0004102486346,
+          "visible": true,
+          "image": "p6/body/emporio",
+          "atlasReady": true
+        },
+        {
+          "id": "p6_pucci-heaven-sea",
+          "team": "enemy",
+          "x": 202.21885325558787,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/pucci-heaven-sea",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "jolyne",
+        "jotaro",
+        "ermes",
+        "anasui",
+        "emporio"
+      ],
+      "chapter": 15,
+      "waveCount": 2,
+      "expectedWaveCount": 2,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 99,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 126.19604169230992
+      },
+      "enemyHitDamage": 11,
+      "enemyKnockbackDistance": 8.0,
+      "enemyHit": {
+        "dmg": 11,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 4,
+      "expectedAllyCount": 4,
+      "initialBossHp": 142,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_pucci-heaven-sea",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        },
+        {
+          "wave": 1,
+          "id": "p6_pucci-heaven",
+          "spriteReady": true,
+          "portraitReady": true
+        }
+      ],
+      "finalBossId": "p6_pucci-heaven",
+      "finalBossHpBeforeAttack": 162,
+      "finalBossHpAfterAttack": 124,
+      "finalBossPhaseCount": 2,
+      "expectedFinalBossPhaseCount": 2,
+      "firstBossPhaseTriggered": true
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": []
+}
