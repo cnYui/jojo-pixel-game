@@ -6,6 +6,92 @@
   const clamp = v => Math.max(0, Math.min(1, v));
   const mix = (a, b, t) => a + (b - a) * t;
   const colour = q => G.D.stands[q.id].aura;
+  const palettes = {
+    harvest: ['#2a1c00', '#6a4a08', '#b0821c', '#e0b83c', '#f8e478', '#fffce0'],
+    cheaptrick: ['#1a1024', '#3e2a5a', '#6a4a98', '#987abc', '#c8b0e0', '#f4e8ff'],
+  };
+  const names = { harvest: 'ハーヴェスト・総出', cheaptrick: 'チープ・トリック・背後の囁き' };
+  const nameImages = new Map();
+  // 可选适配器失败只关闭这次增强；原危险区和像素帧始终继续。
+  function pixel(q, action, ...args) {
+    const fx = q.pixel;
+    if (!fx) return;
+    try { return fx[action](...args); } catch (_) { try { fx.clear(q); } catch (_) {} q.pixel = null; }
+  }
+  function spawn(q, id, scale, dy = 0, ttl = .3, age = 0) {
+    const h = q.hazards[0];
+    if (!h || !pixel(q, 'has', id) || pixel(q, 'count', q) >= 3) return;
+    const effect = pixel(q, 'spawn', id, { x: h.x, y: h.y + dy, flip: q.dir < 0,
+      scale, palette: palettes[q.id], seed: 17 + q.events.size, ttl, layer: q,
+      options: id === 'status/confused' ? { marks: palettes[q.id] } :
+        id === 'nature/spore-burst' ? { cap: palettes[q.id], stem: palettes[q.id] } : {} });
+    // spore-burst 略去蘑菇，只取沉没后的尘云；预热仍走库内固定步长模拟。
+    if (effect && age) { try { effect.inst.update(age); } catch (_) { effect.dead = true; } }
+  }
+  function nameImage(name) {
+    if (nameImages.has(name)) return nameImages.get(name);
+    if (!G.f16) G.initFonts?.();
+    if (!G.f16 || !G.jpFx?.font) return null;
+    const font = G.jpFx.font(G.f16, name), canvas = G.mkCanvas(Math.ceil(font.width(name)) + 4, font.lh + 4);
+    let x = 2;
+    for (const ch of name) {
+      if (font.has(ch)) font.draw(canvas.g, ch, x, 2, '#fff', { outline: '#17101e' });
+      else {
+        // 补充字库没有的日文汉字/浊音仍用独立黑体，保留原招式名。
+        const g = canvas.g;
+        g.font = 'bold 16px "Yu Gothic", "Meiryo", sans-serif'; g.textBaseline = 'top';
+        g.lineWidth = 2; g.strokeStyle = '#17101e'; g.fillStyle = '#fff';
+        g.strokeText(ch, x, 2); g.fillText(ch, x, 2);
+      }
+      x += font.adv(ch);
+    }
+    nameImages.set(name, canvas);
+    return canvas;
+  }
+  function shout(q) {
+    if (!G.uifx?.sfx) return;
+    const name = G.jpFx?.skill?.({ skillText: names[q.id] }, q.e) || names[q.id];
+    if (G.D.ui?.sfx) G.D.ui.sfx[name] ||= { text: name, size: 16 };
+    const h = q.hazards[0];
+    q.word = G.uifx.sfx(name, { wx: h.x, wy: h.y - 72 },
+      { pop: 0, jitter: 0, drift: [0, 0], scale: 1, dur: .48 });
+    if (!q.word) return;
+    q.word.trialFx = q; q.word.trialImage = nameImage(name);
+    const start = q.t;
+    // 喊字队列原用 UI 时间；仅本招的字改读危险区时钟，暂停/时停不提前消失。
+    Object.defineProperty(q.word, 't', { configurable: true, get: () => q.t - start, set() {} });
+  }
+  if (G.uifx?.drawWord) {
+    const original = G.uifx.drawWord;
+    G.uifx.drawWord = function (g, word) {
+      const q = word.trialFx;
+      if (!q) return original.call(this, g, word);
+      if (!valid(q)) { stop(q); return; }
+      const image = word.trialImage;
+      if (!image) return original.call(this, g, word);
+      const pos = G.cam.w2u(word.wx, word.wy, 0), x = pos.x ?? pos[0], y = pos.y ?? pos[1];
+      const left = Math.max(8, Math.min(632 - image.width, x - image.width / 2));
+      g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= clamp((word.dur - word.t) / .12);
+      g.drawImage(image, Math.round(left), Math.round(y - image.height / 2)); g.restore();
+    };
+  }
+  function enhance(q) {
+    const f = q.t * 60, event = (key, at, fn) => {
+      if (f + EPS < at || q.events.has(key)) return;
+      q.events.add(key); fn();
+    };
+    if (q.id === 'harvest') {
+      if (q.strong) event('dust', 39, () => spawn(q, 'nature/spore-burst', .22, 1, .35, 2.6));
+      for (let i = 0; i < (q.strong ? 1 : 3); i++) event('land' + i, 51 + i * 22,
+        () => spawn(q, 'impacts/hit-spark', .16, 0, .28));
+    } else {
+      // 只播聚拢碎光与竖线，避免库内示意人形的轮廓盖住廉价把戏。
+      event('appear', 39, () => spawn(q, 'arcane/blink-in', .26, -10, .35));
+      if (!q.strong) event('talk', 39, () => spawn(q, 'status/confused', .23, -27, .35));
+      if (q.strong) event('hit', 51, () => spawn(q, 'impacts/hit-spark', .26, -6, .3));
+    }
+    if (q.strong) event('name', 51, () => shout(q));
+  }
   const valid = q => !q.stopped && q.run === G.runId && G.world.fight === q.c && G.world.combat &&
     q.data === q.c.data && q.attempt === q.c.attempt && q.c.boss === q.e &&
     q.e.hp > 0 && !q.e.dead && !q.e.remove && G.world.stage.actors.includes(q.e);
@@ -13,6 +99,8 @@
   function stop(q) {
     if (q.stopped) return;
     q.stopped = true;
+    pixel(q, 'clear', q);
+    if (q.word && G.uifx?.words) G.uifx.words = G.uifx.words.filter(w => w !== q.word);
     for (const h of q.hazards) { h.dead = true; h.hidden = true; }
     if (q.e.draw === q.draw) {
       if (q.hadDraw) q.e.draw = q.originalDraw;
@@ -111,6 +199,13 @@
         stamp(g, pixels, sx - dir * 3, yy, dir, { rot, sy }, alpha * .2, col);
       }
       stamp(g, pixels, sx, yy, dir, { rot, sy }, alpha * (q.strong && index === 2 ? 1 - .6 * clamp(local / 19) : 1));
+      const land = q.strong ? 51 : 51 + index * 22, dustT = (f - land) / 14;
+      if (dustT >= 0 && dustT < 1) {
+        g.save(); g.globalAlpha *= .65 * (1 - dustT); g.fillStyle = palettes.harvest[2 + i % 3];
+        for (let j = 0; j < 3; j++) g.fillRect(Math.round(sx + dir * (j - 1) * (2 + dustT * 6)),
+          Math.round(yy + 1 - Math.sin(dustT * Math.PI) * (2 + j)), 1, 1);
+        g.restore();
+      }
       if (index === 2) {
         const dust = q.strong ? clamp(local / 19) : clamp((local - 12) / 9);
         line(g, sx, yy + 1, sx - dir * dust * 4, yy + 1, col, .6 * (1 - dust));
@@ -152,6 +247,7 @@
   function draw(q, g, cx, cy, options) {
     if (!valid(q)) { stop(q); return q.originalDraw.call(q.e, g, cx, cy, options); }
     if (!q.e.visible || q.e.alpha <= 0) return;
+    pixel(q, 'draw', g, q, cx, cy);
     (q.id === 'harvest' ? harvest : cheaptrick)(q, g, q.x - cx, q.y - cy, phase(q));
   }
 
@@ -162,6 +258,7 @@
       x: target.x, y: target.y, dir: target.facing < 0 ? -1 : 1, strong: !!target.strong,
       origin: { x: e.x, y: e.y }, hazards: [], originalDraw: e.draw,
       hadDraw: Object.prototype.hasOwnProperty.call(e, 'draw'), stopped: false };
+    q.pixel = window.JojoFx; q.events = new Set();
     if (!valid(q)) return;
     bindFight(c);
     q.draw = (g, cx, cy, options) => draw(q, g, cx, cy, options);
@@ -179,6 +276,8 @@
       h.hitSet.has = uid => { if (!valid(q)) { stop(q); return true; } return has(uid); };
       q.hazards.push(h);
     });
+    // 视觉落点取生成后的危险区，后续移动、换人、镜头均不重新瞄准。
+    q.x = q.hazards[0].x; q.y = q.hazards[0].y;
     return q;
   }
   const updateHazards = G.combat.updateHazards;
@@ -187,10 +286,13 @@
       if (!valid(q)) { stop(q); continue; }
       const w = G.world;
       // 与危险区共享慢放、演出暂停和时停规则，不借用本体动作时钟或另起计时器。
-      if (!w.cine && !(G.time && G.time.flowScale() === 0 && !G.time.immune.has(q.e))) q.t += dt * w.slow;
+      const step = !w.cine && !(G.time && G.time.flowScale() === 0 && !G.time.immune.has(q.e)) ? dt * w.slow : 0;
+      q.t += step;
+      pixel(q, 'update', step, q);
       if (q.t >= (q.strong ? 82 : 105) / 60 - EPS) { stop(q); continue; }
       const next = q.hazards.find(h => !h.dead && h.t < h.warn + h.dur - EPS);
       for (const h of q.hazards) h.hidden = h !== next;
+      enhance(q);
     }
     return updateHazards.call(this, dt);
   };

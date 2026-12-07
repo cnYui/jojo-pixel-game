@@ -103,6 +103,8 @@ def build(part, platform, final_out):
     ordered = re.findall(r'<script\b[^>]*\bsrc="([^"]+)"[^>]*></script>',html)
     assert all(not n.startswith('http') for n in ordered)
     files = {}
+    if part == 'p4':
+        files['engine/vendor/pixelfx-LICENSE.txt'] = (source/'engine/vendor/pixelfx-LICENSE.txt').read_bytes()
     proof = {}
     # 分包索引包含动态场景、音乐和人像，全部来自当前源文件。
     selected = {p.relative_to(source).as_posix():p for folder in ['data','engine','story','src']

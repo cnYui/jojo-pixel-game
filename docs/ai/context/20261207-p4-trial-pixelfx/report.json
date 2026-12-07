@@ -1,0 +1,200 @@
+{
+  "browser": "Edge",
+  "route": "测试内跳过前置关卡，目标关卡使用原试炼入口与数值",
+  "battles": [
+    {
+      "casts": [
+        {
+          "strong": false,
+          "damage": [
+            4,
+            4,
+            7
+          ]
+        },
+        {
+          "strong": false,
+          "damage": [
+            4,
+            4,
+            7
+          ]
+        },
+        {
+          "strong": false,
+          "damage": [
+            4,
+            4,
+            7
+          ]
+        },
+        {
+          "strong": true,
+          "damage": [
+            15
+          ]
+        }
+      ],
+      "spawns": [
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        },
+        {
+          "id": "nature/spore-burst",
+          "scale": 0.22,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.16,
+          "ok": true
+        }
+      ],
+      "peak": 2,
+      "words": [
+        "ハーヴェスト・総出"
+      ],
+      "frame": 54,
+      "fight": "b09_harvest",
+      "hp": 114,
+      "name": "ハーヴェスト・総出",
+      "missing": [],
+      "missingImages": [],
+      "active": 2,
+      "fontReady": true,
+      "screenshot": "D:\\CodeWorkSpace\\jojo-nonhuman-1207\\out\\20261207-120527-fac5\\worktrees\\p4-trial-pixelfx\\docs\\ai\\context\\20261207-p4-trial-pixelfx\\b09_harvest-strong.png"
+    },
+    {
+      "casts": [
+        {
+          "strong": false,
+          "damage": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "strong": false,
+          "damage": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "strong": false,
+          "damage": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "strong": true,
+          "damage": [
+            15
+          ]
+        }
+      ],
+      "spawns": [
+        {
+          "id": "arcane/blink-in",
+          "scale": 0.26,
+          "ok": true
+        },
+        {
+          "id": "status/confused",
+          "scale": 0.23,
+          "ok": true
+        },
+        {
+          "id": "arcane/blink-in",
+          "scale": 0.26,
+          "ok": true
+        },
+        {
+          "id": "status/confused",
+          "scale": 0.23,
+          "ok": true
+        },
+        {
+          "id": "arcane/blink-in",
+          "scale": 0.26,
+          "ok": true
+        },
+        {
+          "id": "status/confused",
+          "scale": 0.23,
+          "ok": true
+        },
+        {
+          "id": "arcane/blink-in",
+          "scale": 0.26,
+          "ok": true
+        },
+        {
+          "id": "impacts/hit-spark",
+          "scale": 0.26,
+          "ok": true
+        }
+      ],
+      "peak": 2,
+      "words": [
+        "チープ・トリック・背後の囁き"
+      ],
+      "frame": 56,
+      "fight": "b17_cheaptrick",
+      "hp": 114,
+      "name": "チープ・トリック・背後の囁き",
+      "missing": [],
+      "missingImages": [],
+      "active": 2,
+      "fontReady": true,
+      "screenshot": "D:\\CodeWorkSpace\\jojo-nonhuman-1207\\out\\20261207-120527-fac5\\worktrees\\p4-trial-pixelfx\\docs\\ai\\context\\20261207-p4-trial-pixelfx\\b17_cheaptrick-strong.png"
+    }
+  ],
+  "errors": []
+}
