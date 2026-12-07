@@ -5,7 +5,7 @@ import io
 import json
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 from playwright.sync_api import sync_playwright
 
 from test_body_remaster import ROOT, playtest
@@ -15,7 +15,7 @@ FIXES = {
                    punch='box_jab', punch2='box_cross', punch_heavy='box_upper', rush='box_rush',
                    special='u_intro', cast='attack'),
     'atum': dict(talk='idle', shock='hurt'),
-    'cream': dict(kick='box_cross', stomp='box_finish', attack='box_jab', fly='void', pose='idle'),
+    'cream': dict(kick='kick', stomp='stomp', attack='box_jab', fly='void', pose='idle'),
     'hangedman': dict(talk='idle'), 'darkbluemoon': dict(fly='swim', cmd='attack'),
     'judgement': dict(talk='idle'), 'lovers': dict(cmd='split'), 'empress': dict(cmd='bite'),
 }
@@ -33,6 +33,8 @@ SETUP = r'''(move) => {
   W.fight={spec:{arena:[0,320],dmgScale:1},data:{},emit(type,h){
     if(type==='hit')actionLog.push({frame:actionFrame,damage:h.dmg});
   }};
+  // 先完成正式召唤，避免出现抖动遮住动图首帧；攻击仍由预警和战斗管线推进。
+  e.stand.summon({dur:.001,rise:0,sfx:false});e.stand.update(.001);
   G.setScene(W); p.facing=-1; G.AI.tele(e,move,{target:p});
   return {warn:e.tele.dur,move:G.MOVES[move]};
 }'''
@@ -44,7 +46,8 @@ SNAP = r'''() => {
   p.draw(g,0,0);e.draw(g,0,0);
   if(e.stand?.visible)e.stand.draw(g,0,0);
   const pose=e.stand?.pose,r=G.atlas('cream').resolve(pose);
-  return {frame:actionFrame,pose,resolved:r.name,fell:r.fell,hp:p.hp,x:e.x,
+  return {frame:actionFrame,pose,resolved:r.name,row:r.a.row,fell:r.fell,
+    atlasFrame:e.stand?.frame(),poseT:e.stand?.poseT,hp:p.hp,x:e.x,
     image:c.toDataURL('image/png').split(',')[1]};
 }'''
 
@@ -74,8 +77,8 @@ def main():
             page.wait_for_function('() => G.booted && G.ui.menu?.t>.3')
             page.evaluate('async()=>{await G.preloadStandRemaster();await G.res.preloadPack("core");}')
             for move, pose, target, damage, warn, reach in (
-                    ('VA_KICK', 'kick', 'box_cross', 16, 16, 44),
-                    ('VA_STOMP', 'stomp', 'box_finish', 22, 30, 55)):
+                    ('VA_KICK', 'kick', 'kick', 16, 16, 44),
+                    ('VA_STOMP', 'stomp', 'stomp', 22, 30, 55)):
                 meta = page.evaluate(SETUP, move)
                 data = meta['move']
                 check(move + '原伤害预警距离和时序', data['dmg'] == damage and data['reach'] == [0, reach]
@@ -93,10 +96,31 @@ def main():
                 used = [s for s in timeline if s['pose'] == pose]
                 check(move + '正式出招解析到指定模组且未回退', used and
                       all(s['resolved'] == target and not s['fell'] for s in used), used)
+                contract = page.evaluate('''(pose)=>{
+                  const a=G.atlas('cream'),r=a.resolve(pose);
+                  const old=a.resolve(pose==='kick'?'box_cross':'box_finish');
+                  return {row:r.a.row,frames:r.a.frames,fps:r.a.fps,kind:r.a.kind,
+                    oldFrames:old.a.frames,oldFps:old.a.fps,oldKind:old.a.kind};
+                }''', pose)
+                check(move + '独立行四帧及原12fps时钟', contract == dict(
+                    row=11 if pose == 'kick' else 12, frames=4, fps=12, kind='oneshot',
+                    oldFrames=4, oldFps=12, oldKind='oneshot') and
+                    {s['atlasFrame'] for s in used} == {0, 1, 2, 3} and all(
+                        s['row'] == contract['row'] and s['atlasFrame'] ==
+                        min(3, int(s['poseT'] * 12 + 1e-6)) for s in used), contract)
                 log = page.evaluate('actionLog')
                 check(move + '真实命中保持原伤害', sum(s['damage'] for s in log) == damage, log)
-                frames[0].save(out / ('cream-' + pose + '.gif'), save_all=True, append_images=frames[1:],
-                               duration=[80 if i % 3 else 90 for i in range(len(frames))], loop=0, disposal=2)
+                # 每个动作帧取正式引擎第一次实际绘制的画面；共同裁框保留位移，只留6px边缘。
+                chosen = [frames[next(i for i, s in enumerate(timeline) if s['pose'] == pose and
+                                 s['atlasFrame'] == index)] for index in range(4)]
+                background = Image.new('RGB', (960, 540), '#181326')
+                ImageDraw.Draw(background).rectangle((0, 453, 959, 539), fill='#352d48')
+                boxes = [ImageChops.difference(im, background).getbbox() for im in chosen]
+                crop = (max(0, min(b[0] for b in boxes)-18), max(0, min(b[1] for b in boxes)-18),
+                        min(960, max(b[2] for b in boxes)+18), min(540, max(b[3] for b in boxes)+18))
+                chosen = [im.crop(crop) for im in chosen]
+                chosen[0].save(out / ('cream-' + pose + '.gif'), save_all=True, append_images=chosen[1:],
+                               duration=80, loop=0, disposal=2)
                 runs[move] = dict(timeline=timeline, log=log)
             tiles = []
             for stand, actions in FIXES.items():

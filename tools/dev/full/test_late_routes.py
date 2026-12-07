@@ -55,7 +55,7 @@ NO_RUSH_COVERAGE = {'b22_prophecy1', 'b22_prophecy2', 'b22_prophecy3', 'b23a_pet
 NO_DEFENSE_COVERAGE = {'b22_prophecy1', 'b26b_cream'}
 # 这些角色只导出了 idle / bite / perch 等动作，回退来自素材登记，不是运行错误。
 EXPECTED_ANIM_FALLBACKS = {'holhorse:walk→idle', 'iggy:guard→bite#0', 'petshop:hurt→perch',
-                           'vanilla:cmd→idle', 'cream:stomp→idle', 'vanilla:down→hurt@-90', 'cream:kick→idle'}
+                           'vanilla:cmd→idle', 'vanilla:down→hurt@-90'}
 EXPECTED_ANIM_FALLBACKS.update({'dio:down→hurt@-90', 'theworld:cast→idle'})
 EXPECTED_ANIM_FALLBACKS.update({'cream:punch→idle', 'nukesaku:cmd→attack'})
 # 第27战（努凯萨克）照脚本可输：他只有 200 HP，但要输就得站着挨打满一次，

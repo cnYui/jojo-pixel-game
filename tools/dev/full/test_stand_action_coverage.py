@@ -44,8 +44,15 @@ def run(part, out):
         server.shutdown()
         server.server_close()
     report['errors'] = errors
+    # 奶油已有独立腿部行，不能再接受拳击别名，即使别名本身能正常解析。
+    leg_actions = [r for r in report['results'] if r['art'] == 'cream' and r['action'] in ('kick', 'stomp')]
+    for row in leg_actions:
+        row['legRowRestored'] = row['resolved'] == row['action'] and row['frames'] == 4 and row['row'] == (
+            11 if row['action'] == 'kick' else 12)
     report['failures'] = [r for r in report['results'] if not r['real'] or r['fell'] or not r['idleAllowed']
-                          or r.get('sequenceRestored') is False]
+                          or r.get('sequenceRestored') is False or r.get('legRowRestored') is False]
+    if part == 3 and {r['action'] for r in leg_actions} != {'kick', 'stomp'}:
+        report['unresolved'].append(dict(id='cream', reason='缺少独立踢踩动作检查'))
     report['ok'] = not errors and not report['failures'] and not report['unresolved']
     (out / f'p{part}-action-coverage.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     for row in report['failures']:
