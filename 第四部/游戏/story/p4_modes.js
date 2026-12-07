@@ -227,15 +227,22 @@
     c.hazard({ owner: c.boss, side: 'enemy', shape: 'ellipse', x, y, rx: 28, ry: 10,
       warn: .85, dur: .18, once: true, dmg: damage, push: 14, sfx: 'explosion', fxActive: 'explosion' });
   }
-  function dart(c, e, p) {
+  function dart(c, e, p, turret) {
     const target = { x: p.x, y: p.y }, ang = Math.atan2(target.y - e.y, target.x - e.x);
     return c.hazard({ owner: e, side: 'enemy', shape: 'ellipse', x: target.x, y: target.y, rx: 14, ry: 7,
-      warn: .58, dur: .08, dmg: 0, once: true, onActive: () => c.shoot(e,
-        { kind: 'dart', speed: 230, life: 2, dmg: 21, reflect: false, ang, hitR: [3, 6, 20], colour: '#cc79c2' },
-        { x: e.x, y: e.y, z: 14 }) });
+      warn: .58, dur: .08, dmg: 0, once: true, onActive: () => {
+        const origin = { x: e.x, y: e.y, z: 14 };
+        if (turret) turret.fired = { at: c.t, origin };
+        c.shoot(e, { kind: 'dart', speed: 230, life: 2, dmg: 21, reflect: false,
+          ang, hitR: [3, 6, 20], colour: '#cc79c2' }, origin);
+      } });
   }
   function cast(c, e, p, stage) {
-    if (stage.pattern === 'dart') { dart(c, e, p); return; }
+    if (stage.pattern === 'dart') {
+      const shot = c.data.rattTurret = {};
+      shot.cue = dart(c, e, p, shot);
+      return;
+    }
     if (stage.pattern === 'heat') {
       const x = c.data.heat.x, y = c.data.heat.y;
       bomb(c, x, y, 25);
@@ -253,8 +260,13 @@
       }); return;
     }
     if (stage.pattern === 'lock') {
-      c.hazard({ owner: e, side: 'enemy', shape: 'ellipse', x: p.x, y: p.y, rx: 20, ry: 10,
-        warn: .73, dur: .15, dmg: 12, root: .65, once: true, sfx: 'clang' }); return;
+      const lock = c.data.trialLock = {};
+      lock.cue = c.hazard({ owner: e, side: 'enemy', shape: 'ellipse', x: p.x, y: p.y, rx: 20, ry: 10,
+        warn: .73, dur: .15, dmg: 12, root: .65, once: true, sfx: 'clang',
+        onHit(_hazard, target, result) {
+          if (result.dmg && !result.guard) lock.attach = { target, at: c.t };
+        } });
+      return;
     }
     if (stage.pattern === 'bomb' && c.data.cycle % 3 === 2) { bomb(c, p.x, p.y); return; }
     if (stage.pattern === 'final' && e.phaseI && c.data.cycle % 3 === 2) {
@@ -328,6 +340,35 @@
       await G.ui.notice({ text: '本次广告未完成，队伍未复活。' });
     }
   }
+  function drawRattTrial(g, ctx) {
+    const shot = ctx.data.rattTurret, rat = ctx.boss;
+    if (!shot) return;
+    const { cue, fired } = shot;
+    const age = fired ? .5 + ctx.t - fired.at : cue.t / cue.warn * .5;
+    if (age > .86 || !fired && cue.dead) return;
+    const origin = fired?.origin || { x: rat.x, y: rat.y, z: 14 };
+    const muzzle = G.cam.w2u(origin.x, origin.y, origin.z);
+    const aim = G.cam.w2u(cue.x, cue.y, 14);
+    G.P4CH5.drawRattTurret(g, muzzle, aim, age);
+  }
+  function drawLockTrial(g, ctx) {
+    const lock = ctx.data.trialLock;
+    if (!lock) return;
+    if (lock.attach) {
+      const { target, at } = lock.attach, age = ctx.t - at;
+      if (target.remove || target.dead || !target.visible || age >= .93) return;
+      const frame = age < .08 ? 1 : age < .17 ? 2 : age < .65 ? 0 : 3 + Math.floor((age - .65) / .07);
+      const p = G.cam.w2u(target.x, target.y, target.z + 7);
+      G.ui.sheet(g, 'lock_s', frame, p.x, p.y, 2);
+      return;
+    }
+    const { cue } = lock;
+    if (cue.dead) return;
+    const t = G.clamp(cue.t / cue.warn, 0, 1);
+    const p = G.cam.w2u(cue.x, cue.y, 7 + Math.sin(t * Math.PI / 2) * 6);
+    G.ui.sheet(g, 'lock_s', 1, p.x, p.y, 2, { alpha: .22 + .46 * t });
+  }
+  const trialArt = { dart: drawRattTrial, lock: drawLockTrial, tower: (g, c) => G.P4CH10.drawTowerAttack(g, c) };
   M.play = async (S, squad) => {
     const original = [...new Set(squad)].filter(cid => ids.includes(cid)).slice(0, MAX_PARTY);
     if (!original.length) return 'squad';
@@ -350,6 +391,7 @@
       await S.setStage(map, { x: 115, y: 157, facing: 1, music: 'battle' });
       if (id !== G.runId) return;
       const start = G.clk.world, boss = enemy(stage);
+      let overlay = null;
       try {
         await S.fight({ id: stage.id, trial: true, lead, swap: run.alive.length > 1,
           singleActive: true, allies: [], bench: 'hide', arena: [10, map.x1 - 10], losable: true,
@@ -358,6 +400,13 @@
           onWave(_, _index, _actors, _attempt, c) {
             Object.assign(c.data, { next: 1.2, cycle: 0, heat: { x: 148, y: 160 },
               addBomb: (x, y) => bomb(c, x, y) });
+            const drawAttack = trialArt[stage.pattern];
+            if (drawAttack) {
+              overlay?.close();
+              overlay = P.overlay(g => {
+                if (G.world.fight === c && c.boss && !c.boss.dead) drawAttack(g, c);
+              });
+            }
             G.ui.hint(hints[stage.pattern] || '第 ' + number + ' 关　' + stage.name, 3);
           },
           onPhase(_s, _boss, phase) {
@@ -373,6 +422,8 @@
         elapsed += G.clk.world - start;
         run.alive = [...original]; lead = original[0]; retrying = true; i--;
         continue;
+      } finally {
+        overlay?.close();
       }
       lead = run.alive.includes(S.player.cid) ? S.player.cid : run.alive[0];
       elapsed += G.clk.world - start;

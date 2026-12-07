@@ -288,6 +288,34 @@
     });
     d.warning = false;
   }
+  function justiceClaw(P, ctx, skull) {
+    const px = G.px, cx = G.cam.x || 0, cy = G.cam.y || 0;
+    const brush = {
+      ellipse: (x0, y0, x1, y1, color, alpha) => px.ellipse(P, x0, y0, x1, y1, color, null, 1, alpha),
+      stroke: (points, color, alpha) => px.lines(P, points, color, alpha, 1),
+    };
+    const impact = ctx.data.justiceImpact;
+    const current = G.world.hazards.find(h => h.justiceClaw && h.owner === ctx.boss && !h.dead);
+    const tail = impact && ctx.t - impact.at < .14;
+    for (const h of new Set([current, ...(tail ? [impact.hazard] : [])])) {
+      if (!h) continue;
+      const active = h === impact?.hazard, age = active ? h.warn + ctx.t - impact.at : h.t - h.delay;
+      // 右、左收拢是虚影，第三下才到达原先的危险区，雾针仍只结算一次。
+      const beat = active ? 2 : Math.min(2, Math.floor(age / h.warn * 3));
+      const phase = active ? G.clamp((age - h.warn) / .14, 0, 1) : G.clamp(age * 3 / h.warn - beat, 0, 1);
+      const side = beat === 1 ? -1 : 1;
+      const endX = (h.x0 + h.x1) * .5 - cx, endY = h.y0 + 9 - cy;
+      const startX = skull[0] + 10 - cx + side * (14 + beat * 2), startY = skull[1] + 9 - cy;
+      const reach = active ? 1 : (beat === 2 ? .88 : .50) * Math.sin(phase * Math.PI / 2);
+      const x = G.lerp(startX, endX, reach), y = G.lerp(startY, endY, reach);
+      const opacity = active ? .84 * (1 - phase * .55) : .28 + .30 * phase;
+      window.JojoStandAttackFx.mistClaw(brush, {
+        fromX: startX, fromY: startY, x, y, side, opacity, extension: Number(active),
+        colors: ['#a6c4cf', '#d3e0e9', '#edf3fa'],
+      });
+    }
+  }
+
   // 试炼和剧情 / 挑战共用这一份配置：o.trial 时去掉保底 minHp 和反吸 U（试炼改成打光血条，U 由试炼统一注入）
   const justiceSpec = o => J.base('b10_justice', 'jotaro', [20, 300], {
     vs: 'justice', music: 'battle', bench: 'hide', par: 110,
@@ -317,6 +345,7 @@
           px.ellipse(P, Math.round(x), y, Math.round(x + w), y + 10 + (k % 2) * 6, '#c4d1d5', null, 1, amount * (.2 + .05 * (k % 3)));
         }
         px.blitFrame(P, 'justice', 'skull', Math.floor(ctx.t * 2) % 2, sk[0] + 10, sk[1] + 14, { alpha: .7, scale: 1 });
+        justiceClaw(P, ctx, sk);
         if (d.inhaleUntil > ctx.t) px.ring(P, sk[0] + 10, sk[1] + 2, 22 + Math.sin(ctx.t * 30) * 5, 2, '#f6e8ff');
         // 恩雅现身：柜台后面一团暗影 + 两点眼光
         if (d.enyaOpen > ctx.t && ctx.boss) { const b = ctx.boss, x = Math.round(b.x - (G.cam.x || 0)); px.ellipse(P, x - 14, b.y - 30, x + 14, b.y - 2, '#1a1424', null, 1, .35); }
@@ -325,7 +354,8 @@
     },
     hazards: [{ every: 5, make: c => {
       const b = c.boss;
-      return { owner: b, shape: 'rect', x0: c.player.x - 4, x1: c.player.x + 4, y0: 148, y1: 178, warn: .4, dur: J.f(4), dmg: 4, consume: true,
+      return { owner: b, shape: 'rect', x0: c.player.x - 4, x1: c.player.x + 4, y0: 148, y1: 178, warn: .4, dur: J.f(4), dmg: 4, consume: true, justiceClaw: true,
+        onActive: h => { c.data.justiceImpact = { at: c.t, hazard: h }; },
         onHit: (h, t, r) => { if (t === c.player && r.dmg && !r.guard) c.data.holes++; } };
     } }],
     tick(c, dt) {

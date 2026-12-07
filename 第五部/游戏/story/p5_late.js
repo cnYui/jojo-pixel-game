@@ -6,15 +6,15 @@
   const usesErase=c=>isTower(c)||c.id==='b_p5_final_5'&&c.boss.phaseI===0;
   const hook=(c,x,delay=0)=>{
     const d=c.data;
-    d.hooks.push({x,at:c.t+delay,until:c.t+delay+1.3});
     if(delay){d.hookQueue.push({x,at:c.t+delay});return;}
-    B.rect(c,{x0:x-8,x1:x+8,y0:139,y1:181,warn:.95,dur:.18,dmg:8,onHit:(_h,t,r)=>{
+    const hazard=B.rect(c,{x0:x-8,x1:x+8,y0:139,y1:181,warn:.95,dur:.18,dmg:8,onHit:(_h,t,r)=>{
       if(t!==c.player||!r.dmg||d.grab)return;d.grab=true;G.S.mark('p5_hook_caught');
       G.S.qte({type:'mash',label:'连按 J 挣断钓线',need:9,time:2.8,decay:0}).then(ok=>{
         if(G.world.fight!==c)return;d.grab=false;
         if(ok)G.S.mark('p5_hook_escape');else{c.player.x=c.boss.x-c.boss.facing*18;G.combat.hit(c.boss,c.player,{dmg:22,guard:'none'});}
       }).catch(G.cancelIgnore);
     }});
+    if(hazard)d.hooks.push({x,at:c.t,until:c.t+1.3,hazard});
   };
   B.init=(c,cfg)=>{
     oldInit(c,cfg);const d=c.data,e=c.boss;
@@ -25,6 +25,7 @@
       c.on('hit',({att,t})=>{if(att===c.player&&t===e&&d.hidden)G.S.mark('p5_cube_reveal');});
     }
     if(usesErase(c))d.eraseNext=5;
+    P.nonhumanAttacks.bind(c);
   };
   B.tick=(c,dt)=>{
     oldTick(c,dt);const d=c.data,e=c.boss,p=c.player,I=G.input;
@@ -102,8 +103,12 @@
       e.x=d.targetX;e.y=166;
     }
     if(d.mechanism==='tiziano'){
-      if(c.t>=d.reverseNext){d.reverseAt=c.t+3;d.reverseEnd=d.reverseAt+4;d.reverseNext=c.t+13;G.S.mark('p5_reverse_warn');}
-      if(d.reverseAt&&c.t>=d.reverseAt){p.controlReverseUntil=G.clk.world+Math.max(0,d.reverseEnd-c.t);d.reverseAt=null;G.S.mark('p5_reverse_active');}
+      if(c.t>=d.reverseNext){
+        d.reverseAt=c.t+3;d.reverseEnd=d.reverseAt+4;d.reverseNext=c.t+13;
+        d.reverseAnimation={start:c.t,x:e.x+e.facing*4,y:e.headY()+e.topPx()*e.scale*.25};
+        G.S.mark('p5_reverse_warn');
+      }
+      if(d.reverseAt&&c.t>=d.reverseAt){d.reverseAnimation.target=p.uid;p.controlReverseUntil=G.clk.world+Math.max(0,d.reverseEnd-c.t);d.reverseAt=null;G.S.mark('p5_reverse_active');}
     }
     if(usesErase(c)){
       if(c.t>=d.eraseNext&&!d.erasing){
@@ -131,8 +136,12 @@
   B.drawRear=(g,x,y,c)=>{
     oldRear(g,x,y,c);const d=c.data;g.save();g.translate(-x,-y);
     if(d.mechanism==='squalo')for(let i=0;i<3;i++)G.ui.sheet(g,'puddle',0,d.puddles[i],169,1.8,{alpha:i===d.waterIndex ? .95 : .45});
-    for(const q of d.cubes||[])cube(g,q.x,q.y);
-    for(const q of d.hooks||[]){g.strokeStyle='#e9dfb3';g.beginPath();g.moveTo(c.boss.x,c.boss.y-25);g.lineTo(q.x,139);g.lineTo(q.x,180);g.stroke();g.beginPath();g.arc(q.x+3,174,3,0,Math.PI);g.stroke();}
+    for(const q of d.cubes||[])P.nonhumanAttacks.drawBabyCube(g,c,q);
+    if(d.mechanism==='babyface')for(const h of G.world.hazards){
+      if(h.owner===c.boss&&h.p5BabyFace&&!h.dead&&h.t>=h.delay)P.nonhumanAttacks.drawBabyAttack(g,c,h);
+    }
+    for(const q of d.hooks||[])P.nonhumanAttacks.drawFishingLine(g,c,q);
+    if(d.mechanism==='prosciutto')P.nonhumanAttacks.drawAging(g,c);
     if(d.erasing){const q=d.erasing;g.globalAlpha=.3;G.atlas(c.player.cid).draw(g,'idle',c.t,q.px,q.y);G.atlas(c.boss.cid).draw(g,'idle',c.t,q.ex,q.y);}
     g.restore();
   };
@@ -148,7 +157,10 @@
       if(c.t<d.ventUntil)at(c.boss.x,c.boss.y-30,h=>{h.strokeStyle='#ffe3a0';h.beginPath();h.arc(0,0,5,0,Math.PI*2);h.stroke();});
     }
     if(d.mechanism==='squalo')P.panel(g,d.hidden?'观察水洼的波纹，冲突正在换位':'冲突浮出水面，现在可以射击！',16,70,608);
-    if(d.mechanism==='tiziano'&&(d.reverseAt||c.player.controlReverseUntil>G.clk.world))P.panel(g,d.reverseAt?'反话！'+Math.ceil(d.reverseAt-c.t)+' 秒后左右反转':'反话生效：左右操作反转',16,70,608);
+    if(d.mechanism==='tiziano'){
+      P.nonhumanAttacks.drawTalkingHead(at,c);
+      if(d.reverseAt||c.player.controlReverseUntil>G.clk.world)P.panel(g,d.reverseAt?'反话！'+Math.ceil(d.reverseAt-c.t)+' 秒后左右反转':'反话生效：左右操作反转',16,70,608);
+    }
     if(usesErase(c)&&d.erasing)P.panel(g,'残影是删除时间后的落点，落地后立刻闪避！',16,70,608);
     if(d.redUntil>c.t){g.fillStyle='#dc405033';g.fillRect(0,0,640,360);}
   };
@@ -161,7 +173,7 @@
   B.resetEndgame=c=>{
     const d=c.data,e=c.boss,p=c.player;
     Object.assign(d,{hidden:false,until:0,targetX:e.x,targetY:e.y,nextMechanism:c.t+5,
-      exposedUntil:0,forecast:null,bladeNext:c.t+9,grab:false,mold:0,moldHit:0,lastY:p.y,
+      exposedUntil:0,forecast:null,bladeNext:c.t+9,bladeVisual:null,grab:false,mold:0,moldHit:0,lastY:p.y,
       quiet:0,noiseX:p.x,noiseY:p.y,counterAt:c.t+4,counterUntil:0,counterWarn:0,counterNext:0,
       erasing:null,eraseNext:c.t+5,redUntil:0,dash:null,blink:null,shot:null,queue:[]});
     e.untargetable=false;e.alpha=1;e.rootT=0;p.controlReverseUntil=0;p.speed=d.baseSpeed;p.scale=d.baseScale;
@@ -219,9 +231,10 @@
         d.exposedUntil=c.t+5;d.nextMechanism=c.t+10;G.S.mark('p5_aerosmith_reveal');
       }
       if(c.t>=d.bladeNext&&!d.grab){
-        d.bladeNext=c.t+16;d.grab=true;G.combat.stopRush(p);G.S.mark('p5_blade_start');
+        d.bladeNext=c.t+16;d.grab=true;d.bladeVisual={at:c.t};
+        G.combat.stopRush(p);G.S.mark('p5_blade_start');
         G.S.mash({label:'喉咙里有刀片！连按 J 吐出',need:10,time:3,decay:0}).then(ok=>{
-          if(G.world.fight!==c)return;d.grab=false;
+          if(G.world.fight!==c)return;d.grab=false;d.bladeVisual=ok?{at:c.t}:null;
           if(ok)G.S.mark('p5_blade_escape');else{G.combat.hit(e,p,{dmg:22,guard:'none'});G.S.mark('p5_blade_hurt');}
         }).catch(G.cancelIgnore);
       }
@@ -266,7 +279,7 @@
     draw(at,t,g,c);if(!owned(c))return;const d=c.data,e=c.boss;
     if(d.mechanism==='risotto'){
       P.panel(g,d.grab?'连按 J 吐出刀片！':d.hidden?'铁砂隐身：预见红框提前一点二秒，离开红框。':c.t<d.exposedUntil?'飞机照出里苏特！趁现身攻击。':'看预见躲落点，飞机掠过后近身。',16,70,608);
-      if(d.grab)at(c.player.x,c.player.y-35,k=>G.ui.sheet(k,'razors',0,0,0,1.4));
+      P.nonhumanAttacks.drawMetallica(at,c);
       if(d.forecast&&d.forecast.until>c.t)at(d.forecast.x,d.forecast.y,k=>{k.strokeStyle='#ff6d88';k.strokeRect(-23,-48,46,48);});
       if(c.t<d.exposedUntil)at(e.x-70+(c.t%2)*70,85,k=>G.atlas('aerosmith').draw(k,'idle',t,0,0));
     }

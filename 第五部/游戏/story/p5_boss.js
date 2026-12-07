@@ -16,6 +16,9 @@
     const warn=o.warn||(d.visionUntil>c.t?2.05:.85),dmg=o.dmg||({jab:8,dash:18,sweep:18,zones:22,rain:22,grab:22}[name]||12);
     d.move=name; d.attacks=(d.attacks||0)+1; G.S.mark('p5_move_'+name);
     const local={warn,dmg,...(d.mechanism==='formaggio'&&['jab','dash'].includes(name)?{tag:'p5_razor'}:{}),...o};
+    // 冲突的水下起点和扑击方向取出招这一拍，实际危险区仍由 box 产生。
+    if(d.mechanism==='squalo')local.p5Clash={move:name,x:d.targetX??e.x,y:d.targetY??e.y,tx:p.x,facing:e.facing};
+    if(d.mechanism==='babyface')local.p5BabyFace=name;
     if(name==='jab')box(c,e.x+e.facing*20,e.y,28,9,local);
     if(name==='dash') {
       box(c,(p.x+e.x)/2,p.y,Math.abs(p.x-e.x)/2+18,5,local);
@@ -23,7 +26,8 @@
     }
     if(name==='sweep')box(c,p.x,159,18,19,local);
     if(name==='zones'||name==='rain') {
-      d.queue=Array.from({length:3},(_,i)=>({at:c.t+i*.45,x:name==='rain'?p.x+(i-1)*36:p.x+i*22,y:p.y,dmg,warn}));
+      d.queue=Array.from({length:3},(_,i)=>({at:c.t+i*.45,x:name==='rain'?p.x+(i-1)*36:p.x+i*22,y:p.y,dmg,warn,
+        ...(local.p5BabyFace?{p5BabyFace:local.p5BabyFace}:{})}));
       d.queue[0].at=c.t;
     }
     if(name==='shot') {
@@ -96,7 +100,8 @@
         life:4,colour:'#f4af8b',ang:Math.atan2(p.y-e.y,p.x-e.x)},{x:e.x,y:e.y,z:20});
       else {e.x=q.x;e.y=q.y;}
     }
-    if(d.queue?.length&&c.t>=d.queue[0].at&&B.liveWarnings()<2){const q=d.queue.shift();B.rect(c,{shape:'ellipse',x:q.x,y:q.y,rx:16,ry:6,x0:q.x-16,x1:q.x+16,y0:q.y-6,y1:q.y+6,dmg:q.dmg,warn:q.warn});}
+    if(d.queue?.length&&c.t>=d.queue[0].at&&B.liveWarnings()<2){const q=d.queue.shift();B.rect(c,{shape:'ellipse',x:q.x,y:q.y,rx:16,ry:6,x0:q.x-16,x1:q.x+16,y0:q.y-6,y1:q.y+6,dmg:q.dmg,warn:q.warn,
+      ...(q.p5BabyFace?{p5BabyFace:q.p5BabyFace}:{})});}
     if(d.bombs?.length&&c.t>=d.bombs[0].at&&B.liveWarnings()<2){
       const q=d.bombs.shift();c.hazard({owner:p,side:'player',shape:'ellipse',x:q.x,y:q.y,rx:28,ry:12,warn:.35,dur:.18,dmg:24,once:true,guard:'none'});
     }
@@ -112,7 +117,7 @@
         if(d.tree>=3){d.sunX=205;d.sunW=265;}G.S.mark('p5_tree_'+Math.min(d.tree,3));}
       if(e.phaseI&&c.t>=d.nextMechanism&&B.liveWarnings()<2){
         d.shadow={x:G.clamp(p.x-p.facing*30,20,c.spec.arena[1]-20),y:p.y,until:c.t+1};
-        box(c,d.shadow.x,d.shadow.y,25,8,{dmg:18});
+        d.shadow.hazard=box(c,d.shadow.x,d.shadow.y,25,8,{dmg:18});
         d.nextMechanism=c.t+9;G.S.mark('p5_shadow_double');
       }
     }
@@ -188,7 +193,7 @@
       G.ui.box(g,-42,-16,42,4);
       G.f12.draw(g,'E 催老树 '+Math.min(d.tree,3)+'/3',0,-13,'#ffe599',{align:'center'});
     });
-    if(d.shadow&&d.shadow.until>c.t)at(d.shadow.x,d.shadow.y,g=>{g.globalAlpha=.45;G.atlas('blacksabbath').draw(g,'idle',_t,0,0);});
+    if(d.shadow&&d.shadow.until>c.t)P.nonhumanAttacks.drawSabbath(at,c);
 
     if(d.hidden){
       if(d.mechanism!=='illuso')at(d.targetX,d.targetY,g=>{g.strokeStyle='#e9d69c';g.beginPath();g.ellipse(0,0,14,3,0,0,Math.PI*2);g.stroke();if(d.mechanism==='formaggio'){P.pixelProp(g,'rat',0,0,.8);g.fillStyle='#baff9d';g.fillRect(-1,-9,2,2);}});

@@ -20,7 +20,10 @@
       });
       G.S.sfxText('弹回来了！', att, { dur: 0.6 });
       const c = G.world.fight;
-      if (c && c.data) c.data.reflects = (c.data.reflects || 0) + 1;
+      if (c && c.data) {
+        c.data.reflects = (c.data.reflects || 0) + 1;
+        c.data.towerRebound = { at: c.t, x: t.x, y: t.y - 10, targetX: att.x, targetY: att.y - 14 };
+      }
       return null;
     },
     brain(e, dt, ctx) {
