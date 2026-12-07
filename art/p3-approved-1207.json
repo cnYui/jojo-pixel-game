@@ -814,6 +814,146 @@
           ]
         }
       ]
+    },
+    {
+      "id": "highpriestess",
+      "kind": "stand",
+      "batch": 305,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/front.png",
+          "sha256": "099ef645de0abcee32fed651831baffa7256ed1bff60b9a4657b5fe44060a0ab",
+          "targets": [
+            "art/stands_front/p3-highpriestess.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/hud.png",
+          "sha256": "d17dbdc4bc84206f87168bcf408700c71f940ee1bd5bc6e1977211306b8fba9c",
+          "targets": [
+            "assets/ui/hud_front/highpriestess.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/cutin.png",
+          "sha256": "ebb73204e0248340f4c4e4f7feb56e731727fa0443d6c9edf9d2ec5b7ef5aeee",
+          "targets": [
+            "assets/ui/q_portraits/highpriestess/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/dialogue0.png",
+          "sha256": "096c18e2701c6df6761e4d2869649a1eca48dc421ebcc248e552bf8cf84b7605",
+          "targets": [
+            "assets/ui/q_portraits/highpriestess/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/dialogue1.png",
+          "sha256": "096c18e2701c6df6761e4d2869649a1eca48dc421ebcc248e552bf8cf84b7605",
+          "targets": [
+            "assets/ui/q_portraits/highpriestess/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/versus.png",
+          "sha256": "32348724f2053c91e2e068833714238ca1bf81a278ac0ed553b6845f2d09a786",
+          "targets": [
+            "assets/ui/q_portraits/highpriestess/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holly",
+      "kind": "character",
+      "batch": 306,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/holly/side.png",
+          "sha256": "f90f75846ec90bc03249550a79912d3dee247f1c5443070b053beb4779ad0aa5",
+          "targets": [
+            "art/characters_gen/p3-holly/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horus",
+      "kind": "stand",
+      "batch": 306,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/horus/front.png",
+          "sha256": "94b54c923793404a4266e6820d088fe03d020a5f4b7430f240bb10e76d0ae905",
+          "targets": [
+            "art/stands_front/p3-horus.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/horus/hud.png",
+          "sha256": "d44096eebb149be6be4b9ca8fe337d47f452b8c5d2104e55e67137cc1890a7a6",
+          "targets": [
+            "assets/ui/hud_front/horus.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/horus/cutin.png",
+          "sha256": "9fdca9ca1745f153cf937ba0ba4a855e8f48450c913e2e28d1b41f8ed48354db",
+          "targets": [
+            "assets/ui/q_portraits/horus/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/horus/dialogue0.png",
+          "sha256": "48da4b71d5162eadde7f8ba6c0206dbcac3b9c1008608a32dff2f987f9aad9f5",
+          "targets": [
+            "assets/ui/q_portraits/horus/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/horus/dialogue1.png",
+          "sha256": "48da4b71d5162eadde7f8ba6c0206dbcac3b9c1008608a32dff2f987f9aad9f5",
+          "targets": [
+            "assets/ui/q_portraits/horus/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/horus/versus.png",
+          "sha256": "dfbce3b782737f1c3101971e72948a71ac856ab98d8c9a9002ab53190248e829",
+          "targets": [
+            "assets/ui/q_portraits/horus/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iggy",
+      "kind": "character",
+      "batch": 306,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/iggy/side.png",
+          "sha256": "56c16e3bf4086cb8eb156fc93d7a674030cd9a6808ad68949171a90d0d03b2e1",
+          "targets": [
+            "art/characters_gen/p3-iggy/side-raw.png"
+          ]
+        }
+      ]
     }
   ],
   "base_commit": "4cdcd24662ba2f5be54f4ac83a2cb7f43a085aab",
