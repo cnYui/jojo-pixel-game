@@ -1,7 +1,7 @@
 """核对第三部替身图集的逐帧像素、正式入口键盘战斗和双方切入。
 
 2026-12-06 起白金之星、世界等替身换成骨骼烘焙的新图集，这里的“旧”字样是历史命名，
-检查本身（图集逐像素一致、行号、切入、无缺图）对新图集同样适用；替身头像包仍不外加载。
+检查本身（图集逐像素一致、行号、切入、无缺图）对新图集同样适用；肖像仅允许清单核准条目。
 本轮仅允许明确核准的 19 只接管绘制，白金之星、世界与其余替身继续保护 main 的原图集。"""
 import argparse
 import json
@@ -123,16 +123,16 @@ def main():
             original_stands = {cid: meta for cid, meta in baseline['chars'].items() if meta['kind'] == 'stand'}
             guards = page.evaluate('''async ({ approved, aliases, original }) => {
               const ids = Object.keys(G.D.chars).filter(id => G.D.chars[id].kind === 'stand');
-              const packsAbsent = ids.every(id => !G.D.packs['portrait_' + id]);
-              // 模拟旧缓存带回新头像登记，验证读取和加载入口仍拒绝替身新图。
-              G.D.packs.portrait_starplat = { file: 'data/img_portrait_starplat.js' };
-              G.D.img['ui/q_portraits/starplat/cutin'] = G.D.img['chars/starplat'];
-              await G.loadQPortrait('starplat');
-              const blocked = !G.qPortrait('starplat', 'cutin') && !G.D.packsLoaded.portrait_starplat;
-              delete G.D.packs.portrait_starplat;
-              delete G.D.img['ui/q_portraits/starplat/cutin'];
+              const packsAbsent = ids.every(id => G.D.hudFaces[id]?.qPortrait || !G.D.packs['portrait_' + id]);
+              // 死神13不在本轮头像清单内；仍要阻止旧缓存绕过核准入口。
+              G.D.packs.portrait_death13 = { file: 'data/img_portrait_death13.js' };
+              G.D.img['ui/q_portraits/death13/cutin'] = G.D.img['chars/death13'];
+              await G.loadQPortrait('death13');
+              const blocked = !G.qPortrait('death13', 'cutin') && !G.D.packsLoaded.portrait_death13;
+              delete G.D.packs.portrait_death13;
+              delete G.D.img['ui/q_portraits/death13/cutin'];
               return { packsAbsent, blocked, remasterAbsent: !window.JOJO_STARPLAT_REMASTER,
-                heads: ['starplat', 'theworld'].every(id => G.head(id)[0] === G.image(G.D.chars[id].heads.normal[0])),
+                heads: ['starplat', 'theworld'].every(id => G.D.hudFaces[id]?.qPortrait || G.head(id)[0] === G.image(G.D.chars[id].heads.normal[0])),
                 upgradedBodies: JOJO_BODY_PREVIEW.ids.length,
                 approvedOnly: Object.keys(JOJO_STAND_REMASTER.stands).length === approved.length &&
                   approved.every(id => JOJO_STAND_REMASTER.stands[id]) &&
@@ -152,7 +152,7 @@ def main():
             check('仅核准19只接管，白金之星、世界、其余图集与全部旧头像保留',
                   all(guards[k] for k in ('packsAbsent', 'blocked', 'remasterAbsent', 'heads',
                                          'approvedOnly', 'protectedAtlases', 'protectedHeads'))
-                  and all(k.startswith('stand-remaster/') for k in guards['newStandKeys'])
+                  and all(k.startswith(('stand-remaster/', 'ui/q_portraits/')) for k in guards['newStandKeys'])
                   and guards['upgradedBodies'] > 0, guards)
 
             for key in ('ArrowRight', 'ArrowRight', 'Enter'):
@@ -243,8 +243,8 @@ def main():
                   any(x['key'] == 'chars/rubbersoul' and x['row'] == 7 for x in forms)
                   and any(x['key'] == 'body-remaster/rubbersoul' for x in forms), forms)
             check('运行无缺图或异常', not errors and page.evaluate('G.dbg.missingImg.size === 0'), errors)
-            new_requests = [url for url in requests if 'starplat-remaster' in url or 'img_portrait_starplat' in url or 'img_portrait_theworld' in url]
-            check('正式入口未请求任何新版替身数据包', not new_requests, new_requests)
+            new_requests = [url for url in requests if 'starplat-remaster' in url]
+            check('正式入口未请求未核准的替身战斗数据包', not new_requests, new_requests)
         except Exception as error:
             errors.append(str(error))
             page.screenshot(path=str(out / 'failure.png'))

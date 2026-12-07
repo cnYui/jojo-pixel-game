@@ -1334,6 +1334,24 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
                            f"D.packsLoaded[{json.dumps(n)}]=true;" for n in names)
             js = ("(function(){var D=window.GAME_DATA;Object.assign(D.img,{" + ",".join(parts) + "});"
                   + tail + "})();\n")
+            old_file = os.path.join(data_dir, fname)
+            if os.path.isfile(old_file):
+                with open(old_file, encoding='utf-8') as source:
+                    old_text = source.read()
+                old_images = json.JSONDecoder().raw_decode(old_text.split('Object.assign(D.img,', 1)[1].lstrip())[0]
+                new_images = json.JSONDecoder().raw_decode(js.split('Object.assign(D.img,', 1)[1].lstrip())[0]
+                # PNG 编码变化不应改动其他批次已验收的图片字段；只比较实际 RGBA 像素。
+                def pixels(uri):
+                    import io
+                    image = Image.open(io.BytesIO(base64.b64decode(uri.split(',', 1)[1]))).convert('RGBA')
+                    return image.size, image.tobytes()
+                for key, value in new_images.items():
+                    if key in old_images and old_images[key] != value and pixels(old_images[key]) == pixels(value):
+                        new_images[key] = old_images[key]
+                if old_images == new_images:
+                    js = old_text
+                else:
+                    js = '(function(){var D=window.GAME_DATA;Object.assign(D.img,' + json.dumps(new_images, ensure_ascii=False, separators=(',', ':')) + ');' + tail + '})();\n'
             write_text(os.path.join(data_dir, fname), js)
             sizes[fname] = len(js.encode("utf-8"))
         for fname in retired_packs:
@@ -1358,10 +1376,16 @@ def step_data(B):
     B.cur_step = "q_portraits"
     B.drop_step_images(B.cur_step)
     chars_meta = B.load_meta("chars", {}) or {}
+    approved_file = os.path.join(B.game, 'art', 'p3-approved-1207.json')
+    approved_fronts = set()
+    if os.path.isfile(approved_file):
+        with open(approved_file, encoding='utf-8') as source:
+            approved_fronts = {item['id'] for item in json.load(source)['items']
+                               if any(f['stage'] == 'front' for f in item['files'])}
     for path in sorted(glob.glob(os.path.join(B.assets, "ui", "q_portraits", "*", "*.png"))):
         cid = os.path.basename(os.path.dirname(path))
         # 新替身立绘留作输入，但不登记进运行包，避免重建后恢复换图接线。
-        if chars_meta.get("chars", {}).get(cid, {}).get("kind") == "stand" or cid in chars_meta.get("stands", {}):
+        if cid not in approved_fronts and (chars_meta.get("chars", {}).get(cid, {}).get("kind") == "stand" or cid in chars_meta.get("stands", {})):
             continue
         name = os.path.splitext(os.path.basename(path))[0]
         B.reg_img(f"ui/q_portraits/{cid}/{name}", path, "portrait_" + cid)

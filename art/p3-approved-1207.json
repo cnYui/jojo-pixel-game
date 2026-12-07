@@ -1,0 +1,688 @@
+{
+  "items": [
+    {
+      "id": "kennyg",
+      "kind": "character",
+      "batch": 301,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/side.png",
+          "sha256": "bf68692f57d2b298688b0816d06e336a09216d7c6c89d07d09443bd5a860c0dc",
+          "targets": [
+            "art/characters_gen/p3-kennyg/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/source.png",
+          "sha256": "767755808f9b706515568dac23b19ae62e1e1f2696f1011d58af2446b0fa0bbc",
+          "targets": [
+            "art/characters_gen/p3-kennyg/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/front.png",
+          "sha256": "dc60420f0ad2f014a5b3e5d68f9f7c2bbcc9645e16e4e774f271ad4358634585",
+          "targets": [
+            "art/characters_gen/p3-kennyg/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/hud.png",
+          "sha256": "322ffe75e99fc2a9d76be9c67b05e1fbdf2e3e55f6073455db9bf1872f99b046",
+          "targets": [
+            "assets/ui/hud_front/kennyg.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/cutin.png",
+          "sha256": "4bddcfebd5b1bbe315d6d7910c8ab5ad126c4a5db7f57622312c688a4792ca65",
+          "targets": [
+            "assets/ui/q_portraits/kennyg/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/dialogue0.png",
+          "sha256": "5b7f844a6289dcc37cef4e8c9d030b97b54649e50166d89cf964cc9b20621f30",
+          "targets": [
+            "assets/ui/q_portraits/kennyg/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/dialogue1.png",
+          "sha256": "5b7f844a6289dcc37cef4e8c9d030b97b54649e50166d89cf964cc9b20621f30",
+          "targets": [
+            "assets/ui/q_portraits/kennyg/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/versus.png",
+          "sha256": "1165d0982835d351e513f181d35015399b8f1dc2de3180e07281f597ae47333e",
+          "targets": [
+            "assets/ui/q_portraits/kennyg/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nena",
+      "kind": "character",
+      "batch": 301,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/nena/side.png",
+          "sha256": "89117e4aa413f5a437f523b92970920a562338fad9fdfa0dca2fd18f50d9bdf6",
+          "targets": [
+            "art/characters_gen/p3-nena/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/nena/source.png",
+          "sha256": "6cf79ef6d2138c23154b11fe6eb6d75ec6ee7762ff77874fa43a5e9da9dfa63a",
+          "targets": [
+            "art/characters_gen/p3-nena/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/nena/front.png",
+          "sha256": "83043be01cfa1ba5f7939dbd87927d455eb60d55efe2e0207d865910ee251ace",
+          "targets": [
+            "art/characters_gen/p3-nena/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/nena/hud.png",
+          "sha256": "4ff674cabf7987d3daef424b2fdd000025d5c5c2c147e21bfc592b889ca01a33",
+          "targets": [
+            "assets/ui/hud_front/nena.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/nena/cutin.png",
+          "sha256": "c33fb6fbdf98ca0dc391ef0e0aff85ca665187a35aecdbf8d57f51c743b23045",
+          "targets": [
+            "assets/ui/q_portraits/nena/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/nena/dialogue0.png",
+          "sha256": "f61a0e7fff979fb86234cd1528ef33f5de333ef473e41135e23ac9f6fb207a63",
+          "targets": [
+            "assets/ui/q_portraits/nena/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/nena/dialogue1.png",
+          "sha256": "f61a0e7fff979fb86234cd1528ef33f5de333ef473e41135e23ac9f6fb207a63",
+          "targets": [
+            "assets/ui/q_portraits/nena/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/nena/versus.png",
+          "sha256": "c592b083dcd41d737ef5b5af26b85eb8b5597a8d46fa2d302fa26031f752cbb7",
+          "targets": [
+            "assets/ui/q_portraits/nena/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "telence",
+      "kind": "character",
+      "batch": 301,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/telence/side.png",
+          "sha256": "76fe4b8c40816602d3ffaf7c7a06123e0e3c05d022e5b6c94908303366f71fc4",
+          "targets": [
+            "art/characters_gen/p3-telence/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/telence/source.png",
+          "sha256": "fa080ddea8ba9ee49108fe22bbc61e0acd38b13c12b6357335fb1de7ae02fa96",
+          "targets": [
+            "art/characters_gen/p3-telence/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/telence/front.png",
+          "sha256": "5897181789977b3596c5cfd5ee015df52a1ebdfab35b197350c7859a88aedbad",
+          "targets": [
+            "art/characters_gen/p3-telence/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/telence/hud.png",
+          "sha256": "2a622f268c70bc1d17e7f4afa7fc2ed3430a6a2d6a6baf84737bb6a1b23241a5",
+          "targets": [
+            "assets/ui/hud_front/telence.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/telence/cutin.png",
+          "sha256": "523c62ba2837564a191cf8f7ec476850b879f240eeff3e563238c77222450807",
+          "targets": [
+            "assets/ui/q_portraits/telence/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/telence/dialogue0.png",
+          "sha256": "553514a87b59892d6c40eba2de7478d597ffac17b2582810811d3176caa1f98f",
+          "targets": [
+            "assets/ui/q_portraits/telence/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/telence/dialogue1.png",
+          "sha256": "553514a87b59892d6c40eba2de7478d597ffac17b2582810811d3176caa1f98f",
+          "targets": [
+            "assets/ui/q_portraits/telence/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/telence/versus.png",
+          "sha256": "8996893c1de8630f124c9f37d97db8ff8de3e078b81181289d079f89fb415f01",
+          "targets": [
+            "assets/ui/q_portraits/telence/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fake_jotaro",
+      "kind": "character",
+      "batch": 302,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/side.png",
+          "sha256": "96f9008b3e16f3bf46d25fa6d235f093de4d6a416f7e66f95df679ebc7f95492",
+          "targets": [
+            "art/characters_gen/p3-fake_jotaro/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/source.png",
+          "sha256": "43640dd40bddf8beb1799abdc35dd77fd5301273aa42a13b042f47cefa4c8a3d",
+          "targets": [
+            "art/characters_gen/p3-fake_jotaro/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/front.png",
+          "sha256": "990620552605276503e248095b17c5864040c40f89632723eb35d1dbd902ce3b",
+          "targets": [
+            "art/characters_gen/p3-fake_jotaro/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/hud.png",
+          "sha256": "843853997878a3acdde5c4841e1ce1e8677405bf480372908ae171c01145a9c6",
+          "targets": [
+            "assets/ui/hud_front/fake_jotaro.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/cutin.png",
+          "sha256": "9e9919319a59b86ec093be39a5c15f14afd40dc593d4c147e17e1c69e2b82a87",
+          "targets": [
+            "assets/ui/q_portraits/fake_jotaro/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/dialogue0.png",
+          "sha256": "cf151d1e730cd8ca5fb71b5c24fca34ef14870530bcf97165614f0fd909967d5",
+          "targets": [
+            "assets/ui/q_portraits/fake_jotaro/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/dialogue1.png",
+          "sha256": "cf151d1e730cd8ca5fb71b5c24fca34ef14870530bcf97165614f0fd909967d5",
+          "targets": [
+            "assets/ui/q_portraits/fake_jotaro/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/versus.png",
+          "sha256": "6f7e9d492357636203771c7ef3d81d7e2d2f54d25c26582647ae4c6e4ec2c199",
+          "targets": [
+            "assets/ui/q_portraits/fake_jotaro/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polnareff_possessed",
+      "kind": "character",
+      "batch": 302,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/side.png",
+          "sha256": "03d591cfe5f8dc76b1c5689646183207658ed56068a23b10385d14c7d6b85768",
+          "targets": [
+            "art/characters_gen/p3-polnareff_possessed/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/source.png",
+          "sha256": "d824b4383422f029dabaca37a0386b8a688e1210c80fbbc6a7db502fb9b116b1",
+          "targets": [
+            "art/characters_gen/p3-polnareff_possessed/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/front.png",
+          "sha256": "ec0c72d5b08e40f77c40d3652e46734b8e1bbd2677e1ffdc966a38e122a2f539",
+          "targets": [
+            "art/characters_gen/p3-polnareff_possessed/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/hud.png",
+          "sha256": "cd677aaa41ea730598b10232751d82c795874fca0ff1f925edfa64d656564b41",
+          "targets": [
+            "assets/ui/hud_front/polnareff_possessed.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/cutin.png",
+          "sha256": "9fc08e39ad40456c445e8388e7d137fda4a6f9e17cdbbed04e7a4bbabd442fbf",
+          "targets": [
+            "assets/ui/q_portraits/polnareff_possessed/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/dialogue0.png",
+          "sha256": "84d95741a98a9d221b89693de4f932f7dbfcb600bf465e16f9d01a1c0e0cced2",
+          "targets": [
+            "assets/ui/q_portraits/polnareff_possessed/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/dialogue1.png",
+          "sha256": "84d95741a98a9d221b89693de4f932f7dbfcb600bf465e16f9d01a1c0e0cced2",
+          "targets": [
+            "assets/ui/q_portraits/polnareff_possessed/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/versus.png",
+          "sha256": "dafdbd46892f87ae7926163b751394bf79a99e20ff2c48975b852c1ee435ed70",
+          "targets": [
+            "assets/ui/q_portraits/polnareff_possessed/versus.png"
+          ]
+        }
+      ]
+    }
+  ],
+  "base_commit": "4cdcd24662ba2f5be54f4ac83a2cb7f43a085aab",
+  "source_manifest_sha256": "c3d803c62ef283f3b137dc38894135c17e19dd485e62a027c922f6283fa63452",
+  "uncompleted": [
+    {
+      "part": 3,
+      "id": "midler_back",
+      "batch": 311,
+      "reason": "原作动画/漫画仅背影、倒地遮脸，完整正脸与独立站姿未公开；排除游戏改编造型，不编造缺失脸。",
+      "required": [
+        "side",
+        "pixel",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "clay_gold",
+      "batch": 311,
+      "reason": "已查Judgement原作：仅找到雪莉畸变脸与阿布德尔泥土尸体画面；未核实游戏三种编号各自完整站姿，不能用正常人物或凭空塑造泥偶。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "clay_pol",
+      "batch": 311,
+      "reason": "已查Judgement原作：仅找到雪莉畸变脸与阿布德尔泥土尸体画面；未核实游戏三种编号各自完整站姿，不能用正常人物或凭空塑造泥偶。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "clay_sherry",
+      "batch": 311,
+      "reason": "已查Judgement原作：仅找到雪莉畸变脸与阿布德尔泥土尸体画面；未核实游戏三种编号各自完整站姿，不能用正常人物或凭空塑造泥偶。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "jotaro_kid",
+      "batch": 312,
+      "reason": "已下载幼年与阿莱西相关动画画面，但游戏所用幼年承太郎服装/年龄变体尚未逐项对应，避免混用儿童生活照和缩小战斗服。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_bellhop",
+      "batch": 312,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_bellhop.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_cat",
+      "batch": 312,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_cat.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_cow",
+      "batch": 313,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_cow.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_dealer",
+      "batch": 313,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_dealer.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_fortune",
+      "batch": 313,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_fortune.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_hk_granny",
+      "batch": 313,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_hk_granny.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_hk_owner",
+      "batch": 314,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_hk_owner.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_hk_passer_a",
+      "batch": 314,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_hk_passer_a.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_hk_passer_b",
+      "batch": 314,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_hk_passer_b.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_islander",
+      "batch": 314,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_islander.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_kid",
+      "batch": 315,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_kid.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_merchant",
+      "batch": 315,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_merchant.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_nurse",
+      "batch": 315,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_nurse.py。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_passenger_a",
+      "batch": 315,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_passenger_a.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_passenger_b",
+      "batch": 316,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_passenger_b.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_passenger_c",
+      "batch": 316,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_passenger_c.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_passenger_d",
+      "batch": 316,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_passenger_d.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_police",
+      "batch": 316,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_police.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_sailor",
+      "batch": 317,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_sailor.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_spw",
+      "batch": 317,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_spw.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_stewardess",
+      "batch": 317,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_stewardess.py。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_student_f_a",
+      "batch": 317,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_student_f_a.py。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_student_f_b",
+      "batch": 318,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_student_f_b.py。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_student_m",
+      "batch": 318,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_student_m.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_townsfolk",
+      "batch": 318,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_townsfolk.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_villager_f",
+      "batch": 318,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_villager_f.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "zombie",
+      "batch": 318,
+      "reason": "雾之僵尸为泛称群体，本轮未核实游戏编号对应哪一具原作僵尸，不任意选择尸体身份。",
+      "required": [
+        "side"
+      ]
+    }
+  ],
+  "already_satisfied": [
+    {
+      "part": 3,
+      "id": "devo_doll",
+      "status": "已满足，沿用已接入别名侧稿",
+      "existing_side": "art/stands_side/ebonydevil.png",
+      "sha256": "dadda6aa893e0f1a0820722923ff95ce049b21770db4fe9c5b2c4f40f71193e7",
+      "reason": "已逐图看过黑檀木恶魔娃娃侧稿，既有别名devo_doll对应ebonydevil；不重复出图。"
+    }
+  ]
+}

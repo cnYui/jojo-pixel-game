@@ -506,10 +506,11 @@
     dbgSet('missingHead', cid + ':' + e);
     return H.normal ? 'normal' : keys[0];
   }
-  // 替身统一走旧图集和旧头像，保留的新立绘不能被按需加载入口重新启用。
+  // 只允许清单核准的替身正面头像进入肖像包；战斗图集继续由替身接管层负责。
   const isStand = cid => G.D?.chars?.[cid]?.kind === 'stand' || !!G.D?.stands?.[cid];
+  const blockedPortrait = cid => isStand(cid) && !G.D?.hudFaces?.[cid]?.qPortrait;
   function portraitPack(cid) {
-    if (typeof cid !== 'string' || isStand(cid)) return null;
+    if (typeof cid !== 'string' || blockedPortrait(cid)) return null;
     const name = 'portrait_' + cid;
     return G.D?.packs?.[name] ? name : null;
   }
@@ -519,11 +520,16 @@
     return G.runPromise((resolve, reject) => G.res.loadPack(pack).then(resolve, reject));
   };
   G.qPortrait = (cid, pose) => {
-    if (isStand(cid)) return null;
+    if (blockedPortrait(cid)) return null;
     const key = `ui/q_portraits/${cid}/${pose}`;
     return G.D?.img?.[key] ? G.image(key) : null;
   };
   G.head = (cid, expr = 'normal') => {
+    // 部分替身没有旧 heads 登记；核准正面图仍要能供普通对白使用。
+    if (G.D?.hudFaces?.[cid]?.qPortrait && expr === 'normal') {
+      const first = G.qPortrait(cid, 'dialogue0');
+      if (G.ready(first)) return [first, G.qPortrait(cid, 'dialogue1') || first];
+    }
     const m = headMeta(cid);
     if (!m) return null;
     const emo = headEmotion(m, cid, expr);
@@ -535,6 +541,10 @@
     return m.heads[emo].map((k) => G.image(k));
   };
   G.headSize = (cid, expr = 'normal') => {
+    if (G.D?.hudFaces?.[cid]?.qPortrait && expr === 'normal') {
+      const image = G.qPortrait(cid, 'dialogue0');
+      if (G.ready(image)) return [image.naturalWidth, image.naturalHeight];
+    }
     const m = headMeta(cid);
     if (!m) return [32, 32];
     const emo = headEmotion(m, cid, expr);

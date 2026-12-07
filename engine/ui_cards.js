@@ -372,7 +372,8 @@
     },
     async enemyCutin(o) {
       const portraitId = o.portrait || o.cid;
-      await G.loadQPortrait?.(portraitId);
+      // 本体和替身正面图各自按需加载，不能因本体包已到而继续显示替身旧头像。
+      await Promise.all([G.loadQPortrait?.(portraitId), G.loadQPortrait?.(o.stand)]);
       return task((res) => {
         const sm = standMeta(o.stand) || {};
         const base = sm.card || '#e04060';
