@@ -39,8 +39,8 @@
     osiris: { walk: 'idle', talk: 'idle', fly: 'hurt', block: 'idle', pose: 'idle', cmd: 'attack',
       punch: 'box_jab', punch2: 'box_cross', punch_heavy: 'box_upper', rush: 'box_rush', special: 'u_intro', cast: 'attack' },
     atum: { talk: 'idle', shock: 'hurt' },
-    // 奶油没有独立腿部原画，前伸直拳近似踢击，重击收尾近似踩踏。
-    cream: { kick: 'box_cross', stomp: 'box_finish', attack: 'box_jab', fly: 'void', pose: 'idle' },
+    // 奶油腿部姿势由生图模型补画，踢踩有独立行。
+    cream: { kick: 'kick', stomp: 'stomp', attack: 'box_jab', fly: 'void', pose: 'idle' },
     hangedman: { talk: 'idle' },
     darkbluemoon: { fly: 'swim', cmd: 'attack' },
     judgement: { talk: 'idle' },
