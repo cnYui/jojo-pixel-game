@@ -1,27 +1,29 @@
-// 替身新图只接管形象；保留各自招式、特效、判定、时间和站位，显示倍率以57px原生高度为基准。
+// 替身新图只接管形象；保留各自招式、特效、判定、时间和站位，显示倍率以本体身高为基准。
 (() => {
   'use strict';
   const G = window.G;
   const spec = window.JOJO_STAND_REMASTER;
   if (!G?.D || !spec?.aliases) return;
   // 按原作体型分档缩放，仅影响脚底锚定的绘制与特效采样。
+  // 第五部乔鲁诺 top 为30、米斯达 top 为33，主角尺度取31；1倍跟随本体身高，57只用于换算原图像素。
+  const BODY_REF = 31;
   const SIZE_SCALE = {
     goldexp: 1, stickyfingers: 1, moodyblues: 1, // 标准人形替身。
-    purplehaze: 1.25, // 紫烟是大块头。
+    purplehaze: 1.2, // 紫烟是大块头。
     spicegirl: 1, // 标准人形替身。
-    kingcrimson: 1.25, // 绯红之王是高大人形。
+    kingcrimson: 1.2, // 绯红之王是高大人形。
     littlefeet: 0.4, // 小脚是小人。
     mirrorman: 1, // 标准人形替身。
-    softmachine: 0.75, // 软机器比标准人形小一档。
+    softmachine: 0.8, // 软机器比标准人形小一档。
     kraftwork: 1, greenday: 1, // 标准人形替身。
     blacksabbath: 1.5, // 黑色安息日是巨大的影子。
     gratefuldead: 2, // 壮烈成仁是巨大的老化云团。
-    babyface: 0.5, // 娃娃脸是小型替身。
-    sexpistols: 0.25, // 性感手枪是手指大小的子弹小人。
-    clash: 0.5, // 冲突是小型水生替身。
+    babyface: 0.6, // 娃娃脸是小型替身。
+    sexpistols: 0.4, // 性感手枪是手指大小的子弹小人。
+    clash: 0.6, // 冲突是小型水生替身。
     talkinghead: 0.4, // 面部特写是口舌上的小型替身。
     notoriousbig: 1.5, // B.I.G是不断生长的巨型怪物。
-    requiem: 1.25, // 黄金体验镇魂曲比标准人形高大。
+    requiem: 1.2, // 黄金体验镇魂曲比标准人形高大。
     chariot_requiem: 1, // 银色战车镇魂曲保持标准人形。
   };
   // 只换形象不借用近战动作行；旧招式动作映射到含义最接近的现有原画行。
@@ -61,7 +63,7 @@
     const top = meta.top ?? sheet.heightPx;
     const previousNames = { ...meta.amap, ...meta.aliases };
     const previousAnimations = meta.animations;
-    ratios.set(id, SIZE_SCALE[art] ?? 1);
+    ratios.set(id, sheet.fixedRatio ?? BODY_REF * (SIZE_SCALE[art] ?? 1) / 57);
     Object.assign(meta, { image: key, cell: sheet.cell.slice(), pivot: sheet.pivot.slice(), animations: JSON.parse(JSON.stringify(sheet.animations)), top });
     if (sceneRegistration && id === art) {
       sceneProps.set(sceneRegistration.prop, id);

@@ -13,11 +13,11 @@ from playwright.sync_api import sync_playwright
 from test_body_remaster import ROOT, playtest, tap, walk
 
 sys.path.insert(0, str(ROOT / 'tools/dev'))
-from stands_check import APPROVED, IMAGE_ONLY, MODULE_ACTIONS, SIZE_SCALE, expected_aliases
+from stands_check import APPROVED, IMAGE_ONLY, MODULE_ACTIONS, BODY_REF, SIZE_SCALE, expected_aliases
 from p3_stand_remaster_check import DRAW
 
 
-PIXELS = '''() => {
+PIXELS = '''({bodyRef, scales}) => {
   const results = [];
   for (const [id, meta] of Object.entries(G.D.chars)) {
     if (meta.kind !== 'stand') continue;
@@ -30,7 +30,8 @@ PIXELS = '''() => {
         const oldId = window.JOJO_STAND_PREVIEW?.legacy(id, name);
         const source = oldId ? G.D.chars[oldId] : meta;
         const [cw, ch] = meta.cell, [sw, sh] = source.cell, [px, py] = source.pivot;
-        const ratio = oldId ? 1 : (window.JOJO_STAND_PREVIEW?.ratios()[id] ?? 1);
+        const art = window.JOJO_STAND_REMASTER?.aliases[id];
+        const ratio = oldId || !art ? 1 : (JOJO_STAND_REMASTER.stands[art].fixedRatio ?? bodyRef * scales[art] / 57);
         // 放大图集要完整落在画布内，不能用被裁掉的两张空图证明像素一致。
         const pad = Math.ceil(Math.max(cw, ch) * Math.max(1, ratio));
         const actual = G.mkCanvas(pad * 3, pad * 3), expected = G.mkCanvas(pad * 3, pad * 3);
@@ -107,7 +108,7 @@ def main():
                   any(x['key'] == 'chars/starplat' and x['row'] == 4 for x in title)
                   and any(x['key'] == 'body-combat/jotaro' for x in title), title)
 
-            frames = page.evaluate(PIXELS)
+            frames = page.evaluate(PIXELS, dict(bodyRef=BODY_REF, scales=SIZE_SCALE))
             check('全部替身动作及左右朝向逐像素匹配登记图集，脱甲仍用原帧',
                   len(frames) >= 23 and all(x['count'] and not x['failures'] and x['visible'] for x in frames), frames)
             armor = page.evaluate(ARMOR)
@@ -115,7 +116,7 @@ def main():
                   bool(armor) and all(x['ok'] for x in armor), armor)
             # 直接对照构建包，避免运行时篡改未获准替身后再与自己比较而误通过。
             baseline = json.loads((ROOT / 'data/data_meta.js').read_text(encoding='utf-8').split('=', 1)[1].strip().removesuffix(';'))
-            remaster = page.evaluate(DRAW, dict(scales=SIZE_SCALE, imageOnly=sorted(IMAGE_ONLY),
+            remaster = page.evaluate(DRAW, dict(bodyRef=BODY_REF, scales=SIZE_SCALE, imageOnly=sorted(IMAGE_ONLY),
                                               moduleActions=MODULE_ACTIONS, original=baseline['chars']))
             check('19只按模式保护原动作和模组，倍率只改显示且特效锚点与最近邻取样一致',
                   len(remaster) == 19 and all(not r['missing'] and not r['failures'] and r['drawn'] for r in remaster), remaster)

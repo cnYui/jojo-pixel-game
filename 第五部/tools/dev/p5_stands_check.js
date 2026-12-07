@@ -44,8 +44,20 @@ async function main() {
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForFunction(() => window.G?.booted && G.scene?.name === 'title' && G.ui.menu?.t > .4);
     const result = await page.evaluate(({ only, MELEE_ROWS }) => {
-      const failures = [], sheets = {};
-      for (const [id, stand] of Object.entries(G.D.stands)) {
+      const failures = [], sheets = {}, sizes = {};
+      // 乔鲁诺 top 为30、米斯达为33；独立核对31px本体基准，避免原图57px被当成1倍。
+      const scales = { goldexp: 1, stickyfingers: 1, moodyblues: 1, purplehaze: 1.2,
+        spicegirl: 1, kingcrimson: 1.2, littlefeet: .4, mirrorman: 1, softmachine: .8,
+        kraftwork: 1, greenday: 1, blacksabbath: 1.5, gratefuldead: 2, babyface: .6,
+        sexpistols: .4, clash: .6, talkinghead: .4, notoriousbig: 1.5, requiem: 1.2, chariot_requiem: 1 };
+      for (const [id, art] of Object.entries(JOJO_STAND_REMASTER.aliases)) {
+        if (only && !only.includes(id)) continue;
+        const sheet = JOJO_STAND_REMASTER.stands[art];
+        const ratio = sheet.fixedRatio ?? 31 * scales[art] / 57;
+        if (!scales[art] || JOJO_STAND_PREVIEW.ratios()[id] !== ratio) failures.push(id + ' 显示倍率不符');
+        sizes[id] = { ratio, nominalHeight: Math.round(57 * ratio) };
+      }
+      for (const id of new Set([...Object.keys(G.D.stands), ...Object.keys(sizes)])) {
         if (only && !only.includes(id)) continue;
         const atlas = G.atlas(id);
         if (!atlas) { failures.push(id + ' 无图集'); continue; }
@@ -64,6 +76,28 @@ async function main() {
             let any = false;
             for (let i = 3; i < data.length; i += 4) if (data[i]) { any = true; break; }
             if (!any) failures.push(`${id}:${name}:${frame}:${flip ? '左' : '右'} 空帧`);
+            if (sizes[id] && !JOJO_STAND_PREVIEW.legacy(id, name)) {
+              const ratio = sizes[id].ratio, pixels = atlas.pix(name, frame, flip);
+              if (!pixels || pixels.w !== Math.round(cell[0] * ratio) || pixels.h !== Math.round(cell[1] * ratio)) {
+                failures.push(`${id}:${name}:${frame} 特效采样尺寸`);
+              } else {
+                // 独立读取实际绘制，完整核对非整数缩小的特效像素和脚底锚点；不放行颜色差异。
+                const rendered = G.mkCanvas(pixels.w + 8, pixels.h + 8, true);
+                atlas.draw(rendered.g, name, frame, pixels.ox + 4, pixels.oy + 4, { flip });
+                const actual = new Uint32Array(rendered.g.getImageData(4, 4, pixels.w, pixels.h).data.buffer);
+                if (!actual.every((v, i) => v === pixels.u32[i] || !(v >>> 24) && !(pixels.u32[i] >>> 24))) {
+                  failures.push(`${id}:${name}:${frame}:${flip} 绘制与特效像素不一致`);
+                }
+                if (name === 'idle' && frame === 0 && !flip) {
+                  let minY = pixels.h, maxY = -1;
+                  for (let y = 0; y < pixels.h; y++) for (let x = 0; x < pixels.w; x++) {
+                    if (pixels.u32[y * pixels.w + x] >>> 24) { minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+                  }
+                  sizes[id].shownHeight = maxY - minY + 1;
+                  // 名义身高与不透明边界分别记录；稀疏头脚边缘在最近邻缩小时可能少一格。
+                }
+              }
+            }
             if (!flip) sheet.g.drawImage(canvas.c || canvas.canvas || canvas, frame * W, row * H);
           }
         });
@@ -82,13 +116,13 @@ async function main() {
         }
         sheets[id] = sheet.c ? sheet.c.toDataURL() : (sheet.canvas || sheet).toDataURL();
       }
-      return { failures, sheets };
+      return { failures, sheets, sizes };
     }, { only, MELEE_ROWS });
     for (const [id, data] of Object.entries(result.sheets)) {
       fs.writeFileSync(path.join(out, id + '.png'), Buffer.from(data.split(',')[1], 'base64'));
     }
     const report = { ok: !result.failures.length && !errors.length && !requests.length,
-      stands: Object.keys(result.sheets), failures: result.failures, errors, requests };
+      stands: Object.keys(result.sheets), sizes: result.sizes, failures: result.failures, errors, requests };
     fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 1));
     console.log(JSON.stringify(report));
     assert.deepEqual(result.failures, []);

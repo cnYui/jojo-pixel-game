@@ -6,16 +6,17 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from stands_check import ROOT, IMAGE_ONLY, MODULE_ACTIONS, SIZE_SCALE, expected_aliases
+from stands_check import ROOT, IMAGE_ONLY, MODULE_ACTIONS, BODY_REF, SIZE_SCALE, expected_aliases
 
 sys.path.insert(0, str(ROOT / 'tools'))
 import playtest
 
 
-DRAW = r'''({ scales, imageOnly, moduleActions, original }) => {
+DRAW = r'''({ bodyRef, scales, imageOnly, moduleActions, original }) => {
   const rows = [];
   for (const [id, art] of Object.entries(JOJO_STAND_REMASTER.aliases)) {
-    const atlas = G.atlas(id), meta = G.D.chars[id], ratio = scales[art];
+    const atlas = G.atlas(id), meta = G.D.chars[id];
+    const ratio = JOJO_STAND_REMASTER.stands[art].fixedRatio ?? bodyRef * scales[art] / 57;
     const old = original[id] || {}, imageMode = imageOnly.includes(art);
     const required = imageMode ? [...Object.keys(old.animations || {}), ...Object.keys(old.amap || {}),
       ...Object.keys(old.aliases || {})] : ['idle', ...moduleActions];
@@ -128,7 +129,7 @@ def main():
               const set = G.dbg.missingImg, add = set.add;
               set.add = function (key) { missingImageTraces.push({key, stack: new Error().stack}); return add.call(this, key); };
             }''')
-            checks = page.evaluate(DRAW, dict(scales=SIZE_SCALE, imageOnly=sorted(IMAGE_ONLY),
+            checks = page.evaluate(DRAW, dict(bodyRef=BODY_REF, scales=SIZE_SCALE, imageOnly=sorted(IMAGE_ONLY),
                                              moduleActions=MODULE_ACTIONS, original=baseline['chars']))
             unchanged = page.evaluate('''() => beforeStandMoves === JSON.stringify(G.MOVES) &&
               beforeStandKits === JSON.stringify(G.KITS, (k, v) => typeof v === 'function' ? v.toString() : v)''')

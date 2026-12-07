@@ -23,10 +23,11 @@ DRAW = """
   for (const id of Object.keys(spec.aliases)) {
     const atlas = G.atlas(id), meta = G.D.chars[id], before = window.__standBase[id];
     const modules = new Set(['crazyd', 'cinderella', 'aqua', 'enigma', 'rhcp', 'surface', 'boy2man']);
-    const expectedSizes = { crazyd: 1, cinderella: 1, aqua: .75, enigma: .75, rhcp: 1.5,
-      surface: .75, boy2man: .75, harvest: .25, cheaptrick: .5, pearljam: .5,
-      straycat: .5, badcompany: .25, echoes1: .4, echoes2: .75 };
-    const art = spec.aliases[id], ratio = expectedSizes[art];
+    const expectedSizes = { crazyd: 1, cinderella: 1, aqua: .8, enigma: .8, rhcp: 1.5,
+      surface: .8, boy2man: .8, harvest: .4, cheaptrick: .6, pearljam: .6,
+      straycat: .6, badcompany: .4, echoes1: .6, echoes2: .8 };
+    const art = spec.aliases[id];
+    const ratio = spec.stands[art].fixedRatio ?? 32 * expectedSizes[art] / 57;
     if (!ratio) throw Error('未批准的运行时编号：' + id);
     const must = ['idle', 'box_jab', 'box_cross', 'box_upper', 'box_finish', 'box_rush', 'u_intro', 'u_dash', 'u_rush', 'u_fin'];
     const missing = (modules.has(art) ? must : ['idle']).filter(name => !atlas.has(name));
@@ -57,7 +58,28 @@ DRAW = """
         if (!any) empty.push(`${name}:${frame}:${flip}`);
         drawn++;
         const pix = atlas.pix(name, frame, flip);
-        if (!pix || !pix.u32.some(v => v >>> 24)) empty.push(`pix:${name}:${frame}`);
+        if (!pix || !pix.u32.some(v => v >>> 24)) { empty.push(`pix:${name}:${frame}`); continue; }
+        const old = JOJO_STAND_PREVIEW.legacy(id, name);
+        if (!old && (pix.w !== Math.round(meta.cell[0] * ratio) || pix.h !== Math.round(meta.cell[1] * ratio))) {
+          missing.push('特效采样尺寸:' + name);
+        }
+        // 对照实际绘制与独立源像素，只容许 Canvas 在精确采样边界两侧的浮点舍入。
+        const actual = new Uint32Array(canvas.g.getImageData(110 - pix.ox, 130 - pix.oy, pix.w, pix.h).data.buffer);
+        const resolved = atlas.resolve(name), raw = atlas._cellPix(resolved.a.row, frame, !!flip !== resolved.flip);
+        const same = (a, b) => a === b || !(a >>> 24) && !(b >>> 24);
+        if (!actual.every((v, i) => {
+          if (same(v, pix.u32[i])) return true;
+          if (old || ratio === 1) return false;
+          const sx = (i % pix.w - pix.ox + .5) / ratio + raw.ox;
+          const sy = (Math.floor(i / pix.w) - pix.oy + .5) / ratio + raw.oy;
+          const candidates = [];
+          for (const x of new Set([Math.floor(sx - 1e-6), Math.floor(sx + 1e-6)])) {
+            for (const y of new Set([Math.floor(sy - 1e-6), Math.floor(sy + 1e-6)])) {
+              candidates.push(x >= 0 && y >= 0 && x < raw.w && y < raw.h ? raw.u32[y * raw.w + x] : 0);
+            }
+          }
+          return candidates.some(w => same(v, w)) && candidates.some(w => same(pix.u32[i], w));
+        })) missing.push(`绘制与特效像素:${name}:${frame}:${flip}`);
       }
     }
     const registrationErrors = [], registration = spec.stands[spec.aliases[id]].registration;
@@ -81,7 +103,7 @@ DRAW = """
     const shown = bounds({ u32: new Uint32Array(rgba.data.buffer), w: 400, h: 300 });
     const fx = bounds(atlas.pix('idle', 0, false));
     const expectedHeight = Math.round(57 * ratio);
-    // 名义身高按57×倍率取整；稀疏边缘可能被最近邻采样省去，以独立参考图逐像素验收实际显示。
+    // 名义身高按本体32×相对倍率取整；稀疏边缘可能被最近邻采样省去，以独立参考图逐像素验收实际显示。
     if (Math.abs(fx.height - shown.height) > 1) missing.push('特效显示高度');
     for (const flip of [false, true]) {
       const actual = G.mkCanvas(400, 300), expected = G.mkCanvas(400, 300);
