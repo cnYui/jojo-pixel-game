@@ -1780,6 +1780,114 @@
           "operation": "copy"
         }
       ]
+    },
+    {
+      "id": "surface_doll",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/surface_doll/front.png",
+          "target": "第四部/assets/portraits_remaster/surface_doll/front.png",
+          "sha256": "0ed2b6c76289a43fa2be76a741e292f5c12fbe6730bbabc5475b0d76392a8c43",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/surface_doll/hud.png",
+          "target": "第四部/assets/hud_front_flare/surface_doll.png",
+          "sha256": "98c5aa38423bb6c8f2cea3fbaf09bdbe50387431a8e9977cf9a06eedd30fbb8c",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/surface_doll/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "b72e4084a10948e80bca39391f59d0b973a32a451cc89068c44056f7bd5b98bd",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/surface_doll/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "b31ba282700ce54a3cabe5533fa3fff9bfc219fc11fe7e5643d932dd212125d4",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/surface_doll/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "5c02c86bfe9b2ca96ae7cb8cf0a151e9dec5340c6a19cfeb90e90d789166d7d9",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/surface_doll/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "4522025b8642eb333a1534b7d53c3b72f766bc31b346e6ef0b9f70c18abbfae1",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "yukako",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/yukako/side.png",
+          "target": "art/characters_gen/p4-yukako/side-raw.png",
+          "sha256": "1603b9399fcd2b97be8c02a5e8a1dabc45343a149030ac9885c2a25e1df2b923",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "kira",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/kira/side.png",
+          "target": "art/characters_gen/p4-kira/side-raw.png",
+          "sha256": "b0e02bc6859212ee26e2fd78b8f82b1b068ce305482483aea80a7a0347c900ef",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "killerqueen",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/killerqueen/front.png",
+          "target": "第四部/assets/portraits_remaster/killerqueen/front.png",
+          "sha256": "668c8f22cce2c41aaca6f4a75b99fbc1de57ba44130c10fa0d816db1e5cdcec0",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/killerqueen/hud.png",
+          "target": "第四部/assets/hud_front_flare/killerqueen.png",
+          "sha256": "48523827b6c9ce6a6bfa9d7b9742186b134b2cc96f39edeb653603b809d750ce",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/killerqueen/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "94d837372490bf0aa5d5891d9cc7117d3114ba77926d76028dd619b903d2dd15",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/killerqueen/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "8c465afaa76d12e583e2be53693fdfad7d8a28f055da12cd0b0b1b9c2f255cd0",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/killerqueen/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "d3cfb23a5974ccd35f3c6b2c8233fcdc991cad0491d822f89a7ec04c9d252a12",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/killerqueen/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "79d5de60bae896afc6b0d2fd3a727b27f3a8b84643cdc54a79140ea7a234bd19",
+          "operation": "merge_json_member"
+        }
+      ]
     }
   ]
 }
