@@ -6,7 +6,7 @@
     if (!dt) return true; const p = c.player; e.x = 160 + Math.sin(c.t * .65) * 104; e.z = 12 + Math.sin(c.t * 2) * 8;
     if (e.rootT > 0) return true;
     const d = e.mem; d.beat = (d.beat || 0) + dt;
-    if (d.beat >= .3556 && (d.n || 0) < 4) { d.beat -= .3556; d.n = (d.n || 0) + 1; G.S.word('LA', e); }
+    if (d.beat >= .3556 && (d.n || 0) < 4) { d.beat -= .3556; d.n = (d.n || 0) + 1; G.S.word('LA', e); G.scythe?.beat(e, d.n); }
     if (d.n === 4) { d.after = (d.after || 0) + dt; if (d.after >= .2) {
       c.hazard({ shape: 'rect', x0: 0, x1: 320, y0: p.y - 9, y1: p.y + 9, warn: 0, dur: .1, dmg: 18, once: true,
         guard: 'normal', parry: true, fxActive: 'scythe_sweep', owner: e });
