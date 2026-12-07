@@ -2008,6 +2008,126 @@
           "operation": "copy"
         }
       ]
+    },
+    {
+      "id": "shinobu",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shinobu/side.png",
+          "target": "art/characters_gen/p4-shinobu/side-raw.png",
+          "sha256": "67d043eba0bbab03cdf2232073b0189d4209e41e2e02903352ec801089ca979a",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shinobu/front.png",
+          "target": "第四部/assets/portraits_remaster/shinobu/front.png",
+          "sha256": "1af58c4adb8f251704ecc929f37c6d2f8e8f42d3a40a1ff79369d35aa8b191fc",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shinobu/hud.png",
+          "target": "第四部/assets/hud_front_flare/shinobu.png",
+          "sha256": "7c1650af7b3bd6d9ccf65b2d075abb8f522ea3acdd3771eef96c5c33cd28d8a7",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shinobu/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "3d54bfd5378cb1409b620c0e17940c350948c5e4c0595215975384c1ac82629d",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shinobu/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "dd97bd2a64db179d0fbb974e37423b9d13b473022d1727d1ed2d6439c828fe9f",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shinobu/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "6eb213964ef2b24b2117f8223dc36797d3afdbdfd2118b9d12ca1281a20d43d4",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/shinobu/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "130fcd708699f491de8261571180a42e6c45d33486546c1889b1dbecec921e23",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "mikitaka",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/mikitaka/side.png",
+          "target": "art/characters_gen/p4-mikitaka/side-raw.png",
+          "sha256": "6c95e8f8edc5bd046f1b64e483a287dbe6f913a48293db6dff31c32310a738da",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "yuya",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/yuya/side.png",
+          "target": "art/characters_gen/p4-yuya/side-raw.png",
+          "sha256": "7747fbcbd72b5b1980de399bb643e562002a4060ac6a09eba82420363b144c20",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "hayato",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/hayato/side.png",
+          "target": "art/characters_gen/p4-hayato/side-raw.png",
+          "sha256": "01d91b7ea810a2375995e7f1e309b5afd3a4065d57968ba9967a6cd17032f0d7",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/hayato/front.png",
+          "target": "第四部/assets/portraits_remaster/hayato/front.png",
+          "sha256": "42a1ba62404eeb3b0a0f350cd65850044c977fd046544d75cfbc5de94a6df151",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/hayato/hud.png",
+          "target": "第四部/assets/hud_front_flare/hayato.png",
+          "sha256": "d8760a37563572233fd41ac7fe3317018deaa893cbcf8a968c8793fd11935937",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/hayato/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "6f11fc1ee556d24c688f1376e9701e1293c57994f827f01982d387a0aba3131c",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/hayato/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "8fc017afd293136de793a2bd0cbf55c05f59cd3a76b7c453535572862b8dde9b",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/hayato/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "444851b530ad53d8202a9909892b201076bea47233d5dba798d66c8882c874d6",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/hayato/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "7d002e61baab218a4075b19f4cbc0a42042850b23257d44470335ad8cfb018d4",
+          "operation": "merge_json_member"
+        }
+      ]
     }
   ]
 }
