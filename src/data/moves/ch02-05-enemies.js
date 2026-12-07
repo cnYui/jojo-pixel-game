@@ -7,7 +7,7 @@
   basic('DB_CLAW','W1',24,12,48,{sfxHit:'slash'});
   basic('DB_SCALE','W4',30,8,0,{melee:false,fireAt:[f(30)],shot:{kind:'gem',n:3,spread:18,speed:200,dmg:8,hitR:[4,6,20],reflect:true,colour:'#74afd8'},shotMod:(a,c)=>({n:a.hp<=a.maxHp*.5?5:3,onHit:(s,t,r)=>{if(t===c.player&&r.dmg&&!r.guard)data(c).barnacles=Math.min(5,(data(c).barnacles||0)+1);}})});
   basic('DB_AMBUSH','W4',30,14,0,{melee:false,dash:{dist:120,time:f(16),w:10,line:true},guard:'pierce'});
-  basic('DB_VORTEX','W3',40,0,0,{melee:false,dur:f(40+240),onStart:(e,c)=>{data(c).vortex={t:0,x:e.x,y:e.y};},onEnd:(e,c)=>{const d=data(c);d.vortex=null;d.openUntil=c.t+f(45);d.damageOpenUntil=c.t+f(30);}});
+  basic('DB_VORTEX','W3',40,0,0,{melee:false,dur:f(40+240),onStart:(e,c)=>{data(c).vortex={t:0,x:e.x,y:e.y,hitT:0};},onEnd:(e,c)=>{const d=data(c);d.vortex=null;d.openUntil=c.t+f(45);d.damageOpenUntil=c.t+f(30);}});
   // 力量的三样机关：猩猩本体多半在镜头外（货舱 640 宽），预警必须画在玩家脚下 / 身边，不能只靠本体头上的「！」和紫边。
   //   管道：预警一开始（hazardAt 0）就在玩家脚下圈出红圈 + 地缝冒蒸汽，0.5 s 后管道才伸出来——走开就躲得掉（原来 warn 0，管道直接从脚下冒出来，看不到预警）
   //   吊钩：预警 0.75 s 期间整条过道在玩家这一条纵深画红线、头顶晃着吊钩（J25.drawPixel 画）——上下让开或者 K 闪过去（原来红线只在出手那 4f 出现）
