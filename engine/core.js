@@ -520,6 +520,12 @@
     },
     // 世界画布上要显示的框 {x, y, w, h}（含推镜头与震屏；照原片 s10 camera()）
     box() {
+      if (G.world?.insert?.pixelExact) {
+        // 合成立绘不能吃震屏时的微推镜，否则原像素会被非整数缩放；整数平移保留震屏。
+        const amp = this.shakeNow(), f = Math.floor(G.clk.ui * 30);
+        return { x: Math.round((G.hash01(f, 7, 1) * 2 - 1) * amp),
+          y: this.shakeDir === 'x' ? 0 : Math.round((G.hash01(f, 7, 2) * 2 - 1) * amp * .6), w: G.W, h: G.H };
+      }
       // 插入画面（特写 / 切入）按整张 320×180 构图：不吃剧情推镜（2026-10-09 序章小指特写被推镜 1.25 放大、切掉半个人）；震屏 / 冲击照旧
       const z = G.world && G.world.insert ? null : this.zoom;
       let k = (z ? z.k : 1) * (1 + this.bumpNow());

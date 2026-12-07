@@ -1241,7 +1241,7 @@ def probe_duration(path):
 
 # ====================================================================== data
 def runtime_pack(short):
-    return short if short == "core" or short.startswith("portrait_") else "bg_" + short
+    return short if short in ("core", "pixel_cutins") or short.startswith("portrait_") else "bg_" + short
 
 
 def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=None, write=True,
@@ -1286,7 +1286,8 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
     for bk, name in scene_packs.items():
         bgm[bk]["scenePack"] = name
         packs[name] = {"file": f"{file_prefix}img_{name}.js"}
-    for name in sorted(n for n in groups if n.startswith("portrait_")):
+    groups.setdefault('pixel_cutins', [])
+    for name in sorted(n for n in groups if n.startswith("portrait_") or n == 'pixel_cutins'):
         packs[name] = {"file": f"{file_prefix}img_{name}.js"}
     gd["packs"] = packs
     gd["ck"] = cm.get("ck", 1.0)          # 人物缩小系数（引擎里要按它调的几处常数：血条高度、招式前伸距离……）
@@ -1294,6 +1295,8 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
     gd["heroes"] = cm.get("heroes", {})
     gd["speakers"] = cm.get("speakers", {})
     gd["stands"] = cm.get("stands", {})
+    from build_pixel_cutins import describe
+    gd['pixelCutins'] = describe(B.assets)
     gd["props"] = pm.get("props", {})
     gd["scene"] = pm.get("scene", {})
     gd["bg"] = bgm
@@ -1369,6 +1372,8 @@ def write_text(path, s):
 
 
 def step_data(B):
+    from build_pixel_cutins import register
+    register(B)
     # 单独执行 data 也需识别标题素材；归属 ui，避免后续 ui 重建留下重复登记。
     step = B.cur_step
     B.cur_step = "ui"

@@ -192,6 +192,14 @@
     const D = G.D || {};
     return (D.heroes && D.heroes[cid] && D.heroes[cid].stand) || null;
   }
+  function visualScope(ui, channel) {
+    const run = G.runId, fight = G.world?.fight, attempt = fight?.attempt, epoch = ui.visualEpoch || 0;
+    const serial = (ui.visualSerial[channel] || 0) + 1;
+    ui.visualSerial[channel] = serial;
+    // 同章结束、重试、清空界面及后来的同类演出都能使尚未解码的图片失效。
+    return () => run === G.runId && fight === G.world?.fight && attempt === fight?.attempt
+      && epoch === (ui.visualEpoch || 0) && ui.visualSerial[channel] === serial;
+  }
   function standMeta(id) { return (G.D && G.D.stands && G.D.stands[id]) || null; }
   function atlasOf(cid) {
     if (!cid || !G.atlas) return null;
@@ -223,9 +231,14 @@
     chapter: null,   // 篇章卡（阻塞）
     vsCur: null, cut: null, ecut: null, eye: null,
     tagKey: null, tagT: 0,
+    visualEpoch: 0, visualSerial: {},
 
     blocking() { return !!this.chapter; },
     clear() {
+      this.visualEpoch++;
+      if (this.vsCur?.res) this.vsCur.res();
+      if (this.cut?.res) this.cut.res();
+      if (this.ecut?.res) this.ecut.res();
       if (this.vsCur) clearInsert(this.vsCur.ins);
       if (this.cut) clearInsert(this.cut.ins);
       if (this.eye) clearInsert(this.eye.ins);
@@ -321,25 +334,33 @@
 
     // ------------------------------------------------------------ VS 卡（规划 §4.1 = s10 slam）
     async vs(o = {}) {
+      const valid = visualScope(this, 'vs');
       const key = o.key;
       if (o.attempt > 0 || o.skip) { this.vsTag(key); return Promise.resolve(); }
       const enemyId = typeof o.enemy === 'string' ? o.enemy : o.enemy?.cid;
       const enemyPortraitId = o.enemy?.portrait || enemyId;
-      await Promise.all([G.loadQPortrait?.(o.hero), G.loadQPortrait?.(enemyPortraitId)]);
+      const [heroPixel, enemyPixel] = await Promise.all([
+        G.pixelCutins?.load(o.hero, 'vs'), G.pixelCutins?.load(enemyId, 'vs', o.enemy?.stand),
+      ]);
+      if (!valid()) return;
+      await Promise.all([!heroPixel && G.loadQPortrait?.(o.hero), !enemyPixel && G.loadQPortrait?.(enemyPortraitId)]);
+      if (!valid()) return;
       return task((res) => {
         const meta = (UI().vs || {})[key] || {};
         const colours = o.colours || meta.colours || ['#5a6a80', '#2a3040'];
         let en = o.enemy;
         if (typeof en === 'string') en = { cid: en };
         en = Object.assign({ anim: 'idle', scale: 3, n: 1 }, en || {});
-        const v = { key, meta, colours, hero: o.hero, enemy: en, t: 0, pre: 0.26, res, phase: 'pre', seed: (hash(key ? key.length : 0, 3) * 97) | 0 };
+        const v = { key, meta, colours, hero: o.hero, enemy: en, heroPixel, enemyPixel, valid, t: 0, pre: 0.26, res, phase: 'pre', seed: (hash(key ? key.length : 0, 3) * 97) | 0 };
         v.hd = portraitOf(o.hero, 'versus') || headOf(o.hero, hasHead(o.hero, 'angry') ? 'angry' : 'normal');
-        v.enemyHd = portraitOf(enemyPortraitId, 'versus');
+        v.enemyHd = portraitOf(enemyPortraitId, 'versus') || headOf(enemyPortraitId, 'normal');
         let hit = 0.26;
         if (G.audio && G.audio.cue) { const c = G.audio.cue('sting_reveal', { vol: 0.5 }); if (c && c.hitIn != null) hit = c.hitIn; }
         else snd('sting_reveal', { vol: 0.5 });
         v.pre = Math.min(0.4, Math.max(0.05, hit));
+        if (this.vsCur) { clearInsert(this.vsCur.ins); this.vsCur.res?.(); }
         this.vsCur = v;
+        return () => { clearInsert(v.ins); if (this.vsCur === v && v.phase !== 'exit') this.vsCur = null; };
       });
     },
     vsTag(key) {
@@ -350,41 +371,52 @@
     // ------------------------------------------------------------ 必杀切入（玩家 0.92 s / 敌人 W6 0.6 s）
     async cutin(o = {}) {
       if (o.enemy) return this.enemyCutin(o);
+      const valid = visualScope(this, 'cutin');
       if(!o.skillText && G.jpFx) o={...o,skillText:G.jpFx.skill(o, G.world.player)};
       const portraitId = typeof o.portrait === 'string' ? o.portrait : o.cid;
       const stand = o.stand || standOf(o.cid);
-      if (o.portrait !== false) await G.loadQPortrait?.(portraitId);
+      const pixel = o.portrait === false ? null : await G.pixelCutins?.load(o.cid || portraitId, 'cutin', stand);
+      if (!valid()) return;
+      if (!pixel && o.portrait !== false) await G.loadQPortrait?.(portraitId);
+      if (!valid()) return;
       return task((res) => {
         const cid = o.cid;
         const sm = standMeta(stand) || {};
         const hero = (G.D && G.D.heroes && G.D.heroes[cid]) || {};
         const cols = o.colours || hero.burst || [mix(sm.aura || '#8060ff', '#000000', 0.6), mix(sm.aura || '#8060ff', '#000000', 0.25)];
-        const c = { o, cid, stand, sm, cols, t: 0, dur: o.dur || 0.92, res, bg: o.bg || 'radial', title: o.title, seed: (cid || '').length + 5 };
+        const c = { o, cid, stand, sm, cols, pixel, valid, t: 0, dur: o.dur || 0.92, res, bg: o.bg || 'radial', title: o.title, seed: (cid || '').length + 5 };
         c.hd = o.portrait === false ? null : portraitOf(portraitId, 'cutin') || headOf(portraitId, o.expr || (hasHead(cid, 'angry') ? 'angry' : 'normal'));
         c.A = atlasOf(stand);
         c.edge = sm.card || '#ffffff';
-        c.ins = setInsert({ draw: (wg) => this.drawCutinWorld(wg, c) });
+        if (this.cut) this.finishCut(this.cut);
+        c.ins = setInsert({ pixelExact: !!pixel, draw: (wg) => { if (valid()) this.drawCutinWorld(wg, c); else drawWorldUnder(wg); } });
         if (G.audio && G.audio.cue) G.audio.cue('super_start'); else snd('super_start');
         if (G.audio && G.audio.duck) G.audio.duck(0.4);
-        if (this.cut) this.finishCut(this.cut);
         this.cut = c;
+        return () => { clearInsert(c.ins); if (this.cut === c) this.cut = null; };
       });
     },
     async enemyCutin(o) {
+      const valid = visualScope(this, 'enemy');
       const portraitId = o.portrait || o.cid;
+      const stand = o.stand || standOf(o.cid || portraitId);
+      const pixel = await G.pixelCutins?.load(o.cid || portraitId, 'cutin', stand);
+      if (!valid()) return;
       // 本体和替身正面图各自按需加载，不能因本体包已到而继续显示替身旧头像。
-      await Promise.all([G.loadQPortrait?.(portraitId), G.loadQPortrait?.(o.stand)]);
+      if (!pixel) await Promise.all([G.loadQPortrait?.(portraitId), G.loadQPortrait?.(o.stand)]);
+      if (!valid()) return;
       return task((res) => {
-        const sm = standMeta(o.stand) || {};
+        const sm = standMeta(stand) || {};
         const base = sm.card || '#e04060';
         const cols = o.colours || [mix(base, '#000000', 0.35), mix(base, '#000000', 0.75)];
-        const e = { o, cols, t: 0, dur: o.dur || 0.6, res, title: o.title, seed: 11 };
+        const e = { o, cols, pixel, valid, edge: sm.card || '#fff', t: 0, dur: o.dur || 0.6, res, title: o.title, seed: 11 };
         e.hd = portraitOf(portraitId, 'cutin') || headOf(portraitId, o.expr);
-        e.standHd = headOf(o.stand, 'normal');
+        e.standHd = headOf(stand, 'normal');
         snd('sting_shock', { vol: 0.8 });
         if (G.shake) G.shake(3, 0.3);
         if (this.ecut) { const r = this.ecut.res; this.ecut = null; r(); }
         this.ecut = e;
+        return () => { if (this.ecut === e) this.ecut = null; };
       });
     },
 
@@ -465,8 +497,8 @@
         if (c.t >= c.dur) { this.chapter = null; c.res(); }
       }
       this.updateVs(dt);
-      if (this.cut) { this.cut.t += dt; if (this.cut.t >= this.cut.dur) this.finishCut(this.cut); }
-      if (this.ecut) { const e = this.ecut; e.t += dt; if (e.t >= e.dur) { this.ecut = null; e.res(); } }
+      if (this.cut) { this.cut.t += dt; if (!this.cut.valid() || this.cut.t >= this.cut.dur) this.finishCut(this.cut); }
+      if (this.ecut) { const e = this.ecut; e.t += dt; if (!e.valid() || e.t >= e.dur) { this.ecut = null; e.res(); } }
       if (this.eye) {
         const e = this.eye;
         e.t += dt;
@@ -484,13 +516,14 @@
     updateVs(dt) {
       const v = this.vsCur;
       if (!v) return;
+      if (!v.valid()) { clearInsert(v.ins); this.vsCur = null; v.res?.(); return; }
       v.t += dt;
       const u = v.t - v.pre;            // 冲击开始后的秒数
       if (v.phase === 'pre') {
         if (!v.whoosh && v.t >= v.pre - 0.12) { v.whoosh = true; snd('whoosh', { vol: 0.45 }); }
         if (u >= 0) {
           v.phase = 'slam';
-          v.ins = setInsert({ draw: (wg) => this.drawVsWorld(wg, v) });
+          v.ins = setInsert({ pixelExact: !!(v.heroPixel || v.enemyPixel), draw: (wg) => { if (v.valid()) this.drawVsWorld(wg, v); else drawWorldUnder(wg); } });
           snd('punch', { vol: 0.75, seed: 0 });
           if (G.flash) G.flash(0.06, 0.5);
           if (G.shake) G.shake(4, 0.25);
@@ -847,6 +880,7 @@
 
     // ================================================================ VS 卡：世界层（插入画面）
     drawVsWorld(wg, v) {
+      if (v.valid && !v.valid()) return;
       const u = Math.max(0, v.t - v.pre);
       resetCtx(wg);
       wg.fillStyle = v.colours[1] || '#000'; wg.fillRect(0, 0, WW, WH);
@@ -859,8 +893,10 @@
       const s = ez(prog(u, 0, 0.09), 'out3');
       // 敌人（×scale，朝左，白描边）
       const en = v.enemy, A = atlasOf(en.cid);
-      if (v.enemyHd) {
-        const portrait = v.enemyHd, scale = 3 / portrait.density;
+      if (v.enemyPixel) {
+        G.pixelCutins.draw(wg, v.enemyPixel, lerp(390, 248, s), 22, true);
+      } else if (v.enemyHd) {
+        const portrait = v.enemyHd, scale = 3 / (portrait.density || 1);
         drawHead(wg, portrait, 0, lerp(350, 262, s) - portrait.w * scale / 2, 96 - portrait.h * scale / 2, scale,
           { outline: '#ffffff', ow: 1 });
       } else if (A) {
@@ -875,7 +911,9 @@
         }
       }
       // 英雄头像 ×3（白描边，前 0.33 s 张嘴喊）
-      if (v.hd) {
+      if (v.heroPixel) {
+        G.pixelCutins.draw(wg, v.heroPixel, lerp(-70, 72, s), 22);
+      } else if (v.hd) {
         const f = u < 0.33 ? Math.floor(u * 10) % 2 : 0;
         const scale = 3 / (v.hd.density || 1);
         drawHead(wg, v.hd, f, Math.round(lerp(-24, 56, s) - v.hd.w * scale / 2), 96 - Math.round(v.hd.h * scale / 2), scale, { outline: '#ffffff', ow: 1 });
@@ -883,6 +921,7 @@
     },
     // VS 卡：UI 层（VS 字 / 敌名 / 英文；预备的黑边收拢；退场斜切）
     drawVsUI(g, v) {
+      if (v.valid && !v.valid()) return;
       const u = v.t - v.pre;
       if (v.phase === 'pre') {          // 预备：上下黑边收拢（给 sting_reveal 的 0.26 s）
         const k = ez(clamp01(v.t / v.pre), 'in');
@@ -929,6 +968,10 @@
         fx('speedlines', P, t, { cx: 160, cy: 88, style: 'radial', n: 40, inner: 62, colour: 'white', alpha: 0.55, seed: c.seed });
       });
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
+      if (c.pixel) {
+        G.pixelCutins.draw(g, c.pixel, 160 + jx, 8 + jy);
+        return cv;
+      }
       // 替身 ×4（右，朝左，带光环 grow 2）
       const A = c.A, sm = c.sm || {};
       if (A && sm.kind !== 'vine') {
@@ -969,6 +1012,7 @@
     },
     // 必杀切入：UI 层（招式名大字 + 暗色斜条）
     drawCutUI(g, c) {
+      if (c.valid && !c.valid()) return;
       const t = c.t;
       if (c.o.skillText) {
         if (t < .12) return;
@@ -1004,6 +1048,7 @@
 
     // ================================================================ W6 敌人切入：UI 层斜带（世界照走、看得见上下）
     drawEnemyCut(g, e) {
+      if (e.valid && !e.valid()) return;
       const t = e.t;
       const cv = offCanvas2(), cg = cv.g;
       resetCtx(cg);
@@ -1013,22 +1058,25 @@
         fx('speedlines', P, t, { cx: 160, cy: 90, style: 'radial', n: 40, inner: 60, colour: 'white', alpha: 0.55, seed: e.seed });
       });
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
-      if (e.hd) {
+      if (e.pixel) {
+        G.pixelCutins.draw(cg, e.pixel, 160 + jx, 8 + jy, true);
+      } else if (e.hd) {
         const scale = 4 / (e.hd.density || 1);
         const cx = e.standHd ? 83 : 160;
         drawHead(cg, e.hd, e.hd.imgs.length > 1 ? Math.floor(t * 8) % 2 : 0,
           cx - e.hd.w * scale / 2 + jx, 90 - e.hd.h * scale / 2 + jy, scale, { outline: '#ffffff', ow: 2 });
       }
-      if (e.standHd) {
+      if (!e.pixel && e.standHd) {
         const scale = 4 / (e.standHd.density || 1);
         drawHead(cg, e.standHd, 0, 238 - e.standHd.w * scale / 2 - jx,
           90 - e.standHd.h * scale / 2 + jy, scale, { outline: '#ffffff', ow: 2 });
       }
       // 斜带：上沿 (0,44)→(320,30)，下沿 (0,150)→(320,136)；进出 0.08 s 斜切
       const inK = clamp01(t / 0.08), outK = clamp01((t - (e.dur - 0.08)) / 0.08);
-      const top = (x) => 44 - 14 * x / WW, bot = (x) => 150 - 14 * x / WW;
-      for (let y = 30; y <= 150; y++) {
-        let xa = Math.max(0, Math.ceil((44 - y) * WW / 14)), xb = Math.min(WW, Math.floor((150 - y) * WW / 14) + 1);
+      const upper = e.pixel ? 3 : 44, lower = e.pixel ? 178 : 150, slope = e.pixel ? 2 : 14;
+      const top = (x) => upper - slope * x / WW, bot = (x) => lower - slope * x / WW;
+      for (let y = upper - slope; y <= lower; y++) {
+        let xa = Math.max(0, Math.ceil((upper - y) * WW / slope)), xb = Math.min(WW, Math.floor((lower - y) * WW / slope) + 1);
         if (outK <= 0) xb = Math.min(xb, Math.round(slashEdge(y, inK)));
         else xa = Math.max(xa, Math.round(slashEdge(y, outK)));
         if (xb > xa) g.drawImage(cv, xa, y, xb - xa, 1, xa * 2, y * 2, (xb - xa) * 2, 2);
@@ -1040,6 +1088,7 @@
         g.fillRect(x * 2, Math.round(top(x)) * 2 - 2, 2, 2);
         g.fillRect(x * 2, Math.round(bot(x)) * 2 + 2, 2, 2);
       }
+      if (e.o.skillText) { this.drawCutUI(g, e); return; }
       const m = e.title ? (UI().titles || {})[e.title] : null;
       if (e.title && !m && G.dbg && G.dbg.missingImg && !e.noted) { e.noted = true; G.dbg.missingImg.add('ui/title/' + e.title); }
       const im = imgOf(m);

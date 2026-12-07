@@ -39,7 +39,8 @@
     const ink=P.worldInk((at,t,g)=>{if(context&&G.world.fight===context)P.boss.draw(at,t,g,context);});
     try{
       const gauge=gauges[config.enemy];
-      const vsPortrait=!trial&&G.p5Portraits.has(lead,'vs')&&G.p5Portraits.has(config.enemy,'vs')?config.enemy:null;
+      const hasPixel=G.pixelCutins?.entry(lead,'vs',{stand:kit.standId})||G.pixelCutins?.entry(config.enemy,'vs',{stand:config.stand});
+      const vsPortrait=!trial&&(hasPixel||G.p5Portraits.has(lead,'vs')&&G.p5Portraits.has(config.enemy,'vs'))?config.enemy:null;
       const spec={id,arena:[12,G.world.stage.x1-4],lead,p5Boss:true,p5MaxHp:config.hp,checkpoint:true,music:'battle',after:'tension',gauge,vsPortrait,
         losable:true,coverage:false,energy:{start:config.heroStand==='requiem'?100:38},waves:[[boss]],
         kitOverride:{[lead]:{...kit,special:P.heroSpecial(lead,config.heroStand)}},

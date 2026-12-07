@@ -152,6 +152,18 @@
   let offA = null, offB = null;
   const offCanvas = () => (offA || (offA = G.mkCanvas(WW, WH, true)));
   const offCanvas2 = () => (offB || (offB = G.mkCanvas(WW, WH, true)));
+  // 同章战斗结束、重试与 UI 清场也会使等待中的图片失效。
+  function sceneValidity(ui) {
+    const run = G.runId, world = G.world, fight = world.fight, attempt = fight?.attempt, epoch = ui.epoch;
+    return () => run === G.runId && G.world === world && world.fight === fight &&
+      fight?.attempt === attempt && ui.epoch === epoch;
+  }
+  async function loadFigure(cid, usage, enabled = true) {
+    if (!enabled) return null;
+    const pixel = await G.pixelCutins?.load(cid, usage);
+    if (!pixel) await G.loadRemasteredPortrait(cid, usage);
+    return pixel;
+  }
   function resetCtx(g) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = false;
   }
@@ -181,7 +193,9 @@
   }
   function clearInsert(obj) {
     const W = G.world;
-    if (W && obj && W.insert === obj) W.insert = obj.prev && obj.prev !== obj ? obj.prev : null;
+    // 旧战斗清理时不能杀掉后续剧情或新战斗拥有的插入特效。
+    if (!W || !obj || W.insert !== obj) return;
+    W.insert = obj.prev && obj.prev !== obj ? obj.prev : null;
     if (G.fx && G.fx.killTag) G.fx.killTag('insert');
   }
   function standOf(cid) {
@@ -222,6 +236,8 @@
 
     blocking() { return !!this.chapter; },
     clear() {
+      this.epoch = (this.epoch || 0) + 1;
+      for (const scene of [this.vsCur, this.cut, this.ecut]) scene?.res?.();
       if (this.vsCur) clearInsert(this.vsCur.ins);
       if (this.cut) clearInsert(this.cut.ins);
       if (this.eye) clearInsert(this.eye.ins);
@@ -317,12 +333,14 @@
 
     // ------------------------------------------------------------ VS 卡（规划 §4.1 = s10 slam）
     async vs(o = {}) {
+      const valid = sceneValidity(this);
       const key = o.key;
       if (o.attempt > 0 || o.skip) { this.vsTag(key); return Promise.resolve(); }
       const enemy = typeof o.enemy === 'string' ? { cid: o.enemy } : o.enemy;
-      const loading = [G.loadRemasteredPortrait(o.hero, 'vs'),
-        (enemy?.n ?? 1) === 1 && G.loadRemasteredPortrait(enemy?.cid, 'vs')];
-      if (loading.some(Boolean)) await task((res, rej) => { Promise.all(loading).then(res, rej); });
+      const [heroPixel, enemyPixel] = await task((res, rej) => {
+        Promise.all([loadFigure(o.hero, 'vs'), loadFigure(enemy?.cid, 'vs', (enemy?.n ?? 1) === 1)]).then(res, rej);
+      });
+      if (!valid()) return;
       return task((res) => {
         const meta = (UI().vs || {})[key] || {};
         const colours = o.colours || meta.colours || ['#5a6a80', '#2a3040'];
@@ -330,6 +348,7 @@
         if (typeof en === 'string') en = { cid: en };
         en = Object.assign({ anim: 'idle', scale: 3, n: 1 }, en || {});
         const v = { key, meta, colours, hero: o.hero, enemy: en, t: 0, pre: 0.26, res, phase: 'pre', seed: (hash(key ? key.length : 0, 3) * 97) | 0 };
+        Object.assign(v, { valid, heroPixel, enemyPixel });
         v.hd = G.remasteredPortrait?.(o.hero, 'vs') || headOf(o.hero, hasHead(o.hero, 'angry') ? 'angry' : 'normal');
         v.enemyHead = en.n === 1 && G.remasteredPortrait?.(en.cid, 'vs');
         let hit = 0.26;
@@ -347,10 +366,11 @@
     // ------------------------------------------------------------ 必杀切入（玩家 0.92 s / 敌人 W6 0.6 s）
     async cutin(o = {}) {
       if (o.enemy) return this.enemyCutin(o);
+      const valid = sceneValidity(this);
       if(!o.skillText && G.jpFx) o={...o,skillText:G.jpFx.skill(o, G.world.player)};
       const pcid = typeof o.portrait === 'string' ? o.portrait : o.cid;
-      const loading = o.portrait !== false && G.loadRemasteredPortrait(pcid, 'cutin');
-      if (loading) await task((res, rej) => { loading.then(res, rej); });
+      const pixel = await task((res, rej) => { loadFigure(pcid, 'cutin', o.portrait !== false).then(res, rej); });
+      if (!valid()) return;
       return task((res) => {
         const cid = o.cid;
         const stand = o.stand || standOf(cid);
@@ -358,26 +378,30 @@
         const hero = (G.D && G.D.heroes && G.D.heroes[cid]) || {};
         const cols = o.colours || hero.burst || [mix(sm.aura || '#8060ff', '#000000', 0.6), mix(sm.aura || '#8060ff', '#000000', 0.25)];
         const c = { o, cid, stand, sm, cols, t: 0, dur: o.dur || 0.92, res, bg: o.bg || 'radial', title: o.title, seed: (cid || '').length + 5 };
+        Object.assign(c, { valid, pixel });
         c.hd = o.portrait === false ? null : G.remasteredPortrait?.(pcid, 'cutin')
           || headOf(pcid, o.expr || (hasHead(cid, 'angry') ? 'angry' : 'normal'));
         c.A = atlasOf(stand);
         c.edge = sm.card || '#ffffff';
+        if (this.cut) this.finishCut(this.cut);
         c.ins = setInsert({ draw: (wg) => this.drawCutinWorld(wg, c) });
         if (G.audio && G.audio.cue) G.audio.cue('super_start'); else snd('super_start');
         if (G.audio && G.audio.duck) G.audio.duck(0.4);
-        if (this.cut) this.finishCut(this.cut);
         this.cut = c;
       });
     },
     async enemyCutin(o) {
+      const valid = sceneValidity(this);
+      if (!o.skillText && G.jpFx) o = { ...o, skillText: G.jpFx.skill(o) };
       const cid = o.portrait || o.cid;
-      const loading = G.loadRemasteredPortrait(cid, 'cutin');
-      if (loading) await task((res, rej) => { loading.then(res, rej); });
+      const pixel = await task((res, rej) => { loadFigure(cid, 'cutin').then(res, rej); });
+      if (!valid()) return;
       return task((res) => {
         const sm = standMeta(o.stand) || {};
         const base = sm.card || '#e04060';
         const cols = o.colours || [mix(base, '#000000', 0.35), mix(base, '#000000', 0.75)];
         const e = { o, cols, t: 0, dur: o.dur || 0.6, res, title: o.title, seed: 11 };
+        Object.assign(e, { valid, pixel });
         e.hd = G.remasteredPortrait?.(cid, 'cutin') || headOf(cid, o.expr);
         snd('sting_shock', { vol: 0.8 });
         if (G.shake) G.shake(3, 0.3);
@@ -445,6 +469,12 @@
 
     // ================================================================ 每帧（ui 时钟）
     update(dt) {
+      for (const key of ['vsCur', 'cut', 'ecut']) {
+        const scene = this[key];
+        if (scene?.valid && !scene.valid()) {
+          clearInsert(scene.ins); this[key] = null; scene.res?.();
+        }
+      }
       for (const c of this.cards) c.t += dt;
       this.cards = this.cards.filter((c) => c.t < c.dur);
       if (this.tagKey) this.tagT += dt;
@@ -851,6 +881,7 @@
 
     // ================================================================ VS 卡：世界层（插入画面）
     drawVsWorld(wg, v) {
+      if (v.valid && !v.valid()) return;
       const u = Math.max(0, v.t - v.pre);
       resetCtx(wg);
       wg.fillStyle = v.colours[1] || '#000'; wg.fillRect(0, 0, WW, WH);
@@ -863,7 +894,9 @@
       const s = ez(prog(u, 0, 0.09), 'out3');
       // 敌人（×scale，朝左，白描边）
       const en = v.enemy, A = atlasOf(en.cid);
-      if (v.enemyHead) {
+      if (v.enemyPixel) {
+        G.pixelCutins.draw(wg, v.enemyPixel, lerp(350, 240, s) - v.enemyPixel.w / 2, 173 - v.enemyPixel.h, true);
+      } else if (v.enemyHead) {
         const hd = v.enemyHead, scale = 1;
         drawHead(wg, hd, 0, lerp(350, 253, s) - hd.w * scale / 2, 173 - hd.h * scale,
           scale, { outline: '#ffffff', ow: 1 });
@@ -879,7 +912,9 @@
         }
       }
       // 英雄头像 ×3（白描边，前 0.33 s 张嘴喊）
-      if (v.hd) {
+      if (v.heroPixel) {
+        G.pixelCutins.draw(wg, v.heroPixel, lerp(-24, 80, s) - v.heroPixel.w / 2, 173 - v.heroPixel.h);
+      } else if (v.hd) {
         const f = u < 0.33 ? Math.floor(u * 10) % 2 : 0;
         const combatPortrait = v.hd.remastered;
         const scale = combatPortrait ? 1 : 3;
@@ -890,6 +925,7 @@
     },
     // VS 卡：UI 层（VS 字 / 敌名 / 英文；预备的黑边收拢；退场斜切）
     drawVsUI(g, v) {
+      if (v.valid && !v.valid()) return;
       const u = v.t - v.pre;
       if (v.phase === 'pre') {          // 预备：上下黑边收拢（给 sting_reveal 的 0.26 s）
         const k = ez(clamp01(v.t / v.pre), 'in');
@@ -898,6 +934,12 @@
         return;
       }
       const m = v.meta;
+      if (v.phase === 'slam' && (v.heroPixel || v.enemyPixel)) {
+        const cv = offCanvas2();
+        this.drawVsWorld(cv.g, v);
+        g.imageSmoothingEnabled = false;
+        g.drawImage(cv, 0, 0, UW, UH);
+      }
       const sh = u < 0.25 ? Math.round((hash(Math.floor(G.clk.ui * 30), 7) * 2 - 1) * (1 - u / 0.25) * 6) : 0;
       if (v.phase === 'slam') {
         const sc = ez(prog(u, 0, 0.09), 'back'), sc2 = ez(prog(u, 0.03, 0.12), 'back');
@@ -936,6 +978,10 @@
         fx('speedlines', P, t, { cx: 160, cy: 88, style: 'radial', n: 40, inner: 62, colour: 'white', alpha: 0.55, seed: c.seed });
       });
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
+      if (c.pixel) {
+        G.pixelCutins.draw(g, c.pixel, (WW - c.pixel.w) / 2 + jx, 8 + jy);
+        return cv;
+      }
       // 替身 ×4（右，朝左，带光环 grow 2）
       const A = c.A, sm = c.sm || {};
       if (A && sm.kind !== 'vine') {
@@ -959,6 +1005,7 @@
       return cv;
     },
     drawCutinWorld(wg, c) {
+      if (c.valid && !c.valid()) return;
       const t = c.t;
       const cv = this.renderCutin(c, t);
       const inK = clamp01(t / 0.12), outK = clamp01((t - (c.dur - 0.12)) / 0.12);
@@ -977,7 +1024,16 @@
     },
     // 必杀切入：UI 层（招式名大字 + 暗色斜条）
     drawCutUI(g, c) {
+      if (c.valid && !c.valid()) return;
       const t = c.t;
+      if (c.pixel) {
+        // UI 最后按固定两倍合成，避免镜头推近重采样，HUD 也不会挡住头顶。
+        const cv = offCanvas2();
+        resetCtx(cv.g);
+        this.drawCutinWorld(cv.g, c);
+        g.imageSmoothingEnabled = false;
+        g.drawImage(cv, 0, 0, UW, UH);
+      }
       if (c.o.skillText) {
         if (t < .12) return;
         const font = G.jpFx?.font(f16(), c.o.skillText) || f16();
@@ -1012,6 +1068,7 @@
 
     // ================================================================ W6 敌人切入：UI 层斜带（世界照走、看得见上下）
     drawEnemyCut(g, e) {
+      if (e.valid && !e.valid()) return;
       const t = e.t;
       const cv = offCanvas2(), cg = cv.g;
       resetCtx(cg);
@@ -1021,7 +1078,9 @@
         fx('speedlines', P, t, { cx: 160, cy: 90, style: 'radial', n: 40, inner: 60, colour: 'white', alpha: 0.55, seed: e.seed });
       });
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
-      if (e.hd) {
+      if (e.pixel) {
+        G.pixelCutins.draw(cg, e.pixel, (WW - e.pixel.w) / 2 + jx, 8 + jy, true);
+      } else if (e.hd) {
         const scale = e.hd.remastered ? 1 : 4;
         const f = e.hd.imgs.length > 1 ? Math.floor(t * 8) % 2 : 0;
         drawHead(cg, e.hd, f, 160 - e.hd.w * scale / 2 + jx, 90 - e.hd.h * scale / 2 + jy,
@@ -1029,10 +1088,12 @@
       }
       // 斜带：上沿 (0,44)→(320,30)，下沿 (0,150)→(320,136)；进出 0.08 s 斜切
       const inK = clamp01(t / 0.08), outK = clamp01((t - (e.dur - 0.08)) / 0.08);
-      const top = (x) => 44 - 14 * x / WW, bot = (x) => 150 - 14 * x / WW;
-      for (let y = 30; y <= 150; y++) {
-        let xa = Math.max(0, Math.ceil((44 - y) * WW / 14)), xb = Math.min(WW, Math.floor((150 - y) * WW / 14) + 1);
-        if (outK <= 0) xb = Math.min(xb, Math.round(slashEdge(y, inK)));
+      // 合成立绘更高，扩展原斜带上下沿以保住头顶；进出斜切时序不变。
+      const upper = e.pixel ? 4 : 44, lower = e.pixel ? 178 : 150, slope = e.pixel ? 4 : 14;
+      const top = (x) => upper - slope * x / WW, bot = (x) => lower - slope * x / WW;
+      for (let y = Math.floor(upper - slope); y <= lower; y++) {
+        let xa = Math.max(0, Math.ceil((upper - y) * WW / slope)), xb = Math.min(WW, Math.floor((lower - y) * WW / slope) + 1);
+        if (outK <= 0) { if (inK < 1 || !e.pixel) xb = Math.min(xb, Math.round(slashEdge(y, inK))); }
         else xa = Math.max(xa, Math.round(slashEdge(y, outK)));
         if (xb > xa) g.drawImage(cv, xa, y, xb - xa, 1, xa * 2, y * 2, (xb - xa) * 2, 2);
       }
@@ -1043,6 +1104,7 @@
         g.fillRect(x * 2, Math.round(top(x)) * 2 - 2, 2, 2);
         g.fillRect(x * 2, Math.round(bot(x)) * 2 + 2, 2, 2);
       }
+      if (e.pixel && e.o.skillText) { this.drawCutUI(g, { ...e, pixel: null, edge: e.cols[0] }); return; }
       const m = e.title ? (UI().titles || {})[e.title] : null;
       if (e.title && !m && G.dbg && G.dbg.missingImg && !e.noted) { e.noted = true; G.dbg.missingImg.add('ui/title/' + e.title); }
       const im = imgOf(m);
