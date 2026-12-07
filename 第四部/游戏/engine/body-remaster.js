@@ -135,7 +135,7 @@
     if (!clip?.length) return sourceDraw.call(this, context, logical, frame, x, y, options);
     const length = clip.at(-1).until;
     const originalFrames = this.frames(logical, options.skin);
-    let elapsed = person.animT * person.animSpeed * 1000;
+    let elapsed = context.captureHitSource ? 0 : person.animT * person.animSpeed * 1000;
     if (active.ghost || person.frozen != null) elapsed = frame * length / Math.max(1, originalFrames);
     else if (name === 'dodge' && person.state === 'dodge' && person._dodge?.dur > 0) {
       elapsed = person._dodge.t / person._dodge.dur * length;

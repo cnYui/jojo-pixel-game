@@ -189,7 +189,7 @@
     const person = matching ? active.person : null;
     const ghost = !!(person && active.ghost);
     const id = person?.cid || this.id;
-    const seconds = person && !ghost && person.frozen == null ? person.animT * person.animSpeed : null;
+    const seconds = person && !ghost && person.frozen == null && !g.captureHitSource ? person.animT * person.animSpeed : null;
     // 肖像资源在对话、大招和对阵页有独立入口。
     if (!String(logical).startsWith('portrait') && actors[id] &&
         G.D.chars[id]?.kind !== 'stand' && !G.D.stands[id] && !legacyStandForm(id, this, logical, options)) {
