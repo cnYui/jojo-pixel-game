@@ -381,6 +381,7 @@
     const el = document.getElementById('loading');
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 python3 第五部/tools/build_p5.py'; return; }
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
+    await G.preloadStandRemaster?.();
     // 标题、剧情和训练共用同一套帧；先解码避免首帧露出旧画。
     await window.JOJO_BODY_PREVIEW?.preload();
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
