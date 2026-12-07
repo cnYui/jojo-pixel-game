@@ -2686,6 +2686,90 @@
           "operation": "merge_json_member"
         }
       ]
+    },
+    {
+      "id": "fin_echoes3",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_echoes3/side.png",
+          "target": "art/characters_gen/p4-fin_echoes3/side-raw.png",
+          "sha256": "47194b671ae05f9a04213a3d2250a617ec28d368137a65f8858bfc54fa64179d",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_echoes3/hud.png",
+          "target": "第四部/assets/hud_front_flare/fin_echoes3.png",
+          "sha256": "a442994804f499d9702eacc5c449f0dded4167839c3c28fe8d8883816c5e1f17",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_echoes3/front.png",
+          "target": "第四部/assets/portraits_remaster/fin_echoes3/front.png",
+          "sha256": "f2c305512d9e2d198d0cc7cea7948a2ea3d4cfe1c308e5cc18eae59b3493b659",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_echoes3/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "39db71c0c5cef89bc4ff12247685dc8717ab1bfa33fb2a1b0a4acb2202a60ff9",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_echoes3/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "1512b1d46328b50f2e2a1d477502af8a876c2b88cb89fcc2dfe104255d432d83",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_echoes3/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "3f1ed88ea00614e8132096260a4452864828ffbd166158ed1d889142f4eaf9ad",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_echoes3/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "fdcb120e2e4f9ea82fd36ed8b7a06eff9a2402cf1b70621b41533cee38668ef0",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "fin_okuyasu",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_okuyasu/side.png",
+          "target": "art/characters_gen/p4-fin_okuyasu/side-raw.png",
+          "sha256": "0c48b0b0c2d256ec40c7ac1592423ebd9ef337fd550fc39a6c4669d5d817052a",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "fin_keicho",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_keicho/side.png",
+          "target": "art/characters_gen/p4-fin_keicho/side-raw.png",
+          "sha256": "8eac54e133459a205a0cdb1f687aac1dbc367e93b717a3ac315cb6a0a43ef48e",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "fin_rohan",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/fin_rohan/side.png",
+          "target": "art/characters_gen/p4-fin_rohan/side-raw.png",
+          "sha256": "e1aa9b2aa1906d267712e098a29e7c98b478f892a2e7ba331e994db7b0bbd6ec",
+          "operation": "copy"
+        }
+      ]
     }
   ]
 }
