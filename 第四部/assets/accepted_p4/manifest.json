@@ -1105,6 +1105,120 @@
           "operation": "merge_json_member"
         }
       ]
+    },
+    {
+      "id": "angelo",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/angelo/side.png",
+          "target": "art/characters_gen/p4-angelo/side-raw.png",
+          "sha256": "100b58e3b3b520581f535d069988765eb38268c7ca62891423a1934f7466b9dd",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "keicho",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/keicho/side.png",
+          "target": "art/characters_gen/p4-keicho/side-raw.png",
+          "sha256": "8eac54e133459a205a0cdb1f687aac1dbc367e93b717a3ac315cb6a0a43ef48e",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "badco_soldier",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_soldier/front.png",
+          "target": "第四部/assets/portraits_remaster/badco_soldier/front.png",
+          "sha256": "9342dd8861710a5234eaa3d84f46fc1e96be8a4c07a8080afefe25787c53c700",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_soldier/hud.png",
+          "target": "第四部/assets/hud_front_flare/badco_soldier.png",
+          "sha256": "aa5440a9a96df4ddf037411bb51453097a9f7f60993e80a8798592949ebce43f",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_soldier/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "b72e4084a10948e80bca39391f59d0b973a32a451cc89068c44056f7bd5b98bd",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_soldier/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "b31ba282700ce54a3cabe5533fa3fff9bfc219fc11fe7e5643d932dd212125d4",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_soldier/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "b8d1a6c8e30daeff7c0af110cdde1c3998cf1c292b75e592e15e9a7004a2d399",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_soldier/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "26915d2378d6e92482fff5a4e67f49452024c3ae5fd61feeeda82efd2cabb116",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "badco_tank",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_tank/side.png",
+          "target": "art/characters_gen/p4-badco_tank/side-raw.png",
+          "sha256": "0202f387c31570d60c8831ffedf83da958795b4625dc9a8c96dd2dfe0763de5e",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_tank/front.png",
+          "target": "第四部/assets/portraits_remaster/badco_tank/front.png",
+          "sha256": "cc84cb7faf0ba3e94a24256069fdef32e2f9cb37ab4b6de4fb118ac675b2bd52",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_tank/hud.png",
+          "target": "第四部/assets/hud_front_flare/badco_tank.png",
+          "sha256": "1e2e6a0b1bc0fc89b9535cbfcc0c564f26069a35e16a1ce24df6b951a1b77088",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_tank/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "b72e4084a10948e80bca39391f59d0b973a32a451cc89068c44056f7bd5b98bd",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_tank/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "b31ba282700ce54a3cabe5533fa3fff9bfc219fc11fe7e5643d932dd212125d4",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_tank/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "5453756a0572f0503ebf1c471573d4a7b6189fc822326376c7ab639dd8986cef",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_tank/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "4fffdae7461814020865b8855c6ae47cc6a079896e23a85ae4ce44eb9cf1bc03",
+          "operation": "merge_json_member"
+        }
+      ]
     }
   ]
 }
