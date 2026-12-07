@@ -3,7 +3,7 @@
 (function () {
   const G = window.G;
 
-  for (const [slot, pose] of [['J1','box_jab'], ['J2','box_cross'], ['J3','box_upper'], ['FIN','box_finish']]) G.MOVES['P5_GE_' + slot] = G.boxing.move({ ...G.MOVES['SP_' + slot],
+  for (const [slot, pose] of [['J1','box_jab'], ['J2','box_cross'], ['J3','box_upper'], ['FIN','box_finish']]) G.MOVES['P5_GE_' + slot] = G.boxing.move({ ...G.starplatLegacy['SP_' + slot],
     word: slot === 'J3' || slot === 'FIN' ? 'MUDA!' : null, accent: '#edc862', push: slot === 'FIN' ? 12 : 3, launch: null,
   }, pose);
   G.MOVES.P5_SF_J = { slot: 'enemy', body: 'attack', stand: 'box_rush', standDx: 12,

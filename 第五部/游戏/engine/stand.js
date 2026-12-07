@@ -153,7 +153,8 @@
       if (this.frameOverride != null) return this.frameOverride;
       if (this.seq && this.seq.length) {
         const attack = this.owner.atk;
-        const t = this.pose?.startsWith('box_') && this.seq === attack?.standSeq ? this.owner.atkT : this.poseT;
+        // 白金之星与出招判定共用时钟，预警已消耗的时间和命中顿帧不会错开拳帧。
+        const t = (this.id === 'starplat' || this.pose?.startsWith('box_')) && this.seq === attack?.standSeq ? this.owner.atkT : this.poseT;
         for (const [fr, until] of this.seq) if (t < until) return fr;
         return this.seq[this.seq.length - 1][0];
       }
