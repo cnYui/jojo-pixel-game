@@ -125,6 +125,9 @@
       if (legacyPose && this.atlas?.has(legacyPose, this.skin) && !this.atlas.has(pose, this.skin)) {
         p.artPose = legacyPose;
         p.lastArtFrame = this.atlas.frames(legacyPose, this.skin) - 1;
+      } else if (legacyPose && this.atlas?.key === 'stand-remaster/thehand') {
+        // 新轰炸空间接管旧连段时，旧序列的末帧哨兵仍需限制到当前图集边界。
+        p.lastArtFrame = this.atlas.frames(pose, this.skin) - 1;
       }
       p.dx *= ck(); p.z *= ck();
       this.mode = 'act'; this.modeT = 0;

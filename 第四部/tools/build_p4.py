@@ -249,3 +249,7 @@ def main():
 
 if __name__ == '__main__':
     main()
+    # 构建基础包后再恢复验收字段，避免头像接入被常规 data 重建抹掉。
+    sys.path.insert(0, os.path.join(HERE, 'art2'))
+    import accepted_p4
+    accepted_p4.restore_portraits()

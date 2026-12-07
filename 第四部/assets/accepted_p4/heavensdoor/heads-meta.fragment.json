@@ -1,0 +1,14 @@
+{
+  "heads": {
+    "normal": [
+      "p4-generated-front/heavensdoor/normal/0",
+      "p4-generated-front/heavensdoor/normal/1"
+    ]
+  },
+  "headSize": {
+    "normal": [
+      32,
+      32
+    ]
+  }
+}

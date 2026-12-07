@@ -1,0 +1,76 @@
+{
+  "dialogue": {
+    "normal": {
+      "images": [
+        "p4-generated-front/ryohei/normal/0"
+      ],
+      "w": 32,
+      "h": 32
+    },
+    "smile": {
+      "images": [
+        "p4-generated-front/ryohei/smile/0"
+      ],
+      "w": 32,
+      "h": 32
+    },
+    "shock": {
+      "images": [
+        "p4-generated-front/ryohei/shock/0"
+      ],
+      "w": 32,
+      "h": 32
+    },
+    "rage": {
+      "images": [
+        "p4-generated-front/ryohei/rage/0"
+      ],
+      "w": 32,
+      "h": 32
+    }
+  },
+  "cutin": {
+    "images": [
+      "p4-generated-front/ryohei/cutin"
+    ],
+    "w": 120,
+    "h": 120
+  },
+  "vs": {
+    "images": [
+      "p4-generated-front/ryohei/vs"
+    ],
+    "w": 128,
+    "h": 128
+  },
+  "closeup": {
+    "normal": {
+      "images": [
+        "p4-generated-front/ryohei/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    },
+    "smile": {
+      "images": [
+        "p4-generated-front/ryohei/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    },
+    "shock": {
+      "images": [
+        "p4-generated-front/ryohei/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    },
+    "rage": {
+      "images": [
+        "p4-generated-front/ryohei/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    }
+  }
+}

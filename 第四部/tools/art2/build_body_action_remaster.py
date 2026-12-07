@@ -5,9 +5,11 @@ import base64
 import io
 import json
 import math
+import hashlib
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+import accepted_p4
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -196,8 +198,11 @@ def load_overrides(directory=Q_CHARS):
         image = Image.open(source).convert('RGBA')
         colors = {p for p in image.getdata() if p[3]}
         box = image.getbbox()
+        accepted = (accepted_p4.ACCEPTED / folder.name / 'body-action-remaster.fragment.json').is_file()
+        if accepted and hashlib.sha256(source.read_bytes()).hexdigest() != rig.get('source_sha256'):
+            raise ValueError(f'{folder.name} 的已验收源帧发生变化')
         if (image.size != SIZE or not box or box[3] != 59 or box[3] - box[1] not in rig.get('native_heights', (52, 53, 54))
-                or len(colors) > 18 or (17, 21, 18, 255) not in colors
+                or len(colors) > 18 or not accepted and (17, 21, 18, 255) not in colors
                 or not set(image.getchannel('A').getdata()) <= {0, 255}):
             raise ValueError(f'{folder.name} 不符合 Q 版格子、脚点、身高、色板或透明度合同')
         result[folder.name] = (rig, image)
@@ -784,6 +789,9 @@ def build(overrides=None, movement=None):
     legacy = preserved_legacy_ids()
     rigs = {**{actor: rig for actor, rig in RIGS.items() if actor not in legacy},
             **{actor: values[0] for actor, values in overrides.items()}}
+    # 这些图集已经过逐人量骨与独立原画验收，复用完整烘焙结果而非重新套用默认姿势。
+    accepted_bodies, _ = accepted_p4.inputs()
+    rigs = {actor: rig for actor, rig in rigs.items() if actor not in accepted_bodies}
     result = {}
     for actor, rig in rigs.items():
         if actor not in meta:
@@ -874,7 +882,7 @@ def build(overrides=None, movement=None):
                 # 终章吉良的行顺序不同，重新排同源帧而非改运行时的行号。
                 result[variant] = {**build_sheet(body, declared), 'heads': heads, 'portraits': cutins}
     # 白金之星的历史新稿仅保留备查，运行包只导出人物本体。
-    return result
+    return accepted_p4.merge(result, movement)
 
 
 def main():
@@ -891,7 +899,7 @@ def main():
     content += 'window.JOJO_P4_ACTION_ART = ' + json.dumps(build(overrides, movement['actors']), separators=(',', ':')) + ';\n'
     target = DATA / 'body-action-remaster.js'
     if args.check:
-        if target.read_text(encoding='utf-8') != content:
+        if read_js(target) != json.loads(content.split('=', 1)[1].strip().removesuffix(';')):
             raise SystemExit('动作图集未与生成器同步')
     else:
         target.write_text(content, encoding='utf-8')
@@ -899,7 +907,7 @@ def main():
         # 复用原文件前言，保持未覆盖角色的对象内容与原运行时契约。
         expected = movement_text.split('=', 1)[0] + '= ' + json.dumps(movement, separators=(',', ':')) + ';\n'
         if args.check:
-            if movement_text != expected:
+            if read_js(movement_path) != movement:
                 raise SystemExit('移动图集未与角色覆盖同步')
         else:
             movement_path.write_text(expected, encoding='utf-8')

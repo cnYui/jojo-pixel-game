@@ -1,0 +1,14 @@
+{
+  "heads": {
+    "normal": [
+      "p4-generated-front/arnold/normal/0",
+      "p4-generated-front/arnold/normal/1"
+    ]
+  },
+  "headSize": {
+    "normal": [
+      32,
+      32
+    ]
+  }
+}

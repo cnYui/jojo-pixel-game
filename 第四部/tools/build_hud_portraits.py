@@ -85,3 +85,8 @@ def build():
 
 if __name__ == '__main__':
     build()
+    # 同源剧情别名优先采用本次明确交接的独立正脸及内嵌头像键。
+    import sys
+    sys.path.insert(0, str(Path(__file__).with_name('art2')))
+    import accepted_p4
+    accepted_p4.restore_portraits()
