@@ -3,6 +3,7 @@ import argparse
 import base64
 import io
 import json
+import re
 from pathlib import Path
 from PIL import Image
 
@@ -45,6 +46,7 @@ def uri(image):
 
 def build(part):
     game = ROOT if part == 3 else ROOT/'第五部/游戏'
+    previous = (game/'data/hud_faces.js').read_text('utf-8') if (game/'data/hud_faces.js').exists() else ''
     meta = parse(game/'data/data_meta.js')
     faces, records = {}, {}
     if part == 3:
@@ -103,11 +105,31 @@ def build(part):
     images = {f'ui/hud_front/{cid}': uri(image) for cid, image in faces.items()}
     for cid in faces:
         records[cid]['image'] = f'ui/hud_front/{cid}'
+    if part == 3 and previous:
+        # 已合入的头像可能由独立批次登记；重建不得用旧兜底覆盖未在本轮选中的人物。
+        old_images = json.JSONDecoder().raw_decode(previous.split('Object.assign(D.img,', 1)[1].lstrip())[0]
+        old_records = json.JSONDecoder().raw_decode(previous.split('D.hudFaces=', 1)[1].lstrip())[0]
+        images = {**images, **old_images}
+        records = {**records, **old_records}
+    manifest = ROOT/'art/p3-approved-1207.json'
+    if part == 3 and manifest.exists():
+        for item in json.loads(manifest.read_text('utf-8'))['items']:
+            hud = next((f for f in item['files'] if f['stage'] == 'hud'), None)
+            if not hud:
+                continue
+            path = ROOT/hud['targets'][0]
+            assert Image.open(path).size == (32, 32), path
+            cid = item['id']
+            key = f'ui/hud_front/{cid}'
+            images[key] = 'data:image/png;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+            records[cid] = {'source': path.relative_to(ROOT).as_posix(), 'front': True, 'image': key, 'qPortrait': True}
     dump = lambda value: json.dumps(value, ensure_ascii=False, separators=(',', ':'))
     text = ('// 从既有正面素材裁切；缺图对象留空框，清单见 D.hudFaces。\n'
             '(function(){const D=window.GAME_DATA;\n'
             f'Object.assign(D.img,{dump(images)});D.hudFaces={dump(records)};\n'
-            f'D.packKeys.core.push(...{dump(list(images))});\n' + '})();\n')
+            f'D.packKeys.core.push(...{dump(list(images))});\n'
+            + ''.join(match.group(0) + '\n' for match in re.finditer(r'Object.assign\(D.packs,.*?\);', previous))
+            + '})();\n')
     (game/'data/hud_faces.js').write_text(text, 'utf-8', newline='\n')
     print(f'第{part}部：{len(faces)}张现有正面头像，{sum(not r["front"] for r in records.values())}项缺少正面素材。')
     return records
