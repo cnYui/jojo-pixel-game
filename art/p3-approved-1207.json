@@ -1134,6 +1134,106 @@
           ]
         }
       ]
+    },
+    {
+      "id": "oingo",
+      "kind": "character",
+      "batch": 307,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/oingo/side.png",
+          "sha256": "e99443bc2e5cfdf4ee4ad2b232e56b21ac63a4d0430e90ac5a258435e0a99421",
+          "targets": [
+            "art/characters_gen/p3-oingo/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "osiris",
+      "kind": "stand",
+      "batch": 308,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/front.png",
+          "sha256": "22d9f72c1bf746557951e05de23cefc8c536d30e4ba719c818be57cfe106f26d",
+          "targets": [
+            "art/stands_front/p3-osiris.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/hud.png",
+          "sha256": "6160b9412119484bf48941b518f73da7afbd2243fd8d040ed8c3e6d1e054ce8d",
+          "targets": [
+            "assets/ui/hud_front/osiris.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/cutin.png",
+          "sha256": "95eac481664ab7bd08946c109a693237a5245d8b6b79ec22d99d142139d739a5",
+          "targets": [
+            "assets/ui/q_portraits/osiris/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/dialogue0.png",
+          "sha256": "bd702c002529eaa45674327121eb6bced2b2287bed5a7c9bd41cf5c0c82c7af1",
+          "targets": [
+            "assets/ui/q_portraits/osiris/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/dialogue1.png",
+          "sha256": "bd702c002529eaa45674327121eb6bced2b2287bed5a7c9bd41cf5c0c82c7af1",
+          "targets": [
+            "assets/ui/q_portraits/osiris/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/versus.png",
+          "sha256": "c110598eae2cc5b5245a7c8d84ca643492be7a4ed4e3b877180bf121e80f5bce",
+          "targets": [
+            "assets/ui/q_portraits/osiris/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "petshop",
+      "kind": "character",
+      "batch": 308,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/petshop/side.png",
+          "sha256": "3cb1b7878f516307a48ababd27b265862a34a91e79376caf6d3378497b8278fa",
+          "targets": [
+            "art/characters_gen/p3-petshop/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polnareff_kid",
+      "kind": "character",
+      "batch": 308,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_kid/side.png",
+          "sha256": "89c93be8073e268a86c5627b16d624f74a82ed0e5ac34583ffacd955123cc4dc",
+          "targets": [
+            "art/characters_gen/p3-polnareff_kid/side-raw.png"
+          ]
+        }
+      ]
     }
   ],
   "base_commit": "4cdcd24662ba2f5be54f4ac83a2cb7f43a085aab",
