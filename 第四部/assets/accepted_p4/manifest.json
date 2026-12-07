@@ -1537,6 +1537,120 @@
           "operation": "copy"
         }
       ]
+    },
+    {
+      "id": "heavensdoor",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/heavensdoor/front.png",
+          "target": "第四部/assets/portraits_remaster/heavensdoor/front.png",
+          "sha256": "3a78fba3381d06c4cb88b581a0a8418f68623df32df0145c7e6de4768e2c5193",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/heavensdoor/hud.png",
+          "target": "第四部/assets/hud_front_flare/heavensdoor.png",
+          "sha256": "b30f2b23973a0251224fe1f2de347e869e7e83940e34542102b70e2ce6912457",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/heavensdoor/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "ce738563a247a4912837d7433f2f325aa3a66970b7eb426562051cd9556340c0",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/heavensdoor/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "98b1c8e1fa1c30d77a5d8985007b726ba601c46ed920b2496cc694ffe854c1cf",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/heavensdoor/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "bbd559fcc70f334981bc59a9ccc4611261b90cb5827bc3a27d58f7009b2d1be5",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/heavensdoor/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "92b887ed56032925c07edb9874619e427f8e7ab50ee90eb3134ede527b270d21",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "mushikui",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/mushikui/side.png",
+          "target": "art/characters_gen/p4-mushikui/side-raw.png",
+          "sha256": "996a5bcaa65f99cd63e7e78b93e05d6c6cbefd2c1f93fd33bd6e12a2ecf33f99",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/mushikui/front.png",
+          "target": "第四部/assets/portraits_remaster/mushikui/front.png",
+          "sha256": "0d12e3ddd8be00a5dd47691f89b14d52be35d7029a7b50cb7fa726506c14333c",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/mushikui/hud.png",
+          "target": "第四部/assets/hud_front_flare/mushikui.png",
+          "sha256": "2ef1e873db5f5d050d98e4e4b5e4a6719e17d649699465538972ceaf9a6c00c6",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/mushikui/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "b72e4084a10948e80bca39391f59d0b973a32a451cc89068c44056f7bd5b98bd",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/mushikui/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "b31ba282700ce54a3cabe5533fa3fff9bfc219fc11fe7e5643d932dd212125d4",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/mushikui/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "6acb3b34a2ab33fa60fd046abaf3c908f9ec8df7d4249c8e044ee728ae981f0d",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/mushikui/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "84466b46355023ef2894dbaaa84790c6d592bc5089de48cb09f8d7290f8d8eb8",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "aya",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/aya/side.png",
+          "target": "art/characters_gen/p4-aya/side-raw.png",
+          "sha256": "cc0c4b5d2453d200d5e2692050c79348603877507b27db658016f510a720e036",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "sha",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/sha/side.png",
+          "target": "art/characters_gen/p4-sha/side-raw.png",
+          "sha256": "7ccb87be6d20436fff6c1c2063ae6564c07ed8f4b71274638a9c4c9e1b80b8d1",
+          "operation": "copy"
+        }
+      ]
     }
   ]
 }
