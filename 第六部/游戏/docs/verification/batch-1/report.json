@@ -1,0 +1,630 @@
+{
+  "batch": {
+    "chapters": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "result": "pass"
+  },
+  "title": {
+    "part6": true,
+    "chapterCount": 15,
+    "names": [
+      "第1章　入监",
+      "第2章　面会室",
+      "第3章　贴纸与湿地",
+      "第4章　接球赌约",
+      "第5章　把 DISC 送到中庭",
+      "第6章　姐妹的复仇",
+      "第7章　惩罚房",
+      "第8章　绿婴与白蛇",
+      "第9章　只记得三件事",
+      "第10章　故事跑上公路",
+      "第11章　湿地上空的追击",
+      "第12章　医院地下的坠机记忆",
+      "第13章　恶魔的彩虹",
+      "第14章　新月的重力",
+      "第15章　海上与一巡"
+    ],
+    "bosses": [
+      {
+        "chapter": 1,
+        "boss": "gwess",
+        "hp": 96,
+        "moves": [
+          "line",
+          "rush"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 2,
+        "boss": "johngalli",
+        "hp": 122,
+        "moves": [
+          "aim",
+          "line"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 3,
+        "boss": "ff",
+        "hp": 138,
+        "moves": [
+          "swarm",
+          "mine"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 4,
+        "boss": "miraschon",
+        "hp": 149,
+        "moves": [
+          "line",
+          "aim"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 5,
+        "boss": "lang",
+        "hp": 172,
+        "moves": [
+          "pull",
+          "wave"
+        ],
+        "phases": 2
+      },
+      {
+        "chapter": 6,
+        "boss": "sports-maxx",
+        "hp": 92,
+        "moves": [
+          "aim",
+          "rush",
+          "swarm"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 7,
+        "boss": "kenzo",
+        "hp": 86,
+        "moves": [
+          "trap",
+          "rush"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 8,
+        "boss": "whitesnake",
+        "hp": 121,
+        "moves": [
+          "mine",
+          "line"
+        ],
+        "phases": 2
+      },
+      {
+        "chapter": 9,
+        "boss": "miu-miu",
+        "hp": 103,
+        "moves": [
+          "trap",
+          "line",
+          "aim"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 10,
+        "boss": "bohemian-shadow",
+        "hp": 128,
+        "moves": [
+          "rush",
+          "line"
+        ],
+        "phases": 2
+      },
+      {
+        "chapter": 11,
+        "boss": "rikiel",
+        "hp": 148,
+        "moves": [
+          "swarm",
+          "aim",
+          "rush"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 12,
+        "boss": "versus",
+        "hp": 166,
+        "moves": [
+          "trap",
+          "line",
+          "mine"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 13,
+        "boss": "pucci-whitesnake",
+        "hp": 183,
+        "moves": [
+          "rush",
+          "pull",
+          "aim"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 14,
+        "boss": "pucci-cmoon",
+        "hp": 203,
+        "moves": [
+          "pull",
+          "ring",
+          "wave"
+        ],
+        "phases": 1
+      },
+      {
+        "chapter": 15,
+        "boss": "pucci-heaven",
+        "hp": 178,
+        "moves": [
+          "line",
+          "aim",
+          "rush"
+        ],
+        "phases": 2
+      }
+    ],
+    "loaded": 153,
+    "p6fighterData": true,
+    "stageCount": 15
+  },
+  "battles": [
+    {
+      "mode": "battle",
+      "stage": "p6_ch01",
+      "player": {
+        "cid": "jolyne",
+        "x": 162.9890076665586,
+        "hp": 100,
+        "energy": 46,
+        "state": "idle",
+        "action": "idle"
+      },
+      "stand": "stone_free",
+      "boss": {
+        "id": "p6_gwess",
+        "hp": 58,
+        "maxHp": 96
+      },
+      "actors": [
+        {
+          "id": "p6_gwess",
+          "team": "enemy",
+          "x": 208.02482537727343,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/gwess",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "jolyne"
+      ],
+      "chapter": 1,
+      "waveCount": 1,
+      "expectedWaveCount": 1,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 100,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 134.02604470359563
+      },
+      "enemyHitDamage": 10,
+      "enemyKnockbackDistance": 7.96,
+      "enemyHit": {
+        "dmg": 10,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 0,
+      "expectedAllyCount": 0,
+      "initialBossHp": 96,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_gwess",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        }
+      ],
+      "finalBossId": "p6_gwess",
+      "finalBossHpBeforeAttack": 58,
+      "finalBossHpAfterAttack": 20,
+      "finalBossPhaseCount": 1,
+      "expectedFinalBossPhaseCount": 1,
+      "firstBossPhaseTriggered": true
+    },
+    {
+      "mode": "battle",
+      "stage": "p6_ch02",
+      "player": {
+        "cid": "jolyne",
+        "x": 183.150967262599,
+        "hp": 97,
+        "energy": 47,
+        "state": "rush",
+        "action": "cmd"
+      },
+      "stand": "stone_free",
+      "boss": {
+        "id": "p6_johngalli",
+        "hp": 80,
+        "maxHp": 122
+      },
+      "actors": [
+        {
+          "id": "jotaro",
+          "team": "ally",
+          "x": 228.67711747051368,
+          "y": 133.9999410707219,
+          "visible": true,
+          "image": "p6/body/jotaro",
+          "atlasReady": true
+        },
+        {
+          "id": "p6_johngalli",
+          "team": "enemy",
+          "x": 201.150967262599,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/johngalli",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "jolyne",
+        "jotaro"
+      ],
+      "chapter": 2,
+      "waveCount": 1,
+      "expectedWaveCount": 1,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 97,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 127.1521865889212
+      },
+      "enemyHitDamage": 13,
+      "enemyKnockbackDistance": 8.0,
+      "enemyHit": {
+        "dmg": 13,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 1,
+      "expectedAllyCount": 1,
+      "initialBossHp": 122,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_johngalli",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        }
+      ],
+      "finalBossId": "p6_johngalli",
+      "finalBossHpBeforeAttack": 76,
+      "finalBossHpAfterAttack": 38,
+      "finalBossPhaseCount": 1,
+      "expectedFinalBossPhaseCount": 1,
+      "firstBossPhaseTriggered": true
+    },
+    {
+      "mode": "battle",
+      "stage": "p6_ch03",
+      "player": {
+        "cid": "ermes",
+        "x": 156.11514955188417,
+        "hp": 91,
+        "energy": 46,
+        "state": "idle",
+        "action": "idle"
+      },
+      "stand": "kiss",
+      "boss": {
+        "id": "p6_mcqueen",
+        "hp": 17,
+        "maxHp": 55
+      },
+      "actors": [
+        {
+          "id": "jolyne",
+          "team": "ally",
+          "x": 173.09930342578457,
+          "y": 133.9999473836032,
+          "visible": true,
+          "image": "p6/body/jolyne",
+          "atlasReady": true
+        },
+        {
+          "id": "p6_mcqueen",
+          "team": "enemy",
+          "x": 201.150967262599,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/mcqueen",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "ermes",
+        "jolyne"
+      ],
+      "chapter": 3,
+      "waveCount": 2,
+      "expectedWaveCount": 2,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 91,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 127.1521865889212
+      },
+      "enemyHitDamage": 9,
+      "enemyKnockbackDistance": 7.96,
+      "enemyHit": {
+        "dmg": 9,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 1,
+      "expectedAllyCount": 1,
+      "initialBossHp": 55,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_mcqueen",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        },
+        {
+          "wave": 1,
+          "id": "p6_ff",
+          "spriteReady": true,
+          "portraitReady": true
+        }
+      ],
+      "finalBossId": "p6_ff",
+      "finalBossHpBeforeAttack": 138,
+      "finalBossHpAfterAttack": 100,
+      "finalBossPhaseCount": 1,
+      "expectedFinalBossPhaseCount": 1,
+      "firstBossPhaseTriggered": true
+    },
+    {
+      "mode": "battle",
+      "stage": "p6_ch04",
+      "player": {
+        "cid": "jolyne",
+        "x": 184.21763392926567,
+        "hp": 98,
+        "energy": 47,
+        "state": "rush",
+        "action": "cmd"
+      },
+      "stand": "stone_free",
+      "boss": {
+        "id": "p6_miraschon",
+        "hp": 107,
+        "maxHp": 149
+      },
+      "actors": [
+        {
+          "id": "ermes",
+          "team": "ally",
+          "x": 229.74378416918418,
+          "y": 133.99994287313916,
+          "visible": true,
+          "image": "p6/body/ermes",
+          "atlasReady": true
+        },
+        {
+          "id": "ff",
+          "team": "ally",
+          "x": 173.7437816958136,
+          "y": 134.00013939153695,
+          "visible": true,
+          "image": "p6/body/ff",
+          "atlasReady": true
+        },
+        {
+          "id": "p6_miraschon",
+          "team": "enemy",
+          "x": 202.21763392926567,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/miraschon",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "jolyne",
+        "ermes",
+        "ff"
+      ],
+      "chapter": 4,
+      "waveCount": 1,
+      "expectedWaveCount": 1,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 98,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 128.21885325558787
+      },
+      "enemyHitDamage": 12,
+      "enemyKnockbackDistance": 7.96,
+      "enemyHit": {
+        "dmg": 12,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 2,
+      "expectedAllyCount": 2,
+      "initialBossHp": 149,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_miraschon",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        }
+      ],
+      "finalBossId": "p6_miraschon",
+      "finalBossHpBeforeAttack": 103,
+      "finalBossHpAfterAttack": 65,
+      "finalBossPhaseCount": 1,
+      "expectedFinalBossPhaseCount": 1,
+      "firstBossPhaseTriggered": true
+    },
+    {
+      "mode": "battle",
+      "stage": "p6_ch05",
+      "player": {
+        "cid": "jolyne",
+        "x": 183.150967262599,
+        "hp": 96,
+        "energy": 47,
+        "state": "rush",
+        "action": "cmd"
+      },
+      "stand": "stone_free",
+      "boss": {
+        "id": "p6_lang",
+        "hp": 130,
+        "maxHp": 172
+      },
+      "actors": [
+        {
+          "id": "weather",
+          "team": "ally",
+          "x": 228.67711744150924,
+          "y": 133.99993948357286,
+          "visible": true,
+          "image": "p6/body/weather",
+          "atlasReady": true
+        },
+        {
+          "id": "p6_lang",
+          "team": "enemy",
+          "x": 201.150967262599,
+          "y": 134,
+          "visible": true,
+          "image": "p6/enemy/lang",
+          "atlasReady": true
+        }
+      ],
+      "roster": [
+        "jolyne",
+        "weather"
+      ],
+      "chapter": 5,
+      "waveCount": 1,
+      "expectedWaveCount": 1,
+      "sharedCombat": true,
+      "p6Assets": 153,
+      "hudPortraitReady": true,
+      "p6ArtReady": true,
+      "movement": true,
+      "guard": true,
+      "dodge": true,
+      "enemyHitResponse": {
+        "hp": 96,
+        "state": "hurt",
+        "stun": 0,
+        "push": true,
+        "x": 127.1521865889212
+      },
+      "enemyHitDamage": 14,
+      "enemyKnockbackDistance": 8.0,
+      "enemyHit": {
+        "dmg": 14,
+        "guard": false,
+        "evade": null,
+        "invuln": null
+      },
+      "enemyKnockback": true,
+      "allyCount": 1,
+      "expectedAllyCount": 1,
+      "initialBossHp": 172,
+      "waves": [
+        {
+          "wave": 0,
+          "id": "p6_lang",
+          "spriteReady": true,
+          "hudPortraitReady": true
+        }
+      ],
+      "finalBossId": "p6_lang",
+      "finalBossHpBeforeAttack": 126,
+      "finalBossHpAfterAttack": 88,
+      "finalBossPhaseCount": 2,
+      "expectedFinalBossPhaseCount": 2,
+      "firstBossPhaseTriggered": true
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": []
+}

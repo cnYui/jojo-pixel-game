@@ -2,7 +2,9 @@
 'use strict';
 (function () {
   const G = window.G;
-  const names = [
+  const part6 = window.JOJO_PART6 || null;
+  if (part6) part6.activate();
+  const names = part6 ? part6.names : [
     [
         "prologue",
         "序章　那不勒斯",
@@ -122,7 +124,7 @@
   }
   async function titleMenu(token, route) {
     if (route === 'chapters') { const idx = await chapterMenu(); if (idx != null) { await G.playFrom(idx); return; } }
-    if (route === 'trial' && G.P5.trial.unlocked()) {
+    if (!part6 && route === 'trial' && G.P5.trial.unlocked()) {
       const squad = await G.P5.trial.select();
       if (squad) { await G.playTrial(squad); return; }
     }
@@ -133,8 +135,10 @@
       if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
       else if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
       add('从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
-      add('训练场', () => G.openPractice());
-      add('黄金试炼', async () => { const squad = await G.P5.trial.menu(); if (squad) await G.playTrial(squad); });
+      if (!part6) {
+        add('训练场', () => G.openPractice());
+        add('黄金试炼', async () => { const squad = await G.P5.trial.menu(); if (squad) await G.playTrial(squad); });
+      }
       add('操作说明', controls); add('设置', settings);
       add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
       const i = await G.ui.openMenu('', opts, { horizontal: true, hit: titleMenuHit });
@@ -219,6 +223,22 @@
     name: 'title', frozen: false,
     update(dt) { G.ui.update(dt); },
     drawWorld(g) {
+      if (part6) {
+        const t = G.clk.ui;
+        for (const layer of ['sky', 'far', 'mid', 'ground', 'foreground']) {
+          const image = G.image('p6/background/01/' + layer);
+          if (G.ready(image)) g.drawImage(image, 0, 0, 320, 180);
+        }
+        for (let i = 0; i < 24; i++) {
+          const x = (i * 47 + Math.floor(Math.sin(i * 3.7 + t) * 2)) % 320;
+          const y = 180 - ((t * (5 + i % 4 * 2) + i * 29) % 190);
+          g.fillStyle = i % 3 ? '#58b5d7' : '#d9f5ff';
+          g.fillRect(Math.round(x), Math.round(y), 1, 1);
+        }
+        G.atlas('jolyne').draw(g, 'idle', 0, 92, 154, { scale: 1.15 });
+        G.atlas('stone_free').draw(g, 'idle', Math.floor(t * 5) % 4, 115, 144, { scale: .8 });
+        return;
+      }
       const t = G.clk.ui;
       drawTitleRays(g, t);
       for (let i = 0; i < 46; i++) {
@@ -232,6 +252,14 @@
     },
     drawUI(g) {
       const t = G.clk.ui;
+      if (part6) {
+        text(g, '石之海', 320, 42, '#9be7f5', 16, 'center');
+        text(g, 'STONE OCEAN', 320, 75, '#e4d8ff', 12, 'center');
+        if (G.ui.menu && G.ui.menu.horizontal) drawTitleMenu(g, G.ui.menu);
+        G.ui.draw(g);
+        G.uiAch.drawToast(g);
+        return;
+      }
       for (const [x, y, k] of [[70, 150, 0], [96, 196, 1], [60, 236, 2], [548, 150, 1], [574, 196, 2], [540, 236, 0]]) {
         titleImage(g, 'go', x, y + Math.round(Math.sin(t * 3 + k) * 3), 1, .55 + .45 * Math.abs(Math.sin(t * 2 + k)));
       }
@@ -314,7 +342,7 @@
   };
   G.goTitle = async route => {
     reset(); G.curChapter = null; G.setScene(titleScene);
-    G.audio.music(G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
+    G.audio.music(!part6 && G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
     const token = ++menuTask; titleMenu(token, route).catch(showError);
   };
   G.playTrial = async squad => {
