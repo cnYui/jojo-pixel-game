@@ -50,6 +50,31 @@ SKILLS = {
     'yuya': 'ハイウェイ・スター', 'mikitaka': 'アース・ウインド・アンド・ファイヤー',
 }
 HEROES = {**SKILLS, 'jotaro4': SKILLS['jotaro_ts'], 'koichi_act2': 'エコーズ ACT2', 'joseph_old': SKILLS['joseph']}
+# 第五部独立条目使用前缀，合并工人的改动时不覆盖其他部的同名角色。
+# 不确定原作招式名时仅使用替身名；多比欧的预测能力使用原名エピタフ。
+SKILLS_P5 = {
+    'p5_giorno': 'ゴールド・エクスペリエンス',
+    'p5_goldexp': 'ゴールド・エクスペリエンス',
+    'p5_bucciarati': 'スティッキィ・フィンガーズ',
+    'p5_stickyfingers': 'スティッキィ・フィンガーズ',
+    'p5_abbacchio': 'ムーディー・ブルース',
+    'p5_moodyblues': 'ムーディー・ブルース',
+    'p5_mista': 'セックス・ピストルズ', 'p5_sexpistols': 'セックス・ピストルズ',
+    'p5_narancia': 'エアロスミス', 'p5_aerosmith': 'エアロスミス',
+    'p5_fugo': 'パープル・ヘイズ', 'p5_purplehaze': 'パープル・ヘイズ',
+    'p5_trish': 'スパイス・ガール', 'p5_spicegirl': 'スパイス・ガール',
+    'p5_requiem': 'ゴールド・エクスペリエンス・レクイエム',
+    'p5_doppio': 'エピタフ', 'p5_kingcrimson': 'キング・クリムゾン',
+    'p5_echoes3': 'エコーズ ACT3 スリー・フリーズ',
+    'p5_starplat': 'スタープラチナ',
+    'p5_blacksabbath': 'ブラック・サバス', 'p5_softmachine': 'ソフト・マシーン',
+    'p5_kraftwork': 'クラフト・ワーク', 'p5_littlefeet': 'リトル・フィート',
+    'p5_mirrorman': 'マン・イン・ザ・ミラー',
+    'p5_gratefuldead': 'ザ・グレイトフル・デッド', 'p5_beachboy': 'ビーチ・ボーイ',
+    'p5_babyface': 'ベイビィ・フェイス', 'p5_whitealbum': 'ホワイト・アルバム',
+    'p5_clash': 'クラッシュ', 'p5_talkinghead': 'トーキング・ヘッド',
+    'p5_metallica': 'メタリカ', 'p5_greenday': 'グリーン・ディ', 'p5_oasis': 'オアシス',
+}
 TITLES = {
     'w6_hg_splash': SKILLS['kakyoin'],
     'stand': 'スタンド', 'egypt': 'エジプト', 'day50': '五十日目', 'day_unit': '日',
@@ -106,7 +131,8 @@ def build(game, font):
     source = (game / 'data/data_meta.js').read_text(encoding='utf-8')
     data = json.JSONDecoder().raw_decode(source[source.index('{'):])[0]
     translations = dict(TRANSLATIONS)
-    texts = set(EXTRA + list(translations.values()) + list(SKILLS.values()) + list(HEROES.values()) + list(TITLES.values()))
+    skills = {**SKILLS, **(SKILLS_P5 if game == ROOT / '第五部/游戏' else {})}
+    texts = set(EXTRA + list(translations.values()) + list(skills.values()) + list(HEROES.values()) + list(TITLES.values()))
     # 完整收集带标点的运行时拟声，避免翻译后的变体退回白色兜底。
     for folder in ['engine', 'story', 'src']:
         for file in (game / folder).rglob('*.js'):
@@ -142,6 +168,9 @@ def build(game, font):
         echoes.append(key)
     # 日文整串使用同一字重；连打数字、ACT 和标点也不能退回宋体。
     chars = set(''.join(texts)) | set('ザ・ワールドハーミットパープル無駄 ×0123456789')
+    if game == ROOT / '第五部/游戏':
+        # 验收以实心方框字形比对，避免字体缺字时把非空方框当成有效假名。
+        chars.add('□')
     for size in [12, 16]:
         old = data['font'][str(size)]
         glyph_chars = sorted(chars)
@@ -156,13 +185,15 @@ def build(game, font):
             draw.text((0, asc), ch, font=face, fill=255, anchor='ls')
             if not tile.getbbox() and ch.strip():
                 raise ValueError(f'{size}px 日文字形为空：{ch}')
+            if ch.strip() and bytes(face.getmask(ch)) == bytes(face.getmask('\u0378')):
+                raise ValueError(f'{size}px 日文字体不支持：{ch}')
             x, y = i % 32 * cell, i // 32 * lh
             atlas.paste('white', (x, y, x + cell, y + lh), tile)
             glyphs[ch] = [x, y, min(cell, round(face.getlength(ch)))]
         key = f'font/jp_{size}'
         images[key] = png(atlas)
         fonts[str(size)] = dict(image=key, lh=lh, asc=asc, glyphs=glyphs)
-    payload = dict(translations=translations, skills=SKILLS, heroes=HEROES, font=fonts, echoes=echoes, rushSfx=rush_sfx)
+    payload = dict(translations=translations, skills=skills, heroes=HEROES, font=fonts, echoes=echoes, rushSfx=rush_sfx)
     dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
     output = ('// 独立日文表现资源，由 tools/jp_words.py 生成；原始图集保持只读。\n'
               '(function(){const D=window.GAME_DATA;\n'

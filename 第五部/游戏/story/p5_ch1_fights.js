@@ -54,6 +54,7 @@
           d.next -= dt * G.world.slow;
           if (d.next > 0 || e.atk || e.tele) return;
           const kind = d.cycle++ % (second ? 4 : 2); d.next = 2.5; d.action = .9;
+          G.jpFx.castName(e);
           if (kind === 1) {
             d.dives++; d.hidden = .8; d.doorX = e.x; d.diveFromSide = Math.sign(e.x - p.x) || e.facing;
             e.alpha = 0; e.hidden = true; e.untargetable = true;

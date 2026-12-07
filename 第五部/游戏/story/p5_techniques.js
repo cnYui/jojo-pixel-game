@@ -3,15 +3,17 @@
 (() => {
   const G = window.G, P = G.P5;
   const roster = {
-    giorno: ['乔鲁诺','黄金体验','産まれろ生命よッ！','無駄無駄ッ！','#f6cf68'],
-    bucciarati: ['布加拉提','钢链手指','ブルっちまう特技だろ……','アリアリアリアリ','#91d7f6'],
-    abbacchio: ['阿帕基','忧郁蓝调','再生（リプレイ）','ムーディー・ブルースッ！','#bc9de8'],
-    mista: ['米斯达','性感手枪','ロデオ・ショット','ピストルズ・ストライク','#f9c069'],
-    narancia: ['纳兰迦','航空史密斯','ボラボララッシュ','ボラーレ・ボム','#fb9674'],
-    fugo: ['福葛','紫烟','キラー・ヘイズ','殺人ウイルス','#c698f0'],
-    trish: ['特莉休','辣妹','柔ラカクシマシタッ！','「スパイス・ガール」ッ！','#f3a6ba'],
-    requiem: ['乔鲁诺','黄金体验镇魂曲','産まれろ生命よッ！','終わりのないのが『終わり』','#ffe7a1'],
+    giorno: ['乔鲁诺','黄金体验','産まれろ生命よッ！',null,'#f6cf68'],
+    bucciarati: ['布加拉提','钢链手指','ブルっちまう特技だろ……',null,'#91d7f6'],
+    abbacchio: ['阿帕基','忧郁蓝调','再生（リプレイ）',null,'#bc9de8'],
+    mista: ['米斯达','性感手枪','ロデオ・ショット',null,'#f9c069'],
+    narancia: ['纳兰迦','航空史密斯','ボラボララッシュ',null,'#fb9674'],
+    fugo: ['福葛','紫烟','キラー・ヘイズ',null,'#c698f0'],
+    trish: ['特莉休','辣妹','柔ラカクシマシタッ！',null,'#f3a6ba'],
+    requiem: ['乔鲁诺','黄金体验镇魂曲','産まれろ生命よッ！',null,'#ffe7a1'],
   };
+  // 提示和释放后的状态文字也读同一份名称，避免切入结束又显示旧招式名。
+  for (const [id, row] of Object.entries(roster)) row[3] = G.D.jpWords?.skills?.['p5_' + id] || row[1];
   P.roster = roster;
   P.arrowFound = () => !!(G.store.get('p5-stand-arrow',false) || G.progress?.clear);
   const form = c => c.player.standId === 'requiem' ? 'requiem' : c.player.cid;
@@ -141,7 +143,7 @@
     if(a?.copy)restore(c,player);
     if(a?.trance){a.trance.e.frozen=a.trance.frame;a.trance=null;}
   };
-  P.teamSpecial = id => ({need:100,prompt:'U '+roster[id][3],skillText:roster[id][3],colours:['#251b35',roster[id][4]],async run(S,p,c,C) {
+  P.teamSpecial = id => ({need:100,jpSkill:'p5_'+id,prompt:'U '+roster[id][3],skillText:roster[id][3],colours:['#251b35',roster[id][4]],async run(S,p,c,C) {
     const a=art(c),e=c.boss;if(!e||e.dead)return;
     label(c,roster[id][3]); S.mark('p5_campaign_special');
     const dir=e.x>=p.x?1:-1;
