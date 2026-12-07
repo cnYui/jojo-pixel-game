@@ -10,7 +10,7 @@
   M.CLAY_POUNCE = slash('attack', 10, 'W1', 20); M.JUDGEMENT_FIST = Object.assign(slash('attack', 12, 'W3', 40), {
     melee: false, hazardAt: 0, hazard(e) { const p = G.world.player; return { shape: 'ellipse', x: p.x, y: p.y,
       rx: 18, ry: 9, warn: f(40), dur: f(8), dmg: 12, once: true, guard: 'normal', parry: true, fxActive: 'clay_fist', sfx: 'clay_crumble' }; } });
-  M.PRIESTESS_POUNCE = slash('attack', 12, 'W1', 20);
+  M.PRIESTESS_POUNCE = Object.assign(slash('attack', 12, 'W1', 20), { claw: 'highpriestess' });
   M.AN_SLASH = slash('slash', 12); M.AN_PIERCE = slash('slash', 18, 'W5', 36, 'none', '#b568f2');
   // combat.beginDash 用 dist / time 算速度：以前写 speed: 260、没有 time → 速度 NaN，恰卡 / 卡恩一用突进坐标就变成 NaN、从画面上消失（打不到也看不见）。
   //   line：沿 W4 预警画出来的那条红线冲；melee: false：只按冲刺路径判定，不再额外吃一次 76 px 的挥刀判定。

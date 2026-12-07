@@ -283,6 +283,8 @@
   }
   function makeMoveHazards(a,m){const hs=m.hazard(a,ctx(),m);for(const h of Array.isArray(hs)?hs:[hs])if(h)hazard(Object.assign({owner:a,side:enemySide(a)?'enemy':'player'},h));}
   function moveTick(a,dt) {
+    // 爪击仍由敌方状态机推进，受伤、弹反、时停和局部顿帧沿用同一个取消入口。
+    if(a.atk?.claw && G.standClaw?.tick(a,dt))return;
     const m=a.atk;if(!m)return;const prev=a.atkT;a.atkT+=dt;
     if(m.preSfx && prev<=m.preSfx.at && a.atkT>=m.preSfx.at)snd(m.preSfx.name,m.preSfx);
     if(m.standPre && a.stand && prev<m.standPre.until && a.atkT>=m.standPre.until)a.stand.act(m.stand,{dx:m.standDx,z:m.standZ,depth:m.standDepth,seq:m.standSeq,dur:Math.max(.05,m.dur-m.standPre.until)});
