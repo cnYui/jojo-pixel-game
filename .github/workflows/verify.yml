@@ -45,6 +45,10 @@ jobs:
         run: python -B tools/dev/p6/test_load.py --both
       - name: 战斗行为
         run: python -B tools/dev/p5/test_combat.py
+      - name: 像素切入与异步安全
+        run: python -B tools/dev/full/test_pixel_cutins.py
+      - name: 像素立绘单文件与平台收集器
+        run: python -B tools/dev/full/test_pixel_packaging.py
       - name: 公共受击骨架
         run: python -B tools/dev/full/test_hit_reactions.py
       - name: 大招矩阵

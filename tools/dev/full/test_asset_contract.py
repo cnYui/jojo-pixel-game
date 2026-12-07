@@ -340,6 +340,17 @@ process.stdout.write(JSON.stringify(G.STAGES));'''
 
     # 所有实际图像均须可读，元数据边界不能越出图集；仅存在登记项不构成通过。
     from PIL import Image
+    sys.path.insert(0, str(GAME / 'tools'))
+    from build_pixel_cutins import describe
+    try:
+        pixel_cutins = describe(GAME / 'assets')
+        for base, entry in pixel_cutins['images'].items():
+            for key in entry.values():
+                if key not in idx:
+                    issue('像素立绘登记', key, 'assets/ui/pixel_cutins/manifest.json')
+        counts['像素立绘角色'] = len(pixel_cutins['characters'])
+    except (OSError, ValueError) as error:
+        issue('像素立绘合同', 'pixel_cutins', 'assets/ui/pixel_cutins/manifest.json', str(error))
     for key, m in idx.items():
         fp = GAME / 'assets' / m['file']
         if not fp.is_file():
