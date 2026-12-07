@@ -64,6 +64,14 @@ SKILLS_P3 = {
     '反光！U 找准方向，J 投石:kakyoin': 'ハイエロファントグリーン', '反光！U 找准方向，J 投石:polnareff': 'シルバーチャリオッツ',
     'dio_ts': 'ザ・ワールド', 'roadroller': 'ロードローラーだッ！',
 }
+# 第四部独立登记：只补原作名称，剧情能力没有确定招式名时退回替身名。
+SKILLS_P4 = {
+    'p4_jotaro': 'スタープラチナ', 'p4_joseph_old': 'ハーミットパープル',
+    'p4_koichi_act2': 'エコーズ ACT2', 'photo8': 'スタープラチナ',
+    'p4_killerqueen': 'キラークイーン', 'p4_sha': 'シアーハートアタック',
+    'p4_bites_dust': 'キラークイーン バイツァ・ダスト',
+    'w6_hg_splash': 'エメラルドスプラッシュ',
+}
 HEROES = {**SKILLS, 'jotaro4': SKILLS['jotaro_ts'], 'koichi_act2': 'エコーズ ACT2', 'joseph_old': SKILLS['joseph']}
 TITLES = {
     'w6_hg_splash': SKILLS['kakyoin'],
@@ -121,8 +129,14 @@ def build(game, font):
     source = (game / 'data/data_meta.js').read_text(encoding='utf-8')
     data = json.JSONDecoder().raw_decode(source[source.index('{'):])[0]
     translations = dict(TRANSLATIONS)
-    skills = {**SKILLS, **(SKILLS_P3 if game == ROOT else {})}
-    heroes = {**HEROES, **{key: skills[key] for key in HEROES if key in skills}}
+    if game == ROOT:
+        skills = {**SKILLS, **SKILLS_P3}
+        heroes = {**HEROES, **{key: skills[key] for key in HEROES if key in skills}}
+    elif game == ROOT / '第四部/游戏':
+        skills = {**SKILLS, **SKILLS_P4}
+        heroes = {**HEROES, 'jotaro': SKILLS_P4['p4_jotaro'], 'joseph_old': SKILLS_P4['p4_joseph_old']}
+    else:
+        skills, heroes = SKILLS, HEROES
     texts = set(EXTRA + list(translations.values()) + list(skills.values()) + list(heroes.values()) + list(TITLES.values()))
     # 完整收集带标点的运行时拟声，避免翻译后的变体退回白色兜底。
     for folder in ['engine', 'story', 'src']:

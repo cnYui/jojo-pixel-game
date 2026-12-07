@@ -164,6 +164,8 @@
     G.hud.timer = null;
     S.hint(null);
     await S.say(mk.cid, '我刚才就已经变成这根电线了！', { expr: 'smile' });
+    // 剧情变形绕过战斗大招入口，名条与实际变形同时开始。
+    G.jpFx.showSkill({title:'mikitaka'}, mk);
     mk.visible = false;
     S.sfx('whoosh', 1);
     S.sfxText('嗡——', { wx: TW.wireOut[0], wy: TW.arm[2], wz: 30 }, { dur: 0.8 });
@@ -208,6 +210,7 @@
       if (ctxCd(d, 'mag', 6)) {
         const near = Math.abs(ty.x - p.x) < 130;
         cine(c, async () => {
+          G.jpFx.showSkill({title:'mikitaka'}, p);
           const mg = T().prop(S, 'magnet', p.x + p.facing * 10, p.y + 0.5, { id: 'mk_mag', z: 14 });
           p.visible = false;
           S.sfx('blip', 0.8); S.sfxText('磁铁！', mg, { dur: 0.7 });
@@ -300,6 +303,8 @@
   function yuyaHeal(S, c, p) {
     if (p.energy < 100) { S.emote(p, '能量还不够……', 0.8); return; }
     p.energy = 0;
+    // 训练和剧情共用此入口，显示名称不增加治疗前的等待。
+    G.jpFx.showSkill({title:'yuya'}, p);
     return cine(c, async () => {
       const hs = p.stand;
       if (hs) S.standAct(p, 'reach', { dx: 18, z: 4, dur: 0.8 });

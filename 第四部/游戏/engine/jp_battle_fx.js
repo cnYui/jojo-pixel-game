@@ -12,7 +12,10 @@
   };
   const label = (special, actor) => {
     if (!special) return '';
-    return translate(special.skillText || (words().skills || {})[special.title] || special.name ||
+    // 年老乔瑟夫继承波纹套件，但本部展示隐者之紫；欧拉喊声也须写出替身名。
+    const title = special.title === 'jotaro' ? 'p4_jotaro' :
+      actor?.cid === 'joseph_old' && special.title === 'joseph' ? 'p4_joseph_old' : special.title;
+    return translate(special.skillText || (words().skills || {})[title] || special.name ||
       (words().heroes || {})[actor?.cid] || '');
   };
   const boxed = actor => !!actor?.stand?.atlas?.has('box_rush');
