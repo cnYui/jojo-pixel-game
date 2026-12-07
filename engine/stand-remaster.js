@@ -1,5 +1,5 @@
 // 替身新画稿：二维骨骼烘出的逐帧图集（自然站立、三段普攻、连打、大招四段）接管旧替身图集的绘制。
-// 以57px人形高度为倍率基准，只缩放显示；判定、招式时间和站位继续使用各自原逻辑尺寸。
+// 以本体身高为倍率基准，只缩放显示；判定、招式时间和站位继续使用各自原逻辑尺寸。
 (() => {
   'use strict';
   const G = window.G;
@@ -7,25 +7,27 @@
   if (!G?.D || !spec?.aliases) return;
   const ratios = new Map();
   const legacy = new Map();
+  // 第三部承太郎的 top 为35；1倍跟随本体身高，57只用于换算原图像素。
+  const BODY_REF = 35;
   const SIZE_SCALE = {
     hiero: 1, // 法皇是人形替身。
     chariot: 1, // 银色战车是人形替身。
-    magred: 1.25, // 红色魔术师比人高一头。
+    magred: 1.2, // 红色魔术师比人高一头。
     osiris: 1, // 奥西里斯神是人形替身。
     atum: 1, // 阿图姆神是人形替身。
     cream: 1.5, // 亚空瘴气是巨大的半球状怪物。
     hangedman: 1, // 倒吊人是人形替身。
     darkbluemoon: 1, // 暗蓝之月是人形替身。
     judgement: 2, // 审判是巨大的灯神。
-    lovers: 0.25, // 恋人是寄生在人脑后的小东西。
-    fool: 1.25, // 愚者是沙塑的大型犬兽。
-    horus: 0.75, // 荷鲁斯神体型小于人形替身。
-    highpriestess: 0.75, // 女教皇常态体型小于人形替身。
-    empress: 0.5, // 女帝只有小孩子大小。
+    lovers: 0.4, // 恋人是寄生在人脑后的小东西。
+    fool: 0.8, // 愚者是沙塑犬兽，常态低于人形本体。
+    horus: 0.8, // 荷鲁斯神体型小于人形替身。
+    highpriestess: 0.8, // 女教皇常态体型小于人形替身。
+    empress: 0.6, // 女帝只有小孩子大小。
     death13: 1, // 死神13以人形尺度显现。
     justice: 1.5, // 正义是飘浮的巨大幽灵。
-    ebonydevil: 0.5, // 恶魔附身于小型人偶。
-    towergray: 0.25, // 灰塔是苍蝇大小的虫形替身。
+    ebonydevil: 0.6, // 恶魔附身于小型人偶。
+    towergray: 0.4, // 灰塔是苍蝇大小的虫形替身。
     seth: 1, // 塞特神按人形影子的尺度显现。
   };
   // 只换形象的替身沿用原动作语义；缺失的逻辑名明确指向原有行，避免静默落到 idle。
@@ -68,7 +70,7 @@
     G.D.img[key] = sheet.image;
     // 旧身高留作 top：特效、判定、站位都按它算；新画稿只负责显示。
     const top = meta.top ?? sheet.heightPx;
-    ratios.set(id, SIZE_SCALE[art] ?? 1);
+    ratios.set(id, sheet.fixedRatio ?? BODY_REF * (SIZE_SCALE[art] ?? 1) / 57);
     Object.assign(meta, { image: key, cell: sheet.cell.slice(), pivot: sheet.pivot.slice(), animations: JSON.parse(JSON.stringify(sheet.animations)), top });
     // 旧图集的别名、动作映射只对旧行号有意义。
     meta.aliases = { ...ACTION_ALIASES[art] };

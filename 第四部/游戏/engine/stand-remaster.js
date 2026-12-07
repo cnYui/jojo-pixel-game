@@ -6,20 +6,22 @@
   const spec = window.JOJO_STAND_REMASTER;
   if (!G?.D || !spec?.aliases) return;
   // 按原作体型区分显示大小，只缩放脚底锚点周围的图像，不改变战斗逻辑。
+  // 第四部仗助的 top 为32；1倍跟随本体身高，57只用于换算原图像素。
+  const BODY_REF = 32;
   const SIZE_SCALE = {
     crazyd: 1, cinderella: 1, // 人形替身，采用标准身高。
-    aqua: .75, // 水状无定形，比人小一圈。
-    enigma: .75, // 原作中体型较小。
+    aqua: .8, // 水状无定形，比人小一圈。
+    enigma: .8, // 原作中体型较小。
     rhcp: 1.5, // 巨大的电线怪物。
-    surface: .75, // 与人偶相近的体型。
-    boy2man: .75, // 小孩体型。
-    harvest: .25, // 几百只拇指大的小人。
-    cheaptrick: .5, // 贴在背后的小型替身。
-    pearljam: .5, // 附在料理上的小型群体。
-    straycat: .5, // 猫与盆栽大小。
-    badcompany: .25, // 玩具兵大小。
-    echoes1: .4, // 小蝌蚪形态。
-    echoes2: .75, // 较小的第二形态。
+    surface: .8, // 与人偶相近的体型。
+    boy2man: .8, // 小孩体型。
+    harvest: .4, // 几百只拇指大的小人。
+    cheaptrick: .6, // 贴在背后的小型替身。
+    pearljam: .6, // 附在料理上的小型群体。
+    straycat: .6, // 猫与盆栽大小。
+    badcompany: .4, // 玩具兵大小。
+    echoes1: .6, // 小蝌蚪形态。
+    echoes2: .8, // 较小的第二形态。
   };
   // 非人形只换形象；这些逻辑动作沿用旧动作映射的含义，不借用拳击或大招模组。
   const ACTION_ALIASES = {
@@ -66,7 +68,7 @@
     G.D.img[key] = sheet.image;
     // 旧身高留作 top：特效、判定、站位都按它算；新画稿只负责显示。
     const top = meta.top ?? sheet.heightPx;
-    ratios.set(id, SIZE_SCALE[art] ?? 1);
+    ratios.set(id, sheet.fixedRatio ?? BODY_REF * (SIZE_SCALE[art] ?? 1) / 57);
     Object.assign(meta, { image: key, cell: sheet.cell.slice(), pivot: sheet.pivot.slice(), animations: JSON.parse(JSON.stringify(sheet.animations)), top });
     // 按动作名称映射仍然有效；只丢弃依赖旧图集才存在的动作，避免清空后误走全局回退。
     meta.aliases = { ...ACTION_ALIASES[art] };

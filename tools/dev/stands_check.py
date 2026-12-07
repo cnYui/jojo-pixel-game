@@ -12,7 +12,9 @@ APPROVED = 'hiero chariot magred osiris atum cream hangedman darkbluemoon judgem
 MODULED = set('osiris atum cream darkbluemoon judgement hangedman'.split())
 IMAGE_ONLY = set(APPROVED) - MODULED
 MODULE_ACTIONS = 'box_jab box_cross box_upper box_finish box_rush u_intro u_dash u_rush u_fin'.split()
-SIZE_SCALE = dict(zip(APPROVED, [1, 1, 1.25, 1, 1, 1.5, 1, 1, 2, .25, 1.25, .75, .75, .5, 1, 1.5, .5, .25, 1]))
+# 承太郎 top 为35；倍率表描述相对本体身高，不能再以原图57px作为1倍。
+BODY_REF = 35
+SIZE_SCALE = dict(zip(APPROVED, [1, 1, 1.2, 1, 1, 1.5, 1, 1, 2, .4, .8, .8, .8, .6, 1, 1.5, .6, .4, 1]))
 
 
 def expected_aliases():
@@ -42,7 +44,7 @@ def check():
             runtime_id = 'devo_doll' if cid == 'ebonydevil' else cid
             original = baseline['chars'].get(runtime_id, {})
             assert set(original.get('animations', {})) <= set(animations), (cid, '遗漏原有动作行')
-        assert SIZE_SCALE[cid] in {.25, .4, .5, .75, 1, 1.25, 1.5, 2}
+        assert SIZE_SCALE[cid] in {.4, .6, .8, 1, 1.2, 1.5, 2}
         count = 0
         for name, animation in animations.items():
             row, frames = animation['row'], animation['frames']
@@ -52,9 +54,10 @@ def check():
                 cell = image.crop((frame * width, row * height, (frame + 1) * width, (row + 1) * height))
                 assert cell.getchannel('A').getbbox(), (cid, name, frame, '动作空帧')
                 count += 1
-        # 57px 是人形基准，图集像素和 heightPx 保持原稿；显示倍率不改判定身高。
+        # 图集仍为57px原稿；显示身高跟随本体，不能反写判定身高。
         rows.append(dict(id=cid, frames=count, actions=len(animations), mode='模组' if cid in MODULED else '形象',
-                         scale=SIZE_SCALE[cid], nominal_height=int(57 * SIZE_SCALE[cid] + .5)))
+                         scale=sheet.get("fixedRatio", BODY_REF * SIZE_SCALE[cid] / 57),
+                         nominal_height=int(57 * sheet.get("fixedRatio", BODY_REF * SIZE_SCALE[cid] / 57) + .5)))
     assert len((ROOT / 'engine/stand-remaster.js').read_text(encoding='utf-8').splitlines()) <= 600
     return dict(ok=True, rows=rows, aliases=spec['aliases'])
 
