@@ -1234,6 +1234,194 @@
           ]
         }
       ]
+    },
+    {
+      "id": "starplat",
+      "kind": "stand",
+      "batch": 308,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/side.png",
+          "sha256": "0d242afc99bc782dda03d3f671e6b855660460f64da70efa5ea16f384fbf472a",
+          "targets": [
+            "art/stands_side/starplat.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/front.png",
+          "sha256": "172a6e4f9e615954eb9750dfd5778a04d67f1b23add545db71acacd1bb729cf5",
+          "targets": [
+            "art/stands_front/p3-starplat.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/hud.png",
+          "sha256": "1fc226fd937325ece78ccfe32924fcdeb531e65d77a6ee5eb64652f40e100850",
+          "targets": [
+            "assets/ui/hud_front/starplat.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/cutin.png",
+          "sha256": "cea35376ea48504092aab3b901c7f1c250c7c97a65e83f5254a059fb154e3369",
+          "targets": [
+            "assets/ui/q_portraits/starplat/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/dialogue0.png",
+          "sha256": "9039e5b1e5ecfa258f4958973684c089a8fd92c12f48b273bec296e7097194d9",
+          "targets": [
+            "assets/ui/q_portraits/starplat/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/dialogue1.png",
+          "sha256": "9039e5b1e5ecfa258f4958973684c089a8fd92c12f48b273bec296e7097194d9",
+          "targets": [
+            "assets/ui/q_portraits/starplat/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/versus.png",
+          "sha256": "8f294260cde1a69e753ab31cfa7cd03b20e2e276a54874b488a24778aa8b274c",
+          "targets": [
+            "assets/ui/q_portraits/starplat/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "theworld",
+      "kind": "stand",
+      "batch": 309,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/front.png",
+          "sha256": "020ea64837b33e5ebeaed6ad85dd6e36624f9cb715b730685386d81a305046b0",
+          "targets": [
+            "art/stands_front/p3-theworld.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/hud.png",
+          "sha256": "fd988fb544c6078191dc7628bda28c71909f19a9262f224e0aa1ef0ce03cb5c4",
+          "targets": [
+            "assets/ui/hud_front/theworld.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/cutin.png",
+          "sha256": "7280a52ed88b0d00155828dcba09a9339c06c3eabef555c43c8284d3bf03bf2c",
+          "targets": [
+            "assets/ui/q_portraits/theworld/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/dialogue0.png",
+          "sha256": "e2c875afdf6fd09776205a073b1018676b7bf680de2aa1fbaaa6d3a68a5ee280",
+          "targets": [
+            "assets/ui/q_portraits/theworld/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/dialogue1.png",
+          "sha256": "e2c875afdf6fd09776205a073b1018676b7bf680de2aa1fbaaa6d3a68a5ee280",
+          "targets": [
+            "assets/ui/q_portraits/theworld/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/versus.png",
+          "sha256": "b43ff349dc4cb24377aa0d44892f6b4bd857b840712ff294854a4e6608591100",
+          "targets": [
+            "assets/ui/q_portraits/theworld/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "towergray",
+      "kind": "stand",
+      "batch": 309,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/front.png",
+          "sha256": "b3413777dad3116e05e701bfd25521c27cee1c07b6a8a706212c3fb9a3a5e79e",
+          "targets": [
+            "art/stands_front/p3-towergray.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/hud.png",
+          "sha256": "248cc8b1d356a87004f02d85ff89168854b3e846a6dfa87dded50f54a9f97971",
+          "targets": [
+            "assets/ui/hud_front/towergray.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/cutin.png",
+          "sha256": "c374a386e3a5314f32ef3a7d30a09984da9cdb43d8532b54e4a85a8ac00b801d",
+          "targets": [
+            "assets/ui/q_portraits/towergray/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/dialogue0.png",
+          "sha256": "9a72335914a038142b0558a832a49e5ed4be43b0e7a6a2d3aa412153a1dde417",
+          "targets": [
+            "assets/ui/q_portraits/towergray/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/dialogue1.png",
+          "sha256": "9a72335914a038142b0558a832a49e5ed4be43b0e7a6a2d3aa412153a1dde417",
+          "targets": [
+            "assets/ui/q_portraits/towergray/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/versus.png",
+          "sha256": "9e78505fc82ff272483231f4dee93b92bc7301a21fd104386ccd5f3c29463cf0",
+          "targets": [
+            "assets/ui/q_portraits/towergray/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wilson",
+      "kind": "character",
+      "batch": 309,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/wilson/side.png",
+          "sha256": "0ec7e5cffbd339d22078f790c209d3a713de8f30f3445cd9eef9571a2773df35",
+          "targets": [
+            "art/characters_gen/p3-wilson/side-raw.png"
+          ]
+        }
+      ]
     }
   ],
   "base_commit": "4cdcd24662ba2f5be54f4ac83a2cb7f43a085aab",
