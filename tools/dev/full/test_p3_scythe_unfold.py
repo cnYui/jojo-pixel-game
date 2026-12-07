@@ -1,4 +1,4 @@
-"""从正式第6章挑战进入死神13战，逐帧核对镰刀与原横扫，并导出三倍最近邻演示。"""
+"""从第6章梦一和梦二正式入口进入战斗，逐帧核对镰刀与原横扫。"""
 import argparse
 import base64
 import io
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools'))
 import playtest
 
-OUT = Path('D:/CodeWorkSpace/jojo-stands-port-1207/out/scythe')
+OUT = ROOT / 'tools/_playtest/scythe'
 
 SETUP = """(baseBrain) => {
   G.dbg.hold = true;
@@ -98,24 +98,31 @@ def main():
         browser = pw.chromium.launch()
         page = browser.new_page(viewport={'width': 960, 'height': 540})
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        page.on('console', lambda m: errors.append(m.text) if m.type in ('warning', 'error') else None)
         try:
-            page.goto(playtest.serve_pkg(str(ROOT)) + 'index.html?autotest=1')
-            page.wait_for_function('() => G.booted && G.ui.menu?.t > .3')
-            page.evaluate("void G.playChallenge(G.EXTRA.CHALLENGES.find(d => d.id === 'b13b_death13'))")
-            for _ in range(240):
-                if page.evaluate("G.world.fight?.boss?.cid === 'death13' && !G.ui.blocking()"):
-                    break
-                page.keyboard.press('Enter')
-                page.wait_for_timeout(35)
-            page.wait_for_function("() => G.world.fight?.boss?.cid === 'death13' && !G.ui.blocking()")
-            check('正式第6章梦二战斗入口', page.evaluate("G.world.fight.id === 'b13b_death13'"))
-            move = page.evaluate("({warn:G.MOVES.DEATH_SCYTHE.warn,dmg:G.MOVES.DEATH_SCYTHE.dmg,guard:G.MOVES.DEATH_SCYTHE.guard})")
-            check('招式W2预警98帧伤18及guard保持原值', move == dict(warn=dict(tier='W2', dur=98/60), dmg=18, guard='normal'), move)
-
-            for base in (True, False):
-                label = 'kit' if base else 'chapter'
-                page.evaluate(SETUP, base)
+            for label, fight_id in (('dream1', 'b13a_death13'), ('dream2', 'b13b_death13')):
+                page.goto(playtest.serve_pkg(str(ROOT)) + 'index.html?autotest=1')
+                page.wait_for_function('() => G.booted && G.ui.menu?.t > .3')
+                # 梦一未登记挑战卡，复用 playChallenge 的装载流程调用主线原函数，不另造战斗。
+                if label == 'dream1':
+                    page.evaluate("void G.playChallenge({id:'b13a_death13',chapter:'ch6',run:S=>JOJO_PARTS.ch06.dreamOne(S)})")
+                else:
+                    page.evaluate("void G.playChallenge(G.EXTRA.CHALLENGES.find(d => d.id === 'b13b_death13'))")
+                for _ in range(240):
+                    if page.evaluate("G.world.fight?.boss?.cid === 'death13' && !G.ui.blocking()"):
+                        break
+                    page.keyboard.press('Enter')
+                    page.wait_for_timeout(35)
+                page.wait_for_function("() => G.world.fight?.boss?.cid === 'death13' && !G.ui.blocking()")
+                check(label + '正式主线战斗入口', page.evaluate('(id)=>G.world.fight.id===id', fight_id))
+                check(label + '使用该场正式brain', page.evaluate("() => String(G.world.fight.boss.brain) === String(" +
+                      ('G.KITS.death13.brain' if label == 'dream1' else 'JOJO_PARTS.ch06.death13Brain') + ")"))
+                move = page.evaluate("({warn:G.MOVES.DEATH_SCYTHE.warn,dmg:G.MOVES.DEATH_SCYTHE.dmg,guard:G.MOVES.DEATH_SCYTHE.guard})")
+                check(label + '招式W2预警98帧伤18及guard保持原值', move == dict(warn=dict(tier='W2', dur=98/60), dmg=18, guard='normal'), move)
+                page.screenshot(path=str(out / (label + '-entry.png')))
+                page.evaluate(SETUP, False)
+                # 冻结入口后仍走实际覆盖的 brain；隔离其他机关，仅核对这道横扫的原伤害。
+                (out / 'frames' / label).mkdir(parents=True, exist_ok=True)
                 start_hp = page.evaluate('G.world.player.hp')
                 timeline, seen, beats, images = [], 0, [], []
                 for frame in range(145):
@@ -127,14 +134,13 @@ def main():
                         beats.append(dict(n=shot['n'], frame=shot['worldFrame'], phase=shot['pose']['phase'], step=shot['pose']['step']))
                     seen = shot['n']
                     timeline.append(shot)
-                    if base:
-                        im.save(out / 'frames' / f'{frame:03d}.png')
-                        images.append(im)
-                        name = {'folded': ('01-folded', 5), 'extend': ('02a-extend', 16),
-                                'unfold': ('02-unfold', 10), 'lock': ('02b-lock', 0),
-                                'swing': ('03-swing', 2), 'recover': ('04-recover', 9)}.get(shot['pose']['phase'])
-                        if name and shot['pose']['frame'] == name[1]:
-                            im.save(out / ('phase-' + name[0] + '.png'))
+                    im.save(out / 'frames' / label / f'{frame:03d}.png')
+                    images.append(im)
+                    name = {'folded': ('01-folded', 5), 'extend': ('02a-extend', 16),
+                            'unfold': ('02-unfold', 10), 'lock': ('02b-lock', 0),
+                            'swing': ('03-swing', 2), 'recover': ('04-recover', 9)}.get(shot['pose']['phase'])
+                    if name and shot['pose']['frame'] == name[1]:
+                        im.save(out / (label + '-phase-' + name[0] + '.png'))
                 events = page.evaluate('scytheEvents')
                 schedule, strike = original_schedule()
                 check(label + '四拍逐一触发待机伸柄展刃锁刃',
@@ -152,11 +158,10 @@ def main():
                       and {s['pose']['frame'] for s in timeline if s['pose']['phase']=='recover'} == set(range(20))
                       and timeline[-1]['anim']=='float', timeline[-1])
                 runs[label] = dict(beats=beats, hazards=events, timeline=timeline)
-                if base:
-                    # 原始145张逐帧PNG完整保留；GIF每5帧取一张，以80/90ms交错近似12fps。
-                    gif = images[::5]
-                    gif[0].save(out / 'death13.gif', save_all=True, append_images=gif[1:],
-                                duration=[80 if i % 3 else 90 for i in range(len(gif))], loop=0, disposal=2)
+                # 原始145张逐帧PNG完整保留；GIF每5帧取一张，以80/90ms交错近似12fps。
+                gif = images[::5]
+                gif[0].save(out / (label + '-death13.gif'), save_all=True, append_images=gif[1:],
+                            duration=[80 if i % 3 else 90 for i in range(len(gif))], loop=0, disposal=2)
 
             # 空挥与格挡必须走真实危险区结算，不能把“没调用 hitStop”当成未命中的证据。
             for mode in ('miss', 'guard'):
@@ -173,7 +178,7 @@ def main():
             geometry = page.evaluate("""() => {
               const e = scytheBoss, saved = {x:e.x,y:e.y,z:e.z,facing:e.facing};
               const render = (cx=0,cy=0) => {
-                const c=G.mkCanvas(320,220); e.draw(c.g,cx,cy,{ghosts:false});
+                const c=G.mkCanvas(320,220,true); e.draw(c.g,cx,cy,{ghosts:false});
                 return new Uint32Array(c.g.getImageData(0,0,320,220).data.buffer);
               };
               e.x=140;e.y=160;e.z=12;e.facing=1;const a=render();
