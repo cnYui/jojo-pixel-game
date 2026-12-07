@@ -1,14 +1,19 @@
 """核对第三部替身图集的逐帧像素、正式入口键盘战斗和双方切入。
 
 2026-12-06 起白金之星、世界等替身换成骨骼烘焙的新图集，这里的“旧”字样是历史命名，
-检查本身（图集逐像素一致、行号、切入、无缺图）对新图集同样适用；替身头像包仍不外加载。"""
+检查本身（图集逐像素一致、行号、切入、无缺图）对新图集同样适用；替身头像包仍不外加载。
+本轮仅允许明确核准的 19 只接管绘制，白金之星、世界与其余替身继续保护 main 的原图集。"""
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 from test_body_remaster import ROOT, playtest, tap, walk
+
+sys.path.insert(0, str(ROOT / 'tools/dev'))
+from stands_check import APPROVED, expected_aliases
 
 
 PIXELS = '''() => {
@@ -20,11 +25,15 @@ PIXELS = '''() => {
     const failures = [];
     for (const [name, anim] of Object.entries(meta.animations)) {
       for (let frame = 0; frame < anim.frames; frame++) for (const flip of [false, true]) {
-        const [cw, ch] = meta.cell, [px, py] = meta.pivot;
+        // 银色战车脱甲仍走原图集；其余动作逐像素对照各自已登记图集。
+        const oldId = window.JOJO_STAND_PREVIEW?.legacy(id, name);
+        const source = oldId ? G.D.chars[oldId] : meta;
+        const [cw, ch] = meta.cell, [sw, sh] = source.cell, [px, py] = source.pivot;
         const actual = G.mkCanvas(cw * 3, ch * 3), expected = G.mkCanvas(cw * 3, ch * 3);
         atlas.draw(actual.g, name, frame, cw, ch, { flip });
-        expected.g.translate(cw, ch); expected.g.scale(flip ? -1 : 1, 1);
-        expected.g.drawImage(image, frame * cw, anim.row * ch, cw, ch, -px, -py, cw, ch);
+        const ratio = oldId ? 1 : (window.JOJO_STAND_PREVIEW?.ratios()[id] ?? 1);
+        expected.g.translate(cw, ch); expected.g.scale((flip ? -1 : 1) * ratio, ratio);
+        expected.g.drawImage(G.image(source.image), frame * sw, source.animations[name].row * sh, sw, sh, -px, -py, sw, sh);
         const a = actual.g.getImageData(0, 0, actual.width, actual.height).data;
         const b = expected.g.getImageData(0, 0, expected.width, expected.height).data;
         if (!a.every((v, i) => v === b[i])) failures.push({ name, frame, flip });
@@ -96,12 +105,15 @@ def main():
                   and any(x['key'] == 'body-combat/jotaro' for x in title), title)
 
             frames = page.evaluate(PIXELS)
-            check('全部替身动作及左右朝向逐像素匹配旧图集',
+            check('全部替身动作及左右朝向逐像素匹配登记图集，脱甲仍用原帧',
                   len(frames) >= 23 and all(x['count'] and not x['failures'] and x['visible'] for x in frames), frames)
             armor = page.evaluate(ARMOR)
             check('黄色节制皮肤与动作别名逐像素匹配旧图',
                   bool(armor) and all(x['ok'] for x in armor), armor)
-            guards = page.evaluate('''async () => {
+            # 直接对照构建包，避免运行时篡改未获准替身后再与自己比较而误通过。
+            baseline = json.loads((ROOT / 'data/data_meta.js').read_text(encoding='utf-8').split('=', 1)[1].strip().removesuffix(';'))
+            original_stands = {cid: meta for cid, meta in baseline['chars'].items() if meta['kind'] == 'stand'}
+            guards = page.evaluate('''async ({ approved, aliases, original }) => {
               const ids = Object.keys(G.D.chars).filter(id => G.D.chars[id].kind === 'stand');
               const packsAbsent = ids.every(id => !G.D.packs['portrait_' + id]);
               // 模拟旧缓存带回新头像登记，验证读取和加载入口仍拒绝替身新图。
@@ -114,11 +126,26 @@ def main():
               return { packsAbsent, blocked, remasterAbsent: !window.JOJO_STARPLAT_REMASTER,
                 heads: ['starplat', 'theworld'].every(id => G.head(id)[0] === G.image(G.D.chars[id].heads.normal[0])),
                 upgradedBodies: JOJO_BODY_PREVIEW.ids.length,
+                approvedOnly: Object.keys(JOJO_STAND_REMASTER.stands).length === approved.length &&
+                  approved.every(id => JOJO_STAND_REMASTER.stands[id]) &&
+                  JSON.stringify(JOJO_STAND_REMASTER.aliases) === JSON.stringify(aliases) &&
+                  Object.entries(aliases).every(([id, art]) => G.D.chars[id].image === 'stand-remaster/' + art) &&
+                  Object.keys(G.D.img).filter(k => k.startsWith('stand-remaster/')).length === approved.length &&
+                  Object.keys(G.D.img).filter(k => k.startsWith('stand-remaster/')).every(k =>
+                    approved.includes(k.slice('stand-remaster/'.length)) &&
+                    JOJO_STAND_REMASTER.stands[k.slice('stand-remaster/'.length)].image === G.D.img[k]),
+                protectedAtlases: Object.entries(original).every(([id, meta]) => aliases[id] ||
+                  JSON.stringify(G.D.chars[id]) === JSON.stringify(meta)),
+                protectedHeads: Object.entries(original).every(([id, meta]) =>
+                  JSON.stringify(G.D.chars[id].heads) === JSON.stringify(meta.heads)),
                 newStandKeys: Object.keys(G.D.img).filter(k => k.startsWith('stand-remaster/') ||
                   ids.some(id => k.startsWith('ui/q_portraits/' + id + '/'))) };
-            }''')
-            check('新替身资源不加载且旧头像保留', all(guards[k] for k in ('packsAbsent', 'blocked', 'remasterAbsent', 'heads'))
-                  and not guards['newStandKeys'] and guards['upgradedBodies'] > 0, guards)
+            }''', dict(approved=APPROVED, aliases=expected_aliases(), original=original_stands))
+            check('仅核准19只接管，白金之星、世界、其余图集与全部旧头像保留',
+                  all(guards[k] for k in ('packsAbsent', 'blocked', 'remasterAbsent', 'heads',
+                                         'approvedOnly', 'protectedAtlases', 'protectedHeads'))
+                  and all(k.startswith('stand-remaster/') for k in guards['newStandKeys'])
+                  and guards['upgradedBodies'] > 0, guards)
 
             for key in ('ArrowRight', 'ArrowRight', 'Enter'):
                 tap(page, key)
