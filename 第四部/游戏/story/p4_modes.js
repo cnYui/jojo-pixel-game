@@ -247,7 +247,10 @@
     }
     if (stage.pattern === 'swarm' || stage.pattern === 'back') {
       const side = stage.pattern === 'back' ? -p.facing : e.facing;
-      bomb(c, G.clamp(p.x + side * 18, c.spec.arena[0] + 14, c.spec.arena[1] - 14), p.y, 15); return;
+      G.standTrialFx.cast(c, e, stage.pattern === 'swarm' ? 'harvest' : 'cheaptrick', {
+        x: G.clamp(p.x + side * 18, c.spec.arena[0] + 14, c.spec.arena[1] - 14), y: p.y,
+        facing: e.facing, strong: (c.data.cycle + 1) % 4 === 0,
+      }); return;
     }
     if (stage.pattern === 'lock') {
       c.hazard({ owner: e, side: 'enemy', shape: 'ellipse', x: p.x, y: p.y, rx: 20, ry: 10,
