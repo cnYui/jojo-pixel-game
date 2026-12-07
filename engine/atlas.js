@@ -395,6 +395,11 @@
       const sc = o.scale || 1;
       const X = Math.round(x), Y = Math.round(y + r.dy * sc);
       const row = a.row;
+      if (g.captureHitSource) {
+        g.captureHitSource(this.img(), { sx: f * this.cw, sy: row * this.ch, width: this.cw,
+          height: this.ch, px: this.px, py: this.py, flip }, X, Y, sc);
+        return;
+      }
       if (o.aura) {
         const au = o.aura, grow = au.grow == null ? 1 : au.grow;
         const d = this._auraCanvas(row, f, flip, grow, au.color || '#c080ff');

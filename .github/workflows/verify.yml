@@ -45,6 +45,8 @@ jobs:
         run: python -B tools/dev/p6/test_load.py --both
       - name: 战斗行为
         run: python -B tools/dev/p5/test_combat.py
+      - name: 公共受击骨架
+        run: python -B tools/dev/full/test_hit_reactions.py
       - name: 大招矩阵
         run: python -B tools/dev/p5/test_specials.py --out tools/_playtest/ci-specials
       - name: 桌面与触屏大招

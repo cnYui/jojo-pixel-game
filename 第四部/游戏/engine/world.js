@@ -173,7 +173,10 @@
       if (sid) this.setStand(sid);
     }
     play(name, o = {}) {
-      if (this.anim !== name || o.restart) { this.anim = name; this.animT = 0; this.frozen = null; }
+      if (this.anim !== name || o.restart) {
+        this.anim = name; this.animT = 0; this.frozen = null;
+        this._hitLanded = !!o.hitLanded;
+      }
       this.animSpeed = o.speed || 1;
     }
     // 附加图集（原片场景里的特殊动作）：本体没有、附加图集有（不经通用回退）的动作到那里找
@@ -241,6 +244,7 @@
         flip, scale: this.scale, rot: this.rot, alpha, flash: this.flashNow(), tint: this.tint,
         outline: o.outline || this.outline, skin: this.skin, sil: o.sil, backlit: o.backlit, rim: o.rim, dither: o.dither,
       };
+      if (window.JOJO_HIT_REACTIONS?.drawCombatActor(g, this, sx, sy, dopt)) return;
       const sq = this.squashNow();
       if (sq && !this.rot && !at.missing && at.ready() && !at.resolve(this.anim, this.skin).rot) squashDraw(g, at, this.anim, fr, sx, sy, dopt, sq);
       else at.draw(g, this.anim, fr, sx, sy, dopt);
