@@ -2482,6 +2482,90 @@
           "operation": "copy"
         }
       ]
+    },
+    {
+      "id": "ph7_killerqueen",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_killerqueen/side.png",
+          "target": "art/characters_gen/p4-ph7_killerqueen/side-raw.png",
+          "sha256": "96a19345e6cf6a9ffa8e497a640b96f82035b0ebd7d93e17b5717adeb9f04cbe",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_killerqueen/hud.png",
+          "target": "第四部/assets/hud_front_flare/ph7_killerqueen.png",
+          "sha256": "48523827b6c9ce6a6bfa9d7b9742186b134b2cc96f39edeb653603b809d750ce",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_killerqueen/front.png",
+          "target": "第四部/assets/portraits_remaster/ph7_killerqueen/front.png",
+          "sha256": "668c8f22cce2c41aaca6f4a75b99fbc1de57ba44130c10fa0d816db1e5cdcec0",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_killerqueen/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "94d837372490bf0aa5d5891d9cc7117d3114ba77926d76028dd619b903d2dd15",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_killerqueen/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "e5cd393129817d44ea261a0a125b3661a102c37d766e6acbe6c34d8b703f9139",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_killerqueen/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "1d660529475a27e26def62f28adf9c5f15d2dc214626710e90d4927c6ca5f444",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_killerqueen/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "338c7523db4ca82425274de69b41cd348c4c658ab5295947ef2a8998c878cb60",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "ph7_yukako",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_yukako/side.png",
+          "target": "art/characters_gen/p4-ph7_yukako/side-raw.png",
+          "sha256": "1603b9399fcd2b97be8c02a5e8a1dabc45343a149030ac9885c2a25e1df2b923",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "ph7_okuyasu",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph7_okuyasu/side.png",
+          "target": "art/characters_gen/p4-ph7_okuyasu/side-raw.png",
+          "sha256": "0c48b0b0c2d256ec40c7ac1592423ebd9ef337fd550fc39a6c4669d5d817052a",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "ph8_rohan",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph8_rohan/side.png",
+          "target": "art/characters_gen/p4-ph8_rohan/side-raw.png",
+          "sha256": "e1aa9b2aa1906d267712e098a29e7c98b478f892a2e7ba331e994db7b0bbd6ec",
+          "operation": "copy"
+        }
+      ]
     }
   ]
 }
