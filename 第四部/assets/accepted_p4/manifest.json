@@ -1219,6 +1219,90 @@
           "operation": "merge_json_member"
         }
       ]
+    },
+    {
+      "id": "badco_heli",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_heli/side.png",
+          "target": "art/characters_gen/p4-badco_heli/side-raw.png",
+          "sha256": "dd3d34a03d9e69937b784bc292f0b442055c2519da1ce64fd5c04ca2e160d727",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_heli/front.png",
+          "target": "第四部/assets/portraits_remaster/badco_heli/front.png",
+          "sha256": "1e325c0467e147d5fdeffad016daec3b6fdd0a33a86e89873567f52daae8f786",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_heli/hud.png",
+          "target": "第四部/assets/hud_front_flare/badco_heli.png",
+          "sha256": "322aebc88a5f88d5a5a49847edf154a0d2d3e376d941004e2e9681d5e7590e1d",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_heli/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "b72e4084a10948e80bca39391f59d0b973a32a451cc89068c44056f7bd5b98bd",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_heli/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "b31ba282700ce54a3cabe5533fa3fff9bfc219fc11fe7e5643d932dd212125d4",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_heli/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "3d4aa7b3df788c1b903719eb104cc9bf45c40f4355c04ecd4a3961b56c43114a",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/badco_heli/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "2317e152cc4ee2fc595aef71aeb97b1180220e8d2c9071253c67f1ef19e69abc",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "nijimura_dad",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/nijimura_dad/side.png",
+          "target": "art/characters_gen/p4-nijimura_dad/side-raw.png",
+          "sha256": "cb33d89fa170c98748a22509ed6661df5af0f08cfaead9ac0a94e2b6c30d26c9",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "toyohiro",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/toyohiro/side.png",
+          "target": "art/characters_gen/p4-toyohiro/side-raw.png",
+          "sha256": "7dba5aff6c4add9028b9466e394091fd49536ba6b6b0c1c87eedee22664f5d2c",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "terunosuke",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/terunosuke/side.png",
+          "target": "art/characters_gen/p4-terunosuke/side-raw.png",
+          "sha256": "17fcb119a93d861ec0eceab92a58c91fe0e3baa0dbd8799313e92bcdbd956f1d",
+          "operation": "copy"
+        }
+      ]
     }
   ]
 }
