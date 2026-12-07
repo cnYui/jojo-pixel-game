@@ -1,4 +1,4 @@
-// 用历史提交、逐像素绘制和正式键盘战斗防止替身新图从独立入口重新接入。
+// 保护全部旧资源与头像；仅允许获准替身从独立接管入口换图，白金之星锁定第三部认可的图集，其余仍逐像素核对。
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -25,16 +25,25 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
     .map(name => fs.readFileSync(path.join(root, '第四部/游戏/data', `${name}.js`), 'utf8')));
   const before = load(['data_meta', 'body-action-remaster'].map(name => history('3579abd', `第四部/游戏/data/${name}.js`)));
   const data = current.GAME_DATA;
+  const approved = load(['data_meta', 'img_core'].map(name => fs.readFileSync(path.join(root, 'data', `${name}.js`), 'utf8'))).GAME_DATA;
   const stands = Object.keys(data.chars).filter(id => data.chars[id].kind === 'stand' || data.stands[id]);
-  check('24 套替身元数据、图集及头像与历史旧版完全一致', () => {
+  check('白金之星等于第三部认可的新图，其他 23 套替身及全部头像保持历史旧版', () => {
     assert.equal(stands.length, 24);
     for (const id of stands) {
-      assert.deepEqual(JSON.parse(JSON.stringify(data.chars[id])), JSON.parse(JSON.stringify({ ...legacy.chars[id], name: legacy.chars[id].name.replace('（占位）', '') })), id);
+      const expected = { ...legacy.chars[id], name: legacy.chars[id].name.replace('（占位）', '') };
+      if (id === 'starplat') {
+        // 只迁移图集布局；旧招式 punch2 仍取 punch，头像与 top 保留第四部原值。
+        for (const key of ['cell', 'pivot', 'animations']) expected[key] = approved.chars[id][key];
+        expected.amap = { ...approved.chars[id].amap, ...expected.amap };
+      }
+      assert.deepEqual(JSON.parse(JSON.stringify(data.chars[id])), JSON.parse(JSON.stringify(expected)), id);
       const meta = legacy.chars[id];
-      for (const key of [meta.image, ...Object.values(meta.heads || {}).flat()]) assert.equal(data.img[key], legacy.img[key], key);
+      for (const key of [meta.image, ...Object.values(meta.heads || {}).flat()]) {
+        assert.equal(data.img[key], id === 'starplat' && key === meta.image ? approved.img[key] : legacy.img[key], key);
+      }
     }
   });
-  check('人物本体的逻辑元数据保持不变，替身不会接入新版美术', () => {
+  check('人物本体逻辑不变，替身仍拒绝本体重绘和切入头像入口', () => {
     for (const [id, meta] of Object.entries(data.chars).filter(([id]) => !stands.includes(id))) {
       assert.deepEqual(JSON.parse(JSON.stringify(meta)), JSON.parse(JSON.stringify({ ...before.GAME_DATA.chars[id], name: before.GAME_DATA.chars[id].name.replace('（占位）', '') })), id);
     }
@@ -83,12 +92,26 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
       }
     });
     await page.screenshot({ path: path.join(out, 'title.png') });
-    report.pixels = await page.evaluate(stands => {
+    const approved = ['crazyd', 'cinderella', 'aqua', 'rhcp', 'surface', 'enigma', 'boy2man',
+      'harvest', 'cheaptrick', 'pearljam', 'straycat', 'badcompany', 'echoes1', 'echoes2'];
+    const remaster = await page.evaluate(() => ({ ids: Object.keys(JOJO_STAND_REMASTER.stands), aliases: JOJO_STAND_REMASTER.aliases }));
+    // 白名单写死为本次裁定，不能把任意新登记都视作获准接管。
+    assert.deepEqual(remaster.ids.sort(), approved.slice().sort());
+    const approvedAliases = Object.fromEntries(approved.filter(id => id !== 'badcompany').map(id => [id, id]));
+    Object.assign(approvedAliases, { surface_doll: 'surface', surface_cut: 'surface', badco_soldier: 'badcompany' });
+    assert.deepEqual(remaster.aliases, approvedAliases, '仅允许既定运行时编号接管新图');
+    const allowed = Object.keys(remaster.aliases);
+    report.pixels = await page.evaluate(({ stands, allowed }) => {
       const results = [];
       for (const id of stands) {
         const atlas = G.atlas(id), meta = G.D.chars[id], image = G.image(meta.image);
         let count = 0;
-        for (const name of Object.keys(meta.animations)) {
+        const remastered = allowed.includes(id);
+        if (remastered) {
+          if (atlas.key !== 'stand-remaster/' + JOJO_STAND_REMASTER.aliases[id]) throw Error(id + ' 接管入口不符');
+        }
+        // 新图的逐帧检查由独立渲染合同承担；未接管图集仍保留完整旧像素断言。
+        for (const name of remastered ? [] : Object.keys(meta.animations)) {
           const pose = atlas.resolve(name), [cw, ch] = meta.cell, [px, py] = meta.pivot;
           for (let frame = 0; frame < pose.a.frames; frame++) for (const flip of [false, true]) {
             const actual = G.mkCanvas(cw * 3, ch * 3), expected = G.mkCanvas(cw * 3, ch * 3);
@@ -105,11 +128,11 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
           }
         }
         if (G.remasteredPortrait(id, 'cutin') || G.loadRemasteredPortrait(id, 'vs')) throw new Error(id + ' 仍可用新头像');
-        results.push({ id, count });
+        results.push({ id, count, remastered });
       }
       return results;
-    }, stands);
-    check('全部替身动作左右向逐像素匹配旧图，拳影和头像走旧入口', () => assert.equal(report.pixels.length, 24));
+    }, { stands, allowed });
+    check('仅白名单替身允许换图，其余动作逐像素匹配旧图，全部旧头像仍受保护', () => assert.equal(report.pixels.length, 24));
     // 接触表只使用游戏 Atlas，便于目视检查旧姿势和人物新图同屏时的比例。
     for (const group of [stands.slice(0, 12), stands.slice(12)]) {
       await page.setViewportSize({ width: 1280, height: group.length * 88 });
@@ -168,7 +191,8 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
       await page.screenshot({ path: path.join(out, `cutin-${cid}.png`) });
       const cut = await page.evaluate(() => ({ stand: G.uifx.cut.A.key, body: G.uifx.cut.hd.remastered, title: G.uifx.cut.title }));
       assert.equal(cut.body, true, cid + ' 本体新头像');
-      assert(cut.stand.startsWith('chars/'), cid + ' 替身旧切入');
+      const sid = { josuke: 'crazyd', okuyasu: 'thehand', koichi: 'echoes1', rohan: 'heavensdoor', jotaro4: 'starplat' }[cid];
+      assert.equal(cut.stand, allowed.includes(sid) ? 'stand-remaster/' + remaster.aliases[sid] : 'chars/' + sid, cid + ' 替身切入入口');
       await page.waitForFunction(() => !G.uifx.cut && !G.world.cine && G.world.combat);
       await page.screenshot({ path: path.join(out, `after-special-${cid}.png`) });
       const result = await page.evaluate(() => ({ cid: G.world.player.cid, hits: G.world.fight.data.hits,

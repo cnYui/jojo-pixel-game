@@ -10,7 +10,8 @@
   //   不用 onHitBy 返回 'block'：格挡会把他往后推 8 px，一整段连打能把他推出半个校门
   //   出拳全部慢：预警 0.75–0.9 s（“第 ③–⑤ 步放慢出拳，给足反应时间”）。伤害照第三部 J1 的一半左右（序章 dmgScale 0.8 再乘）
   const lunge = (warn) => ({
-    slot: 'enemy', body: 'cmd', stand: 'punch', standSeq: [[1, f(3)], [2, 99]], standDx: 18,
+    // 三次独立冲拳轮换三段动作；预警、冲刺碰撞、伤害与冷却均保持原值。
+    starplatCombo: true, slot: 'enemy', body: 'cmd', stand: 'punch', standSeq: [[0, warn], [1, warn + f(12)], [2, 99]], standDx: 14,
     warn: { tier: 'W1', dur: warn }, dur: warn + f(26), active: [warn, warn + f(10)],
     melee: false, dash: { dist: 58, time: f(9), w: 8 }, dmg: 6, push: 12, guard: 'normal',
     sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#d8c8ff', shake: [1, f(6)],
@@ -19,7 +20,7 @@
   M.JT_LUNGE_SLOW = lunge(0.9);
   // 慢速欧拉（伤害 ×0.5）：W2 0.9 s 蓄力，之后 1 s 里每 8f 一拳（2 伤），站着打，教“按住 L 挡一整串”
   M.JT_ORA = {
-    slot: 'enemy', body: 'cmd', stand: 'rush', standDx: 16, warn: { tier: 'W2', dur: 0.9 },
+    starplatRush: true, slot: 'enemy', body: 'cmd', stand: 'rush', standDx: 16, warn: { tier: 'W2', dur: 0.9 },
     dur: 0.9 + 1.0 + f(16), active: [0.9, 1.9], every: f(8), from: 'body', reach: [6, 70], depth: 12,
     dmg: 2, push: 1, guard: 'normal', sfxHit: 'punch', fxHit: 'light', accent: '#d8c8ff', word: 'ORA', sfx: 'ora_rush', sfxVol: 0.6,
   };

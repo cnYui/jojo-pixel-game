@@ -259,10 +259,18 @@
     return {dmg,guard:guarded,t};
   }
   function startMove(a,id,o={}) {
-    const m=normMove(id);if(m.warn && m.warn.tier==='W5'&&m.guard!=='parryOnly')m.guard='none';a.atk=m;a.atkId=typeof id==='string'?id:null;a.atkT=o.elapsed || 0;a._hitSet=new Set();a._window=-1;a._fired=new Set();a._lastEvery=0;
+    const m=normMove(id);
+    // 教学冲拳只轮换白金之星的动作，不改敌方招式表的预警和冲刺判定。
+    if(a.stand?.id==='starplat' && m.starplatCombo){
+      const beat=a.mem.starplatCombo||0,base=G.MOVES[['SP_J1','SP_J2','SP_J3'][beat%3]];a.mem.starplatCombo=beat+1;
+      m.stand=base.stand;m.standDx=base.standDx;
+      m.standSeq=[[0,m.active[0]-(base.active[0]-base.standSeq[0][1])],[1,m.active[1]+f(2)],[2,99]];
+    }
+    if(m.warn && m.warn.tier==='W5'&&m.guard!=='parryOnly')m.guard='none';a.atk=m;a.atkId=typeof id==='string'?id:null;a.atkT=o.elapsed || 0;a._hitSet=new Set();a._window=-1;a._fired=new Set();a._lastEvery=0;
     a.tele=null;state(a,m.slot==='fin'?'rushEnd':'attack');play(a,m.body || 'cmd',{restart:true});
     // standPre：先摆一个蓄力姿势（白金之星上勾拳前先收拳），到 until 再换成正式的替身动作（moveTick）
     if(a.stand && m.stand){const pre=m.standPre;a.stand.act(pre?pre.pose:m.stand,{dx:m.standDx,z:m.standZ,depth:m.standDepth,seq:pre?pre.seq:m.standSeq,dur:m.dur,len:m.vineLen,vineHold:m.vineHold});}
+    if(a.stand?.id==='starplat' && m.stand)a.stand.poseT=a.atkT;
     // 突刺类招式（波鲁纳雷夫 J3 贯穿突刺，规划 §3.3）：前冲时本体残影 + 横向速度线（判定结束就收）
     if(m.ghostDash)a.ghostOn=true;
     if(m.lines)fxAt('speedlines',{style:'horizontal',n:22,alpha:.7,band:[a.y-(G.cam.y||0)-52,a.y-(G.cam.y||0)+2],colour:m.accent||'#ffffff'},a,f(7));
@@ -285,6 +293,8 @@
     const active=a.atkT>=m.active[0] && a.atkT<m.active[1],wi=m.windows?m.windows.findIndex(q=>a.atkT>=q[0] && a.atkT<q[1]):active?0:-1;
     if(wi>=0 && wi!==a._window){a._hitSet.clear();a._window=wi;if(m.sfxEach)snd(m.sfxEach[wi]);if(m.slashArc)fxAt('slash_arc',{x:a.x+a.facing*22,y:a.y-26,size:m.slashArc},a,.2);}
     if(active && !a._fired.has('active')){
+      // 敌方慢速欧拉也使用第三部同款拳影墙，寿命只覆盖原来的有效段。
+      if(a.stand?.id==='starplat' && m.starplatRush)rushFx(a,G.KITS.jotaro.rush,Math.max(0,m.active[1]-a.atkT));
       a._fired.add('active');
       // 判定开始那一帧的特效（伊奇落爪扬沙、地面冲击环）：以替身为基准往前 dx（替身没亮就用本体）
       if(m.activeFx){const s=a.stand,bx=s&&s.visible?s.x:a.x;for(const e of m.activeFx)fxAt(e.name,Object.assign({x:bx+(a.facing||1)*(e.dx||0),y:a.y+(e.dy||0)},e.kw),a,e.life);}

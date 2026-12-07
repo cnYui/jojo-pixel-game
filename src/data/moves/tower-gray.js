@@ -9,7 +9,7 @@
   // 针刺：W1 20f（嘴里 glint）→ 冲刺 64 px（10f）；伤 8（段 A）/ 10（段 B）
   M.TG_NEEDLE = {
     slot: 'enemy', body: 'idle', stand: null, warn: { tier: 'W1', dur: f(20) }, dur: f(20 + 10 + 14), active: [f(20), f(30)],
-    melee: false, dash: { dist: 64, time: f(10), w: 7 }, dmg: 8, push: 8, guard: 'normal', sfxHit: 'stab', fxHit: 'light',
+    melee: false, dash: { dist: 64, time: f(10), w: 7 }, claw: 'towergray', dmg: 8, push: 8, guard: 'normal', sfxHit: 'stab', fxHit: 'light',
     accent: '#e0e8f8', sfx: 'whoosh', sfxRate: 1.6, cd: f(90),
     cond(e, t) { return Math.abs(t.x - e.x) <= 64 && Math.abs(t.y - e.y) < 16; },
   };
@@ -19,7 +19,7 @@
   //   规划写 36f；真人从看到红线到走上去连按三下 J 要 1 s 左右，36f 来不及，放宽到 66f（偏离规划 §5.2.2 的数值）
   M.TG_DIVE = {
     slot: 'enemy', body: 'idle', stand: null, warn: { tier: 'W4', dur: f(66), path: (e, ctx) => e.mem.divePath }, dur: f(66) + 3,
-    active: [f(66), f(66) + 3], melee: false, diveAlongPath: 300, dmg: 30, push: 0, guard: 'normal', sfxHit: 'stab',
+    active: [f(66), f(66) + 3], melee: false, diveAlongPath: 300, claw: 'towergray', dmg: 30, push: 0, guard: 'normal', sfxHit: 'stab',
     fxHit: 'light', accent: '#e0e8f8', sfx: 'whoosh', sfxRate: 1.4,
     onParried(att, def, ctx) {
       att.state = 'hurt'; att.stateT = 0; att.stunT = f(30); att.atk = null; att.tele = null;

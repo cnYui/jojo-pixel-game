@@ -57,7 +57,7 @@
       const len = G.clamp(40 + Math.abs(e.x - lamp[0]) * .45, 40, 90);
       const dir = e.x >= lamp[0] ? 1 : -1;
       const x = Math.round(e.x - cx), y = Math.round(e.y - cy);
-      px.poly(P, [[x - 5, y], [x + 5, y], [x + dir * (len + 6), y + 4], [x + dir * len, y - 1]], '#120e1c', .55);
+      if (!G.drawSethShadow?.(P, x, y, dir, c.t, c.data.phase === 'warn' ? 'cast' : 'idle')) px.poly(P, [[x - 5, y], [x + 5, y], [x + dir * (len + 6), y + 4], [x + dir * len, y - 1]], '#120e1c', .55);
     }
     // 举斧预警：家具框闪红
     if (d.searchBox && c.t < d.warnUntil) {
@@ -200,7 +200,7 @@
       const len = G.clamp(40 + Math.abs(e.x - lamp[0]) * .45, 40, 90);
       const dir = e.x >= lamp[0] ? 1 : -1;
       const x = Math.round(e.x - cx), y = Math.round(e.y - cy);
-      px.poly(P, [[x - 5, y], [x + 5, y], [x + dir * (len + 6), y + 4], [x + dir * len, y - 1]], '#120e1c', .55);
+      if (!G.drawSethShadow?.(P, x, y, dir, c.t, c.data.phase === 'warn' ? 'cast' : 'idle')) px.poly(P, [[x - 5, y], [x + 5, y], [x + dir * (len + 6), y + 4], [x + dir * len, y - 1]], '#120e1c', .55);
     }
   }
   function sethTick2(S, c, dt) {

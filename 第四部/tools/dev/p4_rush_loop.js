@@ -58,7 +58,8 @@ const SCENARIO = async (name) => {
   const a0 = aq();
   if (name === 'trap') {
     // 结局条件：拿着手套、它的血在 30% 以下。先把它挪到场地另一头，免得 J3 打中把它打散
-    c.data.glove = true; c.data.entryCd = 0; a0.mem.hold = false;
+    // 先固定敌人，确认连打后再放开，避免准备阶段提前结束战斗。
+    c.data.glove = true; c.data.entryCd = 99; a0.mem.hold = true;
     a0.hp = Math.min(a0.hp, Math.floor(a0.maxHp * 0.25));
   } else {
     // 别的场景要单看“打断”这一件事：项链定住、挪远、不让它钻嘴。不然它扑过来打中仗助，挨打本身会顺手把连打收掉，测不出来
@@ -94,6 +95,7 @@ const SCENARIO = async (name) => {
   } else if (name === 'trap') {
     // 连打中把它摆到面前：张着嘴、48 px 内亮红圈 0.35 s → 钻进来，被手套兜住，战斗结束
     const a = aq();
+    a.mem.hold = false; c.data.entryCd = 0;
     if (a.hidden && G.AI.hide) G.AI.hide(a, false);
     a.mem.scatter = 0; a.atk = null; a.tele = null; a.visible = true;
     a.x = P().x + P().facing * 26; a.y = P().y;

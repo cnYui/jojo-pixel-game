@@ -7,8 +7,8 @@
   const CD = '#ffb0d8', CD2 = '#ff70c0';
   // ======================================================================= 东方仗助 · 疯狂钻石
   M.CD_J1 = Object.assign({}, M.SP_J1, { accent: CD });
-  M.CD_J2 = Object.assign({}, M.SP_J2, { accent: CD });
+  M.CD_J2 = Object.assign({}, G.starplatLegacy.SP_J2, { accent: CD });
   M.CD_J3 = Object.assign({}, M.SP_J3, { accent: CD, word: 'DORA!' });
-  M.CD_FIN = Object.assign({}, M.SP_FIN, { accent: CD2, word: 'DORA!!' });
-  M.CD_U_FIN = Object.assign({}, M.SP_U_FIN, { accent: CD2, word: 'DORA!!!' });
+  M.CD_FIN = Object.assign({}, G.starplatLegacy.SP_FIN, { accent: CD2, word: 'DORA!!' });
+  M.CD_U_FIN = Object.assign({}, G.starplatLegacy.SP_U_FIN, { accent: CD2, word: 'DORA!!!' });
 })();

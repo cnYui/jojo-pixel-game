@@ -35,7 +35,7 @@
   //   各章的情境招（削地面露出电缆、削掉空气炸弹、把猫草拉开……）写在各章自己的战斗文件里（kitOverride / 道具的 onPulled）
   const TH = '#8cb6ff', TH2 = '#3462d0';
   M.TH_J1 = Object.assign({}, M.SP_J1, { accent: TH });
-  M.TH_J2 = Object.assign({}, M.SP_J2, { accent: TH });
+  M.TH_J2 = Object.assign({}, G.starplatLegacy.SP_J2, { accent: TH });
   const SEAM_FX = (dx, h) => [{ name: 'erase_seam', dx, kw: { h, dur: 1 }, life: 1 }];
   M.TH_J3 = {
     slot: 'J3', body: 'cmd', stand: 'erase', standSeq: [[0, f(8)], [1, f(16)], [2, 99]], standDx: 22, dur: f(30), active: [f(9), f(13)],

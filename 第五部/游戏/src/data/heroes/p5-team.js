@@ -20,7 +20,7 @@
     const ranged = cid === 'mista' || cid === 'narancia';
     const combo = ['J1','J2','J3'].map((slot,i) => {
       const key = 'P5_H_' + cid + '_' + slot;
-      const move = Object.assign({}, G.MOVES['SP_' + slot], {
+      const move = Object.assign({}, G.starplatLegacy['SP_' + slot], {
         word: i === 2 ? word : null, accent, push: 0, launch: null,
         reach: [0,cid === 'bucciarati' ? 60 : 52],
         dmg: cid === 'fugo' ? [18,18,30][i] : [10,10,18][i],
@@ -32,7 +32,7 @@
       return key;
     });
     const fin = 'P5_H_' + cid + '_FIN';
-    const finisher = { ...G.MOVES.SP_FIN, word, accent, push:0, launch:null };
+    const finisher = { ...G.starplatLegacy.SP_FIN, word, accent, push:0, launch:null };
     G.MOVES[fin] = ranged ? finisher : G.boxing.move(finisher, 'box_finish');
     G.KITS[cid] = { hp, speed:cid === 'narancia' ? 72.6 : 66, standId, combo,
       guard:{pose:'block'},parry:{effect:'reflect'},dodge:cid === 'bucciarati' ? {dist:72} : {},

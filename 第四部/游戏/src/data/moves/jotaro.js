@@ -41,4 +41,10 @@
     dmg: 30, push: 60, launch: { z: 16, t: f(40) }, energy: 0, poiseDmg: 999, stopAll: 0, guard: 'none',
     sfxHit: 'ko_hit', fxHit: 'finisher', accent: '#c080ff', shake: [6, f(30)], bump: 0.2, word: 'ORA!!!', flashTarget: f(2),
   };
+  // 其他替身只借用旧数值模板；新版动作仅交给白金之星，避免改到其余图集的行与帧序。
+  G.starplatLegacy = Object.fromEntries(['J1', 'J2', 'J3', 'FIN', 'U_FIN'].map(slot => ['SP_' + slot, M['SP_' + slot]]));
+  M.SP_J2 = { ...M.SP_J2, stand: 'punch2' };
+  // 最远拳帧覆盖 6–10f 判定窗口，前冲距离沿用第三部的 24 px。
+  M.SP_FIN = { ...M.SP_FIN, stand: 'fin', standSeq: [[0, f(5)], [1, f(14)], [2, 99]] };
+  M.SP_U_FIN = { ...M.SP_U_FIN, stand: 'fin' };
 })();

@@ -362,7 +362,7 @@
     if (al) { al.x = washer[0]; al.y = y; al.facing = 1; al.talk = null; al.standReact = false; al.visible = true; }
     const sh = pixelOnce('c9_longshadow', P => {
       const x = Math.round(washer[0] - (G.cam.x || 0)), yy = Math.round(y - (G.cam.y || 0));
-      px.poly(P, [[x - 6, yy], [x + 6, yy], [x - 90, yy + 3], [x - 84, yy - 2]], '#16101e', .5);
+      if (!G.drawSethShadow?.(P, x, yy, -1, G.clk.ui, 'idle')) px.poly(P, [[x - 6, yy], [x + 6, yy], [x - 90, yy + 3], [x - 84, yy - 2]], '#16101e', .5);
     });
     S.camera(washer[0] - 80);
     await S.say(null, '同一时间——');
