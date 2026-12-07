@@ -954,6 +954,186 @@
           ]
         }
       ]
+    },
+    {
+      "id": "justice",
+      "kind": "stand",
+      "batch": 306,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/justice/front.png",
+          "sha256": "b6eb969aea2dc1eb0843535ec12f34bd140ed6b0e42d5b36b15d5aa43efef717",
+          "targets": [
+            "art/stands_front/p3-justice.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/justice/hud.png",
+          "sha256": "7011940e302a6ed6c5e88f24518011e6fe149ed6366ed3d26c4454eb480ec6c3",
+          "targets": [
+            "assets/ui/hud_front/justice.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/justice/cutin.png",
+          "sha256": "410ae2e55e6172cb11e6b25326e9693471ca26f12d24b17730245bf0db3bdac1",
+          "targets": [
+            "assets/ui/q_portraits/justice/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/justice/dialogue0.png",
+          "sha256": "1f0f6438ad60a8149ddc136ed007e31f058af6ce2208ebe25aead11d115f34fe",
+          "targets": [
+            "assets/ui/q_portraits/justice/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/justice/dialogue1.png",
+          "sha256": "1f0f6438ad60a8149ddc136ed007e31f058af6ce2208ebe25aead11d115f34fe",
+          "targets": [
+            "assets/ui/q_portraits/justice/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/justice/versus.png",
+          "sha256": "14d4cd3cc024fffd936f98a4ce7c2166129c600c76bbb6009dbfd3ef26b6c0be",
+          "targets": [
+            "assets/ui/q_portraits/justice/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lovers",
+      "kind": "stand",
+      "batch": 307,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/front.png",
+          "sha256": "0a4317e6aa2cd0e0c62e84eb71d953dbddc35515bc35648ee2ef4c9a0d561f5b",
+          "targets": [
+            "art/stands_front/p3-lovers.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/hud.png",
+          "sha256": "84570e6e8d6ba257983fe17ea1f7140e863fc3c5d180e4bd30c54ee01240d608",
+          "targets": [
+            "assets/ui/hud_front/lovers.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/cutin.png",
+          "sha256": "3c4b26c5e1bcb7788c8fa6555d356bfcfc9c5a43c0fd67ea8b033cab4f6f990b",
+          "targets": [
+            "assets/ui/q_portraits/lovers/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/dialogue0.png",
+          "sha256": "a564a3e2b4ec390817d5fc2a4add58aaa1c30f8af57bf280eb4e34a859f49a05",
+          "targets": [
+            "assets/ui/q_portraits/lovers/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/dialogue1.png",
+          "sha256": "a564a3e2b4ec390817d5fc2a4add58aaa1c30f8af57bf280eb4e34a859f49a05",
+          "targets": [
+            "assets/ui/q_portraits/lovers/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/versus.png",
+          "sha256": "a9cb3f2e1442710263d838deb45e9be8cdc7b4f5b8361ab491597a71f7bea974",
+          "targets": [
+            "assets/ui/q_portraits/lovers/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "magred",
+      "kind": "stand",
+      "batch": 307,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/magred/front.png",
+          "sha256": "91d724e8a92631410d3cb8e970785d70cd3d385a6c52c04bebd40d5490b85898",
+          "targets": [
+            "art/stands_front/p3-magred.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/magred/hud.png",
+          "sha256": "66f467541fd553f07e02c7e970d5a9b45f425387caa7ad75cef59221ca4e56de",
+          "targets": [
+            "assets/ui/hud_front/magred.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/magred/cutin.png",
+          "sha256": "3618fccc8815ff8f4ebf939fb68d2ab4436c647c8a0ea984d13530ec8f4cfeae",
+          "targets": [
+            "assets/ui/q_portraits/magred/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/magred/dialogue0.png",
+          "sha256": "1f8f9e08b04f9abe6d7bf05af9785d264623eed0158fee3f559bdea5308ebe2a",
+          "targets": [
+            "assets/ui/q_portraits/magred/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/magred/dialogue1.png",
+          "sha256": "1f8f9e08b04f9abe6d7bf05af9785d264623eed0158fee3f559bdea5308ebe2a",
+          "targets": [
+            "assets/ui/q_portraits/magred/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/magred/versus.png",
+          "sha256": "0d6e95f70f742e3fc0fe9996ac1c648d08ebf9448d65a83381e15f59f0fba91f",
+          "targets": [
+            "assets/ui/q_portraits/magred/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mannish",
+      "kind": "character",
+      "batch": 307,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/mannish/side.png",
+          "sha256": "1813d633da98ea6db5043b0361e0f3c02f428d33889a5d57cbb001d18744be83",
+          "targets": [
+            "art/characters_gen/p3-mannish/side-raw.png"
+          ]
+        }
+      ]
     }
   ],
   "base_commit": "4cdcd24662ba2f5be54f4ac83a2cb7f43a085aab",
