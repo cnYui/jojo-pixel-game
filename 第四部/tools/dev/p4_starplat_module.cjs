@@ -28,8 +28,8 @@ async function run(part = 4) {
     page.on('requestfailed', request => report.requests.push(request.url() + ' ' + request.failure()?.errorText));
     // 固定迁移前的配置作为数值基线；提交之后重跑也不能把新配置误当作基线。
     const prefix = part === 4 ? '第四部/游戏/' : '第五部/游戏/';
-    const files = execFileSync('git', ['ls-tree', '-r', '--name-only', '456d152', '--', prefix + 'src'], { cwd: root }).toString('utf8').trim().split('\n');
-    const old = new Map(files.map(file => [file.slice(prefix.length), execFileSync('git', ['show', '456d152:' + file], { cwd: root, maxBuffer: 8e6 }).toString('utf8')]));
+    const files = execFileSync('git', ['ls-tree', '-r', '--name-only', '366a4da', '--', prefix + 'src'], { cwd: root }).toString('utf8').trim().split('\n');
+    const old = new Map(files.map(file => [file.slice(prefix.length), execFileSync('git', ['show', '366a4da:' + file], { cwd: root, maxBuffer: 8e6 }).toString('utf8')]));
     await page.route('**/src/**', route => {
       const file = decodeURIComponent(new URL(route.request().url()).pathname).slice(1);
       return old.has(file) ? route.fulfill({ body: old.get(file), contentType: 'text/javascript; charset=utf-8' }) : route.continue();
