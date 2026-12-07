@@ -30,8 +30,8 @@
       return promise;
     },
     resume(){if(!this.active)return;if(this.phase==='warn')change('burst',this.o.burst);if(this.phase==='burst'){forceResume=true;}else if(this.phase==='stopped'){resumeCue();phaseLength=resumeAt;}},
-    isFrozen(a){return this.active&&(this.phase==='burst'||this.phase==='stopped')&&!this.immune.has(a);},
-    flowScale(){return this.active&&(this.phase==='burst'||this.phase==='stopped')?0:1;},
+    isFrozen(a){return this.flowScale()===0&&!this.immune.has(a);},
+    flowScale(){return this.active&&this.phase!=='warn'?0:1;},
     overActive(){return this.active&&this.phase!=='warn'&&this.immune.size>0;},
     visual(){if(!this.active||this.phase==='warn')return null;const o=this.o,by=this.by||{x:160,y:100,z:0},p=G.cam.w2s(o.cx==null?by.x:o.cx,o.cy==null?by.y-(by.z||0)-24:o.cy);return {phase:this.phase,u:Math.min(1,this.t/Math.max(.001,phaseLength)),cx:p.x,cy:p.y,tint:o.tint,dur:o.burst,resumeDur:o.resume};},
     queueHit(t,att,move){if(!this.queue.has(t))this.queue.set(t,[]);this.queue.get(t).push({att,move:Object.assign({},move)});},
