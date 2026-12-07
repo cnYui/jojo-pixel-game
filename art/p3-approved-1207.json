@@ -494,6 +494,146 @@
           ]
         }
       ]
+    },
+    {
+      "id": "darby",
+      "kind": "character",
+      "batch": 303,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/darby/side.png",
+          "sha256": "c46cd08344c7c79961033afc651bc168f4c6b06f755879ca537d79edd1334ceb",
+          "targets": [
+            "art/characters_gen/p3-darby/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "darkbluemoon",
+      "kind": "stand",
+      "batch": 304,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/front.png",
+          "sha256": "1aacfedb39128fca9303b7636b0817e97056ded649be296bf217c9c4df5b3a0f",
+          "targets": [
+            "art/stands_front/p3-darkbluemoon.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/hud.png",
+          "sha256": "9ccfbbdbd3b843a16a9ab1e1e2d7b61a70274ffc8cae180c08fc95fba67b4ed5",
+          "targets": [
+            "assets/ui/hud_front/darkbluemoon.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/cutin.png",
+          "sha256": "c82f3384e412f2918a0a09ea4485cde5a8cd5ec91db062d57849cce635aaaa42",
+          "targets": [
+            "assets/ui/q_portraits/darkbluemoon/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/dialogue0.png",
+          "sha256": "47908b10e5c11ba37ad2316e88ac51c2aa87ec97af955c20b863a17dd83d182c",
+          "targets": [
+            "assets/ui/q_portraits/darkbluemoon/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/dialogue1.png",
+          "sha256": "47908b10e5c11ba37ad2316e88ac51c2aa87ec97af955c20b863a17dd83d182c",
+          "targets": [
+            "assets/ui/q_portraits/darkbluemoon/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/versus.png",
+          "sha256": "1a200ac9128e37d9b30e21d8f88f636e41e187457e07e0ffb12962ab5c0b5b0f",
+          "targets": [
+            "assets/ui/q_portraits/darkbluemoon/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empress",
+      "kind": "stand",
+      "batch": 304,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/empress/front.png",
+          "sha256": "f885f48a07d022f589fc0c24eac9f0fc0c9e1dbfa38af510df0734730234b0a6",
+          "targets": [
+            "art/stands_front/p3-empress.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/empress/hud.png",
+          "sha256": "7244759163ce39c3c4c9541fc543f2b5b28305f7654011de2df285b36bef01b1",
+          "targets": [
+            "assets/ui/hud_front/empress.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/empress/cutin.png",
+          "sha256": "b3e89fc3bc837bcf04886fe792765c849c68d56dd48a018ffc6b665ae3c1c7e4",
+          "targets": [
+            "assets/ui/q_portraits/empress/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/empress/dialogue0.png",
+          "sha256": "7307224dab8f8d08a34ec58fd5e99ec2c16ce302629833f16dce41e7eb9a3a10",
+          "targets": [
+            "assets/ui/q_portraits/empress/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/empress/dialogue1.png",
+          "sha256": "7307224dab8f8d08a34ec58fd5e99ec2c16ce302629833f16dce41e7eb9a3a10",
+          "targets": [
+            "assets/ui/q_portraits/empress/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/empress/versus.png",
+          "sha256": "2a7372670592094381b1c46956ce8ad087df5083d6b9e9b717e90f9ea8689397",
+          "targets": [
+            "assets/ui/q_portraits/empress/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enya",
+      "kind": "character",
+      "batch": 304,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/enya/side.png",
+          "sha256": "5ca53bdcf0b647eb5fc8104b227b421b42ec586f24517ca36c60e5c08afe1017",
+          "targets": [
+            "art/characters_gen/p3-enya/side-raw.png"
+          ]
+        }
+      ]
     }
   ],
   "base_commit": "4cdcd24662ba2f5be54f4ac83a2cb7f43a085aab",

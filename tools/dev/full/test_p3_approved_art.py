@@ -82,6 +82,16 @@ def main():
           return rows;
         }''', fronts)
         assert all(row['hud'] and row['head'] and row['size'] and row['pictures'] == [[128,128],[80,80],[80,80],[120,128]] for row in result), result
+        page.evaluate('''() => {
+          window.approvedUIStates = {};
+          for (const name of ['vsCur','ecut']) {
+            let current = G.uifx[name];
+            // 在正式组件登记状态时保留引用，避免并发检查负载使短演出在断言前结束。
+            Object.defineProperty(G.uifx,name,{configurable:true,get(){return current;},set(value){
+              current=value;if(value)approvedUIStates[name]=value;
+            }});
+          }
+        }''')
         # 通过正式 UI 状态对象确认对阵和切入实际选择核准图片，不能仅检查包里有键。
         ui = []
         for cid in [cid for cid in fronts if not args.ids or cid in args.ids]:
@@ -89,12 +99,12 @@ def main():
               G.scene.drawUI = g => G.ui.draw(g);
               void G.uifx.vs({hero:cid,enemy:cid}).catch(G.cancelIgnore);
             }''', cid)
-            page.wait_for_function('() => !!G.uifx.vsCur')
-            assert page.evaluate('cid => G.uifx.vsCur.hd.imgs[0]===G.qPortrait(cid,"versus") && G.uifx.vsCur.enemyHd.imgs[0]===G.qPortrait(cid,"versus")', cid), cid
+            page.wait_for_function('cid => approvedUIStates.vsCur?.hero===cid', arg=cid)
+            assert page.evaluate('cid => approvedUIStates.vsCur.hd.imgs[0]===G.qPortrait(cid,"versus") && approvedUIStates.vsCur.enemyHd.imgs[0]===G.qPortrait(cid,"versus")', cid), cid
             page.wait_for_function('() => !G.uifx.vsCur', timeout=10000)
             page.evaluate('cid => { void G.uifx.enemyCutin({cid,portrait:cid,stand:cid,title:"dio_ts",dur:2}).catch(G.cancelIgnore); }', cid)
-            page.wait_for_function('() => !!G.uifx.ecut')
-            assert page.evaluate('cid => G.uifx.ecut.hd.imgs[0]===G.qPortrait(cid,"cutin") && G.uifx.ecut.standHd.imgs[0]===G.qPortrait(cid,"dialogue0")', cid), cid
+            page.wait_for_function('cid => approvedUIStates.ecut?.o.cid===cid', arg=cid)
+            assert page.evaluate('cid => approvedUIStates.ecut.hd.imgs[0]===G.qPortrait(cid,"cutin") && approvedUIStates.ecut.standHd.imgs[0]===G.qPortrait(cid,"dialogue0")', cid), cid
             page.screenshot(path=str(args.out/(cid+'-cutin.png')))
             page.wait_for_function('() => !G.uifx.ecut')
             ui.append(cid)
