@@ -1,4 +1,4 @@
-// 用历史提交、逐像素绘制和正式键盘战斗防止替身新图从独立入口重新接入。
+// 白金之星锁定第三部认可的图集，其余替身继续用历史提交、逐像素绘制和键盘战斗保护旧图。
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -25,13 +25,22 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
     .map(name => fs.readFileSync(path.join(root, '第四部/游戏/data', `${name}.js`), 'utf8')));
   const before = load(['data_meta', 'body-action-remaster'].map(name => history('3579abd', `第四部/游戏/data/${name}.js`)));
   const data = current.GAME_DATA;
+  const approved = load(['data_meta', 'img_core'].map(name => fs.readFileSync(path.join(root, 'data', `${name}.js`), 'utf8'))).GAME_DATA;
   const stands = Object.keys(data.chars).filter(id => data.chars[id].kind === 'stand' || data.stands[id]);
-  check('24 套替身元数据、图集及头像与历史旧版完全一致', () => {
+  check('白金之星等于第三部认可的新图，其他 23 套替身及全部头像保持历史旧版', () => {
     assert.equal(stands.length, 24);
     for (const id of stands) {
-      assert.deepEqual(JSON.parse(JSON.stringify(data.chars[id])), JSON.parse(JSON.stringify({ ...legacy.chars[id], name: legacy.chars[id].name.replace('（占位）', '') })), id);
+      const expected = { ...legacy.chars[id], name: legacy.chars[id].name.replace('（占位）', '') };
+      if (id === 'starplat') {
+        // 只迁移图集布局；旧招式 punch2 仍取 punch，头像与 top 保留第四部原值。
+        for (const key of ['cell', 'pivot', 'animations']) expected[key] = approved.chars[id][key];
+        expected.amap = { ...approved.chars[id].amap, ...expected.amap };
+      }
+      assert.deepEqual(JSON.parse(JSON.stringify(data.chars[id])), JSON.parse(JSON.stringify(expected)), id);
       const meta = legacy.chars[id];
-      for (const key of [meta.image, ...Object.values(meta.heads || {}).flat()]) assert.equal(data.img[key], legacy.img[key], key);
+      for (const key of [meta.image, ...Object.values(meta.heads || {}).flat()]) {
+        assert.equal(data.img[key], id === 'starplat' && key === meta.image ? approved.img[key] : legacy.img[key], key);
+      }
     }
   });
   check('人物本体的逻辑元数据保持不变，替身不会接入新版美术', () => {
@@ -109,7 +118,7 @@ function check(name, fn) { fn(); report.checks.push(name); console.log('通过',
       }
       return results;
     }, stands);
-    check('全部替身动作左右向逐像素匹配旧图，拳影和头像走旧入口', () => assert.equal(report.pixels.length, 24));
+    check('全部替身动作左右向逐像素匹配指定图集，拳影和头像走原入口', () => assert.equal(report.pixels.length, 24));
     // 接触表只使用游戏 Atlas，便于目视检查旧姿势和人物新图同屏时的比例。
     for (const group of [stands.slice(0, 12), stands.slice(12)]) {
       await page.setViewportSize({ width: 1280, height: group.length * 88 });
