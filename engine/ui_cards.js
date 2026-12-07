@@ -377,7 +377,8 @@
       // 敌方 W6 同样取招式表，避免只有旧标题图而漏掉统一日文名条。
       if (!o.skillText && G.jpFx) o = {...o, skillText:G.jpFx.skill(o, {cid:o.cid || o.portrait})};
       const portraitId = o.portrait || o.cid;
-      await G.loadQPortrait?.(portraitId);
+      // 本体和替身正面图各自按需加载，不能因本体包已到而继续显示替身旧头像。
+      await Promise.all([G.loadQPortrait?.(portraitId), G.loadQPortrait?.(o.stand)]);
       return task((res) => {
         const sm = standMeta(o.stand) || {};
         const base = sm.card || '#e04060';

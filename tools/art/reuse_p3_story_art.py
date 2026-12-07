@@ -45,7 +45,19 @@ def build():
     out = ROOT/'assets/props/scene_q'
     out.mkdir(parents=True, exist_ok=True)
     records = []
+    manifest = ROOT/'art/p3-approved-1207.json'
+    selected = None
+    old_records = {}
+    if manifest.exists():
+        selected = {item['id'] for item in json.loads(manifest.read_text('utf-8'))['items']
+                    if any(file['stage'] == 'pixel' for file in item['files'])}
+        old_records = {row['id']: row for row in json.loads((out/'reuse.json').read_text('utf-8'))['reused']}
     for key in sorted(BODY.keys() | HEAD.keys()):
+        cid = BODY[key][0] if key in BODY else HEAD[key]
+        # 独立接入批次只重烘所选人物；其余剧情图保留主线验收版本。
+        if selected is not None and cid not in selected and (out/(key+'.png')).exists():
+            records.append(old_records[key])
+            continue
         meta = scene[key]
         w,h = meta['size']
         frames = []

@@ -1,0 +1,2023 @@
+{
+  "items": [
+    {
+      "id": "kennyg",
+      "kind": "character",
+      "batch": 301,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/side.png",
+          "sha256": "bf68692f57d2b298688b0816d06e336a09216d7c6c89d07d09443bd5a860c0dc",
+          "targets": [
+            "art/characters_gen/p3-kennyg/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/source.png",
+          "sha256": "767755808f9b706515568dac23b19ae62e1e1f2696f1011d58af2446b0fa0bbc",
+          "targets": [
+            "art/characters_gen/p3-kennyg/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/front.png",
+          "sha256": "dc60420f0ad2f014a5b3e5d68f9f7c2bbcc9645e16e4e774f271ad4358634585",
+          "targets": [
+            "art/characters_gen/p3-kennyg/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/hud.png",
+          "sha256": "322ffe75e99fc2a9d76be9c67b05e1fbdf2e3e55f6073455db9bf1872f99b046",
+          "targets": [
+            "assets/ui/hud_front/kennyg.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/cutin.png",
+          "sha256": "4bddcfebd5b1bbe315d6d7910c8ab5ad126c4a5db7f57622312c688a4792ca65",
+          "targets": [
+            "assets/ui/q_portraits/kennyg/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/dialogue0.png",
+          "sha256": "5b7f844a6289dcc37cef4e8c9d030b97b54649e50166d89cf964cc9b20621f30",
+          "targets": [
+            "assets/ui/q_portraits/kennyg/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/dialogue1.png",
+          "sha256": "5b7f844a6289dcc37cef4e8c9d030b97b54649e50166d89cf964cc9b20621f30",
+          "targets": [
+            "assets/ui/q_portraits/kennyg/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/kennyg/versus.png",
+          "sha256": "1165d0982835d351e513f181d35015399b8f1dc2de3180e07281f597ae47333e",
+          "targets": [
+            "assets/ui/q_portraits/kennyg/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nena",
+      "kind": "character",
+      "batch": 301,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/nena/side.png",
+          "sha256": "89117e4aa413f5a437f523b92970920a562338fad9fdfa0dca2fd18f50d9bdf6",
+          "targets": [
+            "art/characters_gen/p3-nena/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/nena/source.png",
+          "sha256": "6cf79ef6d2138c23154b11fe6eb6d75ec6ee7762ff77874fa43a5e9da9dfa63a",
+          "targets": [
+            "art/characters_gen/p3-nena/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/nena/front.png",
+          "sha256": "83043be01cfa1ba5f7939dbd87927d455eb60d55efe2e0207d865910ee251ace",
+          "targets": [
+            "art/characters_gen/p3-nena/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/nena/hud.png",
+          "sha256": "4ff674cabf7987d3daef424b2fdd000025d5c5c2c147e21bfc592b889ca01a33",
+          "targets": [
+            "assets/ui/hud_front/nena.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/nena/cutin.png",
+          "sha256": "c33fb6fbdf98ca0dc391ef0e0aff85ca665187a35aecdbf8d57f51c743b23045",
+          "targets": [
+            "assets/ui/q_portraits/nena/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/nena/dialogue0.png",
+          "sha256": "f61a0e7fff979fb86234cd1528ef33f5de333ef473e41135e23ac9f6fb207a63",
+          "targets": [
+            "assets/ui/q_portraits/nena/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/nena/dialogue1.png",
+          "sha256": "f61a0e7fff979fb86234cd1528ef33f5de333ef473e41135e23ac9f6fb207a63",
+          "targets": [
+            "assets/ui/q_portraits/nena/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/nena/versus.png",
+          "sha256": "c592b083dcd41d737ef5b5af26b85eb8b5597a8d46fa2d302fa26031f752cbb7",
+          "targets": [
+            "assets/ui/q_portraits/nena/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "telence",
+      "kind": "character",
+      "batch": 301,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/telence/side.png",
+          "sha256": "76fe4b8c40816602d3ffaf7c7a06123e0e3c05d022e5b6c94908303366f71fc4",
+          "targets": [
+            "art/characters_gen/p3-telence/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/telence/source.png",
+          "sha256": "fa080ddea8ba9ee49108fe22bbc61e0acd38b13c12b6357335fb1de7ae02fa96",
+          "targets": [
+            "art/characters_gen/p3-telence/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/telence/front.png",
+          "sha256": "5897181789977b3596c5cfd5ee015df52a1ebdfab35b197350c7859a88aedbad",
+          "targets": [
+            "art/characters_gen/p3-telence/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/telence/hud.png",
+          "sha256": "2a622f268c70bc1d17e7f4afa7fc2ed3430a6a2d6a6baf84737bb6a1b23241a5",
+          "targets": [
+            "assets/ui/hud_front/telence.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/telence/cutin.png",
+          "sha256": "523c62ba2837564a191cf8f7ec476850b879f240eeff3e563238c77222450807",
+          "targets": [
+            "assets/ui/q_portraits/telence/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/telence/dialogue0.png",
+          "sha256": "553514a87b59892d6c40eba2de7478d597ffac17b2582810811d3176caa1f98f",
+          "targets": [
+            "assets/ui/q_portraits/telence/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/telence/dialogue1.png",
+          "sha256": "553514a87b59892d6c40eba2de7478d597ffac17b2582810811d3176caa1f98f",
+          "targets": [
+            "assets/ui/q_portraits/telence/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/telence/versus.png",
+          "sha256": "8996893c1de8630f124c9f37d97db8ff8de3e078b81181289d079f89fb415f01",
+          "targets": [
+            "assets/ui/q_portraits/telence/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fake_jotaro",
+      "kind": "character",
+      "batch": 302,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/side.png",
+          "sha256": "96f9008b3e16f3bf46d25fa6d235f093de4d6a416f7e66f95df679ebc7f95492",
+          "targets": [
+            "art/characters_gen/p3-fake_jotaro/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/source.png",
+          "sha256": "43640dd40bddf8beb1799abdc35dd77fd5301273aa42a13b042f47cefa4c8a3d",
+          "targets": [
+            "art/characters_gen/p3-fake_jotaro/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/front.png",
+          "sha256": "990620552605276503e248095b17c5864040c40f89632723eb35d1dbd902ce3b",
+          "targets": [
+            "art/characters_gen/p3-fake_jotaro/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/hud.png",
+          "sha256": "843853997878a3acdde5c4841e1ce1e8677405bf480372908ae171c01145a9c6",
+          "targets": [
+            "assets/ui/hud_front/fake_jotaro.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/cutin.png",
+          "sha256": "9e9919319a59b86ec093be39a5c15f14afd40dc593d4c147e17e1c69e2b82a87",
+          "targets": [
+            "assets/ui/q_portraits/fake_jotaro/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/dialogue0.png",
+          "sha256": "cf151d1e730cd8ca5fb71b5c24fca34ef14870530bcf97165614f0fd909967d5",
+          "targets": [
+            "assets/ui/q_portraits/fake_jotaro/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/dialogue1.png",
+          "sha256": "cf151d1e730cd8ca5fb71b5c24fca34ef14870530bcf97165614f0fd909967d5",
+          "targets": [
+            "assets/ui/q_portraits/fake_jotaro/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/fake_jotaro/versus.png",
+          "sha256": "6f7e9d492357636203771c7ef3d81d7e2d2f54d25c26582647ae4c6e4ec2c199",
+          "targets": [
+            "assets/ui/q_portraits/fake_jotaro/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polnareff_possessed",
+      "kind": "character",
+      "batch": 302,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/side.png",
+          "sha256": "03d591cfe5f8dc76b1c5689646183207658ed56068a23b10385d14c7d6b85768",
+          "targets": [
+            "art/characters_gen/p3-polnareff_possessed/side-raw.png"
+          ]
+        },
+        {
+          "stage": "pixel",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/source.png",
+          "sha256": "d824b4383422f029dabaca37a0386b8a688e1210c80fbbc6a7db502fb9b116b1",
+          "targets": [
+            "art/characters_gen/p3-polnareff_possessed/source.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/front.png",
+          "sha256": "ec0c72d5b08e40f77c40d3652e46734b8e1bbd2677e1ffdc966a38e122a2f539",
+          "targets": [
+            "art/characters_gen/p3-polnareff_possessed/front.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/hud.png",
+          "sha256": "cd677aaa41ea730598b10232751d82c795874fca0ff1f925edfa64d656564b41",
+          "targets": [
+            "assets/ui/hud_front/polnareff_possessed.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/cutin.png",
+          "sha256": "9fc08e39ad40456c445e8388e7d137fda4a6f9e17cdbbed04e7a4bbabd442fbf",
+          "targets": [
+            "assets/ui/q_portraits/polnareff_possessed/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/dialogue0.png",
+          "sha256": "84d95741a98a9d221b89693de4f932f7dbfcb600bf465e16f9d01a1c0e0cced2",
+          "targets": [
+            "assets/ui/q_portraits/polnareff_possessed/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/dialogue1.png",
+          "sha256": "84d95741a98a9d221b89693de4f932f7dbfcb600bf465e16f9d01a1c0e0cced2",
+          "targets": [
+            "assets/ui/q_portraits/polnareff_possessed/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_possessed/versus.png",
+          "sha256": "dafdbd46892f87ae7926163b751394bf79a99e20ff2c48975b852c1ee435ed70",
+          "targets": [
+            "assets/ui/q_portraits/polnareff_possessed/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boingo",
+      "kind": "character",
+      "batch": 302,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/boingo/side.png",
+          "sha256": "73fe6373293be8a650b8d5a3f3640c3ddbc0019f833c0c57f5553256ae308db1",
+          "targets": [
+            "art/characters_gen/p3-boingo/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anne",
+      "kind": "character",
+      "batch": 303,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/anne/side.png",
+          "sha256": "e7f555c8b8dfa7acf4abb14f51bc92ef51c44a0cd427f5bd09a0b89a6e70aead",
+          "targets": [
+            "art/characters_gen/p3-anne/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atum",
+      "kind": "stand",
+      "batch": 303,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/atum/front.png",
+          "sha256": "92fcc45f2976ae4c3f783468d5fd70b9c4b58ea356de468207a190791a3fe03b",
+          "targets": [
+            "art/stands_front/p3-atum.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/atum/hud.png",
+          "sha256": "ba8e1d3bc455ccd7a5a4e2b303d48c1e5f02ee57280db871901870f2a1d5e9ec",
+          "targets": [
+            "assets/ui/hud_front/atum.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/atum/cutin.png",
+          "sha256": "de4f6b002b0ce4d726782fc6d0ed2057a3ec1aa0c40f3d4a9854dd88a2511902",
+          "targets": [
+            "assets/ui/q_portraits/atum/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/atum/dialogue0.png",
+          "sha256": "41ba1a2d3ea3aa103615c2b05e3004927bf19463d165be99dd12d08dac9525a3",
+          "targets": [
+            "assets/ui/q_portraits/atum/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/atum/dialogue1.png",
+          "sha256": "41ba1a2d3ea3aa103615c2b05e3004927bf19463d165be99dd12d08dac9525a3",
+          "targets": [
+            "assets/ui/q_portraits/atum/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/atum/versus.png",
+          "sha256": "249f64ecd7c87ed18c75cf4ee399e2a2bf7d2df1bf088aa8618e94e4059d16b9",
+          "targets": [
+            "assets/ui/q_portraits/atum/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chariot",
+      "kind": "stand",
+      "batch": 303,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/front.png",
+          "sha256": "d728d497f48defe0757295ff1133fb90d9aae31f366e7bb7978c64f961ed9376",
+          "targets": [
+            "art/stands_front/p3-chariot.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/hud.png",
+          "sha256": "53ee4cf714be8d66af9dbb8746f4fffec21fadca6dbdc8db65b2f263f806df97",
+          "targets": [
+            "assets/ui/hud_front/chariot.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/cutin.png",
+          "sha256": "b32f96a789a03c37251211b90c9c459cecdd1ff48f7db318ed9ac3352d1c97f3",
+          "targets": [
+            "assets/ui/q_portraits/chariot/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/dialogue0.png",
+          "sha256": "644a812ce5bd05b1ed27983fed517536f363c3852556487a9e34da0006078e9d",
+          "targets": [
+            "assets/ui/q_portraits/chariot/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/dialogue1.png",
+          "sha256": "644a812ce5bd05b1ed27983fed517536f363c3852556487a9e34da0006078e9d",
+          "targets": [
+            "assets/ui/q_portraits/chariot/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/chariot/versus.png",
+          "sha256": "ff49e5ae4fd9dc46ffcd260dc792570d8ad7e45fd17aef125626d84ba842ee70",
+          "targets": [
+            "assets/ui/q_portraits/chariot/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "darby",
+      "kind": "character",
+      "batch": 303,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/darby/side.png",
+          "sha256": "c46cd08344c7c79961033afc651bc168f4c6b06f755879ca537d79edd1334ceb",
+          "targets": [
+            "art/characters_gen/p3-darby/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "darkbluemoon",
+      "kind": "stand",
+      "batch": 304,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/front.png",
+          "sha256": "1aacfedb39128fca9303b7636b0817e97056ded649be296bf217c9c4df5b3a0f",
+          "targets": [
+            "art/stands_front/p3-darkbluemoon.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/hud.png",
+          "sha256": "9ccfbbdbd3b843a16a9ab1e1e2d7b61a70274ffc8cae180c08fc95fba67b4ed5",
+          "targets": [
+            "assets/ui/hud_front/darkbluemoon.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/cutin.png",
+          "sha256": "c82f3384e412f2918a0a09ea4485cde5a8cd5ec91db062d57849cce635aaaa42",
+          "targets": [
+            "assets/ui/q_portraits/darkbluemoon/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/dialogue0.png",
+          "sha256": "47908b10e5c11ba37ad2316e88ac51c2aa87ec97af955c20b863a17dd83d182c",
+          "targets": [
+            "assets/ui/q_portraits/darkbluemoon/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/dialogue1.png",
+          "sha256": "47908b10e5c11ba37ad2316e88ac51c2aa87ec97af955c20b863a17dd83d182c",
+          "targets": [
+            "assets/ui/q_portraits/darkbluemoon/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/darkbluemoon/versus.png",
+          "sha256": "1a200ac9128e37d9b30e21d8f88f636e41e187457e07e0ffb12962ab5c0b5b0f",
+          "targets": [
+            "assets/ui/q_portraits/darkbluemoon/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empress",
+      "kind": "stand",
+      "batch": 304,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/empress/front.png",
+          "sha256": "f885f48a07d022f589fc0c24eac9f0fc0c9e1dbfa38af510df0734730234b0a6",
+          "targets": [
+            "art/stands_front/p3-empress.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/empress/hud.png",
+          "sha256": "7244759163ce39c3c4c9541fc543f2b5b28305f7654011de2df285b36bef01b1",
+          "targets": [
+            "assets/ui/hud_front/empress.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/empress/cutin.png",
+          "sha256": "b3e89fc3bc837bcf04886fe792765c849c68d56dd48a018ffc6b665ae3c1c7e4",
+          "targets": [
+            "assets/ui/q_portraits/empress/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/empress/dialogue0.png",
+          "sha256": "7307224dab8f8d08a34ec58fd5e99ec2c16ce302629833f16dce41e7eb9a3a10",
+          "targets": [
+            "assets/ui/q_portraits/empress/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/empress/dialogue1.png",
+          "sha256": "7307224dab8f8d08a34ec58fd5e99ec2c16ce302629833f16dce41e7eb9a3a10",
+          "targets": [
+            "assets/ui/q_portraits/empress/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/empress/versus.png",
+          "sha256": "2a7372670592094381b1c46956ce8ad087df5083d6b9e9b717e90f9ea8689397",
+          "targets": [
+            "assets/ui/q_portraits/empress/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enya",
+      "kind": "character",
+      "batch": 304,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/enya/side.png",
+          "sha256": "5ca53bdcf0b647eb5fc8104b227b421b42ec586f24517ca36c60e5c08afe1017",
+          "targets": [
+            "art/characters_gen/p3-enya/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fool",
+      "kind": "stand",
+      "batch": 304,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/fool/front.png",
+          "sha256": "977170df30a5ab3e4f416bf3fb7cf15be7fcd0a6f2dabb29c8f0576f8bfe4351",
+          "targets": [
+            "art/stands_front/p3-fool.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/fool/hud.png",
+          "sha256": "33bd7c1dce9f08ff43ab2508dfe4225074ef5cf83f69e02e55a68084f068774c",
+          "targets": [
+            "assets/ui/hud_front/fool.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/fool/cutin.png",
+          "sha256": "2d9963a1e385462cc65476d12421be357dc88ed5fc42f2f2a46418fd643e191f",
+          "targets": [
+            "assets/ui/q_portraits/fool/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/fool/dialogue0.png",
+          "sha256": "2c59744d7663f4ae8fc9e42f422e2a1e56f0f178751e055abe76acd95f3fbdf5",
+          "targets": [
+            "assets/ui/q_portraits/fool/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/fool/dialogue1.png",
+          "sha256": "2c59744d7663f4ae8fc9e42f422e2a1e56f0f178751e055abe76acd95f3fbdf5",
+          "targets": [
+            "assets/ui/q_portraits/fool/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/fool/versus.png",
+          "sha256": "18ef05e070e10495d629c86fdd99789179a01d2afaea9d3d45b40586691d3d25",
+          "targets": [
+            "assets/ui/q_portraits/fool/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grayfly",
+      "kind": "character",
+      "batch": 305,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/grayfly/side.png",
+          "sha256": "e5b8075c5ec891578767a9738467fc70d1e1ae097d20f5efbf737779c58c2b88",
+          "targets": [
+            "art/characters_gen/p3-grayfly/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hangedman",
+      "kind": "stand",
+      "batch": 305,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/hangedman/front.png",
+          "sha256": "665aa11c5e7a86a760708a55b7444d8683335fdb9e4b2cb94adad0f345bf5e63",
+          "targets": [
+            "art/stands_front/p3-hangedman.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/hangedman/hud.png",
+          "sha256": "1c09013286c1193fe14fadd4a2504f9e3b797a6c934bc7398017ca13e6da7ae7",
+          "targets": [
+            "assets/ui/hud_front/hangedman.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/hangedman/cutin.png",
+          "sha256": "2dc13a97d365cb98b654c17f3c7542d9fa6f46f46f0db922c9d9be46fee76ba5",
+          "targets": [
+            "assets/ui/q_portraits/hangedman/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/hangedman/dialogue0.png",
+          "sha256": "1389802924b3dcc060321562b226f8e4d95509ac33ca7345546d79e6a5402545",
+          "targets": [
+            "assets/ui/q_portraits/hangedman/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/hangedman/dialogue1.png",
+          "sha256": "1389802924b3dcc060321562b226f8e4d95509ac33ca7345546d79e6a5402545",
+          "targets": [
+            "assets/ui/q_portraits/hangedman/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/hangedman/versus.png",
+          "sha256": "43f6ff3597e3506eb38c6741c22e539eab0b977ebb6a228affed600855c966e9",
+          "targets": [
+            "assets/ui/q_portraits/hangedman/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hiero",
+      "kind": "stand",
+      "batch": 305,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/hiero/front.png",
+          "sha256": "10af79828603474baabe34d1cdd6ec6b277559b99b3f59d3efdda97f2b1b47cb",
+          "targets": [
+            "art/stands_front/p3-hiero.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/hiero/hud.png",
+          "sha256": "514f6f1a68ec56aa750a5cfde4baaa3a6bff52e1f6b7a9d391971222de681d9e",
+          "targets": [
+            "assets/ui/hud_front/hiero.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/hiero/cutin.png",
+          "sha256": "e226b479d011047004ed0a0e920524e586c742750e61ab91ce6a6720c442b2f1",
+          "targets": [
+            "assets/ui/q_portraits/hiero/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/hiero/dialogue0.png",
+          "sha256": "c23bd3e3a1dd244ce3b78ae49097b1cf6cbfafdfa7febefe069b89fa7e7666d8",
+          "targets": [
+            "assets/ui/q_portraits/hiero/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/hiero/dialogue1.png",
+          "sha256": "c23bd3e3a1dd244ce3b78ae49097b1cf6cbfafdfa7febefe069b89fa7e7666d8",
+          "targets": [
+            "assets/ui/q_portraits/hiero/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/hiero/versus.png",
+          "sha256": "1556fd85f12a3c3c6c7f0cc6f941bfb3c4f41d78b0ec63bd6b60ca2a4f842875",
+          "targets": [
+            "assets/ui/q_portraits/hiero/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "highpriestess",
+      "kind": "stand",
+      "batch": 305,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/front.png",
+          "sha256": "099ef645de0abcee32fed651831baffa7256ed1bff60b9a4657b5fe44060a0ab",
+          "targets": [
+            "art/stands_front/p3-highpriestess.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/hud.png",
+          "sha256": "d17dbdc4bc84206f87168bcf408700c71f940ee1bd5bc6e1977211306b8fba9c",
+          "targets": [
+            "assets/ui/hud_front/highpriestess.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/cutin.png",
+          "sha256": "ebb73204e0248340f4c4e4f7feb56e731727fa0443d6c9edf9d2ec5b7ef5aeee",
+          "targets": [
+            "assets/ui/q_portraits/highpriestess/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/dialogue0.png",
+          "sha256": "096c18e2701c6df6761e4d2869649a1eca48dc421ebcc248e552bf8cf84b7605",
+          "targets": [
+            "assets/ui/q_portraits/highpriestess/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/dialogue1.png",
+          "sha256": "096c18e2701c6df6761e4d2869649a1eca48dc421ebcc248e552bf8cf84b7605",
+          "targets": [
+            "assets/ui/q_portraits/highpriestess/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/highpriestess/versus.png",
+          "sha256": "32348724f2053c91e2e068833714238ca1bf81a278ac0ed553b6845f2d09a786",
+          "targets": [
+            "assets/ui/q_portraits/highpriestess/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holly",
+      "kind": "character",
+      "batch": 306,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/holly/side.png",
+          "sha256": "f90f75846ec90bc03249550a79912d3dee247f1c5443070b053beb4779ad0aa5",
+          "targets": [
+            "art/characters_gen/p3-holly/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horus",
+      "kind": "stand",
+      "batch": 306,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/horus/front.png",
+          "sha256": "94b54c923793404a4266e6820d088fe03d020a5f4b7430f240bb10e76d0ae905",
+          "targets": [
+            "art/stands_front/p3-horus.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/horus/hud.png",
+          "sha256": "d44096eebb149be6be4b9ca8fe337d47f452b8c5d2104e55e67137cc1890a7a6",
+          "targets": [
+            "assets/ui/hud_front/horus.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/horus/cutin.png",
+          "sha256": "9fdca9ca1745f153cf937ba0ba4a855e8f48450c913e2e28d1b41f8ed48354db",
+          "targets": [
+            "assets/ui/q_portraits/horus/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/horus/dialogue0.png",
+          "sha256": "48da4b71d5162eadde7f8ba6c0206dbcac3b9c1008608a32dff2f987f9aad9f5",
+          "targets": [
+            "assets/ui/q_portraits/horus/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/horus/dialogue1.png",
+          "sha256": "48da4b71d5162eadde7f8ba6c0206dbcac3b9c1008608a32dff2f987f9aad9f5",
+          "targets": [
+            "assets/ui/q_portraits/horus/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/horus/versus.png",
+          "sha256": "dfbce3b782737f1c3101971e72948a71ac856ab98d8c9a9002ab53190248e829",
+          "targets": [
+            "assets/ui/q_portraits/horus/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iggy",
+      "kind": "character",
+      "batch": 306,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/iggy/side.png",
+          "sha256": "56c16e3bf4086cb8eb156fc93d7a674030cd9a6808ad68949171a90d0d03b2e1",
+          "targets": [
+            "art/characters_gen/p3-iggy/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "justice",
+      "kind": "stand",
+      "batch": 306,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/justice/front.png",
+          "sha256": "b6eb969aea2dc1eb0843535ec12f34bd140ed6b0e42d5b36b15d5aa43efef717",
+          "targets": [
+            "art/stands_front/p3-justice.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/justice/hud.png",
+          "sha256": "7011940e302a6ed6c5e88f24518011e6fe149ed6366ed3d26c4454eb480ec6c3",
+          "targets": [
+            "assets/ui/hud_front/justice.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/justice/cutin.png",
+          "sha256": "410ae2e55e6172cb11e6b25326e9693471ca26f12d24b17730245bf0db3bdac1",
+          "targets": [
+            "assets/ui/q_portraits/justice/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/justice/dialogue0.png",
+          "sha256": "1f0f6438ad60a8149ddc136ed007e31f058af6ce2208ebe25aead11d115f34fe",
+          "targets": [
+            "assets/ui/q_portraits/justice/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/justice/dialogue1.png",
+          "sha256": "1f0f6438ad60a8149ddc136ed007e31f058af6ce2208ebe25aead11d115f34fe",
+          "targets": [
+            "assets/ui/q_portraits/justice/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/justice/versus.png",
+          "sha256": "14d4cd3cc024fffd936f98a4ce7c2166129c600c76bbb6009dbfd3ef26b6c0be",
+          "targets": [
+            "assets/ui/q_portraits/justice/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lovers",
+      "kind": "stand",
+      "batch": 307,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/front.png",
+          "sha256": "0a4317e6aa2cd0e0c62e84eb71d953dbddc35515bc35648ee2ef4c9a0d561f5b",
+          "targets": [
+            "art/stands_front/p3-lovers.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/hud.png",
+          "sha256": "84570e6e8d6ba257983fe17ea1f7140e863fc3c5d180e4bd30c54ee01240d608",
+          "targets": [
+            "assets/ui/hud_front/lovers.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/cutin.png",
+          "sha256": "3c4b26c5e1bcb7788c8fa6555d356bfcfc9c5a43c0fd67ea8b033cab4f6f990b",
+          "targets": [
+            "assets/ui/q_portraits/lovers/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/dialogue0.png",
+          "sha256": "a564a3e2b4ec390817d5fc2a4add58aaa1c30f8af57bf280eb4e34a859f49a05",
+          "targets": [
+            "assets/ui/q_portraits/lovers/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/dialogue1.png",
+          "sha256": "a564a3e2b4ec390817d5fc2a4add58aaa1c30f8af57bf280eb4e34a859f49a05",
+          "targets": [
+            "assets/ui/q_portraits/lovers/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/lovers/versus.png",
+          "sha256": "a9cb3f2e1442710263d838deb45e9be8cdc7b4f5b8361ab491597a71f7bea974",
+          "targets": [
+            "assets/ui/q_portraits/lovers/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "magred",
+      "kind": "stand",
+      "batch": 307,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/magred/front.png",
+          "sha256": "91d724e8a92631410d3cb8e970785d70cd3d385a6c52c04bebd40d5490b85898",
+          "targets": [
+            "art/stands_front/p3-magred.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/magred/hud.png",
+          "sha256": "66f467541fd553f07e02c7e970d5a9b45f425387caa7ad75cef59221ca4e56de",
+          "targets": [
+            "assets/ui/hud_front/magred.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/magred/cutin.png",
+          "sha256": "3618fccc8815ff8f4ebf939fb68d2ab4436c647c8a0ea984d13530ec8f4cfeae",
+          "targets": [
+            "assets/ui/q_portraits/magred/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/magred/dialogue0.png",
+          "sha256": "1f8f9e08b04f9abe6d7bf05af9785d264623eed0158fee3f559bdea5308ebe2a",
+          "targets": [
+            "assets/ui/q_portraits/magred/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/magred/dialogue1.png",
+          "sha256": "1f8f9e08b04f9abe6d7bf05af9785d264623eed0158fee3f559bdea5308ebe2a",
+          "targets": [
+            "assets/ui/q_portraits/magred/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/magred/versus.png",
+          "sha256": "0d6e95f70f742e3fc0fe9996ac1c648d08ebf9448d65a83381e15f59f0fba91f",
+          "targets": [
+            "assets/ui/q_portraits/magred/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mannish",
+      "kind": "character",
+      "batch": 307,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/mannish/side.png",
+          "sha256": "1813d633da98ea6db5043b0361e0f3c02f428d33889a5d57cbb001d18744be83",
+          "targets": [
+            "art/characters_gen/p3-mannish/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oingo",
+      "kind": "character",
+      "batch": 307,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/oingo/side.png",
+          "sha256": "e99443bc2e5cfdf4ee4ad2b232e56b21ac63a4d0430e90ac5a258435e0a99421",
+          "targets": [
+            "art/characters_gen/p3-oingo/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "osiris",
+      "kind": "stand",
+      "batch": 308,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/front.png",
+          "sha256": "22d9f72c1bf746557951e05de23cefc8c536d30e4ba719c818be57cfe106f26d",
+          "targets": [
+            "art/stands_front/p3-osiris.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/hud.png",
+          "sha256": "6160b9412119484bf48941b518f73da7afbd2243fd8d040ed8c3e6d1e054ce8d",
+          "targets": [
+            "assets/ui/hud_front/osiris.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/cutin.png",
+          "sha256": "95eac481664ab7bd08946c109a693237a5245d8b6b79ec22d99d142139d739a5",
+          "targets": [
+            "assets/ui/q_portraits/osiris/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/dialogue0.png",
+          "sha256": "bd702c002529eaa45674327121eb6bced2b2287bed5a7c9bd41cf5c0c82c7af1",
+          "targets": [
+            "assets/ui/q_portraits/osiris/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/dialogue1.png",
+          "sha256": "bd702c002529eaa45674327121eb6bced2b2287bed5a7c9bd41cf5c0c82c7af1",
+          "targets": [
+            "assets/ui/q_portraits/osiris/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/osiris/versus.png",
+          "sha256": "c110598eae2cc5b5245a7c8d84ca643492be7a4ed4e3b877180bf121e80f5bce",
+          "targets": [
+            "assets/ui/q_portraits/osiris/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "petshop",
+      "kind": "character",
+      "batch": 308,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/petshop/side.png",
+          "sha256": "3cb1b7878f516307a48ababd27b265862a34a91e79376caf6d3378497b8278fa",
+          "targets": [
+            "art/characters_gen/p3-petshop/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "polnareff_kid",
+      "kind": "character",
+      "batch": 308,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/polnareff_kid/side.png",
+          "sha256": "89c93be8073e268a86c5627b16d624f74a82ed0e5ac34583ffacd955123cc4dc",
+          "targets": [
+            "art/characters_gen/p3-polnareff_kid/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "starplat",
+      "kind": "stand",
+      "batch": 308,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/side.png",
+          "sha256": "0d242afc99bc782dda03d3f671e6b855660460f64da70efa5ea16f384fbf472a",
+          "targets": [
+            "art/stands_side/starplat.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/front.png",
+          "sha256": "172a6e4f9e615954eb9750dfd5778a04d67f1b23add545db71acacd1bb729cf5",
+          "targets": [
+            "art/stands_front/p3-starplat.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/hud.png",
+          "sha256": "1fc226fd937325ece78ccfe32924fcdeb531e65d77a6ee5eb64652f40e100850",
+          "targets": [
+            "assets/ui/hud_front/starplat.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/cutin.png",
+          "sha256": "cea35376ea48504092aab3b901c7f1c250c7c97a65e83f5254a059fb154e3369",
+          "targets": [
+            "assets/ui/q_portraits/starplat/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/dialogue0.png",
+          "sha256": "9039e5b1e5ecfa258f4958973684c089a8fd92c12f48b273bec296e7097194d9",
+          "targets": [
+            "assets/ui/q_portraits/starplat/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/dialogue1.png",
+          "sha256": "9039e5b1e5ecfa258f4958973684c089a8fd92c12f48b273bec296e7097194d9",
+          "targets": [
+            "assets/ui/q_portraits/starplat/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/starplat/versus.png",
+          "sha256": "8f294260cde1a69e753ab31cfa7cd03b20e2e276a54874b488a24778aa8b274c",
+          "targets": [
+            "assets/ui/q_portraits/starplat/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "theworld",
+      "kind": "stand",
+      "batch": 309,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/front.png",
+          "sha256": "020ea64837b33e5ebeaed6ad85dd6e36624f9cb715b730685386d81a305046b0",
+          "targets": [
+            "art/stands_front/p3-theworld.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/hud.png",
+          "sha256": "fd988fb544c6078191dc7628bda28c71909f19a9262f224e0aa1ef0ce03cb5c4",
+          "targets": [
+            "assets/ui/hud_front/theworld.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/cutin.png",
+          "sha256": "7280a52ed88b0d00155828dcba09a9339c06c3eabef555c43c8284d3bf03bf2c",
+          "targets": [
+            "assets/ui/q_portraits/theworld/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/dialogue0.png",
+          "sha256": "e2c875afdf6fd09776205a073b1018676b7bf680de2aa1fbaaa6d3a68a5ee280",
+          "targets": [
+            "assets/ui/q_portraits/theworld/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/dialogue1.png",
+          "sha256": "e2c875afdf6fd09776205a073b1018676b7bf680de2aa1fbaaa6d3a68a5ee280",
+          "targets": [
+            "assets/ui/q_portraits/theworld/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/theworld/versus.png",
+          "sha256": "b43ff349dc4cb24377aa0d44892f6b4bd857b840712ff294854a4e6608591100",
+          "targets": [
+            "assets/ui/q_portraits/theworld/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "towergray",
+      "kind": "stand",
+      "batch": 309,
+      "files": [
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/front.png",
+          "sha256": "b3413777dad3116e05e701bfd25521c27cee1c07b6a8a706212c3fb9a3a5e79e",
+          "targets": [
+            "art/stands_front/p3-towergray.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/hud.png",
+          "sha256": "248cc8b1d356a87004f02d85ff89168854b3e846a6dfa87dded50f54a9f97971",
+          "targets": [
+            "assets/ui/hud_front/towergray.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/cutin.png",
+          "sha256": "c374a386e3a5314f32ef3a7d30a09984da9cdb43d8532b54e4a85a8ac00b801d",
+          "targets": [
+            "assets/ui/q_portraits/towergray/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/dialogue0.png",
+          "sha256": "9a72335914a038142b0558a832a49e5ed4be43b0e7a6a2d3aa412153a1dde417",
+          "targets": [
+            "assets/ui/q_portraits/towergray/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/dialogue1.png",
+          "sha256": "9a72335914a038142b0558a832a49e5ed4be43b0e7a6a2d3aa412153a1dde417",
+          "targets": [
+            "assets/ui/q_portraits/towergray/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/towergray/versus.png",
+          "sha256": "9e78505fc82ff272483231f4dee93b92bc7301a21fd104386ccd5f3c29463cf0",
+          "targets": [
+            "assets/ui/q_portraits/towergray/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wilson",
+      "kind": "character",
+      "batch": 309,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/wilson/side.png",
+          "sha256": "0ec7e5cffbd339d22078f790c209d3a713de8f30f3445cd9eef9571a2773df35",
+          "targets": [
+            "art/characters_gen/p3-wilson/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zz",
+      "kind": "character",
+      "batch": 309,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/zz/side.png",
+          "sha256": "efedba0a5e4278e2d38def82433d05a6dc29c7dafbb7ea191c0719f04bb1bdd1",
+          "targets": [
+            "art/characters_gen/p3-zz/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geb",
+      "kind": "stand",
+      "batch": 310,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/geb/side.png",
+          "sha256": "95a212e9cf9f2b22bbd72f2c22677644bbd2a2e1518b8a02b9cb27031c255e8c",
+          "targets": [
+            "art/stands_side/geb.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/geb/front.png",
+          "sha256": "02d3831a0588000f1034a606bcd00d663fe60697741d64d9ee595b8fedd2105d",
+          "targets": [
+            "art/stands_front/p3-geb.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/geb/hud.png",
+          "sha256": "bfeffe7498d7c57f50eed78cc96b738b08fc44e7376eaef461b56781746764f5",
+          "targets": [
+            "assets/ui/hud_front/geb.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/geb/cutin.png",
+          "sha256": "04c79d5bf5d84e080735007dd36173c3970b7db4457e664ff2e6d36c10e7949a",
+          "targets": [
+            "assets/ui/q_portraits/geb/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/geb/dialogue0.png",
+          "sha256": "895805094ffa6b1dfab49480cfd0d2c70e48314fcd828ada076cecfa42fe633f",
+          "targets": [
+            "assets/ui/q_portraits/geb/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/geb/dialogue1.png",
+          "sha256": "895805094ffa6b1dfab49480cfd0d2c70e48314fcd828ada076cecfa42fe633f",
+          "targets": [
+            "assets/ui/q_portraits/geb/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/geb/versus.png",
+          "sha256": "68f212691e48a65e4b82bc3f17e170c41bedb2252e26507bb2c69825abcf016d",
+          "targets": [
+            "assets/ui/q_portraits/geb/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hermit",
+      "kind": "stand",
+      "batch": 310,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/side.png",
+          "sha256": "9c43212b1a987b1591fd3773ed6005d916e2946ef712c8c75f20928d51249e9d",
+          "targets": [
+            "art/stands_side/hermit.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/front.png",
+          "sha256": "6c3574053351911d535998caff66c53177a8ca3ef7aa328f865e7546169988de",
+          "targets": [
+            "art/stands_front/p3-hermit.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/hud.png",
+          "sha256": "24e557a719172e05e497a8af84734f420b62ed27f98c1cfaa192819de1440765",
+          "targets": [
+            "assets/ui/hud_front/hermit.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/cutin.png",
+          "sha256": "bd0c83267cf0729874e077cbf4771c96ef1ea2892fcf24a5fa05c4f9b0bc2e79",
+          "targets": [
+            "assets/ui/q_portraits/hermit/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/dialogue0.png",
+          "sha256": "d717fce946900939b07a4e2760807928f9b6f58be51832164a03b7cf1a9e9325",
+          "targets": [
+            "assets/ui/q_portraits/hermit/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/dialogue1.png",
+          "sha256": "d717fce946900939b07a4e2760807928f9b6f58be51832164a03b7cf1a9e9325",
+          "targets": [
+            "assets/ui/q_portraits/hermit/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/versus.png",
+          "sha256": "5dc0676bf9b83a85a46e3be187c2bd1d0d290e178754aced74b659882f9824c7",
+          "targets": [
+            "assets/ui/q_portraits/hermit/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strength",
+      "kind": "stand",
+      "batch": 310,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/strength/side.png",
+          "sha256": "f232489b507805b6028de5bc21b650601bba0ab1a028aa13d1d977bcf68acdca",
+          "targets": [
+            "art/stands_side/strength.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/strength/front.png",
+          "sha256": "55bd3a26cef4cef33b3486c04561d4accd103acdbf1ee30b20d8d9581c74cbf9",
+          "targets": [
+            "art/stands_front/p3-strength.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/strength/hud.png",
+          "sha256": "d65a23f909da21437cc19469ce5af29a67e6ebb7c16ed344fc8308dfcc6e5a00",
+          "targets": [
+            "assets/ui/hud_front/strength.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/strength/cutin.png",
+          "sha256": "0c36a1f76cbb0f3bcb4a5d9a18159b08123b5235ea68aaf6471f898fe316e6fe",
+          "targets": [
+            "assets/ui/q_portraits/strength/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/strength/dialogue0.png",
+          "sha256": "8cb4d24f77e01dbecae550e33110958d281f4d71c790222927d00984542be3a1",
+          "targets": [
+            "assets/ui/q_portraits/strength/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/strength/dialogue1.png",
+          "sha256": "8cb4d24f77e01dbecae550e33110958d281f4d71c790222927d00984542be3a1",
+          "targets": [
+            "assets/ui/q_portraits/strength/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/strength/versus.png",
+          "sha256": "d349cdbcf342269471327ff51cbb6604d6bf19fbb4b3d2b5c95a574a25be8117",
+          "targets": [
+            "assets/ui/q_portraits/strength/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wheel",
+      "kind": "stand",
+      "batch": 310,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/side.png",
+          "sha256": "0dc2b5d0da80e003ed10da3208ed5a901b2fd5c592db2776fccc5e59ce9fa541",
+          "targets": [
+            "art/stands_side/wheel.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/front.png",
+          "sha256": "ad463f4d267e6db573512ab981b4adf9b6a8e0ea7e4da3994865d69d114960fb",
+          "targets": [
+            "art/stands_front/p3-wheel.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/hud.png",
+          "sha256": "50c2323bfcddf83d4c1022910ee323c5a1f5b03ed65d86b1a67ba7433f80a8cc",
+          "targets": [
+            "assets/ui/hud_front/wheel.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/cutin.png",
+          "sha256": "51187e5f2f27da0d022b3895da5dbb8cb3534b4e266d7c57a356e592cdedafa9",
+          "targets": [
+            "assets/ui/q_portraits/wheel/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/dialogue0.png",
+          "sha256": "42ad8482f610609a0b1d3651e7e7991ab888f916eb144c0385c211592c58dc2b",
+          "targets": [
+            "assets/ui/q_portraits/wheel/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/dialogue1.png",
+          "sha256": "42ad8482f610609a0b1d3651e7e7991ab888f916eb144c0385c211592c58dc2b",
+          "targets": [
+            "assets/ui/q_portraits/wheel/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/versus.png",
+          "sha256": "4b49ac7a0f47291ee0ac055ccaf1ba650a8243da215541ccdbad2663c0cdd6c9",
+          "targets": [
+            "assets/ui/q_portraits/wheel/versus.png"
+          ]
+        }
+      ]
+    }
+  ],
+  "base_commit": "4cdcd24662ba2f5be54f4ac83a2cb7f43a085aab",
+  "source_manifest_sha256": "c3d803c62ef283f3b137dc38894135c17e19dd485e62a027c922f6283fa63452",
+  "uncompleted": [
+    {
+      "part": 3,
+      "id": "midler_back",
+      "batch": 311,
+      "reason": "原作动画/漫画仅背影、倒地遮脸，完整正脸与独立站姿未公开；排除游戏改编造型，不编造缺失脸。",
+      "required": [
+        "side",
+        "pixel",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "clay_gold",
+      "batch": 311,
+      "reason": "已查Judgement原作：仅找到雪莉畸变脸与阿布德尔泥土尸体画面；未核实游戏三种编号各自完整站姿，不能用正常人物或凭空塑造泥偶。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "clay_pol",
+      "batch": 311,
+      "reason": "已查Judgement原作：仅找到雪莉畸变脸与阿布德尔泥土尸体画面；未核实游戏三种编号各自完整站姿，不能用正常人物或凭空塑造泥偶。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "clay_sherry",
+      "batch": 311,
+      "reason": "已查Judgement原作：仅找到雪莉畸变脸与阿布德尔泥土尸体画面；未核实游戏三种编号各自完整站姿，不能用正常人物或凭空塑造泥偶。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "jotaro_kid",
+      "batch": 312,
+      "reason": "已下载幼年与阿莱西相关动画画面，但游戏所用幼年承太郎服装/年龄变体尚未逐项对应，避免混用儿童生活照和缩小战斗服。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_bellhop",
+      "batch": 312,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_bellhop.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_cat",
+      "batch": 312,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_cat.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_cow",
+      "batch": 313,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_cow.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_dealer",
+      "batch": 313,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_dealer.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_fortune",
+      "batch": 313,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_fortune.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_hk_granny",
+      "batch": 313,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_hk_granny.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_hk_owner",
+      "batch": 314,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_hk_owner.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_hk_passer_a",
+      "batch": 314,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_hk_passer_a.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_hk_passer_b",
+      "batch": 314,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_hk_passer_b.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_islander",
+      "batch": 314,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_islander.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_kid",
+      "batch": 315,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_kid.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_merchant",
+      "batch": 315,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_merchant.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_nurse",
+      "batch": 315,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_nurse.py。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_passenger_a",
+      "batch": 315,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_passenger_a.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_passenger_b",
+      "batch": 316,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_passenger_b.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_passenger_c",
+      "batch": 316,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_passenger_c.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_passenger_d",
+      "batch": 316,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_passenger_d.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_police",
+      "batch": 316,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_police.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_sailor",
+      "batch": 317,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_sailor.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_spw",
+      "batch": 317,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_spw.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_stewardess",
+      "batch": 317,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_stewardess.py。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_student_f_a",
+      "batch": 317,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_student_f_a.py。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_student_f_b",
+      "batch": 318,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_student_f_b.py。",
+      "required": [
+        "side"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_student_m",
+      "batch": 318,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_student_m.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_townsfolk",
+      "batch": 318,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_townsfolk.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "npc_villager_f",
+      "batch": 318,
+      "reason": "游戏泛称NPC由本地绘图脚本定义，未登记可对应到该编号的动画/漫画人物画面；不能把任意路人当作指定NPC。参考merge345/tools/art/art_npc.py及art_new_npc_villager_f.py。",
+      "required": [
+        "side",
+        "front"
+      ]
+    },
+    {
+      "part": 3,
+      "id": "zombie",
+      "batch": 318,
+      "reason": "雾之僵尸为泛称群体，本轮未核实游戏编号对应哪一具原作僵尸，不任意选择尸体身份。",
+      "required": [
+        "side"
+      ]
+    }
+  ],
+  "already_satisfied": [
+    {
+      "part": 3,
+      "id": "devo_doll",
+      "status": "已满足，沿用已接入别名侧稿",
+      "existing_side": "art/stands_side/ebonydevil.png",
+      "sha256": "dadda6aa893e0f1a0820722923ff95ce049b21770db4fe9c5b2c4f40f71193e7",
+      "reason": "已逐图看过黑檀木恶魔娃娃侧稿，既有别名devo_doll对应ebonydevil；不重复出图。"
+    }
+  ]
+}
