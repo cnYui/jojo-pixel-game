@@ -73,6 +73,8 @@
   }
   // 白光 + 剪影（亿泰被打中、早人身上的炸弹：只演光，不演伤）
   async function whiteBurst(S, a, o = {}) {
+    // 触爆在过场中直接发生，只补名称，不延长白光或位移动画。
+    G.jpFx.showSkill({title:'p4_killerqueen'}, S.actor('kira'));
     S.sfx('explosion', o.vol || 0.9);
     S.flash(o.dur || 0.6, 1, '#ffffff');
     S.shake(4, 0.4);
@@ -196,6 +198,7 @@
     await S.walk(p, oku.x + 30, oku.y, { speed: 120 });
     S.face(p, -1);
     await S.summon(p, { dur: 0.1, rise: 4 });
+    G.jpFx.showSkill({title:'josuke'}, p);
     S.standAct(p, 'reach', { dx: 18, z: 2, dur: 1.0 });
     P4().fixGlow(S, hy.x, hy.y - 10, { n: 9, r: 14 });
     G.defer(0.3, () => P4().fixGlow(S, oku.x, oku.y - 8, { n: 7 }));

@@ -49,6 +49,14 @@ SKILLS = {
     '阳光飞踢': 'サンライト・キック', '正义 · 吸雾': 'スタープラチナ', 'photo8': 'ポラロイド撮影',
     'yuya': 'ハイウェイ・スター', 'mikitaka': 'アース・ウインド・アンド・ファイヤー',
 }
+# 第四部独立登记：只补原作名称，剧情能力没有确定招式名时退回替身名。
+SKILLS_P4 = {
+    'p4_jotaro': 'スタープラチナ', 'p4_joseph_old': 'ハーミットパープル',
+    'p4_koichi_act2': 'エコーズ ACT2', 'photo8': 'スタープラチナ',
+    'p4_killerqueen': 'キラークイーン', 'p4_sha': 'シアーハートアタック',
+    'p4_bites_dust': 'キラークイーン バイツァ・ダスト',
+    'w6_hg_splash': 'エメラルドスプラッシュ',
+}
 HEROES = {**SKILLS, 'jotaro4': SKILLS['jotaro_ts'], 'koichi_act2': 'エコーズ ACT2', 'joseph_old': SKILLS['joseph']}
 TITLES = {
     'w6_hg_splash': SKILLS['kakyoin'],
@@ -106,7 +114,9 @@ def build(game, font):
     source = (game / 'data/data_meta.js').read_text(encoding='utf-8')
     data = json.JSONDecoder().raw_decode(source[source.index('{'):])[0]
     translations = dict(TRANSLATIONS)
-    texts = set(EXTRA + list(translations.values()) + list(SKILLS.values()) + list(HEROES.values()) + list(TITLES.values()))
+    skills = {**SKILLS, **SKILLS_P4} if game == ROOT / '第四部/游戏' else SKILLS
+    heroes = {**HEROES, 'jotaro': SKILLS_P4['p4_jotaro'], 'joseph_old': SKILLS_P4['p4_joseph_old']} if game == ROOT / '第四部/游戏' else HEROES
+    texts = set(EXTRA + list(translations.values()) + list(skills.values()) + list(heroes.values()) + list(TITLES.values()))
     # 完整收集带标点的运行时拟声，避免翻译后的变体退回白色兜底。
     for folder in ['engine', 'story', 'src']:
         for file in (game / folder).rglob('*.js'):
@@ -162,7 +172,7 @@ def build(game, font):
         key = f'font/jp_{size}'
         images[key] = png(atlas)
         fonts[str(size)] = dict(image=key, lh=lh, asc=asc, glyphs=glyphs)
-    payload = dict(translations=translations, skills=SKILLS, heroes=HEROES, font=fonts, echoes=echoes, rushSfx=rush_sfx)
+    payload = dict(translations=translations, skills=skills, heroes=heroes, font=fonts, echoes=echoes, rushSfx=rush_sfx)
     dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
     output = ('// 独立日文表现资源，由 tools/jp_words.py 生成；原始图集保持只读。\n'
               '(function(){const D=window.GAME_DATA;\n'
