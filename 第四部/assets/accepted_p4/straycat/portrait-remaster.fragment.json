@@ -1,0 +1,48 @@
+{
+  "dialogue": {
+    "normal": {
+      "images": [
+        "p4-generated-front/straycat/normal/0"
+      ],
+      "w": 32,
+      "h": 32
+    },
+    "rage": {
+      "images": [
+        "p4-generated-front/straycat/rage/0"
+      ],
+      "w": 32,
+      "h": 32
+    }
+  },
+  "cutin": {
+    "images": [
+      "p4-generated-front/straycat/cutin"
+    ],
+    "w": 120,
+    "h": 120
+  },
+  "vs": {
+    "images": [
+      "p4-generated-front/straycat/vs"
+    ],
+    "w": 128,
+    "h": 128
+  },
+  "closeup": {
+    "normal": {
+      "images": [
+        "p4-generated-front/straycat/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    },
+    "rage": {
+      "images": [
+        "p4-generated-front/straycat/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    }
+  }
+}
