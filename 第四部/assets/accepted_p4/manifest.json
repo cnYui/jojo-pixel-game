@@ -1303,6 +1303,120 @@
           "operation": "copy"
         }
       ]
+    },
+    {
+      "id": "kinoto",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/kinoto/side.png",
+          "target": "art/characters_gen/p4-kinoto/side-raw.png",
+          "sha256": "7e74691d87bab0e55208b412defbcf5eba640c3b2dddd1c2742ba2fe06cf79f9",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "okuyasu",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/okuyasu/side.png",
+          "target": "art/characters_gen/p4-okuyasu/side-raw.png",
+          "sha256": "0c48b0b0c2d256ec40c7ac1592423ebd9ef337fd550fc39a6c4669d5d817052a",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "tonio",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tonio/side.png",
+          "target": "art/characters_gen/p4-tonio/side-raw.png",
+          "sha256": "55bca0c30b5fba5dfcde3e8de835a94c6f932e8559e000c14a8a97280762d916",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tonio/front.png",
+          "target": "第四部/assets/portraits_remaster/tonio/front.png",
+          "sha256": "c6ec42eb9177934452303ba0b183def699c234f470df030857d6233c2ad21228",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tonio/hud.png",
+          "target": "第四部/assets/hud_front_flare/tonio.png",
+          "sha256": "3b5dc8071df8748f6c7cab3b39ef3bb33b1b8a4b9ea26da2bdc37e27e94afabd",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tonio/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "182b84c8117edf59c20769fdfc52d745f009fd9e3e85266e4463dcebeb3abaa4",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tonio/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "c4db294db84c2740fb602b2450ae880fcd905b95ac0dadb7266090d7d498f0f7",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tonio/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "3b85411286c9c531b3b19dbf7eec71993a89a62cfc13757037b4e7909f3b6dd3",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/tonio/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "c01df703d5ba2a7e83e9b518ab84711c3e378f5f2e1da03b1d1bf1222fff1fcd",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "pearljam",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/pearljam/front.png",
+          "target": "第四部/assets/portraits_remaster/pearljam/front.png",
+          "sha256": "19fb6b675e5e02eae7d88b9a579512292f53f6ab820fd416c30df9a9bc8fd037",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/pearljam/hud.png",
+          "target": "第四部/assets/hud_front_flare/pearljam.png",
+          "sha256": "d901658418c427b9bb522e6b591fdf099a8ca5781f2f149b074cdfda32f49663",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/pearljam/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "b2c41bcbd7421a57eb738ed93835f2a8a63833d1b2c352001e1b895ca5831221",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/pearljam/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "90fb6db8770a2f4b13a4a3e244e4469ea38d67a62ab6f09e66454d2c4688708b",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/pearljam/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "21ed0075829f5bb44ef72232df35aa3314ac189e75d8e82a66b4bff247ffc1d2",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/pearljam/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "08be92995ce2cb8b227ce76d6d6353d3f8bdec18dc82e96f941054ed9be9af87",
+          "operation": "merge_json_member"
+        }
+      ]
     }
   ]
 }
