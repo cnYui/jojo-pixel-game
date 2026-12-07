@@ -84,8 +84,8 @@
     const loadedFiles = new Set();
     for (const name of imagePacks) {
       const p = D.packs[name];
-      const portrait = name.startsWith('portrait_');
-      if (!portrait && !name.startsWith('bg_') && !name.startsWith('scene_')) err('图片包名无效：' + name);
+      const portrait = name.startsWith('portrait_'), pixel = name === 'pixel_cutins';
+      if (!portrait && !pixel && !name.startsWith('bg_') && !name.startsWith('scene_')) err('图片包名无效：' + name);
       if (!D.packsLoaded[name] && !loadedFiles.has(p.file)) { await loadScript(packUrl(p.file)); loadedFiles.add(p.file); }
       if (!D.packsLoaded[name]) { err(name + ' 加载后 packsLoaded 不是 true'); continue; }
       const keys = D.packKeys[name] || [];
@@ -101,6 +101,7 @@
           err(name + ' 混入了其它角色或缺少本角色素材');
         }
       }
+      if (pixel && keys.some(key => !key.startsWith('ui/pixel_cutins/'))) err('像素切入包混入了其他素材');
       let ok = 0;
       await Promise.all(keys.map(k => decodeKey(k).then(im => {
         if (portrait) {
@@ -110,7 +111,7 @@
         }
         ok++;
       }).catch(e => err('decode 失败 ' + k + '：' + e.message))));
-      if (portrait) {
+      if (portrait || pixel) {
         out.info.portraitPacks[name] = { keys: keys.length, decoded: ok };
         continue;
       }

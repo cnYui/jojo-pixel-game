@@ -5,6 +5,22 @@
   const G = window.G;
   const task = G.runPromise || (f => new Promise(f));
   const UW = 640, UH = 360, WW = 320, WH = 180;
+  let presentationEpoch = 0;
+  const requests = {};
+  function presentation(kind) {
+    return { kind, request: requests[kind] = (requests[kind] || 0) + 1,
+      epoch: presentationEpoch, run: G.runId, world: G.world, fight: G.world.fight };
+  }
+  function live(p) {
+    return !p || (p.epoch === presentationEpoch && p.request === requests[p.kind] &&
+      p.run === G.runId && p.world === G.world && p.fight === G.world.fight);
+  }
+  async function portraitFor(cid, role, o = {}) {
+    if (o.portrait === false) return {};
+    const pixel = await G.pixelCutins?.load(cid, role, o);
+    const portrait = pixel ? null : await G.p5Portraits?.load(cid, role === 'vs' ? 'vs' : 'ultimate');
+    return { pixel, portrait };
+  }
 
   // ---------------------------------------------------------------- 小工具
   function ez(u, k = 'io') {
@@ -224,6 +240,7 @@
 
     blocking() { return !!this.chapter; },
     clear() {
+      presentationEpoch++;
       if (this.vsCur) clearInsert(this.vsCur.ins);
       if (this.cut) clearInsert(this.cut.ins);
       if (this.eye) clearInsert(this.eye.ins);
@@ -319,19 +336,22 @@
     async vs(o = {}) {
       const key = o.key;
       if (o.attempt > 0 || o.skip) { this.vsTag(key); return; }
-      const run = G.runId, fight = G.world.fight;
+      const guard = presentation('vs');
       const enemy = typeof o.enemy === 'string' ? { cid: o.enemy } : o.enemy;
       const en = Object.assign({ anim: 'idle', scale: 3, n: 1 }, enemy);
-      const [heroPortrait, enemyPortrait] = await Promise.all([
-        G.p5Portraits?.load(o.hero, 'vs'),
-        en.n === 1 ? G.p5Portraits?.load(en.portrait || en.cid, 'vs') : null,
+      const [heroArt, enemyArt] = await Promise.all([
+        portraitFor(o.hero, 'vs', { stand: o.heroStand || G.world.player?.standId }),
+        en.n === 1 ? portraitFor(en.portrait || en.cid, 'vs', { stand: en.stand }) : {},
       ]);
-      if (run !== G.runId || fight !== G.world.fight) return;
+      if (!live(guard)) return;
       return task((res) => {
         const meta = (UI().vs || {})[key] || {};
         const colours = o.colours || meta.colours || ['#5a6a80', '#2a3040'];
-        const v = { key, meta, colours, hero: o.hero, enemy: en, heroPortrait, enemyPortrait, t: 0, pre: 0.26, res, phase: 'pre', seed: (hash(key ? key.length : 0, 3) * 97) | 0 };
-        v.hd = v.heroPortrait || headOf(o.hero, hasHead(o.hero, 'angry') ? 'angry' : 'normal');
+        const v = { key, meta, colours, hero: o.hero, enemy: en, guard,
+          heroPortrait: heroArt.portrait, enemyPortrait: enemyArt.portrait,
+          heroPixel: heroArt.pixel, enemyPixel: enemyArt.pixel,
+          t: 0, pre: 0.26, res, phase: 'pre', seed: (hash(key ? key.length : 0, 3) * 97) | 0 };
+        v.hd = v.heroPixel ? null : v.heroPortrait || headOf(o.hero, hasHead(o.hero, 'angry') ? 'angry' : 'normal');
         let hit = 0.26;
         if (G.audio && G.audio.cue) { const c = G.audio.cue('sting_reveal', { vol: 0.5 }); if (c && c.hitIn != null) hit = c.hitIn; }
         else snd('sting_reveal', { vol: 0.5 });
@@ -347,39 +367,39 @@
     // ------------------------------------------------------------ 必杀切入（玩家 0.92 s / 敌人 W6 0.6 s）
     async cutin(o = {}) {
       if (o.enemy) return this.enemyCutin(o);
-      const run = G.runId, fight = G.world.fight;
+      const guard = presentation('cutin');
       const cid = o.cid;
       const portrait = typeof o.portrait === 'string' ? o.portrait : cid;
-      const hd = o.portrait === false ? null : await G.p5Portraits?.load(portrait, 'ultimate');
-      if (run !== G.runId || fight !== G.world.fight) return;
+      const art = await portraitFor(portrait, 'cutin', o);
+      if (!live(guard)) return;
       return task((res) => {
         const stand = o.stand || standOf(cid);
         const sm = standMeta(stand) || {};
         const hero = (G.D && G.D.heroes && G.D.heroes[cid]) || {};
         const cols = o.colours || hero.burst || [mix(sm.aura || '#8060ff', '#000000', 0.6), mix(sm.aura || '#8060ff', '#000000', 0.25)];
         const c = { o, cid, stand, sm, cols, t: 0, dur: o.dur || 0.92, res, bg: o.bg || 'radial', title: o.title, seed: (cid || '').length + 5 };
-        c.portrait = hd;
-        c.hd = o.portrait === false ? null : c.portrait || headOf(portrait, o.expr || (hasHead(cid, 'angry') ? 'angry' : 'normal'));
-        c.A = atlasOf(stand);
+        c.guard = guard; c.pixel = art.pixel; c.portrait = art.portrait;
+        c.hd = o.portrait === false || c.pixel ? null : c.portrait || headOf(portrait, o.expr || (hasHead(cid, 'angry') ? 'angry' : 'normal'));
+        c.A = c.pixel ? null : atlasOf(stand);
         c.edge = sm.card || '#ffffff';
-        c.ins = setInsert({ draw: (wg) => this.drawCutinWorld(wg, c) });
+        if (this.cut) this.finishCut(this.cut);
+        c.ins = setInsert({ draw: (wg) => { if (live(guard)) this.drawCutinWorld(wg, c); else drawWorldUnder(wg); } });
         if (G.audio && G.audio.cue) G.audio.cue('super_start'); else snd('super_start');
         if (G.audio && G.audio.duck) G.audio.duck(0.4);
-        if (this.cut) this.finishCut(this.cut);
         this.cut = c;
       });
     },
     async enemyCutin(o) {
-      const run = G.runId, fight = G.world.fight;
-      const portrait = await G.p5Portraits?.load(o.portrait || o.cid, 'ultimate');
-      if (run !== G.runId || fight !== G.world.fight) return;
+      const guard = presentation('enemyCutin');
+      const art = await portraitFor(o.portrait || o.cid, 'cutin', o);
+      if (!live(guard)) return;
       return task((res) => {
         const sm = standMeta(o.stand) || {};
         const base = sm.card || '#e04060';
         const cols = o.colours || [mix(base, '#000000', 0.35), mix(base, '#000000', 0.75)];
-        const e = { o, cols, t: 0, dur: o.dur || 0.6, res, title: o.title, seed: 11 };
-        e.portrait = portrait;
-        e.hd = e.portrait || headOf(o.portrait || o.cid, o.expr);
+        const e = { o, cols, guard, t: 0, dur: o.dur || 0.6, res, title: o.title, seed: 11, edge: base };
+        e.pixel = art.pixel; e.portrait = art.portrait;
+        e.hd = e.pixel ? null : e.portrait || headOf(o.portrait || o.cid, o.expr);
         snd('sting_shock', { vol: 0.8 });
         if (G.shake) G.shake(3, 0.3);
         if (this.ecut) { const r = this.ecut.res; this.ecut = null; r(); }
@@ -467,8 +487,8 @@
         if (c.t >= c.dur) { this.chapter = null; c.res(); }
       }
       this.updateVs(dt);
-      if (this.cut) { this.cut.t += dt; if (this.cut.t >= this.cut.dur) this.finishCut(this.cut); }
-      if (this.ecut) { const e = this.ecut; e.t += dt; if (e.t >= e.dur) { this.ecut = null; e.res(); } }
+      if (this.cut) { this.cut.t += dt; if (!live(this.cut.guard) || this.cut.t >= this.cut.dur) this.finishCut(this.cut); }
+      if (this.ecut) { const e = this.ecut; e.t += dt; if (!live(e.guard) || e.t >= e.dur) { this.ecut = null; e.res(); } }
       if (this.eye) {
         const e = this.eye;
         e.t += dt;
@@ -486,13 +506,14 @@
     updateVs(dt) {
       const v = this.vsCur;
       if (!v) return;
+      if (!live(v.guard)) { clearInsert(v.ins); this.vsCur = null; v.res?.(); return; }
       v.t += dt;
       const u = v.t - v.pre;            // 冲击开始后的秒数
       if (v.phase === 'pre') {
         if (!v.whoosh && v.t >= v.pre - 0.12) { v.whoosh = true; snd('whoosh', { vol: 0.45 }); }
         if (u >= 0) {
           v.phase = 'slam';
-          v.ins = setInsert({ draw: (wg) => this.drawVsWorld(wg, v) });
+          v.ins = setInsert({ draw: (wg) => { if (live(v.guard)) this.drawVsWorld(wg, v); else drawWorldUnder(wg); } });
           snd('punch', { vol: 0.75, seed: 0 });
           if (G.flash) G.flash(0.06, 0.5);
           if (G.shake) G.shake(4, 0.25);
@@ -533,8 +554,8 @@
       for (const p of this.panels) (p.kind === 'memory' ? this.drawMemory(g, p) : this.drawPanel(g, p));
       for (const m of this.misc) this.drawMisc(g, m);
       for (const tt of this.titles) this.drawTitle(g, tt);
-      if (this.ecut) this.drawEnemyCut(g, this.ecut);
-      if (this.vsCur) this.drawVsUI(g, this.vsCur);
+      if (this.ecut && live(this.ecut.guard)) this.drawEnemyCut(g, this.ecut);
+      if (this.vsCur && live(this.vsCur.guard)) this.drawVsUI(g, this.vsCur);
       if (this.cut) this.drawCutUI(g, this.cut);
     },
     drawCard(g) {
@@ -860,8 +881,11 @@
       });
       const s = ez(prog(u, 0, 0.09), 'out3');
       // 双方肖像向中线看，未登记的敌人仍使用战斗立绘。
-      const en = v.enemy, A = v.enemyPortrait ? null : atlasOf(en.cid);
-      if (v.enemyPortrait) {
+      const en = v.enemy, A = v.enemyPortrait || v.enemyPixel ? null : atlasOf(en.cid);
+      if (v.enemyPixel) {
+        const hd = v.enemyPixel;
+        G.pixelCutins.draw(wg, hd, lerp(348, 244, s) - hd.w / 2, 91 - hd.h / 2, true);
+      } else if (v.enemyPortrait) {
         const hd = v.enemyPortrait;
         drawHead(wg, hd, 0, Math.round(lerp(348, 244, s) - hd.w / 2), 91 - Math.round(hd.h / 2), 1, { flip: true, outline: '#ffffff', ow: 1 });
       } else if (A) {
@@ -876,7 +900,10 @@
         }
       }
       // 新肖像直接用原始像素尺寸，旧头像维持原缩放。
-      if (v.hd) {
+      if (v.heroPixel) {
+        const hd = v.heroPixel;
+        G.pixelCutins.draw(wg, hd, lerp(-24, 76, s) - hd.w / 2, 91 - hd.h / 2);
+      } else if (v.hd) {
         const f = u < 0.33 ? Math.floor(u * 10) % 2 : 0;
         const centerX = v.heroPortrait ? 76 : 56, centerY = v.heroPortrait ? 91 : 96;
         const scale = v.heroPortrait ? 1 : 3;
@@ -933,6 +960,10 @@
         fx('speedlines', P, t, { cx: 160, cy: 88, style: 'radial', n: 40, inner: 62, colour: 'white', alpha: 0.55, seed: c.seed });
       });
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
+      if (c.pixel) {
+        G.pixelCutins.draw(g, c.pixel, (WW - c.pixel.w) / 2 + jx, 12 + jy);
+        return cv;
+      }
       // 替身 ×4（右，朝左，带光环 grow 2）
       const A = c.A, sm = c.sm || {};
       if (A && sm.kind !== 'vine') {
@@ -973,6 +1004,7 @@
     },
     // 必杀切入：UI 层（招式名大字 + 暗色斜条）
     drawCutUI(g, c) {
+      if (!live(c.guard)) return;
       const t = c.t;
       if (c.o.skillText) {
         if (t < .12) return;
@@ -1015,15 +1047,19 @@
         fx('speedlines', P, t, { cx: 160, cy: 90, style: 'radial', n: 40, inner: 60, colour: 'white', alpha: 0.55, seed: e.seed });
       });
       const jx = Math.round(wob(t, 1.4, 13)), jy = Math.round(wob(t, 1, 17, 0.3));
-      if (e.hd) {
+      if (e.pixel) {
+        G.pixelCutins.draw(cg, e.pixel, (WW - e.pixel.w) / 2 + jx, 12 + jy, true);
+      } else if (e.hd) {
         const s = e.portrait ? 1 : 4;
         drawHead(cg, e.hd, e.hd.imgs.length > 1 ? Math.floor(t * 8) % 2 : 0, 160 - Math.round(e.hd.w * s / 2) + jx, 90 - Math.round(e.hd.h * s / 2) + jy, s, { outline: '#ffffff', ow: 2 });
       }
       // 斜带：上沿 (0,44)→(320,30)，下沿 (0,150)→(320,136)；进出 0.08 s 斜切
       const inK = clamp01(t / 0.08), outK = clamp01((t - (e.dur - 0.08)) / 0.08);
-      const top = (x) => 44 - 14 * x / WW, bot = (x) => 150 - 14 * x / WW;
-      for (let y = 30; y <= 150; y++) {
-        let xa = Math.max(0, Math.ceil((44 - y) * WW / 14)), xb = Math.min(WW, Math.floor((150 - y) * WW / 14) + 1);
+      // 合成图比旧头像高，拓宽同一斜带以免裁掉头顶与肩后的替身。
+      const topY = e.pixel ? 8 : 44, bottomY = e.pixel ? 178 : 150, tilt = e.pixel ? 4 : 14;
+      const top = (x) => topY - tilt * x / WW, bot = (x) => bottomY - tilt * x / WW;
+      for (let y = topY - tilt; y <= bottomY; y++) {
+        let xa = Math.max(0, Math.ceil((topY - y) * WW / tilt)), xb = Math.min(WW, Math.floor((bottomY - y) * WW / tilt) + 1);
         if (outK <= 0) xb = Math.min(xb, Math.round(slashEdge(y, inK)));
         else xa = Math.max(xa, Math.round(slashEdge(y, outK)));
         if (xb > xa) g.drawImage(cv, xa, y, xb - xa, 1, xa * 2, y * 2, (xb - xa) * 2, 2);
@@ -1035,6 +1071,7 @@
         g.fillRect(x * 2, Math.round(top(x)) * 2 - 2, 2, 2);
         g.fillRect(x * 2, Math.round(bot(x)) * 2 + 2, 2, 2);
       }
+      if (e.o.skillText) { this.drawCutUI(g, e); return; }
       const m = e.title ? (UI().titles || {})[e.title] : null;
       if (e.title && !m && G.dbg && G.dbg.missingImg && !e.noted) { e.noted = true; G.dbg.missingImg.add('ui/title/' + e.title); }
       const im = imgOf(m);
