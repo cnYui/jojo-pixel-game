@@ -2242,6 +2242,90 @@
           "operation": "merge_json_member"
         }
       ]
+    },
+    {
+      "id": "ph11_kosaku",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_kosaku/side.png",
+          "target": "art/characters_gen/p4-ph11_kosaku/side-raw.png",
+          "sha256": "6853aae6026d6b2d55dfc79823e8d115a7ce635bd2ba26d6dde29b6fe0f33bcb",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "ph11_shinobu",
+      "scope": "front",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_shinobu/side.png",
+          "target": "art/characters_gen/p4-ph11_shinobu/side-raw.png",
+          "sha256": "67d043eba0bbab03cdf2232073b0189d4209e41e2e02903352ec801089ca979a",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_shinobu/hud.png",
+          "target": "第四部/assets/hud_front_flare/ph11_shinobu.png",
+          "sha256": "7c1650af7b3bd6d9ccf65b2d075abb8f522ea3acdd3771eef96c5c33cd28d8a7",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_shinobu/front.png",
+          "target": "第四部/assets/portraits_remaster/ph11_shinobu/front.png",
+          "sha256": "1af58c4adb8f251704ecc929f37c6d2f8e8f42d3a40a1ff79369d35aa8b191fc",
+          "operation": "copy"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_shinobu/front.fragment.json",
+          "target": "第四部/游戏/data/body-action-remaster.js",
+          "sha256": "3d54bfd5378cb1409b620c0e17940c350948c5e4c0595215975384c1ac82629d",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_shinobu/heads-meta.fragment.json",
+          "target": "第四部/游戏/data/data_meta.js",
+          "sha256": "af54e01f9f398591122e8126a57f51880ee0f632b6ca2846238c8df6a3aa2b15",
+          "operation": "merge_nested_fields"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_shinobu/heads-images.fragment.json",
+          "target": "第四部/游戏/data/hud-portraits.js",
+          "sha256": "b66055cc6ee6ff959339215a7da3be9f08b83c45c10717223124a88f74127e21",
+          "operation": "merge_image_map"
+        },
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_shinobu/portrait-remaster.fragment.json",
+          "target": "第四部/游戏/data/portrait-remaster.js",
+          "sha256": "7e9fad23064691ec4fd57d37dc88f5437c2261d8a44a568bcdefcefd1921d6d8",
+          "operation": "merge_json_member"
+        }
+      ]
+    },
+    {
+      "id": "ph11_rohan",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_rohan/side.png",
+          "target": "art/characters_gen/p4-ph11_rohan/side-raw.png",
+          "sha256": "e1aa9b2aa1906d267712e098a29e7c98b478f892a2e7ba331e994db7b0bbd6ec",
+          "operation": "copy"
+        }
+      ]
+    },
+    {
+      "id": "ph11_okuyasu",
+      "scope": "side",
+      "targets": [
+        {
+          "source": "qa/stands-gen/p4/integration-ready/ph11_okuyasu/side.png",
+          "target": "art/characters_gen/p4-ph11_okuyasu/side-raw.png",
+          "sha256": "0c48b0b0c2d256ec40c7ac1592423ebd9ef337fd550fc39a6c4669d5d817052a",
+          "operation": "copy"
+        }
+      ]
     }
   ]
 }
