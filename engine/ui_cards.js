@@ -121,9 +121,9 @@
     if (o.flip) { g.translate(Math.round(x) + w, Math.round(y)); g.scale(-1, 1); x = 0; y = 0; }
     if (o.outline) {
       const sil = silhouette(im, o.outline), d = o.ow || Math.max(1, Math.round(s / 3));
-      for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d]]) g.drawImage(sil, 0, 0, hd.w, hd.h, Math.round(x) + dx, Math.round(y) + dy, w, h);
+      for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d]]) g.drawImage(sil, Math.round(x) + dx, Math.round(y) + dy, w, h);
     }
-    g.drawImage(im, 0, 0, hd.w, hd.h, Math.round(x), Math.round(y), w, h);
+    g.drawImage(im, Math.round(x), Math.round(y), w, h);
     g.restore();
   }
   // 世界 → UI（G.cam.w2u 返回数组或对象都认）
@@ -634,7 +634,7 @@
       g.beginPath(); g.moveTo(x + 10, y); g.lineTo(x + w, y); g.lineTo(x + w - 12, y + 40); g.lineTo(x - 2, y + 40); g.fill();
       g.fillStyle = col; g.fillRect(x + 6, y, w - 6, 2); g.fillRect(x - 2, y + 38, w - 10, 2);
       const hd = headOf(cid, 'normal');
-      if (hd) { g.save(); g.beginPath(); g.rect(x + 8, y + 4, 32, 32); g.clip(); drawHead(g, hd, 0, x + 8, y + 4, 1); g.restore(); }
+      if (hd) G.drawPortrait(g, hd.imgs[0], x + 8, y + 4, 32);
       F.draw(g, name, x + 48, y + 4, '#fff', { outline: '#000' });
       f12().draw(g, '『' + (sm.cn || '') + '』', x + 46, y + 23, col, { outline: '#000' });
       if (c.t < 0.12) { g.globalAlpha = (0.12 - c.t) / 0.12 * 0.7; g.fillStyle = '#fff'; g.fillRect(x - 2, y, w, 40); }

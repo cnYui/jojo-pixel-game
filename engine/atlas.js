@@ -524,6 +524,15 @@
     const key = `ui/q_portraits/${cid}/${pose}`;
     return G.D?.img?.[key] ? G.image(key) : null;
   };
+  // 头像框完整显示原图，兼容探索栏生成的灰度及剪影画布。
+  G.drawPortrait = (g, im, x, y, w, h = w) => {
+    if (!im || ('naturalWidth' in im && !G.ready(im))) return;
+    const sw = im.naturalWidth || im.width, sh = im.naturalHeight || im.height;
+    if (!sw || !sh) return;
+    const scale = Math.min(w / sw, h / sh);
+    const dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
+    g.drawImage(im, 0, 0, sw, sh, x + Math.round((w - dw) / 2), y + Math.round((h - dh) / 2), dw, dh);
+  };
   G.head = (cid, expr = 'normal') => {
     // 部分替身没有旧 heads 登记；核准正面图仍要能供普通对白使用。
     if (G.D?.hudFaces?.[cid]?.qPortrait && expr === 'normal') {
@@ -540,6 +549,7 @@
     }
     return m.heads[emo].map((k) => G.image(k));
   };
+  // 保留演出使用的逻辑尺寸，头像框从绘制的那一帧读取原图尺寸。
   G.headSize = (cid, expr = 'normal') => {
     if (G.D?.hudFaces?.[cid]?.qPortrait && expr === 'normal') {
       const image = G.qPortrait(cid, 'dialogue0');

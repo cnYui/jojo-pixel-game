@@ -8,6 +8,7 @@
   const NARR_CPS = 14.4;       // 旁白打字速度
   const POP = 0.12;            // 对话框弹出 / 推进延迟
   const BOX_X0 = 20, BOX_X1 = 620, BOX_H = 80, BOX_Y_BOTTOM = 272, BOX_Y_TOP = 12;
+  const DIALOG_PORTRAIT = BOX_H - 16, BARK_PORTRAIT = 36;
   const SEL = 'rgba(255,211,74,0.18)';
   const GOLD = '#ffd34a';
 
@@ -49,16 +50,13 @@
     if (who && D.speakers && D.speakers[who] && D.speakers[who].nameColor) return D.speakers[who].nameColor;
     return '#555566';
   }
-  // 头像：G.head 返回 [第 0 帧, 第 1 帧?]；尺寸优先 G.headSize（非 32×32 的场景头像按它排版）
+  // 头像帧的原图尺寸不参与对白排版。
   function headOf(cid, expr) {
     if (!cid || !G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
     const h = G.head(cid, expr || 'normal');
     if (!h) return null;
     const arr = Array.isArray(h) ? h.filter(Boolean) : [h];
-    if (!arr.length) return null;
-    let sz = G.headSize ? G.headSize(cid, expr || 'normal') : null;
-    if (!sz) { const im = arr[0]; sz = [im.naturalWidth || im.width || 32, im.naturalHeight || im.height || 32]; }
-    return { imgs: arr, w: sz[0], h: sz[1] };
+    return arr.length ? arr : null;
   }
 
   // 道具 / 场景专用图的帧（横向帧条），按 pivot 画到 (x, y)；meta 可以是 GAME_DATA.props / scene 里的条目
@@ -208,15 +206,14 @@
       else if (typeof o.portrait === 'string') pcid = o.portrait;
       else pcid = who;
       const head = pcid ? headOf(pcid, o.expr) : null;
-      const sc = head ? (head.h <= 34 ? 2 : 1) : 1;
       const px = BOX_X0 + 8, py = y0 + 8;
-      const tx = head ? px + head.w * sc + 14 : BOX_X0 + 16;
+      const tx = head ? px + DIALOG_PORTRAIT + 14 : BOX_X0 + 16;
       const lines = F.wrap(text, BOX_X1 - tx - 16);
       const pages = [];
       for (let i = 0; i < lines.length; i += 3) pages.push(lines.slice(i, i + 3));
       if (!pages.length) pages.push(['']);
       return {
-        who, text, name, color, expr: o.expr || 'normal', head, sc, px, py, tx, pos, y0, pages,
+        who, text, name, color, expr: o.expr || 'normal', head, px, py, tx, pos, y0, pages,
         pageLen: pages.map((p) => p.join('').length), page: 0, shown: 0, t: 0, pt: 0, actor: o.actor || null,
         voice: who && G.audio && G.audio.voice ? G.audio.voice(who) : 1,
       };
@@ -263,11 +260,9 @@
       if (!F) return;
       const body = text == null ? '' : String(text);
       const head = who ? headOf(who, o.expr) : null;
-      const sc = head ? (head.h <= 34 ? 2 : 1) : 1;
-      const hw = head ? Math.round(head.w * sc) : 0;
       const lines = F.wrap(body, 360);
-      const w = Math.max(200, Math.max(...lines.map((l) => F.width(l))) + hw + (head ? 34 : 18));
-      this.barkBox = { who, name: o.name != null ? o.name : nameOf(who), head, sc, hw, lines, t: 0,
+      const w = Math.max(200, Math.max(...lines.map((l) => F.width(l))) + (head ? BARK_PORTRAIT + 34 : 18));
+      this.barkBox = { who, name: o.name != null ? o.name : nameOf(who), head, lines, t: 0,
         dur: Math.max(.6, o.dur || 1.6), color: o.color || colorOf(who), w: Math.min(600, w) };
     },
     notice(o = {}) {
@@ -731,13 +726,12 @@
       const total = d.pageLen[d.page];
       const typing = d.shown < total;
       if (d.head) {
-        const { imgs, w, h } = d.head, sc = d.sc, px = d.px, py = d.py;
-        const fw = w * sc, fh = h * sc;
-        g.fillStyle = '#fff'; g.fillRect(px - 2, py - 2, fw + 4, fh + 4);
-        g.fillStyle = '#282446'; g.fillRect(px - 1, py - 1, fw + 2, fh + 2);
-        const pf = typing && imgs.length > 1 ? Math.floor(G.clk.ui * 8) % 2 : 0;
-        const im = imgs[pf] || imgs[0];
-        if (G.ready(im)) g.drawImage(im, 0, 0, w, h, px, py, fw, fh);
+        const { head, px, py } = d, size = DIALOG_PORTRAIT;
+        g.fillStyle = '#fff'; g.fillRect(px - 2, py - 2, size + 4, size + 4);
+        g.fillStyle = '#282446'; g.fillRect(px - 1, py - 1, size + 2, size + 2);
+        const pf = typing && head.length > 1 ? Math.floor(G.clk.ui * 8) % 2 : 0;
+        const im = G.ready(head[pf]) ? head[pf] : head[0];
+        G.drawPortrait(g, im, px, py, size);
       }
       if (d.name) {
         const tw = F.width(d.name) + 14;
@@ -792,18 +786,16 @@
       const b = this.barkBox, F = f16();
       const a = clamp01(Math.min(b.t * 7, (b.dur - b.t) * 5));
       if (a <= 0 || !F) return;
-      const hh = Math.max(b.lines.length * 18 + 12, b.head ? 44 : 0);
+      const hh = Math.max(b.lines.length * 18 + 12, b.head ? BARK_PORTRAIT + 8 : 0);
       const x0 = Math.round((UW - b.w) / 2), y0 = UH - hh - 14;
       g.save();
       g.globalAlpha = a;
       this.box(g, x0, y0, x0 + b.w, y0 + hh, { fill: 'rgba(18,14,34,0.92)', border: GOLD });
       let tx = x0 + 10;
       if (b.head) {
-        const scale = Math.min(b.sc, (hh - 8) / b.head.h);
-        const fw = Math.round(b.head.w * scale), fh = Math.round(b.head.h * scale);
-        const cx = Math.round(x0 + 7 + (b.hw - fw) / 2), cy = Math.round(y0 + (hh - fh) / 2);
-        if (G.ready(b.head.imgs[0])) g.drawImage(b.head.imgs[0], 0, 0, b.head.w, b.head.h, cx, cy, fw, fh);
-        tx = x0 + 12 + b.hw + 8;
+        const cy = y0 + Math.round((hh - BARK_PORTRAIT) / 2);
+        G.drawPortrait(g, b.head[0], x0 + 7, cy, BARK_PORTRAIT);
+        tx = x0 + BARK_PORTRAIT + 20;
       }
       if (b.name) F.draw(g, b.name, tx, y0 - 13, b.color, { outline: '#140c18' });
       const textTop = y0 + Math.round((hh - b.lines.length * 18) / 2) + 2;
@@ -870,11 +862,7 @@
       let tx = x0 + 18;
       const hd = n.who ? headOf(n.who, n.expr) : null;
       if (hd) {
-        const s = hd.h <= 34 ? 2 : 1, cx0 = x0 + 8, cy0 = y0 + 4;
-        g.save(); g.beginPath(); g.rect(cx0, cy0, 56, 56); g.clip();
-        const im = hd.imgs[0];
-        if (G.ready(im)) g.drawImage(im, 0, 0, hd.w, hd.h, cx0 + Math.round((56 - hd.w * s) / 2), cy0 + 56 - hd.h * s + 4, hd.w * s, hd.h * s);
-        g.restore();
+        G.drawPortrait(g, hd[0], x0 + 8, y0 + 4, 56);
         tx = x0 + 74;
       }
       const tw = n.title ? F.draw(g, n.title, tx, y0 + 12, '#ffe26e', { outline: '#140c18' }) : 0;
