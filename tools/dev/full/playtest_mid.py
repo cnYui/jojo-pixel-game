@@ -943,7 +943,9 @@ class MidTester(playtest.Tester):
             if not self.pressed_recently('inhale', .3):
                 self.pulse('u')
             return
-        if self.defend_mid(s):
+        counts = s.get('counts') or {}
+        need_guard = not (counts.get('guard') or counts.get('parry'))
+        if self.defend_mid(s, prefer='guard' if need_guard else 'alt', horizon=.25 if need_guard else .12):
             return
         px = s.get('px') or 0
         b = self.boss()
@@ -952,6 +954,11 @@ class MidTester(playtest.Tester):
         zs = [e for e in self.enemies(s) if e.get('cid') == 'zombie']
         if zs:
             e = min(zs, key=lambda e: abs(e['x'] - px))
+            # 先贴近并面向僵尸，留出一次可格挡的抓击，再继续击倒。
+            if need_guard and (s.get('fightT') or 0) < 13:
+                if self.approach(s, e['x'], e['y'], 16):
+                    self.guard_for(s, .24, e['x'])
+                return
             return self.melee(s, e, keep=24)
         # 等恩雅现身：站在柜台附近
         if b:

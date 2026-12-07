@@ -1021,15 +1021,7 @@
       if (c.valid && !c.valid()) return;
       const t = c.t;
       if (c.o.skillText) {
-        if (t < .12) return;
-        const font = G.jpFx?.font(f16(), c.o.skillText) || f16();
-        const word = font.bake(c.o.skillText, '#fff2cb', {outline:'#25132c'});
-        const scale = Math.min(2, 600 / word.width);
-        g.save(); g.globalAlpha = clamp01((c.dur-t)/.12);
-        g.fillStyle = '#231428'; g.fillRect(0,273,640,60);
-        g.fillStyle = c.edge; g.fillRect(0,273,640,2);
-        g.drawImage(word, Math.round(320-word.width*scale/2), Math.round(303-word.height*scale/2), word.width*scale, word.height*scale);
-        g.restore(); return;
+        G.jpFx.drawSkill(g, c); return;
       }
       const m = c.title ? (UI().specials || {})[c.title] : null;
       if (c.title && !m && G.dbg && G.dbg.missingImg && !c.noted) { c.noted = true; G.dbg.missingImg.add('ui/special/' + c.title); }
@@ -1128,5 +1120,4 @@
       });
     },
   });
-  Object.assign(uifx, G.jpFx.cardDrawers({UW,UH,WW,WH,ez,clamp01,lerp,prog,snd,UI,f16,f12,hash,wob,mix,imgOf,blit,headOf,hasHead,portraitOf,silhouette,drawHead,w2u,isActor,actorHead,fx,withPx,offCanvas,offCanvas2,resetCtx,slashEdge,drawWorldUnder,setInsert,clearInsert,standOf,standMeta,atlasOf,atlasHas,atlasFrame,star}));
 })();
