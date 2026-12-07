@@ -118,6 +118,13 @@ def main():
               this.beforeStandKits = JSON.stringify(G.KITS, (k, v) => typeof v === 'function' ? v.toString() : v);
               this.standSpec = value;
             } });
+          // 在美术接管层结束时取快照；后续爪击模块的合法招式登记不属于画稿改动。
+          Object.defineProperty(window, 'JOJO_STAND_PREVIEW', { configurable: true,
+            get() { return this.standPreview; }, set(value) {
+              this.afterStandMoves = JSON.stringify(G.MOVES);
+              this.afterStandKits = JSON.stringify(G.KITS, (k, v) => typeof v === 'function' ? v.toString() : v);
+              this.standPreview = value;
+            } });
         ''')
         try:
             page.goto(playtest.serve_pkg(str(ROOT)) + 'index.html?autotest=1')
@@ -131,8 +138,8 @@ def main():
             }''')
             checks = page.evaluate(DRAW, dict(bodyRef=BODY_REF, scales=SIZE_SCALE, imageOnly=sorted(IMAGE_ONLY),
                                              moduleActions=MODULE_ACTIONS, original=baseline['chars']))
-            unchanged = page.evaluate('''() => beforeStandMoves === JSON.stringify(G.MOVES) &&
-              beforeStandKits === JSON.stringify(G.KITS, (k, v) => typeof v === 'function' ? v.toString() : v)''')
+            unchanged = page.evaluate('''() => beforeStandMoves === afterStandMoves &&
+              beforeStandKits === afterStandKits''')
             assert unchanged, '接入脚本改动了招式或大招'
             bad = [r for r in checks if r['missing'] or r['failures'] or not r['drawn']]
             assert not bad, json.dumps(bad, ensure_ascii=False)

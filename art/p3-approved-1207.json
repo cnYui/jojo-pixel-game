@@ -1422,6 +1422,273 @@
           ]
         }
       ]
+    },
+    {
+      "id": "zz",
+      "kind": "character",
+      "batch": 309,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/zz/side.png",
+          "sha256": "efedba0a5e4278e2d38def82433d05a6dc29c7dafbb7ea191c0719f04bb1bdd1",
+          "targets": [
+            "art/characters_gen/p3-zz/side-raw.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geb",
+      "kind": "stand",
+      "batch": 310,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/geb/side.png",
+          "sha256": "95a212e9cf9f2b22bbd72f2c22677644bbd2a2e1518b8a02b9cb27031c255e8c",
+          "targets": [
+            "art/stands_side/geb.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/geb/front.png",
+          "sha256": "02d3831a0588000f1034a606bcd00d663fe60697741d64d9ee595b8fedd2105d",
+          "targets": [
+            "art/stands_front/p3-geb.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/geb/hud.png",
+          "sha256": "bfeffe7498d7c57f50eed78cc96b738b08fc44e7376eaef461b56781746764f5",
+          "targets": [
+            "assets/ui/hud_front/geb.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/geb/cutin.png",
+          "sha256": "04c79d5bf5d84e080735007dd36173c3970b7db4457e664ff2e6d36c10e7949a",
+          "targets": [
+            "assets/ui/q_portraits/geb/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/geb/dialogue0.png",
+          "sha256": "895805094ffa6b1dfab49480cfd0d2c70e48314fcd828ada076cecfa42fe633f",
+          "targets": [
+            "assets/ui/q_portraits/geb/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/geb/dialogue1.png",
+          "sha256": "895805094ffa6b1dfab49480cfd0d2c70e48314fcd828ada076cecfa42fe633f",
+          "targets": [
+            "assets/ui/q_portraits/geb/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/geb/versus.png",
+          "sha256": "68f212691e48a65e4b82bc3f17e170c41bedb2252e26507bb2c69825abcf016d",
+          "targets": [
+            "assets/ui/q_portraits/geb/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hermit",
+      "kind": "stand",
+      "batch": 310,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/side.png",
+          "sha256": "9c43212b1a987b1591fd3773ed6005d916e2946ef712c8c75f20928d51249e9d",
+          "targets": [
+            "art/stands_side/hermit.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/front.png",
+          "sha256": "6c3574053351911d535998caff66c53177a8ca3ef7aa328f865e7546169988de",
+          "targets": [
+            "art/stands_front/p3-hermit.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/hud.png",
+          "sha256": "24e557a719172e05e497a8af84734f420b62ed27f98c1cfaa192819de1440765",
+          "targets": [
+            "assets/ui/hud_front/hermit.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/cutin.png",
+          "sha256": "bd0c83267cf0729874e077cbf4771c96ef1ea2892fcf24a5fa05c4f9b0bc2e79",
+          "targets": [
+            "assets/ui/q_portraits/hermit/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/dialogue0.png",
+          "sha256": "d717fce946900939b07a4e2760807928f9b6f58be51832164a03b7cf1a9e9325",
+          "targets": [
+            "assets/ui/q_portraits/hermit/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/dialogue1.png",
+          "sha256": "d717fce946900939b07a4e2760807928f9b6f58be51832164a03b7cf1a9e9325",
+          "targets": [
+            "assets/ui/q_portraits/hermit/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/hermit/versus.png",
+          "sha256": "5dc0676bf9b83a85a46e3be187c2bd1d0d290e178754aced74b659882f9824c7",
+          "targets": [
+            "assets/ui/q_portraits/hermit/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strength",
+      "kind": "stand",
+      "batch": 310,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/strength/side.png",
+          "sha256": "f232489b507805b6028de5bc21b650601bba0ab1a028aa13d1d977bcf68acdca",
+          "targets": [
+            "art/stands_side/strength.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/strength/front.png",
+          "sha256": "55bd3a26cef4cef33b3486c04561d4accd103acdbf1ee30b20d8d9581c74cbf9",
+          "targets": [
+            "art/stands_front/p3-strength.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/strength/hud.png",
+          "sha256": "d65a23f909da21437cc19469ce5af29a67e6ebb7c16ed344fc8308dfcc6e5a00",
+          "targets": [
+            "assets/ui/hud_front/strength.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/strength/cutin.png",
+          "sha256": "0c36a1f76cbb0f3bcb4a5d9a18159b08123b5235ea68aaf6471f898fe316e6fe",
+          "targets": [
+            "assets/ui/q_portraits/strength/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/strength/dialogue0.png",
+          "sha256": "8cb4d24f77e01dbecae550e33110958d281f4d71c790222927d00984542be3a1",
+          "targets": [
+            "assets/ui/q_portraits/strength/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/strength/dialogue1.png",
+          "sha256": "8cb4d24f77e01dbecae550e33110958d281f4d71c790222927d00984542be3a1",
+          "targets": [
+            "assets/ui/q_portraits/strength/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/strength/versus.png",
+          "sha256": "d349cdbcf342269471327ff51cbb6604d6bf19fbb4b3d2b5c95a574a25be8117",
+          "targets": [
+            "assets/ui/q_portraits/strength/versus.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wheel",
+      "kind": "stand",
+      "batch": 310,
+      "files": [
+        {
+          "stage": "side",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/side.png",
+          "sha256": "0dc2b5d0da80e003ed10da3208ed5a901b2fd5c592db2776fccc5e59ce9fa541",
+          "targets": [
+            "art/stands_side/wheel.png"
+          ]
+        },
+        {
+          "stage": "front",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/front.png",
+          "sha256": "ad463f4d267e6db573512ab981b4adf9b6a8e0ea7e4da3994865d69d114960fb",
+          "targets": [
+            "art/stands_front/p3-wheel.png"
+          ]
+        },
+        {
+          "stage": "hud",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/hud.png",
+          "sha256": "50c2323bfcddf83d4c1022910ee323c5a1f5b03ed65d86b1a67ba7433f80a8cc",
+          "targets": [
+            "assets/ui/hud_front/wheel.png"
+          ]
+        },
+        {
+          "stage": "cutin",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/cutin.png",
+          "sha256": "51187e5f2f27da0d022b3895da5dbb8cb3534b4e266d7c57a356e592cdedafa9",
+          "targets": [
+            "assets/ui/q_portraits/wheel/cutin.png"
+          ]
+        },
+        {
+          "stage": "dialogue0",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/dialogue0.png",
+          "sha256": "42ad8482f610609a0b1d3651e7e7991ab888f916eb144c0385c211592c58dc2b",
+          "targets": [
+            "assets/ui/q_portraits/wheel/dialogue0.png"
+          ]
+        },
+        {
+          "stage": "dialogue1",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/dialogue1.png",
+          "sha256": "42ad8482f610609a0b1d3651e7e7991ab888f916eb144c0385c211592c58dc2b",
+          "targets": [
+            "assets/ui/q_portraits/wheel/dialogue1.png"
+          ]
+        },
+        {
+          "stage": "versus",
+          "source": "qa/stands-gen/p3/integration-ready/wheel/versus.png",
+          "sha256": "4b49ac7a0f47291ee0ac055ccaf1ba650a8243da215541ccdbad2663c0cdd6c9",
+          "targets": [
+            "assets/ui/q_portraits/wheel/versus.png"
+          ]
+        }
+      ]
     }
   ],
   "base_commit": "4cdcd24662ba2f5be54f4ac83a2cb7f43a085aab",

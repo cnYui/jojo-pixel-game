@@ -59,6 +59,16 @@ def main():
                 for x in range(0, right.width, 80):
                     box = (x, y, x+80, y+64)
                     assert left.crop(box).tobytes() == right.crop(box).transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes()
+    def image_pack(text):
+        return json.JSONDecoder().raw_decode(text.split('Object.assign(D.img,', 1)[1].lstrip())[0]
+    old_core = image_pack(subprocess.check_output(['git','show','4cdcd24:data/img_core.js'],cwd=ROOT).decode('utf-8'))
+    core = image_pack((ROOT/'data/img_core.js').read_text('utf-8'))
+    assert {k:v for k,v in old_core.items() if k!='scene/s12_fake_jotaro'} == {k:v for k,v in core.items() if k!='scene/s12_fake_jotaro'}
+    old_hud = subprocess.check_output(['git','show','4cdcd24:data/hud_faces.js'],cwd=ROOT).decode('utf-8')
+    hud = (ROOT/'data/hud_faces.js').read_text('utf-8')
+    old_records = json.JSONDecoder().raw_decode(old_hud.split('D.hudFaces=',1)[1].lstrip())[0]
+    records = json.JSONDecoder().raw_decode(hud.split('D.hudFaces=',1)[1].lstrip())[0]
+    assert {k:v for k,v in old_records.items() if k not in fronts} == {k:v for k,v in records.items() if k not in fronts}
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()

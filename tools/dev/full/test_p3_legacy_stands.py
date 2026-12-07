@@ -186,6 +186,11 @@ def main():
             page.wait_for_function('() => !G.world.cine && !G.uifx.cut', timeout=15000)
 
             # 敌方切入是独立 UI 场景，复用正式终章调用参数，不改战斗伤害或剧情状态。
+            # 核准头像可能尚未加载；先取得实际入口要用的图片，再安装绘制观测钩子。
+            page.evaluate('''async () => {
+              if (G.D.hudFaces.theworld?.qPortrait) await G.loadQPortrait('theworld');
+            }''')
+            page.wait_for_function("() => !G.D.hudFaces.theworld?.qPortrait || G.ready(G.qPortrait('theworld','dialogue0'))")
             page.evaluate('''() => {
               window.practiceDrawUI = G.scene.drawUI;
               G.scene.drawUI = g => G.ui.draw(g);
@@ -203,7 +208,7 @@ def main():
             enemy = page.evaluate('''() => ({ oldStand: G.uifx.ecut.standHd.imgs[0] === G.head('theworld')[0],
               newBody: G.uifx.ecut.hd.imgs[0] === G.qPortrait('dio', 'cutin'), drawn: oldEnemyHeadSeen })''')
             page.screenshot(path=str(out / '05-enemy-cutin.png'))
-            check('敌方切入显示旧世界和新DIO头像', all(enemy.values()), enemy)
+            check('敌方切入显示已登记世界头像和新DIO头像', all(enemy.values()), enemy)
             page.wait_for_function('() => !G.uifx.ecut')
             page.evaluate("G.uifx.standCard('starplat_world', {y:6})")
             page.wait_for_timeout(250)
