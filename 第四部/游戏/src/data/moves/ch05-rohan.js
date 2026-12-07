@@ -30,6 +30,6 @@
     onHit: (a, t) => { if (t.rootT > 0) bookOn(t, t.rootT); R.ensureBooks(); },
   };
   // 连打终结：甩出一页原稿
-  M.HD_FIN = Object.assign({}, M.SP_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '唰！', sfxHit: 'card_flip' });
-  M.HD_U_FIN = Object.assign({}, M.SP_U_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '天堂之门！' });
+  M.HD_FIN = Object.assign({}, G.starplatLegacy.SP_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '唰！', sfxHit: 'card_flip' });
+  M.HD_U_FIN = Object.assign({}, G.starplatLegacy.SP_U_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '天堂之门！' });
 })();

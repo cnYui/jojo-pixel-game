@@ -155,6 +155,8 @@
       let extra = null, name = item;
       if (item && typeof item === 'object') { extra = item; name = item.a; }
       if (name == null) return null;
+      // 迁移图集仍保留旧 punch2→punch 别名；白金之星已有独立换手拳时必须优先取原生行。
+      if (this.id === 'starplat' && name === 'punch2' && this.anims.punch2) return this._real(name, extra);
       const am = this.amap[name];
       if (am != null) {
         let r = null;
