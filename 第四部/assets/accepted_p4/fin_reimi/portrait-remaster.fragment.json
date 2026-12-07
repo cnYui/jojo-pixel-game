@@ -1,0 +1,76 @@
+{
+  "dialogue": {
+    "normal": {
+      "images": [
+        "p4-generated-front/fin_reimi/normal/0"
+      ],
+      "w": 32,
+      "h": 32
+    },
+    "smile": {
+      "images": [
+        "p4-generated-front/fin_reimi/smile/0"
+      ],
+      "w": 32,
+      "h": 32
+    },
+    "shock": {
+      "images": [
+        "p4-generated-front/fin_reimi/shock/0"
+      ],
+      "w": 32,
+      "h": 32
+    },
+    "rage": {
+      "images": [
+        "p4-generated-front/fin_reimi/rage/0"
+      ],
+      "w": 32,
+      "h": 32
+    }
+  },
+  "cutin": {
+    "images": [
+      "p4-generated-front/fin_reimi/cutin"
+    ],
+    "w": 120,
+    "h": 120
+  },
+  "vs": {
+    "images": [
+      "p4-generated-front/fin_reimi/vs"
+    ],
+    "w": 128,
+    "h": 128
+  },
+  "closeup": {
+    "normal": {
+      "images": [
+        "p4-generated-front/fin_reimi/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    },
+    "smile": {
+      "images": [
+        "p4-generated-front/fin_reimi/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    },
+    "shock": {
+      "images": [
+        "p4-generated-front/fin_reimi/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    },
+    "rage": {
+      "images": [
+        "p4-generated-front/fin_reimi/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    }
+  }
+}

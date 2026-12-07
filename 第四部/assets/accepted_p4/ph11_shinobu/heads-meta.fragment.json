@@ -1,0 +1,38 @@
+{
+  "heads": {
+    "normal": [
+      "p4-generated-front/ph11_shinobu/normal/0",
+      "p4-generated-front/ph11_shinobu/normal/1"
+    ],
+    "smile": [
+      "p4-generated-front/ph11_shinobu/smile/0",
+      "p4-generated-front/ph11_shinobu/smile/1"
+    ],
+    "shock": [
+      "p4-generated-front/ph11_shinobu/shock/0",
+      "p4-generated-front/ph11_shinobu/shock/1"
+    ],
+    "rage": [
+      "p4-generated-front/ph11_shinobu/rage/0",
+      "p4-generated-front/ph11_shinobu/rage/1"
+    ]
+  },
+  "headSize": {
+    "normal": [
+      32,
+      32
+    ],
+    "smile": [
+      32,
+      32
+    ],
+    "shock": [
+      32,
+      32
+    ],
+    "rage": [
+      32,
+      32
+    ]
+  }
+}

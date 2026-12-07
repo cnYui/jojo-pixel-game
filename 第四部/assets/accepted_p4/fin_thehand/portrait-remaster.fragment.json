@@ -1,0 +1,34 @@
+{
+  "dialogue": {
+    "normal": {
+      "images": [
+        "p4-generated-front/fin_thehand/normal/0"
+      ],
+      "w": 32,
+      "h": 32
+    }
+  },
+  "cutin": {
+    "images": [
+      "p4-generated-front/fin_thehand/cutin"
+    ],
+    "w": 120,
+    "h": 120
+  },
+  "vs": {
+    "images": [
+      "p4-generated-front/fin_thehand/vs"
+    ],
+    "w": 128,
+    "h": 128
+  },
+  "closeup": {
+    "normal": {
+      "images": [
+        "p4-generated-front/fin_thehand/cutin"
+      ],
+      "w": 120,
+      "h": 120
+    }
+  }
+}

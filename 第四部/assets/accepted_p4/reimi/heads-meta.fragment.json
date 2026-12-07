@@ -1,0 +1,38 @@
+{
+  "heads": {
+    "normal": [
+      "p4-generated-front/reimi/normal/0",
+      "p4-generated-front/reimi/normal/1"
+    ],
+    "smile": [
+      "p4-generated-front/reimi/smile/0",
+      "p4-generated-front/reimi/smile/1"
+    ],
+    "shock": [
+      "p4-generated-front/reimi/shock/0",
+      "p4-generated-front/reimi/shock/1"
+    ],
+    "rage": [
+      "p4-generated-front/reimi/rage/0",
+      "p4-generated-front/reimi/rage/1"
+    ]
+  },
+  "headSize": {
+    "normal": [
+      32,
+      32
+    ],
+    "smile": [
+      32,
+      32
+    ],
+    "shock": [
+      32,
+      32
+    ],
+    "rage": [
+      32,
+      32
+    ]
+  }
+}

@@ -542,21 +542,23 @@
   // 各个人像入口使用独立尺寸，缺角色或专用表情时仍由现有场景素材处理。
   function portraitSpec(cid, usage, expr = 'normal') {
     const remaster = G.D && G.D.portraitRemaster;
-    // 旁路的新头像包也要拒绝替身，保证特写、对阵和演出沿用旧头像。
-    if (!cid || !remaster || G.D.chars[cid]?.kind === 'stand' || G.D.stands[cid]) return null;
-    const id = remaster.aliases[cid] || cid;
+    if (!cid || !remaster) return null;
+    const id = remaster.actors[cid] ? cid : remaster.aliases[cid] || cid;
     const actor = remaster.actors[id];
     if (!actor) return null;
+    // 只有明确交接并内嵌的新正脸才开放替身入口，其他替身继续使用原头像。
+    if ((G.D.chars[cid]?.kind === 'stand' || G.D.stands[cid]) && !actor.inline) return null;
     const meta = headMeta(cid);
     const emotion = meta?.headAlias?.[expr] || expr;
     const spec = usage === 'dialogue' || usage === 'closeup' ? actor[usage]?.[emotion] : actor[usage];
-    return spec ? { id, spec } : null;
+    return spec ? { id, spec, inline: !!actor.inline } : null;
   }
 
   const portraitLoads = new Map();
   G.loadRemasteredPortrait = (cid, usage, expr) => {
     const match = portraitSpec(cid, usage, expr);
     if (!match) return null;
+    if (match.inline) return G.res.preloadKeys(match.spec.images);
     const pack = 'portrait_' + match.id;
     if (!portraitLoads.has(pack)) {
       const loading = G.res.loadPack(pack).catch(() => {
@@ -570,7 +572,7 @@
   };
   G.remasteredPortrait = (cid, usage, expr) => {
     const match = portraitSpec(cid, usage, expr);
-    if (!match || !G.res.loaded('portrait_' + match.id)) return null;
+    if (!match || (!match.inline && !G.res.loaded('portrait_' + match.id))) return null;
     const spec = match.spec;
     const imgs = spec.images.map(G.image).filter(Boolean);
     return imgs.some(G.ready) ? { imgs, w: spec.w, h: spec.h, remastered: true } : null;

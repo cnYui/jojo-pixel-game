@@ -1,0 +1,22 @@
+{
+  "heads": {
+    "normal": [
+      "p4-generated-front/straycat/normal/0",
+      "p4-generated-front/straycat/normal/1"
+    ],
+    "rage": [
+      "p4-generated-front/straycat/rage/0",
+      "p4-generated-front/straycat/rage/1"
+    ]
+  },
+  "headSize": {
+    "normal": [
+      32,
+      32
+    ],
+    "rage": [
+      32,
+      32
+    ]
+  }
+}
