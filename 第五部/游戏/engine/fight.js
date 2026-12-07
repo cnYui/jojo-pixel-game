@@ -110,7 +110,7 @@
         resetAttempt();if(attempt&&spec.onRetry)await paused(()=>spec.onRetry(S,attempt,c));if(!active())break;
         const opponent=spec.waves[0]?.[0];
         const enemyCid=opponent?.cid||opponent?.actor;
-        if(!attempt&&(spec.vs||spec.vsPortrait))await paused(()=>G.uifx.vs({key:spec.vs,hero:W.player.cid,enemy:{cid:enemyCid,portrait:spec.vsPortrait,name:opponent?.name}}));
+        if(!attempt&&(spec.vs||spec.vsPortrait))await paused(()=>G.uifx.vs({key:spec.vs,hero:W.player.cid,heroStand:W.player.standId,enemy:{cid:enemyCid,stand:opponent?.kit?.standId,portrait:spec.vsPortrait,name:opponent?.name}}));
         if(!active())break;if(spec.vs)G.uifx.vsTag(spec.vs);
         let lost=false;
         for(let wi=checkpoint?checkpoint.wave:0;wi<spec.waves.length&&active();wi++){
