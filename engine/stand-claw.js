@@ -135,7 +135,7 @@
     return { rot: lean * amp, scale: stretch, dx: dx * amp, dy: dy * amp };
   }
   const poses = { claw_1: u => pose(0, u), claw_2: u => pose(1, u), claw_3: u => pose(2, u) };
-  const drawCache = G.mkCanvas(G.W, G.H);
+  const drawCache = G.mkCanvas(G.W, G.H, true);
   const stretchCache = new WeakMap();
   function stretch(src, u) {
     // variant只提供等比缩放；临时最近邻重采样增加横向出爪拉伸，不回写原帧。

@@ -104,8 +104,9 @@
       let ok = 0;
       await Promise.all(keys.map(k => decodeKey(k).then(im => {
         if (portrait) {
-          const size = /\/dialogue[01]$/.test(k) ? 32 : 128;
-          if (im.naturalWidth !== size || im.naturalHeight !== size) err(`${k} 的尺寸不是 ${size}×${size}`);
+          // 旧人物头像：对话 32×32、对阵 128×128；新流程人物：对话 80×80、对阵 120×128；切入图都是 128×128。
+          const allowed = /\/dialogue[01]$/.test(k) ? [[32, 32], [80, 80]] : /\/versus$/.test(k) ? [[128, 128], [120, 128]] : [[128, 128]];
+          if (!allowed.some(([w, h]) => im.naturalWidth === w && im.naturalHeight === h)) err(`${k} 的尺寸 ${im.naturalWidth}×${im.naturalHeight} 不在 ${allowed.map(([w, h]) => w + '×' + h).join(' 或 ')} 之内`);
         }
         ok++;
       }).catch(e => err('decode 失败 ' + k + '：' + e.message))));
