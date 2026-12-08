@@ -380,7 +380,7 @@
       keepAwake();
       whenBooted(() => {        // 等标题出来了再弹，载入时弹的提示没人看得见
         if (once('touch-tip')) toast('左手方向盘；右手 J 出拳（连点＝连打）/ K 闪避 / L 格挡 / U 必杀（走动时 U＝替身调查）；右边的“换”换队长', 6500);
-        if (T.ios && !navigator.standalone && once('touch-ios-tip')) toast('iPhone 想全屏玩：点浏览器的“分享”→“添加到主屏幕”，再从桌面图标打开', 7000);
+        if (!inXhs && T.ios && !navigator.standalone && once('touch-ios-tip')) toast('iPhone 想全屏玩：点浏览器的“分享”→“添加到主屏幕”，再从桌面图标打开', 7000);
       });
     } else {
       clearInterval(timer);

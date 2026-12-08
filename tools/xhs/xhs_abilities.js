@@ -17,8 +17,11 @@
       el.addEventListener(name, function (event) { event.stopPropagation(); });
     });
   }
-  function button(text, action) {
-    var el = element('button', text, 'min-height:40px;margin:5px;padding:0 14px;border:1px solid #8c7552;border-radius:20px;background:#251c23;color:#fff6e2;font:15px sans-serif;touch-action:manipulation');
+  function button(text, action, compact) {
+    var css = compact
+      ? 'min-height:28px;min-width:28px;margin:0;padding:0 8px;border:1px solid rgba(140,117,82,.65);border-radius:14px;background:rgba(37,28,35,.65);color:#fff6e2;font:12px sans-serif;touch-action:manipulation'
+      : 'min-height:40px;margin:5px;padding:0 14px;border:1px solid #8c7552;border-radius:20px;background:#251c23;color:#fff6e2;font:15px sans-serif;touch-action:manipulation';
+    var el = element('button', text, css);
     el.type = 'button';
     el.addEventListener('click', function () {
       try { Promise.resolve(action()).catch(function () { api.notice('当前操作未完成，请稍后重试。'); }); }
@@ -96,16 +99,37 @@
     view.body.appendChild(button('用云端存档', function () { view.close(); return api.cloudSave.restore(snapshot); }));
     view.body.appendChild(button('保留本机', function () { view.close(); return api.cloudSave.keepLocal(); }));
   }
+  function reserveTopSpace(group) {
+    var parent = group.parentNode, canvas = d.querySelector(cfg.canvas || '#screen');
+    if (!canvas || parent === d.body || canvas.parentNode !== parent) return;
+    var style = element('style');
+    canvas.setAttribute('data-xhs-game-space', '');
+    d.head.appendChild(style);
+    function layout() {
+      // 画布等比让出入口高度，避免标题文字、敌名和教学进度共用上沿。
+      // 触控继续通过 G.rect 读取真实画布尺寸，不改变宿主与旋转坐标。
+      var inset = group.offsetHeight + 8;
+      var fit = Math.min(parent.clientWidth / canvas.width, Math.max(1, parent.clientHeight - inset) / canvas.height);
+      style.textContent = '[data-xhs-game-space]{width:' + (canvas.width * fit) + 'px!important;height:' + (canvas.height * fit) + 'px!important;top:calc(50% + ' + (inset / 2) + 'px)!important}' +
+        '#tc-toast{top:' + (inset + 8) + 'px!important}';
+    }
+    function schedule() { w.requestAnimationFrame(layout); }
+    layout(); schedule();
+    w.addEventListener('resize', schedule);
+    if (w.visualViewport) w.visualViewport.addEventListener('resize', schedule);
+  }
   function mount() {
     if (!host() || d.getElementById('xhs-platform-actions')) return;
-    var group = element('div', '', 'position:' + (host() === d.body ? 'fixed' : 'absolute') + ';bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:2147483000');
+    // 跟随游戏宿主旋转，顶部两侧留给两种持机方向的原生胶囊。
+    var group = element('div', '', 'position:' + (host() === d.body ? 'fixed' : 'absolute') + ';top:4px;left:50%;max-width:60%;transform:translateX(-50%);display:flex;gap:4px;white-space:nowrap;z-index:2147483000');
     group.id = 'xhs-platform-actions'; stop(group);
     if (api.available('share') || api.available('postNote') || api.available('interactionOpenApi')) {
-      var shareButton = button('分享', showMenu); shareButton.id = 'xhsab-btn'; group.appendChild(shareButton);
+      var shareButton = button('分享', showMenu, true); shareButton.id = 'xhsab-btn'; group.appendChild(shareButton);
     }
-    if (api.reward.available()) { var rewardButton = button('赞赏作者', api.reward.open); rewardButton.id = 'xhs-reward-btn'; group.appendChild(rewardButton); }
-    if (api.ranking && api.ranking.available()) { var rankButton = button('排行榜', ranking); rankButton.id = 'xhs-rank-btn'; group.appendChild(rankButton); }
+    if (api.reward.available()) { var rewardButton = button('赞赏作者', api.reward.open, true); rewardButton.id = 'xhs-reward-btn'; group.appendChild(rewardButton); }
+    if (api.ranking && api.ranking.available()) { var rankButton = button('排行榜', ranking, true); rankButton.id = 'xhs-rank-btn'; group.appendChild(rankButton); }
     host().appendChild(group);
+    if (group.children.length) reserveTopSpace(group);
     api.enableRetention(); api.reward.autoPromptOnce();
     if (api.cloudSave) api.cloudSave.start().then(function () {
       var snapshot = api.cloudSave.state().conflict;
