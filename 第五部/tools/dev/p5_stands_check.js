@@ -48,7 +48,8 @@ async function main() {
       // 乔鲁诺 top 为30、米斯达为33；独立核对31px本体基准，避免原图57px被当成1倍。
       const scales = { goldexp: 1, stickyfingers: 1, moodyblues: 1, purplehaze: 1.2,
         spicegirl: 1, kingcrimson: 1.2, littlefeet: .4, mirrorman: 1, softmachine: .8,
-        kraftwork: 1, greenday: 1, blacksabbath: 1.5, gratefuldead: 2, babyface: .6,
+        kraftwork: 1, greenday: 1, whitealbum: 1, oasis: 1, echoes3: .6,
+        blacksabbath: 1.5, gratefuldead: 2, babyface: .6,
         sexpistols: .4, clash: .6, talkinghead: .4, notoriousbig: 1.5, requiem: 1.2, chariot_requiem: 1 };
       for (const [id, art] of Object.entries(JOJO_STAND_REMASTER.aliases)) {
         if (only && !only.includes(id)) continue;
