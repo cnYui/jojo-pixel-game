@@ -16,6 +16,8 @@
     mirrorman: 1, // 标准人形替身。
     softmachine: 0.8, // 软机器比标准人形小一档。
     kraftwork: 1, greenday: 1, // 标准人形替身。
+    whitealbum: 1, oasis: 1, // 穿着型替身按标准本体身高显示。
+    echoes3: 0.6, // 回音 ACT3 沿用小型替身的显示档位。
     blacksabbath: 1.5, // 黑色安息日是巨大的影子。
     gratefuldead: 2, // 壮烈成仁是巨大的老化云团。
     babyface: 0.6, // 娃娃脸是小型替身。
