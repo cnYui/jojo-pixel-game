@@ -190,7 +190,8 @@
         g.fillStyle = i % 3 ? '#ff8ac8' : '#fff0f8'; g.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
       const frame = Math.floor(t * 2) % 2;
-      G.atlas('crazyd').draw(g, 'pose', frame, 140, 146, { scale: 2, aura: { color: '#ff9ad0', t, alpha: .45 } });
+      // 替身是静态悬浮的待机姿态（idle 首帧），只做 1 像素上下浮动。
+      G.atlas('crazyd').draw(g, 'idle', 0, 140, 146 + Math.round(Math.sin(t * Math.PI)), { scale: 2, aura: { color: '#ff9ad0', t, alpha: .45 } });
       G.atlas('josuke').draw(g, 'pose', frame, 170, 155, { scale: 2 });
     },
     drawUI(g) {
