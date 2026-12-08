@@ -238,7 +238,13 @@
       // 替身是静态悬浮的待机姿态（idle 首帧，不出拳），只做 1 像素上下浮动，周期约 2 秒。
       const bob = Math.round(Math.sin(t * Math.PI));
       if (part6) {
-        G.atlas('stone_free').draw(g, 'idle', 0, 144, 148 + bob, { scale: 2, aura: { color: '#8cdef0', t, alpha: .45 } });
+        // 战斗里的石之自由是 96×80 源图缩半后的 48×40 图集，标题放大后发糊；
+        // 标题用源图的待机首帧（第六部/游戏/tools/build_title_assets.py 随标题素材登记），整数 1 倍不放大。
+        const sf = G.image('ui/title6/stone_free_idle');
+        if (G.ready(sf)) {
+          const k = 1.25, w = Math.round(sf.width * k), h = Math.round(sf.height * k);
+          g.drawImage(sf, 144 - Math.round(w / 2), 148 + bob - h, w, h);
+        }
         // 徐伦没有独立 pose，idle 的前两帧最接近第四部的站立展示。
         G.atlas('jolyne').draw(g, 'idle', frame, 173, 155, { scale: 2.37 });
       } else {

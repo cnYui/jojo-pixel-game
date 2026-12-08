@@ -270,6 +270,7 @@
       text(g, items[i].label, x, 318, on ? '#ffe070' : '#b8c4f0', items[i].size);
     });
   }
+  let titleGlow;
   const titleScene = {
     name: 'title', frozen: false,
     update(dt) { G.ui.update(dt); },
@@ -285,10 +286,24 @@
       // 旧图基准高 35；本体接口按每秒 3 帧取姿势，换算离散时刻才能保持同步。
       const frame = Math.floor(t * 2) % 2;
       // 替身是静态悬浮的待机姿态（idle 首帧，不出拳），只做 1 像素上下浮动，周期约 2 秒。
-      // 白金之星的重绘图集是 Q 版比例，替身规矩是成人比例，所以仍用旧图集的 idle 首帧（站立悬浮）。旧图只有 61×45，放大到与本体同高约 1.75 倍。
-      G.atlas('starplat').draw(g, 'idle', 0, 134, 148 + Math.round(Math.sin(t * Math.PI)), {
-        scale: 1.75, aura: { color: '#8ab0ff', t, alpha: .45 },
-      });
+      // 战斗里的白金之星是把 12-06 新图集缩到 61×45 的版本，标题放大后发糊；
+      // 标题改用同一套新图集的高清待机首帧（tools/art/build_title_starplat.py 生成，成人比例，57 像素高）。
+      const sp = G.image('ui/title_a/starplat_idle');
+      if (G.ready(sp)) {
+        const bob = Math.round(Math.sin(t * Math.PI)), aura = .3 + .15 * Math.sin(t * 4);
+        const dx = 134 - Math.round(sp.width / 2), dy = 148 + bob - sp.height;
+        // 光晕：同一帧的蓝色剪影向四周错开 1 像素（缓存在 titleGlow 里），和其他替身的光晕观感一致。
+        if (!titleGlow) {
+          titleGlow = G.mkCanvas(sp.width, sp.height, true);
+          titleGlow.g.drawImage(sp, 0, 0);
+          titleGlow.g.globalCompositeOperation = 'source-in';
+          titleGlow.g.fillStyle = '#8ab0ff'; titleGlow.g.fillRect(0, 0, sp.width, sp.height);
+        }
+        g.save(); g.globalAlpha = aura;
+        for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(titleGlow, dx + ox, dy + oy);
+        g.restore();
+        g.drawImage(sp, dx, dy);
+      }
       G.drawRemasteredBody(g, 'jotaro', G.atlas('jotaro'), 'pose', 170, 155, { scale: 64 / 35, bodyTime: frame / 3 });
     },
     drawUI(g) {
