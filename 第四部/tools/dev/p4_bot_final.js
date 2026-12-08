@@ -96,11 +96,25 @@
   B.fights.b19_kq_d = (ctx) => {
     const d = ctx.data, p = P(), k = enemy('kira'), fb = B.fight;
     if (!p || !k) return hold([]);
+    // 冲拳预警后还会前冲；追打或削泡泡不能抢过防御，否则连打中来不及闪就会白吃伤害。
+    if ((k.tele || k.atk && toHit(k) !== Infinity) && Math.abs(k.x - p.x) < 130 && Math.abs(k.y - p.y) < 18) {
+      hold(['guard', k.x > p.x ? 'right' : 'left']);
+      fb.taps = 0;
+      return;
+    }
     const oc = cast('okuyasu');
     if (d.back && p.cid !== oc && !(d.shieldOff > 0)) { hold([]); after('swapO', 0.4, () => tap('swap')); return; }
     if (p.cid === oc) {
       const nb = nearestBubble(d);
-      if (nb.b && nb.d < 40 && Math.abs(nb.b.y - p.y) < 10) { face(nb.b.x > p.x ? 1 : -1); hold([]); attackRhythm(0.25); return; }
+      if (nb.b && nb.d < 52 && Math.abs(nb.b.y - p.y) < 12) {
+        const dir = nb.b.x > p.x ? 1 : -1;
+        // 已经贴身时出拳来不及进入有效段，先挡住这颗，留出下一次正常削球的距离。
+        if (nb.d < 24) { hold(['guard', dir > 0 ? 'right' : 'left']); fb.taps = 0; return; }
+        // 削泡泡认单拳的有效段，连打没有该判定；先正常格挡收掉连打，再转身出拳。
+        if (p.rush) { hold(['guard', dir > 0 ? 'right' : 'left']); fb.taps = 0; return; }
+        if (!face(dir)) return;
+        hold([]); attackRhythm(0.22); return;
+      }
       if (!(d.shieldOff > 0) && !(d.pullCd > 0)) {
         if (Math.abs(k.x - p.x) > 110 || Math.abs(k.y - p.y) > 12) { go(k.x + (p.x < k.x ? -80 : 80), k.y, 8); return; }
         hold([]); after('pullCat', 0.3, () => tap('technique')); return;
@@ -111,8 +125,8 @@
       if (nb.b && nb.d < 24) { face(nb.b.x > p.x ? 1 : -1); hold(['guard']); return; }
     }
     if (p.energy >= (p.energyMax || 100)) { after('dU', 0.3, () => tap('special')); }
-    const shield = !(d.shieldOff > 0) && !(d.shieldBreak > 0);
-    brawl(ctx, k, { j3: shield });
+    // 三连后收手才能及时挡下一次冲拳；长连打后的终结拳会把防御锁在收招里。
+    brawl(ctx, k, { j3: true });
     void fb;
   };
 })();
