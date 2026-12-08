@@ -142,7 +142,7 @@ const STATE = () => {
       party: G.party.members.map(a => [a.cid, Math.round(a.hp)]),
     } : null), hp: s.hp, leader: s.leader, px: s.px, py: s.py, dlg: s.dlg, ddone: s.ddone, narr: s.narr, notice: s.notice,
     menu: s.menu, menuItems: s.menuItems, qte: s.qte && s.qte.type, hint: s.hint, timer: s.timer, gauge: s.gauge,
-    missingImg: s.missingImg, missingGlyph: s.missingGlyph, missingHead: s.missingHead, missingSfx: s.missingSfx, fallbacks: s.fallbacks,
+    missingImg: s.missingImg, missingArt: [...(G.dbg.missingArt || [])], missingGlyph: s.missingGlyph, missingHead: s.missingHead, missingSfx: s.missingSfx, fallbacks: s.fallbacks,
     evTotals: s.evTotals, loopErrors: (G.dbg.events || []).filter((e) => /error/.test(e.type)).map((e) => e.type + ':' + (e.msg || e.where || '')),
     marks: window.__marks.splice(0), botNotes: (b.notes || []).splice(0), botErr: b.err || null, finished: !!b.finished, fps: s.fps,
     rushLeaks: window.__rushLeaks ? window.__rushLeaks() : [],
@@ -251,6 +251,8 @@ const STATE = () => {
       const v = (s[k] || []).filter((x) => !/^ui\/sfx\//.test(x));
       if (v.length) report.missing[k] = v;
     }
+    // 已登记的占位图另有集合，导出它才能完整交接待补美术，不改变通关判定。
+    report.missingArt = [...new Set([...(report.missingArt || []), ...s.missingArt])].sort();
     if (s.loopErrors.length) report.loopErrors = s.loopErrors;
     for (const r of s.rushLeaks) { report.rushLoopLeaks.push(r); log('连打拳声漏停', JSON.stringify(r)); }
     if (s.finished && s.scene === 'title') { report.end = { ok: true, t: s.clk }; log('结束：回到标题'); break; }
