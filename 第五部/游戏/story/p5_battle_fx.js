@@ -24,7 +24,7 @@
     G.uifx.sfx(key,target,{dx:target.facing*-12,dy:6,rot:-11,drift:[7,-14],scale:.7,dur:.5});
   };
   P.drawRound=(canvas,x,y,s)=>{
-    const px=G.px, dx=Math.cos(s.ang),dy=Math.sin(s.ang),tail=s.pathTail||[];
+    const px=G.px, angle=s.ang+(s.sexPistolVisual?Math.PI/2:0),dx=Math.cos(angle),dy=Math.sin(angle),tail=s.pathTail||[];
     for(let i=1;i<tail.length;i++){
       const a=tail[i-1],b=tail[i];
       px.line(canvas,x+a[0]-s.x,y+a[1]-s.y,x+b[0]-s.x,y+b[1]-s.y,'#ffc36c',.14+.075*i);
@@ -40,7 +40,7 @@
   P.launchRaid=(c,a)=>{
     if(a.raid)return;
     const p=c.player;
-    a.raid={x:p.stand?.x??p.x,y:p.y,z:32,dir:p.facing||1,left:3,next:c.t,bombs:[],home:false};
+    a.raid={x:p.stand?.x??p.x,y:p.y,z:32,dir:p.facing||1,left:6,next:c.t,bombs:[],home:false};
     p.stand.renderHidden=true;
     G.audio.sfx('plane_engine',{vol:.42});
   };
@@ -156,7 +156,7 @@
     const r=a.raid;
     if(r){
       const at=G.atlas('aerosmith');
-      at.draw(g,'idle',at.frameAt('idle',c.t),r.x,r.y-r.z+18,{flip:r.dir<0});
+      at.draw(g,'idle',at.frameAt('idle',c.t),r.x,r.y-r.z+9,{flip:r.dir<0});
       for(const b of r.bombs){
         const x=Math.round(b.x),y=Math.round(b.y-b.z);
         oval(g,x,b.y,3,1,'#795667');

@@ -44,7 +44,7 @@
     g.fillStyle = colour; g.fillRect(x-1,y-1,size+2,size+2);
     g.fillStyle = '#282446'; g.fillRect(x,y,size,size);
     const im = headImg(cid);
-    if (im) g.drawImage(im,0,0,32,32,x,y,size,size);
+    G.drawPortrait(g, im, x, y, size);
   }
   function auraOf(a) {
     const D = G.D || {};
@@ -404,11 +404,11 @@
         g.fillStyle = isL ? '#ffd83c' : '#0c0a14'; g.fillRect(x - 2, y - 2, 32, 32);
         g.fillStyle = isL ? '#3a2a00' : '#3a3450'; g.fillRect(x - 1, y - 1, 30, 30);
         g.fillStyle = '#1c1830'; g.fillRect(x, y, 28, 28);
-        const im = headImg(a.cid, 'normal');
+        const im = headImg(a.cid);
         const look = a.look || (a.leadable === false ? 'gray' : null);
         if (im) {
           const src = look === 'gray' ? variant(im, 'gray') : look === 'unknown' ? variant(im, 'sil') : im;
-          g.drawImage(src, 2, 2, 28, 28, x, y, 28, 28);
+          G.drawPortrait(g, src, x, y, 28);
         }
         if (look === 'unknown') f16().draw(g, '？', x + 14, y + 6, '#fff', { align: 'center', outline: '#000' });
         if (a.mem && a.mem.bandage && a.mem.away) {

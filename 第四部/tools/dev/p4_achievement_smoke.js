@@ -33,6 +33,8 @@ async function tap(page, label) {
 
 async function seed(context, entries) {
   await context.addInitScript(values => {
+    // 初始空白页没有存储权限，等实际游戏文档再注入，避免把测试夹具报错当成游戏错误。
+    if (location.protocol === 'about:') return;
     if (sessionStorage.getItem('p4-achievement-smoke-seeded')) return;
     for (const [key, value] of Object.entries(values)) localStorage.setItem('jojo-' + key, JSON.stringify(value));
     sessionStorage.setItem('p4-achievement-smoke-seeded', 'true');

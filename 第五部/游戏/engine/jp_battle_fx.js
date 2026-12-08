@@ -12,7 +12,9 @@
   };
   const label = (special, actor) => {
     if (!special) return '';
-    return translate(special.skillText || (words().skills || {})[special.title] || special.name ||
+    // 自主行动的替身没有本体 standId，直接用角色 id 找同一份原作名称。
+    const skills = words().skills || {}, stand = actor?.standId || actor?.stand?.id || actor?.cid;
+    return translate(skills[special.jpSkill] || skills['p5_' + stand] || skills[special.title] || special.skillText || special.name ||
       (words().heroes || {})[actor?.cid] || '');
   };
   const boxed = actor => !!actor?.stand?.atlas?.has('box_rush');

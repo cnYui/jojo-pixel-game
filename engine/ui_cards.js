@@ -121,9 +121,9 @@
     if (o.flip) { g.translate(Math.round(x) + w, Math.round(y)); g.scale(-1, 1); x = 0; y = 0; }
     if (o.outline) {
       const sil = silhouette(im, o.outline), d = o.ow || Math.max(1, Math.round(s / 3));
-      for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d]]) g.drawImage(sil, 0, 0, hd.w, hd.h, Math.round(x) + dx, Math.round(y) + dy, w, h);
+      for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d]]) g.drawImage(sil, Math.round(x) + dx, Math.round(y) + dy, w, h);
     }
-    g.drawImage(im, 0, 0, hd.w, hd.h, Math.round(x), Math.round(y), w, h);
+    g.drawImage(im, Math.round(x), Math.round(y), w, h);
     g.restore();
   }
   // 世界 → UI（G.cam.w2u 返回数组或对象都认）
@@ -239,6 +239,7 @@
       if (this.vsCur?.res) this.vsCur.res();
       if (this.cut?.res) this.cut.res();
       if (this.ecut?.res) this.ecut.res();
+      if (G.jpFx) G.jpFx.currentSkill = null;
       if (this.vsCur) clearInsert(this.vsCur.ins);
       if (this.cut) clearInsert(this.cut.ins);
       if (this.eye) clearInsert(this.eye.ins);
@@ -289,6 +290,8 @@
 
     // ------------------------------------------------------------ 大字（中心对齐，back 弹出）
     title(key, o = {}) {
+      // 压路机走独立演出，沿用名条且不增加任何等待或锁定。
+      if (key === 'roadroller') G.jpFx?.showSkill({title:key}, {cid:'dio'});
       return task((res) => {
         const m = (UI().titles || {})[key];
         if (!m && G.dbg && G.dbg.missingImg) G.dbg.missingImg.add('ui/title/' + key);
@@ -397,6 +400,8 @@
       });
     },
     async enemyCutin(o) {
+      // 敌方 W6 同样取招式表，避免只有旧标题图而漏掉统一日文名条。
+      if (!o.skillText && G.jpFx) o = {...o, skillText:G.jpFx.skill(o, {cid:o.cid || o.portrait})};
       const valid = visualScope(this, 'enemy');
       const portraitId = o.portrait || o.cid;
       const stand = o.stand || standOf(o.cid || portraitId);
@@ -567,6 +572,7 @@
       if (this.ecut) this.drawEnemyCut(g, this.ecut);
       if (this.vsCur) this.drawVsUI(g, this.vsCur);
       if (this.cut) this.drawCutUI(g, this.cut);
+      G.jpFx?.drawCurrentSkill(g);
     },
     drawCard(g) {
       const c = this.chapter;
@@ -628,7 +634,7 @@
       g.beginPath(); g.moveTo(x + 10, y); g.lineTo(x + w, y); g.lineTo(x + w - 12, y + 40); g.lineTo(x - 2, y + 40); g.fill();
       g.fillStyle = col; g.fillRect(x + 6, y, w - 6, 2); g.fillRect(x - 2, y + 38, w - 10, 2);
       const hd = headOf(cid, 'normal');
-      if (hd) { g.save(); g.beginPath(); g.rect(x + 8, y + 4, 32, 32); g.clip(); drawHead(g, hd, 0, x + 8, y + 4, 1); g.restore(); }
+      if (hd) G.drawPortrait(g, hd.imgs[0], x + 8, y + 4, 32);
       F.draw(g, name, x + 48, y + 4, '#fff', { outline: '#000' });
       f12().draw(g, '『' + (sm.cn || '') + '』', x + 46, y + 23, col, { outline: '#000' });
       if (c.t < 0.12) { g.globalAlpha = (0.12 - c.t) / 0.12 * 0.7; g.fillStyle = '#fff'; g.fillRect(x - 2, y, w, 40); }
@@ -1015,15 +1021,7 @@
       if (c.valid && !c.valid()) return;
       const t = c.t;
       if (c.o.skillText) {
-        if (t < .12) return;
-        const font = G.jpFx?.font(f16(), c.o.skillText) || f16();
-        const word = font.bake(c.o.skillText, '#fff2cb', {outline:'#25132c'});
-        const scale = Math.min(2, 600 / word.width);
-        g.save(); g.globalAlpha = clamp01((c.dur-t)/.12);
-        g.fillStyle = '#231428'; g.fillRect(0,273,640,60);
-        g.fillStyle = c.edge; g.fillRect(0,273,640,2);
-        g.drawImage(word, Math.round(320-word.width*scale/2), Math.round(303-word.height*scale/2), word.width*scale, word.height*scale);
-        g.restore(); return;
+        G.jpFx.drawSkill(g, c); return;
       }
       const m = c.title ? (UI().specials || {})[c.title] : null;
       if (c.title && !m && G.dbg && G.dbg.missingImg && !c.noted) { c.noted = true; G.dbg.missingImg.add('ui/special/' + c.title); }

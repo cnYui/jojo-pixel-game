@@ -34,6 +34,8 @@
     }
     ringOn = false; rh.close();
     if (ko.setStand) ko.setStand(C('echoes3'));
+    // QTE 直接召唤 ACT3，不经过 combat.special，沿用既有名条补齐名称。
+    G.jpFx.showSkill({title:'koichi_act3'}, ko);
     await S.summon(ko, { dur: 0.15, rise: 6 });
     S.standCard(R().card('standcards', 'echoes3'), { y: NAME_TOP });
     S.standAct(ko, 'punch', { dx: 30, z: 6, dur: 0.8 });

@@ -84,7 +84,7 @@
       id: 'b05_lovedeluxe', arena: [24, 600], lead: 'koichi', swap: false, music: 'battle', after: null, dmgScale: 0.7, losable: true,
       energy: { start: 0 },
       kitOverride: { koichi: Object.assign({}, K.koichi_act2, {
-        special: { need: 0, window: (c) => !!c.data.tether && !c.data.uUsed, prompt: '按 U！烧断发丝', colours: ['#3a4a1a', '#1a2408', '#6a8a2a'], bg: 'radial', run: burnTether },
+        special: { need: 0, title: 'p4_koichi_act2', window: (c) => !!c.data.tether && !c.data.uUsed, prompt: '按 U！烧断发丝', colours: ['#3a4a1a', '#1a2408', '#6a8a2a'], bg: 'radial', run: burnTether },
       }) },
       waves: [[{ kit: 'e_yukako', actor: yk || 'yukako', cid: 'yukako', id: 'yukako', name: '山岸由花子', x: 96, y: 156, boss: true, hp: 900, minHp: 225 }]],
       onWave: async (S2, wi, spawned, attempt, c) => { ldSetup(S2, c); },

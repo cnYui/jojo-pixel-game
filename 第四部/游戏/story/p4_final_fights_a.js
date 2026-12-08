@@ -81,6 +81,8 @@
   function bombs(S, ctx, owner) {
     const d = ctx.data, list = (d.bombs = []);
     d.addBomb = (x, y) => {
+      // 炸弹不是 kit.special；在生成时显示名称，保留原有引爆时间。
+      G.jpFx.showSkill({title:'p4_killerqueen'}, owner);
       const st = G.world.stage;
       list.push({ x: G.clamp(x, st.x0 + 10, st.x1 - 10), y, t: 0, dead: false });
       S.sfx('glint', 0.6);
@@ -119,6 +121,7 @@
     const d = ctx.data, list = [];
     const man = { list, style: o.style, revealUntil: -1, parried: 0, blown: 0, owner: o.owner || null };
     man.spawn = (x, y, z) => {
+      G.jpFx.showSkill({title:'p4_killerqueen'}, man.owner);
       const b = { x, y, z: z == null ? 18 : z, t: 0, dead: false, trail: [], speed: o.speed || 32, homing: o.homing || 0, vx: 0, vy: 0 };
       list.push(b);
       return b;

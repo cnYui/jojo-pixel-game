@@ -20,11 +20,13 @@
   const dark = '#18132b', muted = '#c8bfd6', paper = '#fff0d3';
   const text = (g, value, x, y, color = paper, font = G.f12) => font.draw(g, String(value), x, y, color);
   function box(g, x, y, w, h, color) { g.fillStyle = color; g.fillRect(x, y, w, h); }
-  function portrait(g, id, x, y, scale) {
+  function portrait(g, id, x, y, scale, standPreview = false) {
     const atlas = G.atlas(id);
-    // 训练卡只取图集实际有的姿势，避免选人时为其他角色登记动作回退。
-    const action = atlas.has('pose') ? 'pose' : atlas.has('idle') ? 'idle' : Object.keys(atlas.anims)[0];
-    atlas.draw(g, action, atlas.frameAt(action, G.clk.ui), x, y, { scale });
+    // 替身用悬浮待机首帧展示，人物本体仍用招牌 pose。
+    const action = standPreview && atlas.has('idle') ? 'idle' :
+      atlas.has('pose') ? 'pose' : atlas.has('idle') ? 'idle' : Object.keys(atlas.anims)[0];
+    const frame = standPreview ? 0 : atlas.frameAt(action, G.clk.ui);
+    atlas.draw(g, action, frame, x, y, { scale });
   }
   const tile = i => ({ x: 18 + i % 4 * 153, y: 53 + Math.floor(i / 4) * 120, w: 145, h: 112 });
   P.select = key => {
@@ -59,7 +61,7 @@
           const { x, y, w, h } = tile(i), selected = i === cursor;
           box(g, x, y, w, h, selected ? accent : '#574b68');
           box(g, x + 1, y + 1, w - 2, h - 2, selected ? '#393050' : '#242037');
-          portrait(g, kitFor(id).standId, x + 88, y + 77, 1.4);
+          portrait(g, kitFor(id).standId, x + 88, y + 77, 1.4, true);
           portrait(g, actorId(id), x + 51, y + 79, 1.25);
           text(g, name, x + 10, y + 79, paper, G.f16);
           text(g, stand, x + 10, y + 97, accent);

@@ -12,7 +12,8 @@
   };
   const label = (special, actor) => {
     if (!special) return '';
-    return translate(special.skillText || (words().skills || {})[special.title] || special.name ||
+    const skills = words().skills || {};
+    return translate(special.skillText || skills[special.title] || skills[special.prompt + ':' + actor?.cid] || skills[special.prompt] || skills[special.name] || special.name ||
       (words().heroes || {})[actor?.cid] || '');
   };
   const boxed = actor => !!actor?.stand?.atlas?.has('box_rush');
@@ -20,6 +21,32 @@
   G.jpFx = {
     text: translate,
     skill: label,
+    // 无切入的剧情演出也复用同一条名条；只读 UI 时钟，不改动作和战斗时间轴。
+    currentSkill: null,
+    showSkill(special, actor, dur = .92) {
+      const skillText = label(special, actor);
+      if (!skillText) return;
+      this.currentSkill = {o:{skillText}, t:0, t0:G.clk.ui, dur, edge:'#e8c070',
+        run:G.runId, fight:G.world.fight};
+    },
+    drawCurrentSkill(g) {
+      const c = this.currentSkill;
+      if (!c) return;
+      c.t = G.clk.ui - c.t0;
+      if (c.run !== G.runId || c.fight !== G.world.fight || c.t >= c.dur) { this.currentSkill = null; return; }
+      if (!G.uifx.cut && !G.uifx.ecut) this.drawSkill(g, c);
+    },
+    drawSkill(g, c) {
+      if (!c.o.skillText || c.t < .12) return;
+      const font = this.font(G.f16, c.o.skillText);
+      const word = font.bake(c.o.skillText, '#fff2cb', {outline:'#25132c'});
+      const scale = Math.min(2, 600 / word.width);
+      g.save(); g.globalAlpha *= Math.max(0, Math.min(1, (c.dur-c.t)/.12));
+      g.fillStyle = '#231428'; g.fillRect(0,273,640,60);
+      g.fillStyle = c.edge || '#e8c070'; g.fillRect(0,273,640,2);
+      g.drawImage(word, Math.round(320-word.width*scale/2), Math.round(303-word.height*scale/2), word.width*scale, word.height*scale);
+      g.restore();
+    },
     font(base, text) {
       const meta = words().font?.[base.size];
       if (!meta || !/[\u30a0-\u30ff]/.test(text)) return base;

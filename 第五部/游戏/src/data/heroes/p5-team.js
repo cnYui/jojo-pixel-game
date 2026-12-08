@@ -43,7 +43,7 @@
     };
   }
   P.heroKit = (lead,stand) => G.KITS[stand === 'requiem' ? 'requiem' : lead];
-  P.heroSpecial = (lead,stand) => lead === 'doppio' ? {need:100, async run(S,p,c,C){
+  P.heroSpecial = (lead,stand) => lead === 'doppio' ? {need:100,jpSkill:'p5_doppio', async run(S,p,c,C){
     c.data.visionUntil=c.t+4; C.stand('pose'); S.mark('p5_campaign_special'); await C.wait(.24);
   }} : P.teamSpecial(stand === 'requiem' ? stand : lead);
 })();
