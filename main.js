@@ -281,12 +281,14 @@
         const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
         g.fillStyle = i % 3 ? '#f2c94c' : '#fff6d0'; g.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
-      // 替身与战斗共用旧图集，本体继续显示新版姿势。
+      // 对齐第四部标题的脚底线与人物高度；两者每半秒同步切换姿势，替身仍用旧图集。
+      // 旧图基准高分别为 34/35；本体接口按每秒 3 帧取姿势，换算离散时刻才能保持同步。
+      const frame = Math.floor(t * 2) % 2;
       const stand = G.atlas('starplat');
-      stand.draw(g, 'pose', stand.frameAt('pose', t), 134, 138, {
-        scale: 2, aura: { color: '#8ab0ff', t, alpha: .45 },
+      stand.draw(g, 'pose', frame, 132, 148, {
+        scale: 57 / 34, aura: { color: '#8ab0ff', t, alpha: .45 },
       });
-      G.drawRemasteredBody(g, 'jotaro', G.atlas('jotaro'), 'pose', 179, 144, { scale: 2, bodyTime: t });
+      G.drawRemasteredBody(g, 'jotaro', G.atlas('jotaro'), 'pose', 170, 155, { scale: 64 / 35, bodyTime: frame / 3 });
     },
     drawUI(g) {
       const t = G.clk.ui;
