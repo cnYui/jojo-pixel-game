@@ -11,8 +11,11 @@ import re
 import shutil
 import sys
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, str(Path(HERE).parents[1] / 'tools'))
+from missing_art import filter_images, image_objects
 sys.path.insert(0, os.path.join(HERE, 'art'))
 import p4lib as L  # noqa: E402
 
@@ -159,6 +162,9 @@ def main():
     gd['ck'] = p3['ck']
     gd['chars'] = {k: p3['chars'][k] for k in P3_CHARS}
     gd['chars'].update(cm.get('chars', {}))
+    if '--preserve-starplat' in sys.argv:
+        # 并行换图时只读本部已有白金之星合同，避免例行打包同步另一任务的改动。
+        gd['chars']['starplat'] = read_gd(os.path.join(DATA, 'data_meta.js'))['chars']['starplat']
     for cid, c in cm.get('chars', {}).items():
         heads = c.get('heads') or {}
         if not heads:
@@ -211,9 +217,15 @@ def main():
     for p in list(gd['props'].values()) + list(gd['scene'].values()):
         if isinstance(p, dict) and p.get('image'):
             want.add(p['image'])
-    miss = sorted(k for k in want if k not in gd['img'])
+    gd['missingArt'] = filter_images(4, gd['img'], groups)
+    auxiliary = set()
+    for source in Path(DATA).glob('*.js'):
+        if not source.name.startswith('img_'):
+            for images in image_objects(source.read_text('utf-8')):
+                auxiliary.update(images)
+    miss = sorted(k for k in want if k not in gd['img'] and k not in gd['missingArt'] and k not in auxiliary)
     if miss:
-        print('！元数据里提到、但没有图：', miss[:30], '…' if len(miss) > 30 else '')
+        raise RuntimeError('元数据有未登记的缺图：' + ', '.join(miss))
     # 6) 写文件
     os.makedirs(DATA, exist_ok=True)
     data_keys = {k: v for k, v in gd.items() if k != 'img'}

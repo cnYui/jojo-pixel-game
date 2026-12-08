@@ -12,27 +12,33 @@ from p5_paths import P5, GAME, BACKGROUNDS, EXPANSION_BACKGROUNDS, SHARED_ART, S
 from build_p5 import read_gd, read_pack
 from p5_font import charset
 from props_p5 import TARGETS, SOURCES
+from missing_art import validate
 
 
 def main():
     data = GAME / 'data'
     gd = read_gd(data / 'data_meta.js')
+    missing = validate(5, gd.get('missingArt', {}))
     images = {}
     for path in data.glob('img_*.js'):
         images.update(read_pack(path))
     checks = []
     for cid, char in gd['chars'].items():
-        with Image.open(io.BytesIO(base64.b64decode(images[char['image']].split(',', 1)[1]))) as image:
-            cw, ch = char['cell']
-            for name, anim in char['animations'].items():
-                assert anim['row'] >= 0 and anim['frames'] > 0, (cid, name)
-                assert (anim['row'] + 1) * ch <= image.height, (cid, name, '图集行越界')
-                assert anim['frames'] * cw <= image.width, (cid, name, '图集列越界')
+        if char['image'] in missing:
+            size = missing[char['image']]['oldSize']
+        else:
+            with Image.open(io.BytesIO(base64.b64decode(images[char['image']].split(',', 1)[1]))) as image:
+                size = image.size
+        cw, ch = char['cell']
+        for name, anim in char['animations'].items():
+            assert anim['row'] >= 0 and anim['frames'] > 0, (cid, name)
+            assert (anim['row'] + 1) * ch <= size[1], (cid, name, '图集行越界')
+            assert anim['frames'] * cw <= size[0], (cid, name, '图集列越界')
         for name, target in char.get('amap', {}).items():
             assert (target if isinstance(target, str) else target['a']) in char['animations'], (cid, name, target)
         for frames in char.get('heads', {}).values():
             for key in frames:
-                assert key in images, key
+                assert key in images or key in missing, key
         checks.append(cid + ' 图集与头像')
     for map_id, key, width, _, pack in BACKGROUNDS:
         meta = gd['bg'][key]
@@ -50,6 +56,9 @@ def main():
         actual = gd['chars'][cid]
         assert actual['cell'] == original['cell'] and actual['animations'] == original['animations']
         for key in [original['image'], *(k for frames in original['heads'].values() for k in frames)]:
+            if key in missing:
+                assert key not in images
+                continue
             assert base64.b64decode(images[key].split(',', 1)[1]) == (SHARED_ART / (key + '.png')).read_bytes()
     checks.append('第四部3个复用角色的图与头像逐字节一致')
     for size in ('12', '16'):

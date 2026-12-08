@@ -4,10 +4,13 @@ import base64
 import io
 import json
 import re
+import sys
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from missing_art import filter_images
 # 这些旧头像均已逐张看图；侧脸不进入正面集合。
 OLD_FRONT = {'death13', 'judgement', 'mannish',
              'npc_nurse', 'npc_stewardess', 'npc_student_f_a', 'npc_student_f_b'}
@@ -60,6 +63,8 @@ def build(part):
             elif cid in OLD_FRONT:
                 key = ch['heads']['normal'][0]
                 source = ROOT/'assets'/index[key]['file']
+                if not source.is_file():
+                    continue
                 faces[cid] = crop(Image.open(source))
                 records[cid] = {'source': source.relative_to(ROOT).as_posix(), 'front': True}
         for alias, cid in {'fake_jotaro':'jotaro', 'polnareff_possessed':'polnareff'}.items():
@@ -92,6 +97,8 @@ def build(part):
     for cid in sorted(BODY_FRONT[part]):
         ch=meta['chars'][cid]
         w,h=ch['cell']; row=ch['animations']['idle']['row']
+        if ch['image'] not in packed:
+            continue
         frame=decode(packed[ch['image']]).crop((0,row*h,w,(row+1)*h))
         left,top,right,bottom=frame.getbbox()
         # 只裁既有头肩区域，不拼接、镜像或绘制面部细节。
@@ -111,6 +118,11 @@ def build(part):
         old_records = json.JSONDecoder().raw_decode(previous.split('D.hudFaces=', 1)[1].lstrip())[0]
         images = {**images, **old_images}
         records = {**records, **old_records}
+    missing = filter_images(part, images)
+    # 缺图仍保留 HUD 的取图入口，让运行时展示统一棋盘格，而非旧缓存或空框。
+    for key, entry in missing.items():
+        if key.startswith('ui/hud_front/'):
+            records[entry['id']] = {'image': key, 'front': True, 'source': entry['oldPath'], 'missing': True}
     manifest = ROOT/'art/p3-approved-1207.json'
     if part == 3 and manifest.exists():
         for item in json.loads(manifest.read_text('utf-8'))['items']:

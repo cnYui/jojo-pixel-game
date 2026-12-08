@@ -1,0 +1,184 @@
+{
+  "cell": [
+    192,
+    144
+  ],
+  "pivot": [
+    86,
+    110
+  ],
+  "heightPx": 64,
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 4,
+      "kind": "loop"
+    },
+    "punch": {
+      "row": 1,
+      "frames": 3,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "rush": {
+      "row": 2,
+      "frames": 4,
+      "fps": 24,
+      "kind": "loop"
+    },
+    "block": {
+      "row": 3,
+      "frames": 1,
+      "fps": 1,
+      "kind": "static"
+    },
+    "pose": {
+      "row": 4,
+      "frames": 2,
+      "fps": 4,
+      "kind": "loop"
+    },
+    "hurt": {
+      "row": 5,
+      "frames": 1,
+      "fps": 1,
+      "kind": "static"
+    },
+    "finger": {
+      "row": 6,
+      "frames": 1,
+      "fps": 1,
+      "kind": "static"
+    },
+    "fist": {
+      "row": 7,
+      "frames": 1,
+      "fps": 1,
+      "kind": "static"
+    },
+    "reach": {
+      "row": 8,
+      "frames": 1,
+      "fps": 1,
+      "kind": "static"
+    },
+    "upper": {
+      "row": 9,
+      "frames": 3,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "punch2": {
+      "row": 10,
+      "frames": 3,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "fin": {
+      "row": 11,
+      "frames": 3,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "intro": {
+      "row": 12,
+      "frames": 3,
+      "fps": 6,
+      "kind": "oneshot"
+    },
+    "dash": {
+      "row": 13,
+      "frames": 2,
+      "fps": 15,
+      "kind": "oneshot"
+    },
+    "portrait": {
+      "row": 14,
+      "frames": 2,
+      "fps": 4,
+      "kind": "loop"
+    },
+    "walk": {
+      "row": 15,
+      "frames": 4,
+      "fps": 6,
+      "kind": "loop"
+    },
+    "box_jab": {
+      "row": 16,
+      "frames": 4,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "box_cross": {
+      "row": 17,
+      "frames": 4,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "box_upper": {
+      "row": 18,
+      "frames": 4,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "box_finish": {
+      "row": 19,
+      "frames": 4,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "box_rush": {
+      "row": 20,
+      "frames": 4,
+      "fps": 24,
+      "kind": "loop"
+    },
+    "u_intro": {
+      "row": 21,
+      "frames": 3,
+      "fps": 6,
+      "kind": "oneshot"
+    },
+    "u_dash": {
+      "row": 22,
+      "frames": 2,
+      "fps": 15,
+      "kind": "oneshot"
+    },
+    "u_rush": {
+      "row": 23,
+      "frames": 4,
+      "fps": 24,
+      "kind": "loop"
+    },
+    "u_fin": {
+      "row": 24,
+      "frames": 2,
+      "fps": 60,
+      "kind": "oneshot"
+    },
+    "run": {
+      "row": 25,
+      "frames": 2,
+      "fps": 12,
+      "kind": "loop"
+    },
+    "dodge": {
+      "row": 26,
+      "frames": 2,
+      "fps": 12,
+      "kind": "oneshot"
+    },
+    "down": {
+      "row": 27,
+      "frames": 1,
+      "fps": 1,
+      "kind": "static"
+    }
+  },
+  "ids": [
+    "starplat"
+  ]
+}

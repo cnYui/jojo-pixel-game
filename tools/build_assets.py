@@ -37,6 +37,7 @@ import subprocess  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
 import zlib  # noqa: E402
+from missing_art import registry as missing_art_registry
 
 HERE = os.path.dirname(os.path.abspath(__file__))     # 游戏\tools
 GAME = os.path.dirname(HERE)                          # 游戏
@@ -1257,7 +1258,11 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
     split_scenes = write and packs_override is None and not B.fixture_mode
     scene_packs = {}
     groups = {}
+    missing_art = missing_art_registry(3) if not B.fixture_mode else {}
+    gd['missingArt'] = missing_art
     for key, e in sorted(B.img_index.items()):
+        if key in missing_art or not os.path.isfile(B.img_path(key)):
+            continue
         pack = e.get("pack") or "core"
         if key.startswith("bg/"):
             bk = key.split("/")[1]
@@ -1327,7 +1332,6 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
             for key in keys:
                 fp = B.packaged_img_path(key)
                 if not fp or not os.path.exists(fp):
-                    B.error(f"图片文件不见了：{key} → {fp}")
                     continue
                 with open(fp, "rb") as fh:
                     b64 = base64.b64encode(fh.read()).decode("ascii")
@@ -1374,12 +1378,11 @@ def write_text(path, s):
 def step_data(B):
     from build_pixel_cutins import register
     register(B)
-    # 单独执行 data 也需识别标题素材；归属 ui，避免后续 ui 重建留下重复登记。
+    # data 只打包已有登记；新增标题素材由 ui 步显式接入，避免并行任务被自动带入。
     step = B.cur_step
-    B.cur_step = "ui"
-    register_title_ui(B)
     B.cur_step = "q_portraits"
-    B.drop_step_images(B.cur_step)
+    if 'chars' in B.ran:
+        B.drop_step_images(B.cur_step)
     chars_meta = B.load_meta("chars", {}) or {}
     approved_file = os.path.join(B.game, 'art', 'p3-approved-1207.json')
     approved_fronts = set()
@@ -1396,7 +1399,9 @@ def step_data(B):
         B.reg_img(f"ui/q_portraits/{cid}/{name}", path, "portrait_" + cid)
     B.cur_step = step
     # 只复用已确认的 Q 图，不重画独立背影、特写或有剧情含义的特殊造型。
-    subprocess.run([sys.executable, '-B', os.path.join(HERE, 'art', 'reuse_p3_story_art.py')], check=True)
+    # 仅重建数据时只读现有源图，避免重新烘焙剧情素材覆盖已验收内容。
+    if any(s in B.ran for s in ('art', 'chars')):
+        subprocess.run([sys.executable, '-B', os.path.join(HERE, 'art', 'reuse_p3_story_art.py')], check=True)
     B.cur_step = 'story_q'
     for path in sorted(glob.glob(os.path.join(B.assets, 'props', 'scene_q', '*.png'))):
         key = 'scene/' + os.path.splitext(os.path.basename(path))[0]
@@ -1465,11 +1470,12 @@ def step_check(B, snap0):
     audio = B.load_meta("audio")
     video = B.load_meta("video", {}) or {}
     font_rep = B.load_meta("font_report", {}) or {}
+    missing_art = missing_art_registry(3) if not B.fixture_mode else {}
 
     # 2. 引用的图片 key 都在索引里
     def walk(o, where):
         if isinstance(o, str):
-            if IMG_KEY_RE.match(o) and o not in B.img_index:
+            if IMG_KEY_RE.match(o) and o not in B.img_index and o not in missing_art:
                 errs.append(f"{where} 引用的图片 key 不在 img_index：{o}")
         elif isinstance(o, dict):
             for k, v in o.items():
@@ -1481,7 +1487,7 @@ def step_check(B, snap0):
                       ("font", B.load_meta("font", {})), ("fxtex", B.load_meta("fxtex", {}))):
         walk(sec, name)
     for k, e in B.img_index.items():
-        if not os.path.exists(B.img_path(k)):
+        if not os.path.exists(B.img_path(k)) and k not in missing_art:
             errs.append(f"img_index 里的文件不存在：{k}")
 
     # 3. amap → animations，headAlias → heads

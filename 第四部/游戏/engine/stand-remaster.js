@@ -9,6 +9,7 @@
   // 第四部仗助的 top 为32；1倍跟随本体身高，57只用于换算原图像素。
   const BODY_REF = 32;
   const SIZE_SCALE = {
+    starplat: 1.1, // 白金之星略高于承太郎，精确显示高度由图集 fixedRatio 固定。
     crazyd: 1, cinderella: 1, thehand: 1, // 人形替身，采用标准身高。
     aqua: .8, // 水状无定形，比人小一圈。
     enigma: .8, // 原作中体型较小。
@@ -25,6 +26,8 @@
   };
   // 非人形只换形象；这些逻辑动作沿用旧动作映射的含义，不借用拳击或大招模组。
   const ACTION_ALIASES = {
+    starplat: { punch_heavy: 'upper', special: 'rush', guard: 'block', cmd: 'pose',
+      talk: 'idle', win: 'pose', shock: 'hurt', getup: 'hurt', fly: 'dash', attack: 'punch', cast: 'pose' },
     harvest: { talk: 'idle', run: 'walk', down: 'hurt', shock: 'hurt', cmd: 'carry',
       punch: 'walk', special: 'walk', guard: 'idle', dodge: 'walk' },
     cheaptrick: { walk: 'idle', run: 'idle', hurt: 'look', down: 'look', shock: 'look',
@@ -72,7 +75,7 @@
     Object.assign(meta, { image: key, cell: sheet.cell.slice(), pivot: sheet.pivot.slice(), animations: JSON.parse(JSON.stringify(sheet.animations)), top });
     // 按动作名称映射仍然有效；只丢弃依赖旧图集才存在的动作，避免清空后误走全局回退。
     meta.aliases = { ...ACTION_ALIASES[art] };
-    meta.amap = Object.fromEntries(Object.entries(meta.amap || {}).filter(([name, target]) =>
+    meta.amap = Object.fromEntries(Object.entries(id === 'starplat' ? {} : meta.amap || {}).filter(([name, target]) =>
       sheet.animations[typeof target === 'string' ? target : target.a] ||
       sheet.preserveLegacyPrefixes?.some(prefix => name.startsWith(prefix))));
   }

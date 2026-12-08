@@ -286,8 +286,7 @@
       // 旧图基准高 35；本体接口按每秒 3 帧取姿势，换算离散时刻才能保持同步。
       const frame = Math.floor(t * 2) % 2;
       // 替身是静态悬浮的待机姿态（idle 首帧，不出拳），只做 1 像素上下浮动，周期约 2 秒。
-      // 战斗里的白金之星是把 12-06 新图集缩到 61×45 的版本，标题放大后发糊；
-      // 标题改用同一套新图集的高清待机首帧（tools/art/build_title_starplat.py 生成，成人比例，57 像素高）。
+      // 标题与战斗共用用户选定的成人设计，首帧由 tools/art/build_title_starplat.py 从新图集裁出。
       const sp = G.image('ui/title_a/starplat_idle');
       if (G.ready(sp)) {
         const bob = Math.round(Math.sin(t * Math.PI)), aura = .3 + .15 * Math.sin(t * 4);
