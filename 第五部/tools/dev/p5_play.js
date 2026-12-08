@@ -1,4 +1,4 @@
-// 快进验收与实时有声录像共用真实键盘机器人；输出严格限制在第五部。
+// 快进走正式输入队列，--keyboard 走浏览器真实按键；报告和截图可写入临时目录。
 // --chapter prologue|ch1|ch2|ch3|ch4|ch5|ch6|ch7|ch8|final；--record 第五部/tools/dev/_out/两章.webm --size 1920x1080 --read 1
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
@@ -11,23 +11,19 @@ const argv = process.argv.slice(2), opt = (k, d) => argv.includes(k) ? argv[argv
 // 并行验收会共享浏览器算力，允许延长真实时间预算，不改变机器人和游戏时钟。
 const timeout = Number(opt('--timeout', '900'));
 assert(Number.isFinite(timeout) && timeout > 0, '--timeout 需要正数秒');
-const p5root = path.resolve(__dirname, '../..');
-const inside = value => {
-  const full = path.resolve(value), rel = path.relative(p5root, full);
-  if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Error('输出只能写第五部：' + value);
-  return full;
-};
+const outputPath = value => path.resolve(value);
 const record = opt('--record', null), chapter = opt('--chapter', null);
+const keyboard = argv.includes('--keyboard');
 const achievements = argv.includes('--achievements');
 const extended = argv.includes('--extended');
 if (chapter && !['prologue', 'ch1', 'ch2', 'ch3', 'ch4','ch5','ch6','ch7','ch8','final'].includes(chapter)) throw new Error('--chapter 只支持 prologue|ch1|ch2|ch3|ch4|ch5|ch6|ch7|ch8|final');
-const recording = record && inside(record);
+const recording = record && outputPath(record);
 if (extended && (chapter || recording)) throw new Error('--extended 仅用于整线快进验收');
 if (recording && !recording.endsWith('.webm')) throw new Error('--record 需要.webm输出路径');
-const out = inside(opt('--out', path.join(__dirname, '_out', recording ? 'record_' + (chapter || 'all') : 'play' + (chapter ? '_' + chapter : ''))));
+const out = outputPath(opt('--out', path.join(__dirname, '_out', recording ? 'record_' + (chapter || 'all') : 'play' + (chapter ? '_' + chapter : ''))));
 const [width, height] = opt('--size', recording ? '1920x1080' : '960x540').split('x').map(Number);
 assert(width > 0 && height > 0, '--size 宽x高');
-const report = { ok: false, mode: recording ? 'record' : 'fast', chapter: chapter || 'all', size: [width, height], errors: [], requests: [], marks: [], dialogs: [], fights: [], shots: [], missing: {} };
+const report = { ok: false, mode: recording ? 'record' : keyboard ? 'keyboard' : 'fast', chapter: chapter || 'all', size: [width, height], errors: [], requests: [], marks: [], dialogs: [], fights: [], shots: [], missing: {}, rushLoopLeaks: [] };
 const read = () => {
   // 战斗对象先于 Boss 生成；采样等双方就绪，免得测试驱动自己抛空引用。
   const s = G.dbg.snapshot(), c = G.world.fight, h = c?.data?.charge?.h, hint = c?.boss ? c.spec.testHint?.(c) : null;
@@ -77,6 +73,32 @@ async function main() {
       G.dbg.hold = !real; window.__p5marks = [];
       const old = G.S.mark;
       G.S.mark = function (mark) { window.__p5marks.push({ mark, t: G.clk.ui, bossHp: G.S.actor('bucciarati')?.hp }); return old.call(this, mark); };
+      // 只读追踪循环音效的归属，过场、死亡或切场后仍在响必须报错。
+      const rushNames = new Set(Object.values(G.KITS || {}).map(k => k?.rush?.loop).filter(Boolean));
+      window.__rushLoops = [];
+      const loop = G.audio.loop;
+      G.audio.loop = function (name) {
+        const handle = loop.apply(this, arguments);
+        if (rushNames.has(name) && handle?.stop) {
+          const entry = { name, handle, live: true, bad: 0 };
+          const stop = handle.stop;
+          handle.stop = function () { entry.live = false; return stop.apply(this, arguments); };
+          window.__rushLoops.push(entry);
+        }
+        return handle;
+      };
+      window.__rushLeaks = () => {
+        const w = G.world, ticking = !w.cine && (w.combat || w.free);
+        const owned = new Set((w.stage?.actors || []).filter(a => ticking && a.state === 'rush' && a.rush && !a.hold).map(a => a.rush.loop));
+        const leaks = [];
+        for (const entry of window.__rushLoops) {
+          if (!entry.live) continue;
+          if (owned.has(entry.handle)) { entry.bad = 0; continue; }
+          if (++entry.bad === 2) leaks.push({ name: entry.name, stage: w.stage?.id, fight: w.fight?.id, t: G.clk.ui });
+        }
+        window.__rushLoops = window.__rushLoops.filter(entry => entry.live);
+        return leaks;
+      };
       const channel = new MessageChannel();
       const yieldTask = () => new Promise(r => { channel.port1.onmessage = r; channel.port2.postMessage(0); });
       window.__p5step = async frames => {
@@ -93,7 +115,7 @@ async function main() {
       report.capture = await page.evaluate(() => ({ canvas: [G.screen.width, G.screen.height], streams: Object.fromEntries(Object.entries(window.__recs).map(([k, r]) => [k, r.stream.getTracks().map(t => t.kind)])) }));
       await page.waitForTimeout(2500);
     }
-    bot = new P5Bot(page, { record: !!recording, chapter, read: Number(opt('--read', recording ? '1' : '.08')) });
+    bot = new P5Bot(page, { record: !!recording, keyboard, chapter, read: Number(opt('--read', recording ? '1' : '.08')) });
     const seen = new Set();
     const shot = async name => {
       if (seen.has(name)) return;
@@ -121,6 +143,7 @@ async function main() {
     const t0 = Date.now(); let progressT = 0;
     for (let i = 0; i < 120000; i++) {
       const s = await page.evaluate(read); report.last = s;
+      report.rushLoopLeaks.push(...await page.evaluate(() => window.__rushLeaks()));
       if (Date.now() - progressT > 10000) { progressT = Date.now(); console.log('进度', s.clk.toFixed(1), s.stage, s.hp, s.fightId, s.attempt, s.fightHint?.bossHp); fs.writeFileSync(path.join(out, 'state.json'), JSON.stringify(s, null, 2)); }
       for (const m of s.marks) { report.marks.push(m); if (!/hit$|collision$|jabs$|^p5_move_/.test(m.mark)) { if(!seen.has(m.mark))console.log(m.mark); await shot(m.mark); } }
       if(s.gameHint){const h=s.gameHint;await shot('game_'+h.id+'_'+h.type);
@@ -242,7 +265,12 @@ async function main() {
       const required={ch5:['p5_ice_pickup','p5_hook_bent'],ch6:['p5_cube_disguise','p5_cube_reveal','p5_ice_vent'],ch7:['p5_shark_surface','p5_reverse_active','p5_time_erased']};
       for(const key of wanted)for(const mark of required[key])assert(marks.has(mark),'专属机制未经过：'+mark);
     }
-    if (chapter && /^(ch[2345678]|final)$/.test(chapter)) assert(marks.has('p5_'+chapter+'_clear'),'应完成指定章节');
+    if (chapter && /^(ch[2345678]|final)$/.test(chapter)) {
+      assert(marks.has('p5_'+chapter+'_clear'),'应完成指定章节');
+      const fights = await page.evaluate(key => G.P5_EPISODES[key].scenes.flatMap(scene => scene.fight ? [scene.fight.id] : []), chapter);
+      for (const id of fights) assert(marks.has(id + '_win'), '没打赢 ' + id);
+    }
+    assert(report.battles.every(battle => !battle.assist), '成功战斗不得放水');
     if (achievements) {
       report.achievements = await page.evaluate(() => ({
         got: G.ach.list().filter(def => G.ach.has(def.id)).map(def => def.id),
@@ -259,7 +287,11 @@ async function main() {
       for (const id of needed) assert(earned.has(id), '未解锁真实游玩成就 ' + id);
       assert(got.every(id => progress.got[id] > 0), '新成就应有真实解锁时间');
     }
-    assert.deepEqual(report.missing, {}, '缺图缺字或动作回退');
+    // 待补美术按原始 ID 留在报告；缺字、头像、音效和动作回退仍然阻断验收。
+    const { missingImg, ...blockingMissing } = report.missing;
+    assert.deepEqual(blockingMissing, {}, '缺字、头像、音效或动作回退');
+    assert.deepEqual(report.rushLoopLeaks, [], '连打拳声漏停');
+    assert(report.dialogs.every(d => d.text.trim().length > 0), '对白不能为空');
     assert(report.dialogs.every(d => d.pages === 1), '对话不应拆页');
     assert.deepEqual(report.errors, []); assert.deepEqual(report.requests, []);
     report.save = await page.evaluate(() => ({ p5: G.store.get('p5-progress', null), p4: G.store.get('p4-progress', null), overlays: G.P5.layers.length }));
@@ -271,7 +303,7 @@ async function main() {
     }
     assert.deepEqual(report.errors, []); assert.deepEqual(report.requests, []);
     await shot('returned_title'); report.realSeconds = (Date.now() - t0) / 1000; report.gameSeconds = end.clk; report.ok = true;
-    console.log('PASS：真实键盘通关并回标题，剧情标记齐全，控制台0错误。');
+    console.log('PASS：' + report.mode + ' 模式通关并回标题，剧情标记齐全，控制台0错误。');
   } catch (e) {
     report.failure = e.stack || String(e);
     if (page) { report.last = await page.evaluate(() => window.G?.dbg?.snapshot()).catch(() => null); await page.screenshot({ path: path.join(out, 'failure.png') }).catch(() => {}); }

@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
-LOCK = TOOLS / 'dev/_out/build.lock'
+LOCK = Path(os.environ.get('P5_TEST_OUT', str(TOOLS / 'dev/_out'))) / 'build.lock'
 
 
 def main():

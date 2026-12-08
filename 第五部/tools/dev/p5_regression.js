@@ -1,4 +1,4 @@
-// 将仓库现有战斗夹具接到第五部复制的引擎，只在第五部_out里生成页面和报告。
+// 将现有战斗夹具接到第五部引擎，允许在临时目录生成页面和报告。
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,7 +8,7 @@ process.env.NODE_PATH ||= 'D:/CodeWorkSpace/honglou-juan2/node_modules';
 require('node:module').Module._initPaths();
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '../../..');
-const out = path.join(__dirname, '_out/regression');
+const out = process.env.P5_TEST_OUT ? path.resolve(process.env.P5_TEST_OUT, 'regression') : path.join(__dirname, '_out/regression');
 const checks = [], errors = [];
 function check(name, ok, detail) { checks.push({ name, ok: !!ok, detail }); }
 
@@ -25,7 +25,7 @@ function fixture(name) {
   });
   const target = path.join(out, name + '.html');
   fs.writeFileSync(target, html);
-  return route(target);
+  return '/__fixtures/' + name + '.html';
 }
 
 async function main() {
@@ -34,8 +34,9 @@ async function main() {
   const server = http.createServer((req, res) => {
     const name = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
     if (name === '/favicon.ico') { res.writeHead(204).end(); return; }
-    const file = path.resolve(root, '.' + name);
-    if (!file.startsWith(root + path.sep) || !/\.(js|html)$/.test(file)) { res.writeHead(404).end(); return; }
+    const temporary = /^\/__fixtures\/(arena|specials)\.html$/.test(name);
+    const file = temporary ? path.join(out, path.basename(name)) : path.resolve(root, '.' + name);
+    if ((!temporary && !file.startsWith(root + path.sep)) || !/\.(js|html)$/.test(file)) { res.writeHead(404).end(); return; }
     const open = fs.createReadStream(file);
     open.once('error', () => res.writeHead(404).end());
     open.once('open', () => {

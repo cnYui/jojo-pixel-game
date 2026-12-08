@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 module.exports=async(page,base,check,gameUrl)=>{
-  const out=path.join(__dirname,'_out/touch');fs.mkdirSync(out,{recursive:true});
+  const out=process.env.P5_TEST_OUT?path.resolve(process.env.P5_TEST_OUT,'touch'):path.join(__dirname,'_out/touch');fs.mkdirSync(out,{recursive:true});
   const entry='/'+['第五部','游戏','index.html'].map(encodeURIComponent).join('/');
   const url=gameUrl||base+entry+'?autotest=1&touch=1';
   const step=async n=>page.evaluate(n=>{G.dbg.tick(n,1/60);G.touch.refresh();G.render();},n);
