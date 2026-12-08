@@ -1,4 +1,4 @@
-"""只读审计小红书试玩／完整版 ZIP；文件数只提示，体积、离线引用及变体合同失败即退出。"""
+"""只读审计小红书试玩／完整版 ZIP；非目录文件平台硬限 200，超过 180 提醒预留余量。"""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -289,9 +289,13 @@ def audit_package(archive, part, variant, esbuild):
         with zipfile.ZipFile(archive) as package:
             infos = package.infolist()
             names = [i.filename for i in infos]
-            record.update(entries=len(infos), unpacked_bytes=sum(i.file_size for i in infos),
+            entries = sum(not info.is_dir() for info in infos)
+            record.update(entries=entries, unpacked_bytes=sum(i.file_size for i in infos),
                           max_file_bytes=max((i.file_size for i in infos), default=0))
-            warnings.append('文件条目 %d 个，仅作提示，不设置 200 条硬限' % len(infos))
+            if entries > 200:
+                errors.append('文件条目 %d 个，超过平台硬限 200' % entries)
+            elif entries > 180:
+                warnings.append('文件条目 %d 个，超过建议值 180，接近平台硬限 200' % entries)
             if len(names) != len(set(names)):
                 errors.append('ZIP 存在重名条目')
             if record['unpacked_bytes'] > 30 * MIB:
@@ -303,6 +307,8 @@ def audit_package(archive, part, variant, esbuild):
                     errors.append('不安全 ZIP 路径：' + name)
                 if info.file_size > 10 * MIB:
                     errors.append('单文件超过 10 MiB：' + name)
+                if name.startswith('bundles/') and name.endswith('.js') and info.file_size > 6 * MIB:
+                    errors.append('bundle 超过 6 MiB：' + name)
                 if (info.external_attr >> 16) & 0o170000 == 0o120000:
                     errors.append('禁止符号链接：' + name)
                 if not info.is_dir() and path.suffix.lower() not in ALLOWED:
@@ -344,6 +350,8 @@ def audit_package(archive, part, variant, esbuild):
             audit_css(text, name, files, errors)
         else:
             js_files[name] = data
+            if name.startswith('bundles/') and re.search(r'</script', text, re.I):
+                errors.append('bundle 包含 script 结束标记：' + name)
             errors.extend(name + '：' + issue for issue in forbidden_js(text))
     record['js_files'] = len(js_files)
     def check_js(item):

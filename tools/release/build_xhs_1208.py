@@ -13,6 +13,7 @@ import io
 import json
 import os
 from pathlib import Path
+import posixpath
 import re
 import shutil
 import subprocess
@@ -31,6 +32,8 @@ TEMPLATES = Path('D:/CodeWorkSpace/jojo-landscape-1205/in')
 AUDIO_RECIPE = Path('D:/CodeWorkSpace/jojo4_release/tools/audio_patch.py')
 REQUIRED_PLATFORM = ('xhs_platform.js', 'xhs_share_art.js')
 OPTIONAL_PLATFORM = ('xhs_share_art_data.js', 'xhs_abil_cfg.js', 'xhs_cloud.js', 'xhs_abilities.js')
+BUNDLE_LIMIT = 6 * 1024 * 1024
+BUNDLE_SEPARATOR = b'\n;\n'
 
 
 def digest(data):
@@ -315,10 +318,79 @@ def build_html(html, old_html, source_landscape, scripts):
     return html.encode('utf-8')
 
 
+def dynamic_script_names(files):
+    """保留资源分包及 JS 中按名字引用的文件，避免合并后运行期找不到原路径。"""
+    protected = {name for name in files if name.startswith(('data/img_', 'data/music/', 'data/sfx_'))}
+    references = re.compile(r'''['"]([^'"\\\r\n]*\.js(?:[?#][^'"\\\r\n]*)?)['"]''')
+    for origin, data in files.items():
+        if not origin.endswith('.js'):
+            continue
+        for match in references.finditer(data.decode('utf-8-sig')):
+            ref = re.split(r'[?#]', match[1], maxsplit=1)[0]
+            # 当前 loadScript 相对页面；同时保守保留按脚本目录寻址的字面量。
+            for name in (posixpath.normpath(ref), posixpath.normpath(posixpath.join(posixpath.dirname(origin), ref))):
+                if name in files:
+                    protected.add(name)
+    return protected
+
+
+def script_is_strict(data):
+    # 输入已经逐文件经 esbuild 转译；忽略开头注释，不能把闭包内的指令当成文件严格模式。
+    text = data.decode('utf-8-sig')
+    trivia = re.match(r'(?:\s+|//[^\r\n]*(?:\r?\n|$)|/\*[\s\S]*?\*/)*', text)
+    return bool(re.match(r'''(['"])use strict\1(?:[ \t]*(?:;|$)|[ \t]*[\r\n])''', text[trivia.end():]))
+
+
+def bundle_scripts(files, scripts, limit=BUNDLE_LIMIT):
+    """按最终入口次序拼接同模式脚本；不包闭包、不转译拼接结果，保留共享全局作用域。"""
+    files = dict(files)
+    protected = dynamic_script_names(files)
+    # 原横屏门禁在合并后仍须按原路径检查／修补这三个文件。
+    protected.update({'polyfill.js', 'engine/core.js', 'engine/touch.js', 'main.js'})
+    protected.update(name for name in files if Path(name).name.startswith('xhs_'))
+    ordered, bundles, pending = [], {}, []
+    size, strict = 0, None
+
+    def flush():
+        nonlocal size, strict
+        if len(pending) > 1:
+            name = 'bundles/game-%03d.js' % (len(bundles) + 1)
+            if name in files:
+                raise ValueError('bundle 路径与输入冲突：' + name)
+            files[name] = BUNDLE_SEPARATOR.join(files[item] for item in pending)
+            bundles[name] = list(pending)
+            for item in pending:
+                del files[item]
+            ordered.append(name)
+        else:
+            ordered.extend(pending)
+        pending.clear()
+        size, strict = 0, None
+
+    for name in scripts:
+        data = files[name]
+        # 含 HTML 结束标记的原文件保持独立，不能改内部字节来强行合并。
+        if name in protected or len(data) > limit or re.search(br'</script', data, re.I):
+            flush()
+            ordered.append(name)
+            continue
+        mode = script_is_strict(data)
+        extra = len(data) + (len(BUNDLE_SEPARATOR) if pending else 0)
+        if pending and (strict != mode or size + extra > limit):
+            flush()
+            extra = len(data)
+        pending.append(name)
+        size += extra
+        strict = mode
+    flush()
+    return files, ordered, dict(bundles=bundles, dynamic_preserved=sorted(protected & files.keys()),
+                               max_bundle_bytes=max((len(files[name]) for name in bundles), default=0))
+
+
 def landscape_gate(files):
     """运行原 force_landscape.patch_files 的显示／触控合同，不将旧适配哨兵写入包。"""
     # 原函数只识别旧适配文件名。新适配自行布局，不可再套旧平台的文本替换。
-    # 哨兵只存在于内存；不调用带 200 条历史硬限的 write_zip，不更改门禁源码。
+    # 哨兵只存在于内存；ZIP 条目数由最终审计按平台硬限 200 检查，不更改门禁源码。
     probe = dict(files, **{'xhs_abilities.js': b''})
     original_patch = landscape.patch_xhs
     try:
@@ -429,16 +501,17 @@ def build_variant(part, variant, common, legacy, proof, platform, args, esbuild)
     missing = [name for name in scripts if name not in files]
     if missing:
         raise ValueError('入口引用未打包：' + '、'.join(missing))
+    files, scripts, bundle_proof = bundle_scripts(files, scripts)
     files['index.html'] = build_html(html, legacy['index.html'].decode('utf-8').replace('\r\n', '\n'), source_landscape, scripts)
     # 最后一个内容变更必须经过原 force_landscape.py；此后只压缩、回读、审计，不再修补文件。
     files, changed = landscape_gate(files)
     if args.preflight:
         return dict(variant=variant, entries=len(files), landscape_checked=True,
-                    landscape_changed=changed, scripts=len(scripts), variant_gate=gate_source)
+                    landscape_changed=changed, scripts=len(scripts), variant_gate=gate_source, **bundle_proof)
     target = args.out / ('%s-xhs-%s.zip' % (part, variant))
     write_zip(files, target)
     record = audit_package(target, part, variant, esbuild)
-    record.update(proof, variant_gate=gate_source, platform_dir=str(args.platform_dir),
+    record.update(proof, **bundle_proof, variant_gate=gate_source, platform_dir=str(args.platform_dir),
                   platform_sources={name: digest(data) for name, data in platform.items()},
                   landscape_gate='force_landscape.py:patch_files（内存识别哨兵不入包）',
                   landscape_changed=changed, js_target=TARGET,
