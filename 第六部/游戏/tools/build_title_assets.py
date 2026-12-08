@@ -29,30 +29,33 @@ def save_text(name, text, size, font, **style):
 
 
 def build_emblem():
-    # 星形连着海浪，15 像素徽记在三倍绘制和菜单原尺寸下都能保持清晰。
-    rows = (
-        ".......k.......",
-        "......khk......",
-        ".....khhlk.....",
-        "..kkkkhhhlkkkk.",
-        "...khhhhllllk..",
-        "....khhhhllk...",
-        "...khhhkhhhlk..",
-        "..khhkk.kkhhlk.",
-        "..kkk.....kkkk.",
-        "...............",
-        ".kkk....kkk....",
-        "klllk..klllk..k",
-        ".kddlkklkddlkkl",
-        "..kkkkkk.kkkkk.",
-        "...............",
+    # 徐伦的蝴蝶：只画左半边再镜像，保证左右对称；上翅大、下翅小，翅脉用亮色点出。
+    # 21×15 像素，标题里放大 3 倍、菜单里按原尺寸都能认出蝴蝶。
+    half = (
+        "........k..",
+        ".......k...",
+        "..kkkk.kkkb",
+        ".kllllkhhhb",
+        "kllhhhllhlb",
+        "klhhhhllhlb",
+        "kllhhhllllb",
+        ".kllllllllb",
+        "..kkkkllkkb",
+        "...kllllhlb",
+        "...klhhlllb",
+        "...kllllllb",
+        "....kddkk..",
+        ".....kk....",
     )
-    palette = {"k": "#071b2b", "h": "#edffff", "l": "#82d7e6", "d": "#287990"}
-    image = Image.new("RGBA", (15, 15))
-    for y, row in enumerate(rows):
+    palette = {"k": "#071b2b", "h": "#edffff", "l": "#82d7e6", "d": "#287990", "b": "#f4ffff"}
+    width = len(half[0]) * 2 - 1
+    image = Image.new("RGBA", (width, len(half) + 1))
+    for y, row in enumerate(half):
         for x, key in enumerate(row):
             if key in palette:
-                image.putpixel((x, y), ImageColor.getrgb(palette[key]) + (255,))
+                colour = ImageColor.getrgb(palette[key]) + (255,)
+                image.putpixel((x, y), colour)
+                image.putpixel((width - 1 - x, y), colour)
     image.save(OUT / "emblem.png", optimize=True)
 
 
