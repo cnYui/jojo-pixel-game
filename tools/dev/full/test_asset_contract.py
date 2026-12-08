@@ -13,6 +13,8 @@ from types import SimpleNamespace
 sys.dont_write_bytecode = True
 GAME = Path(__file__).resolve().parents[3]
 META = GAME / 'tools' / '_meta'
+sys.path.insert(0, str(GAME / 'tools'))
+from missing_art import read_meta, validate
 STR = r'''(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)'''
 VALUE = rf'(?P<value>{STR})(?!\s*\+)'
 
@@ -99,6 +101,7 @@ def run():
     chars_meta, props_meta = read_json('chars'), read_json('props')
     chars, props, scene = chars_meta['chars'], props_meta['props'], props_meta.get('scene', {})
     bg, ui, font, audio, idx = [read_json(n) for n in ('bg', 'ui', 'font', 'audio', 'img_index')]
+    missing_art = validate(3, read_meta(GAME).get('missingArt', {}))
     errors, warnings, counts, refs = [], [], {}, []
     seen = set()
 
@@ -353,25 +356,30 @@ process.stdout.write(JSON.stringify(G.STAGES));'''
         issue('像素立绘合同', 'pixel_cutins', 'assets/ui/pixel_cutins/manifest.json', str(error))
     for key, m in idx.items():
         fp = GAME / 'assets' / m['file']
-        if not fp.is_file():
+        if not fp.is_file() and key not in missing_art:
             issue('图片文件', key, 'tools/_meta/img_index.json', str(fp))
     for group, obj in [('角色', chars), ('道具', props), ('场景', scene), ('背景', bg), ('界面', ui), ('字库', font)]:
         for image in image_refs(obj):
-            if image not in idx:
+            if image not in idx and image not in missing_art:
                 issue('图片登记', image, group)
     for cid, m in chars.items():
         im = idx.get(m['image'])
-        if not im or not (GAME / 'assets' / im['file']).is_file():
+        if m['image'] in missing_art:
+            width, height = missing_art[m['image']]['oldSize']
+        elif im and (GAME / 'assets' / im['file']).is_file():
+            with Image.open(GAME / 'assets' / im['file']) as image:
+                width, height = image.size
+        else:
+            issue('图集图片', m['image'], 'tools/_meta/chars.json')
             continue
-        with Image.open(GAME / 'assets' / im['file']) as image:
-            for a, spec in m['animations'].items():
-                if spec['frames'] * m['cell'][0] > image.width or (spec['row'] + 1) * m['cell'][1] > image.height:
-                    issue('图集越界', cid + '.' + a, 'tools/_meta/chars.json')
+        for a, spec in m['animations'].items():
+            if spec['frames'] * m['cell'][0] > width or (spec['row'] + 1) * m['cell'][1] > height:
+                issue('图集越界', cid + '.' + a, 'tools/_meta/chars.json')
         for logical in m.get('amap', {}):
             check_action(cid, logical, 'tools/_meta/chars.json')
         for expression, keys in m.get('heads', {}).items():
             for key in keys:
-                if key not in idx:
+                if key not in idx and key not in missing_art:
                     issue('头像图片', cid + ':' + expression, 'tools/_meta/chars.json', key)
     for name, music in audio['music'].items():
         f = music.get('file')

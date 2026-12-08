@@ -9,11 +9,11 @@ import sys
 from pathlib import Path
 
 from PIL import Image
-from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT/'tools'))
 import playtest
+from missing_art import read_meta, validate
 
 
 def parse(text):
@@ -28,8 +28,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--ids', nargs='+', help='仅限制本次 UI 抽测对象；全清单合同仍全部检查')
+    parser.add_argument('--static-only', action='store_true', help='只跑本地资源合同，跳过 Playwright')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    missing = validate(3, read_meta(ROOT).get('missingArt', {}))
     manifest = json.loads((ROOT/'art/p3-approved-1207.json').read_text('utf-8'))
     items = manifest['items']
     bodies = {item['id'] for item in items if any(f['stage'] == 'pixel' for f in item['files'])}
@@ -37,7 +39,11 @@ def main():
     for item in items:
         for file in item['files']:
             for path in file['targets']:
-                assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest() == file['sha256'], path
+                if not (ROOT/path).is_file():
+                    registered = [e for e in missing.values() if e['oldPath'] == path]
+                    assert registered and all(e['sha256'] == file['sha256'] for e in registered), path
+                else:
+                    assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest() == file['sha256'], path
     for path, field in [('data/body-remaster.js', 'actors'), ('data/body-combat-poses.js', 'images')]:
         old, new = baseline(path), parse((ROOT/path).read_text('utf-8'))
         assert old.keys() == new.keys()
@@ -63,12 +69,18 @@ def main():
         return json.JSONDecoder().raw_decode(text.split('Object.assign(D.img,', 1)[1].lstrip())[0]
     old_core = image_pack(subprocess.check_output(['git','show','4cdcd24:data/img_core.js'],cwd=ROOT).decode('utf-8'))
     core = image_pack((ROOT/'data/img_core.js').read_text('utf-8'))
-    assert {k:v for k,v in old_core.items() if k!='scene/s12_fake_jotaro'} == {k:v for k,v in core.items() if k!='scene/s12_fake_jotaro'}
+    keep = lambda k: k != 'scene/s12_fake_jotaro' and k not in missing
+    assert {k:v for k,v in old_core.items() if keep(k)} == {k:v for k,v in core.items() if keep(k)}
     old_hud = subprocess.check_output(['git','show','4cdcd24:data/hud_faces.js'],cwd=ROOT).decode('utf-8')
     hud = (ROOT/'data/hud_faces.js').read_text('utf-8')
     old_records = json.JSONDecoder().raw_decode(old_hud.split('D.hudFaces=',1)[1].lstrip())[0]
     records = json.JSONDecoder().raw_decode(hud.split('D.hudFaces=',1)[1].lstrip())[0]
-    assert {k:v for k,v in old_records.items() if k not in fronts} == {k:v for k,v in records.items() if k not in fronts}
+    keep_hud = lambda k: k not in fronts and 'ui/hud_front/' + k not in missing
+    assert {k:v for k,v in old_records.items() if keep_hud(k)} == {k:v for k,v in records.items() if keep_hud(k)}
+    if args.static_only:
+        print('PASS 核准美术静态合同、原键保护与缺图白名单；未运行浏览器')
+        return
+    from playwright.sync_api import sync_playwright
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()

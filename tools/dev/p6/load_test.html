@@ -40,6 +40,10 @@
 
   function decodeKey(key) {
     const uri = window.GAME_DATA.img[key];
+    if (!uri && window.GAME_DATA.missingArt?.[key]) {
+      const im = window.G.image(key);
+      return im.decode().then(() => im);
+    }
     if (!uri) return Promise.reject(new Error('img 里没有 ' + key));
     const im = new Image();
     im.src = uri;
@@ -59,6 +63,12 @@
     await loadScript(ROOT + 'data_meta.js');
     const D = window.GAME_DATA;
     if (!D) { err('没有 window.GAME_DATA'); return; }
+    // 直接加载真实资源实现，避免测试自行画占位而掩盖引擎缺陷。
+    window.G = { D, dbg: { missingImg: new Set(), ev() {} }, mkCanvas(w, h, read) {
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.g = cv.getContext('2d', { willReadFrequently: !!read }); return cv;
+    }};
+    await loadScript(GAME_ROOT + 'engine/res.js');
     const FIELDS = ['v', 'built', 'img', 'packsLoaded', 'packKeys', 'packs', 'chars', 'heroes', 'speakers', 'stands',
       'props', 'scene', 'bg', 'ui', 'font', 'fxtex', 'audio', 'video'];
     for (const f of FIELDS) if (!(f in D)) err('GAME_DATA 缺字段 ' + f);
@@ -129,7 +139,21 @@
     // 元数据里引用的每个 key 都在 img 里
     const refs = walkKeys({ chars: D.chars, props: D.props, scene: D.scene, bg: D.bg, ui: D.ui, font: D.font, fxtex: D.fxtex }, new Set());
     let missing = 0;
-    for (const k of refs) if (!(k in D.img)) { missing++; if (missing <= 20) err('元数据引用的 key 不在 img：' + k); }
+    for (const k of refs) if (!(k in D.img) && !(k in (D.missingArt || {}))) { missing++; if (missing <= 20) err('元数据引用的 key 不在 img：' + k); }
+    for (const [key, entry] of Object.entries(D.missingArt || {})) {
+      if (key in D.img) err('登记缺图仍有旧图片：' + key);
+      if (!Array.isArray(entry.oldSize) || entry.oldSize.length !== 2 || !entry.oldSize.every(n => Number.isInteger(n) && n > 0) || !entry.id || !entry.oldPath || !entry.kind || !entry.purpose || !entry.part) {
+        err('缺图登记格式错误：' + key); continue;
+      }
+      const image = await decodeKey(key);
+      if (image.naturalWidth !== entry.oldSize[0] || image.naturalHeight !== entry.oldSize[1]) err('缺图原尺寸错误：' + key);
+      if (G.image(key) !== image || !G.dbg.missingArt.has(key) || G.dbg.missingImg.has(key)) err('缺图缓存或诊断错误：' + key);
+      const pixels = G.pix(key);
+      if (!pixels || pixels.u32.length !== entry.oldSize[0] * entry.oldSize[1]) err('缺图像素不可读：' + key);
+    }
+    const unknown = 'ui/__unregistered_missing_art_test__';
+    if (G.image(unknown) !== null || !G.dbg.missingImg.has(unknown)) err('未登记缺图行为改变');
+    out.info.registeredMissingArt = Object.keys(D.missingArt || {}).length;
     out.info.refs = refs.size; out.info.missingRefs = missing;
     log(`元数据引用 ${refs.size} 个图片 key，缺 ${missing}`);
     // 读像素（willReadFrequently）：字库第一个字、某个图集
