@@ -1,0 +1,113 @@
+{
+  "atlas": {
+    "size": [
+      1536,
+      4032
+    ],
+    "cell": [
+      192,
+      144
+    ],
+    "pivot": [
+      86,
+      110
+    ],
+    "heightPx": 64,
+    "rows": [
+      "idle",
+      "punch",
+      "rush",
+      "block",
+      "pose",
+      "hurt",
+      "finger",
+      "fist",
+      "reach",
+      "upper",
+      "punch2",
+      "fin",
+      "intro",
+      "dash",
+      "portrait",
+      "walk",
+      "box_jab",
+      "box_cross",
+      "box_upper",
+      "box_finish",
+      "box_rush",
+      "u_intro",
+      "u_dash",
+      "u_rush",
+      "u_fin",
+      "run",
+      "dodge",
+      "down"
+    ]
+  },
+  "games": [
+    {
+      "part": 3,
+      "image": "stand-remaster/starplat",
+      "top": 36,
+      "displayHeight": 38,
+      "draws": 178,
+      "pixChecks": 178,
+      "coverage": 17,
+      "specialStages": [
+        "intro",
+        "dash",
+        "rush",
+        "rush",
+        "fin"
+      ],
+      "fist": [
+        5,
+        4
+      ]
+    },
+    {
+      "part": 4,
+      "image": "stand-remaster/starplat",
+      "top": 35,
+      "displayHeight": 37,
+      "draws": 178,
+      "pixChecks": 178,
+      "coverage": 17,
+      "specialStages": [
+        "intro",
+        "dash",
+        "rush",
+        "rush",
+        "fin"
+      ],
+      "fist": [
+        5,
+        5
+      ]
+    },
+    {
+      "part": 5,
+      "image": "stand-remaster/starplat",
+      "top": 35,
+      "displayHeight": 37,
+      "draws": 178,
+      "pixChecks": 178,
+      "coverage": 17,
+      "specialStages": [
+        "intro",
+        "dash",
+        "rush",
+        "rush",
+        "fin"
+      ],
+      "fist": [
+        5,
+        4
+      ]
+    }
+  ],
+  "browserVerified": false,
+  "frames": 74,
+  "sixth": "共用第五部替身数据与引擎；标题为石之自由，无白金之星",
+  "ok": true
+}

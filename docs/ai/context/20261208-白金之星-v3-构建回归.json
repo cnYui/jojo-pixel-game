@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "command": "locked_build.py data check（主进程和子构建均使用python -I）",
+  "errors": 0,
+  "warnings": 0,
+  "restored_generated_files": 132,
+  "special_lifecycle_cases": 16,
+  "browser_verified": false
+}
