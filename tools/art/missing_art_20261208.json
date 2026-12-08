@@ -4,166 +4,6 @@
   "inputCount": 1540,
   "deletions": [
     {
-      "rel": "assets/chars/darkbluemoon.png",
-      "id": "darkbluemoon",
-      "kind": "sheet",
-      "w": 96,
-      "h": 60,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "3c0bd0f236db566600ea31643a3ae3abd0a3fd780f3a8973f3a0d729dff27a6e"
-    },
-    {
-      "rel": "assets/chars/death13.png",
-      "id": "death13",
-      "kind": "sheet",
-      "w": 92,
-      "h": 176,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "81e9b3d080c099f7393177664567221cf60472f5a1b5f900f4c953b67cfc4359"
-    },
-    {
-      "rel": "assets/chars/empress.png",
-      "id": "empress",
-      "kind": "sheet",
-      "w": 44,
-      "h": 377,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "c60e2459aed3404fde285eb22133d35ab268fe20e83d48a287faecbe2d52dd26"
-    },
-    {
-      "rel": "assets/chars/fool.png",
-      "id": "fool",
-      "kind": "sheet",
-      "w": 98,
-      "h": 235,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "b857656342cd5f6f743b05f19224066e8a43df06e1f95f8b8a52930415321801"
-    },
-    {
-      "rel": "assets/chars/geb.png",
-      "id": "geb",
-      "kind": "sheet",
-      "w": 51,
-      "h": 22,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "3ab635cd00a9d0f879b49acf88d54ff4e1c5c93f12ddfe406c52e0498ab7928b"
-    },
-    {
-      "rel": "assets/chars/hangedman.png",
-      "id": "hangedman",
-      "kind": "sheet",
-      "w": 84,
-      "h": 72,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "dcfba03fd5dc391d56493c98d33780343735058ef98075923099b767a88b95e6"
-    },
-    {
-      "rel": "assets/chars/highpriestess.png",
-      "id": "highpriestess",
-      "kind": "sheet",
-      "w": 80,
-      "h": 58,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "7ead1261bb26fa6cc9293642348fd1121281e6c6c088615056d0ed6ec768b058"
-    },
-    {
-      "rel": "assets/chars/hiero.png",
-      "id": "hiero",
-      "kind": "sheet",
-      "w": 104,
-      "h": 190,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "c848ad893e09ea438b0e39cc107c8dc284ecc86a423f5d258ca1654903c41253"
-    },
-    {
-      "rel": "assets/chars/horus.png",
-      "id": "horus",
-      "kind": "sheet",
-      "w": 60,
-      "h": 132,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "1af16a4ec7cb46f547dfec84bb5ce3f505627b617cd58a2a0ad49ea96a204754"
-    },
-    {
-      "rel": "assets/chars/justice.png",
-      "id": "justice",
-      "kind": "sheet",
-      "w": 100,
-      "h": 50,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "63032609e06fc7f0153b75bbf37b14a0165c89842e1a676d618687272b0d20e8"
-    },
-    {
-      "rel": "assets/chars/judgement.png",
-      "id": "judgement",
-      "kind": "sheet",
-      "w": 84,
-      "h": 132,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "391c1b21335efadeae5907c6b0a3583d6971f3168537641f1793cd7bb915656d"
-    },
-    {
-      "rel": "assets/chars/magred.png",
-      "id": "magred",
-      "kind": "sheet",
-      "w": 116,
-      "h": 234,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "ec86abdc7c6af260bb911e8ece48e0543b112a63586838b8cc04708bbdffd9bb"
-    },
-    {
-      "rel": "assets/chars/lovers.png",
-      "id": "lovers",
-      "kind": "sheet",
-      "w": 12,
-      "h": 30,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "ddb01e8ab8ca5dbab2d73886a8ea2743e5f7f2b7a6f261424926d1473c5bf8a0"
-    },
-    {
-      "rel": "assets/chars/osiris.png",
-      "id": "osiris",
-      "kind": "sheet",
-      "w": 60,
-      "h": 132,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "2a30164736afd2811bc36724862c88abf197f2c3c5e048b054fdec2e926030d4"
-    },
-    {
-      "rel": "assets/chars/towergray.png",
-      "id": "towergray",
-      "kind": "sheet",
-      "w": 34,
-      "h": 16,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "8f310dea97f9a11ad2a0418d4170738ae8d151495edf0f7ca22d5d2dede32382"
-    },
-    {
-      "rel": "assets/chars/strength.png",
-      "id": "strength",
-      "kind": "sheet",
-      "w": 180,
-      "h": 145,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "213ddf5b3f5c82230d1de6a0c1792245be4a5323a6cbaa0fad4397df68cc23fb"
-    },
-    {
       "rel": "assets/chars_new/cameo/cameo.png",
       "id": "cameo",
       "kind": "sheet",
@@ -204,46 +44,6 @@
       "sha256": "5ee539884f683f6ceee0e13de0a8d814a980372fad5c552064665d5d275c4c5c"
     },
     {
-      "rel": "assets/chars_new/darkbluemoon/darkbluemoon.png",
-      "id": "darkbluemoon",
-      "kind": "sheet",
-      "w": 148,
-      "h": 90,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "c821ac5ca9e41705717ed1bd7ae5d28ff97d72dc93b1fb3c90c96124ebfae15d"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/darkbluemoon/darkbluemoon.png",
-      "id": "darkbluemoon",
-      "kind": "sheet",
-      "w": 148,
-      "h": 90,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "c821ac5ca9e41705717ed1bd7ae5d28ff97d72dc93b1fb3c90c96124ebfae15d"
-    },
-    {
-      "rel": "assets/chars_new/death13/death13.png",
-      "id": "death13",
-      "kind": "sheet",
-      "w": 142,
-      "h": 280,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "df3e34f8f1b8ecb0fd97076d092ee8897b6e72f563260dae501a6b8a82dc083d"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/death13/death13.png",
-      "id": "death13",
-      "kind": "sheet",
-      "w": 142,
-      "h": 280,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "df3e34f8f1b8ecb0fd97076d092ee8897b6e72f563260dae501a6b8a82dc083d"
-    },
-    {
       "rel": "assets/chars_new/devo/devo.png",
       "id": "devo",
       "kind": "sheet",
@@ -262,16 +62,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "b75e68e411f2d60c7e2d54b96417b4c5e87071f1508d36e7b06ed48a98a3e637"
-    },
-    {
-      "rel": "assets/chars_new/empress/empress.png",
-      "id": "empress",
-      "kind": "sheet",
-      "w": 68,
-      "h": 598,
-      "date": "2026-10-11",
-      "red": false,
-      "sha256": "e133e350fb48e90aceebb781e5e1cfc1a0665c0ed98ad4fb1fa8a8612a85c77e"
     },
     {
       "rel": "assets/chars_new/enya/enya.png",
@@ -314,76 +104,6 @@
       "sha256": "8cdb7498a810fa98efc528fb4b0b26b4d50a793d73221f40eb85d9421a97d38a"
     },
     {
-      "rel": "assets/chars_new/fool/fool.png",
-      "id": "fool",
-      "kind": "sheet",
-      "w": 156,
-      "h": 370,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "fb63dae6668c518e3a403fa03370741c9d6bee2e3aaaf68a4df83abfa225093a"
-    },
-    {
-      "rel": "assets/chars_new/hangedman/hangedman.png",
-      "id": "hangedman",
-      "kind": "sheet",
-      "w": 132,
-      "h": 112,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "e3ab6e15bc2c33f2a0e68f3eacbdfe207ff3314e971c816c85a3535ed67e563b"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/hangedman/hangedman.png",
-      "id": "hangedman",
-      "kind": "sheet",
-      "w": 132,
-      "h": 112,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "e3ab6e15bc2c33f2a0e68f3eacbdfe207ff3314e971c816c85a3535ed67e563b"
-    },
-    {
-      "rel": "assets/chars_new/hiero/hiero.png",
-      "id": "hiero",
-      "kind": "sheet",
-      "w": 162,
-      "h": 300,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "1fa2c8bec27c4287cc7b3f6a1a943b5d0c0108b5af054705e5e845e096ee014f"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/hiero/hiero.png",
-      "id": "hiero",
-      "kind": "sheet",
-      "w": 162,
-      "h": 300,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "1fa2c8bec27c4287cc7b3f6a1a943b5d0c0108b5af054705e5e845e096ee014f"
-    },
-    {
-      "rel": "assets/chars_new/highpriestess/highpriestess.png",
-      "id": "highpriestess",
-      "kind": "sheet",
-      "w": 124,
-      "h": 88,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "d50d06aa94fb5ba707d8636989713c94037df601881bfa7da04da0f71fc599b4"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/highpriestess/highpriestess.png",
-      "id": "highpriestess",
-      "kind": "sheet",
-      "w": 124,
-      "h": 88,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "d50d06aa94fb5ba707d8636989713c94037df601881bfa7da04da0f71fc599b4"
-    },
-    {
       "rel": "assets/chars_new/holhorse/holhorse.png",
       "id": "holhorse",
       "kind": "sheet",
@@ -404,26 +124,6 @@
       "sha256": "a4baca8f87943dbd76b94b13370ceb08aafb70d2f4babcd680570d3df0453d6a"
     },
     {
-      "rel": "assets/chars_new/horus/horus.png",
-      "id": "horus",
-      "kind": "sheet",
-      "w": 96,
-      "h": 208,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "066c71efac90c5ff9d0620c8fabf1d3db914aacb9eaf9bc26b039982ee39053d"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/horus/horus.png",
-      "id": "horus",
-      "kind": "sheet",
-      "w": 96,
-      "h": 208,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "066c71efac90c5ff9d0620c8fabf1d3db914aacb9eaf9bc26b039982ee39053d"
-    },
-    {
       "rel": "assets/chars_new/jgeil/jgeil.png",
       "id": "jgeil",
       "kind": "sheet",
@@ -442,26 +142,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "7c6bd7697f577a8a6fa7b946b1bfdfc866a0054f77bd2d2a8d9e347fad6beea8"
-    },
-    {
-      "rel": "assets/chars_new/judgement/judgement.png",
-      "id": "judgement",
-      "kind": "sheet",
-      "w": 132,
-      "h": 210,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "94afe3d40f5250a14e3a462ace12136ffba04e23fe351742162b5bc581559201"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/judgement/judgement.png",
-      "id": "judgement",
-      "kind": "sheet",
-      "w": 132,
-      "h": 210,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "94afe3d40f5250a14e3a462ace12136ffba04e23fe351742162b5bc581559201"
     },
     {
       "rel": "assets/chars_new/kennyg/kennyg.png",
@@ -492,36 +172,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "fd940716b5339809230a313fec832da110e12a6c9b55311c8c3a4b61b9f963ae"
-    },
-    {
-      "rel": "assets/chars_new/lovers/lovers.png",
-      "id": "lovers",
-      "kind": "sheet",
-      "w": 16,
-      "h": 40,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "b2462a0a20a46149d79ff1341233916d09872e7cfe72cc28d85deec3baad7d84"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/lovers/lovers.png",
-      "id": "lovers",
-      "kind": "sheet",
-      "w": 16,
-      "h": 40,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "b2462a0a20a46149d79ff1341233916d09872e7cfe72cc28d85deec3baad7d84"
-    },
-    {
-      "rel": "assets/chars_new/magred/magred.png",
-      "id": "magred",
-      "kind": "sheet",
-      "w": 184,
-      "h": 360,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "a02fc6cf83a11755496f63c95db1d109323065805f82bfb2aa49d7ab96aa37a1"
     },
     {
       "rel": "assets/chars_new/mariah/mariah.png",
@@ -624,26 +274,6 @@
       "sha256": "d26e1be41d561a0d9be25cca3d5ee7de4fd5e2ad9855d1e4b5503013b4d5b4d7"
     },
     {
-      "rel": "assets/chars_new/osiris/osiris.png",
-      "id": "osiris",
-      "kind": "sheet",
-      "w": 96,
-      "h": 208,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "a335d065c71a82116552eea33c7515ce4bf6724637fc3161b87c5de55e98d629"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/osiris/osiris.png",
-      "id": "osiris",
-      "kind": "sheet",
-      "w": 96,
-      "h": 208,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "a335d065c71a82116552eea33c7515ce4bf6724637fc3161b87c5de55e98d629"
-    },
-    {
       "rel": "assets/chars_new/polnareff_possessed/polnareff_possessed.png",
       "id": "polnareff_possessed",
       "kind": "sheet",
@@ -674,16 +304,6 @@
       "sha256": "bb0fbdad3d98f47f43f58bb55f5bb1478dfcca5e37533a2c34b3916f10d535ca"
     },
     {
-      "rel": "assets/chars_new/strength/strength.png",
-      "id": "strength",
-      "kind": "sheet",
-      "w": 280,
-      "h": 220,
-      "date": "2026-10-11",
-      "red": false,
-      "sha256": "6793e518559f1e46cc130475a4e95369801345d28aa96834c359c6fe83125148"
-    },
-    {
       "rel": "assets/chars_new/telence/telence.png",
       "id": "telence",
       "kind": "sheet",
@@ -702,36 +322,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "3ae924aea5c865de3c49f1fd4a7d721aaac702059ef15dfba9ad56b500e0b670"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/theworld/theworld.png",
-      "id": "theworld",
-      "kind": "sheet",
-      "w": 304,
-      "h": 558,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "ba5926f3729fca2329cee0de2f1f80a08f8c79e2e194d867ffdd09759907c6e6"
-    },
-    {
-      "rel": "assets/chars_new/towergray/towergray.png",
-      "id": "towergray",
-      "kind": "sheet",
-      "w": 52,
-      "h": 24,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "174718c07ee1d11e92846ff89a3ab175c22c261788812c9d8d1ae2e062072cb0"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/towergray/towergray.png",
-      "id": "towergray",
-      "kind": "sheet",
-      "w": 52,
-      "h": 24,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "174718c07ee1d11e92846ff89a3ab175c22c261788812c9d8d1ae2e062072cb0"
     },
     {
       "rel": "assets/chars_new/vanilla/vanilla.png",
@@ -772,26 +362,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "b3bdf86b83e90bc164b25cf6f653969173048be5ac6299a759c1e03ff3c66b37"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/empress/empress.png",
-      "id": "empress",
-      "kind": "sheet",
-      "w": 64,
-      "h": 440,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "0dea3b5c830b576d23e084126532a7a679d0d60faad9dc8680e3300d3b55c1e6"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/fool/fool.png",
-      "id": "fool",
-      "kind": "sheet",
-      "w": 120,
-      "h": 320,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "1c8a243edb7f96583be72c833a012f5c25de97f339e9c2dd98677c20b5761a8f"
     },
     {
       "rel": "tools/art/_later_verified/chars_new/jgeil/jgeil.png",
@@ -844,16 +414,6 @@
       "sha256": "faf3e7b6d0a98e6306b14b77cab5ee704f8e0e3a397d739d41db1e79790fd93e"
     },
     {
-      "rel": "tools/art/_later_verified/chars_new/magred/magred.png",
-      "id": "magred",
-      "kind": "sheet",
-      "w": 164,
-      "h": 290,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "71d791bcdb3ae9bec4a6c2741cb9db5e16de15ccce1ad8e3a092b8362c7e1d7a"
-    },
-    {
       "rel": "tools/art/_later_verified/chars_new/polnareff/polnareff.png",
       "id": "polnareff",
       "kind": "sheet",
@@ -882,16 +442,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "de03bddbb5230b04d7ad4cde44b1df065803e9dbc46e20c779833024bee2ab20"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/strength/strength.png",
-      "id": "strength",
-      "kind": "sheet",
-      "w": 280,
-      "h": 220,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "c319e62f834de42e758d8ace7c2ee9befab029dfae84bf37482ef020376d630d"
     },
     {
       "rel": "tools/art/_旧稿/20261009-200046/chars_new/avdol/avdol.png",
@@ -1014,36 +564,6 @@
       "sha256": "88cb0ae8399aea0fb7fe64266b20e0d3d1db996d09d7e5ba3b4cadb53fe900e2"
     },
     {
-      "rel": "第四部/assets/chars/aqua.png",
-      "id": "aqua",
-      "kind": "sheet",
-      "w": 136,
-      "h": 81,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "8203d1cf80b595e8633d6a52e2d78ce6d42842995260dd4c3fcb40a47fdd06e1"
-    },
-    {
-      "rel": "第四部/assets/chars/cinderella.png",
-      "id": "cinderella",
-      "kind": "sheet",
-      "w": 104,
-      "h": 152,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "d430ac5ae6186d57b55ce9b7e7a12eb9f6ebc0bb0b0efc43d646e65843e26185"
-    },
-    {
-      "rel": "第四部/assets/chars/cheaptrick.png",
-      "id": "cheaptrick",
-      "kind": "sheet",
-      "w": 36,
-      "h": 60,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "8a8cba6e716f45de6e3b4240e61fba41daa6218df179a75c3dd1df6f7c4a4974"
-    },
-    {
       "rel": "第四部/assets/chars/crew_oto.png",
       "id": "crew_oto",
       "kind": "sheet",
@@ -1054,26 +574,6 @@
       "sha256": "c9494481801c03814062c19945c0c6efae36e0a45e295595097f8e2c594f4e3b"
     },
     {
-      "rel": "第四部/assets/chars/echoes1.png",
-      "id": "echoes1",
-      "kind": "sheet",
-      "w": 228,
-      "h": 150,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "5b47715a77243695dab3805d8be6e3d4c92e49387432ee05a750ca11659089ad"
-    },
-    {
-      "rel": "第四部/assets/chars/echoes2.png",
-      "id": "echoes2",
-      "kind": "sheet",
-      "w": 116,
-      "h": 150,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "dea44b39cb1957f8813b1693949746d50b896994dbe4cbb473030b42461a3077"
-    },
-    {
       "rel": "第四部/assets/chars/hazamada.png",
       "id": "hazamada",
       "kind": "sheet",
@@ -1082,16 +582,6 @@
       "date": "2026-11-23",
       "red": false,
       "sha256": "fb1684a28f63016aa6aedb4bedd295a8257961aa23d8f9034005ec9edc5a6605"
-    },
-    {
-      "rel": "第四部/assets/chars/harvest.png",
-      "id": "harvest",
-      "kind": "sheet",
-      "w": 28,
-      "h": 68,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "3b380c7623669738f57981e51878af1a57260add92432273f9e8c3bd8f183e46"
     },
     {
       "rel": "第四部/assets/chars/joseph_old.png",
@@ -1202,16 +692,6 @@
       "date": "2026-11-23",
       "red": false,
       "sha256": "1dc9ae45a53e8b41143ca9ff64afbeab7b592ccd94129e462518bdb732a47bf0"
-    },
-    {
-      "rel": "第四部/assets/chars/pearljam.png",
-      "id": "pearljam",
-      "kind": "sheet",
-      "w": 80,
-      "h": 11,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "3088c6fbe21902c8472845f761d5c15e95738b5b76e724b3a2e3c1338ec8ea90"
     },
     {
       "rel": "第四部/assets/chars/paramedic.png",
@@ -1442,26 +922,6 @@
       "date": "2026-11-23",
       "red": false,
       "sha256": "0c8eee2fbe1e8c18aa343e198e1abcf45ce27316347dd4a1ab48ce603686efe4"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/sha.png",
-      "id": "sha",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "e5e32b9893126a7344c19d2b5c73a968f8a8fe72783af3fd4866753545f8da61"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/surface.png",
-      "id": "surface",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "f8f59876f6b977800529a50006330a81164540f6f6e2778640f5871825e49666"
     },
     {
       "rel": "assets/chars/alessi_heads/normal_0.png",
@@ -6224,26 +5684,6 @@
       "sha256": "9996cd7b3d5e9226aa0903f58123f33f25c93866601972f7318aa72604b055fe"
     },
     {
-      "rel": "assets/chars/hermit.png",
-      "id": "hermit",
-      "kind": "sheet",
-      "w": 10,
-      "h": 7,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "fcfd4a272d25d6577861087f2d8bb892f3ad3516a4a7e7faf74668998e4b3ecd"
-    },
-    {
-      "rel": "第四部/assets/chars/hermit.png",
-      "id": "hermit",
-      "kind": "sheet",
-      "w": 10,
-      "h": 7,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "fcfd4a272d25d6577861087f2d8bb892f3ad3516a4a7e7faf74668998e4b3ecd"
-    },
-    {
       "rel": "assets/chars/npc_cow.png",
       "id": "npc_cow",
       "kind": "sheet",
@@ -6252,16 +5692,6 @@
       "date": "2026-10-12",
       "red": false,
       "sha256": "4e8ba2e6ec131ecd5e25f2a4cf61e1d010ae95e1dd0ca20e50efdb5c1ea588a8"
-    },
-    {
-      "rel": "assets/chars/wheel.png",
-      "id": "wheel",
-      "kind": "sheet",
-      "w": 104,
-      "h": 120,
-      "date": "2026-10-12",
-      "red": false,
-      "sha256": "ce01466f17336191e4161c8ea70725749e2ca7bea7ad65defe1d7dfeb569579a"
     },
     {
       "rel": "assets/chars_new/alessi/alessi.png",
@@ -6854,26 +6284,6 @@
       "sha256": "b969e78bc54ec6989108c71a71c0533bb4dd8175c2c225bc45e7dc3d3abc3a29"
     },
     {
-      "rel": "assets/chars_new/wheel/wheel.png",
-      "id": "wheel",
-      "kind": "sheet",
-      "w": 164,
-      "h": 192,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "283bf0536f1e08f8af8ff8b0208ecea737a14ff126b19fc5f1afafe6dd4149ef"
-    },
-    {
-      "rel": "tools/art/_later_verified/chars_new/wheel/wheel.png",
-      "id": "wheel",
-      "kind": "sheet",
-      "w": 164,
-      "h": 192,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "283bf0536f1e08f8af8ff8b0208ecea737a14ff126b19fc5f1afafe6dd4149ef"
-    },
-    {
       "rel": "assets/chars_new/wilson/wilson.png",
       "id": "wilson",
       "kind": "sheet",
@@ -7072,156 +6482,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "338e63ed3ad470aa64c86c010579e510ac569727af76c7ffe5a69313bf1ebf86"
-    },
-    {
-      "rel": "assets/ui/standcard/cream.png",
-      "id": "cream",
-      "kind": "portrait",
-      "w": 140,
-      "h": 63,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "9d549eea24883450ba96f1af9aef2451ba1fcd9104b0d094d254fa851ae04897"
-    },
-    {
-      "rel": "assets/ui/standcard/darkbluemoon.png",
-      "id": "darkbluemoon",
-      "kind": "portrait",
-      "w": 192,
-      "h": 64,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "c08bd51be181e7e0681a16c64dad7e7b855c1c28dfcaf46c325503a64ab86406"
-    },
-    {
-      "rel": "assets/ui/standcard/ebonydevil.png",
-      "id": "ebonydevil",
-      "kind": "portrait",
-      "w": 218,
-      "h": 64,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "d4bcafc9aca415e55304d059665955f2708da3ec06ee543a36ae3a242a0406de"
-    },
-    {
-      "rel": "assets/ui/standcard/fool.png",
-      "id": "fool",
-      "kind": "portrait",
-      "w": 140,
-      "h": 63,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "efd5044b602b4ba125a5050c4480a35409be48cdda2d59a08e6f7a1f8fe28162"
-    },
-    {
-      "rel": "assets/ui/standcard/hermit.png",
-      "id": "hermit",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "a3867866a1d409bcf8a34ef499e7917aac86976cf56811ad6dbae1f60a44a187"
-    },
-    {
-      "rel": "assets/ui/standcard/empress.png",
-      "id": "empress",
-      "kind": "portrait",
-      "w": 140,
-      "h": 63,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "b31f4345cbde8e1e54ba98b864bc27c60a229288533751c11306c1fd7b411c1f"
-    },
-    {
-      "rel": "assets/ui/standcard/hangedman.png",
-      "id": "hangedman",
-      "kind": "portrait",
-      "w": 166,
-      "h": 64,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "72af85cd1ffce1e4eaf309c9985fef19d17cab47ec7ac986ca167d0855272a4d"
-    },
-    {
-      "rel": "assets/ui/standcard/hiero.png",
-      "id": "hiero",
-      "kind": "portrait",
-      "w": 192,
-      "h": 64,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "e9c08d8a1854e8a7e581a298709ca649b1a01762c2c817d669d061ba3d43e078"
-    },
-    {
-      "rel": "assets/ui/standcard/justice.png",
-      "id": "justice",
-      "kind": "portrait",
-      "w": 140,
-      "h": 64,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "3568c20aab4725bdb48e21ac69a6a6149741150f8ccd843368f80d03d3a2d567"
-    },
-    {
-      "rel": "assets/ui/standcard/lovers.png",
-      "id": "lovers",
-      "kind": "portrait",
-      "w": 140,
-      "h": 63,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "33306d01d7bcc0851e4fd6d857a7edc5045313725867b21dd20735effff7cf77"
-    },
-    {
-      "rel": "assets/ui/standcard/magred.png",
-      "id": "magred",
-      "kind": "portrait",
-      "w": 218,
-      "h": 64,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "cd68d0d2cccfcf33aca0ddcb46b4967780809e2ddacc64512eca9e41f10277b6"
-    },
-    {
-      "rel": "assets/ui/standcard/strength.png",
-      "id": "strength",
-      "kind": "portrait",
-      "w": 140,
-      "h": 63,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "ca51af52e44b5838ae4848c3504af4da77529607959174d8dd99bd8530274649"
-    },
-    {
-      "rel": "assets/ui/standcard/theworld.png",
-      "id": "theworld",
-      "kind": "portrait",
-      "w": 140,
-      "h": 64,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "280b7def5e1f41bbc532ee4c260c026fe37ac4d5f100623852fb4cf2beaf0096"
-    },
-    {
-      "rel": "assets/ui/standcard/towergray.png",
-      "id": "towergray",
-      "kind": "portrait",
-      "w": 155,
-      "h": 63,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "a3cb9aab8537c9babfd4c881a84daec25abd9899d35aec167d5e9f265641ff02"
-    },
-    {
-      "rel": "assets/ui/standcard/yellowtemperance.png",
-      "id": "yellowtemperance",
-      "kind": "portrait",
-      "w": 195,
-      "h": 64,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "26c6bbf0ea3d5c3e16c497347fd6d726cf08637f05da493e1b92e14adffe7a78"
     },
     {
       "rel": "tools/art/_later_verified/chars_new/anne/anne.png",
@@ -7444,16 +6704,6 @@
       "sha256": "6442f718d9ec2a28e2de3f952f0ca7c9d422e45a26ed43dd77b1e67bd4f57033"
     },
     {
-      "rel": "tools/art/_preview/ch4_女帝缩放对照.png",
-      "id": "empress",
-      "kind": "preview",
-      "w": 1950,
-      "h": 1110,
-      "date": "2026-10-11",
-      "red": false,
-      "sha256": "5cdc4637a85eb4d5793818e63e03717a9379f304daaabe3440e618718e7f1d1a"
-    },
-    {
       "rel": "tools/art/_preview/boingo.png",
       "id": "boingo",
       "kind": "preview",
@@ -7504,16 +6754,6 @@
       "sha256": "f98a0dc055412e43f3d6f344430547fe772fa1a5442626cd0f0a0e5c5f0dcac2"
     },
     {
-      "rel": "tools/art/_preview/darkbluemoon.png",
-      "id": "darkbluemoon",
-      "kind": "preview",
-      "w": 1292,
-      "h": 192,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "cf4fda2429879ff1aeb3543ff689183e0077daeea904777bd5a7d31d92f314a6"
-    },
-    {
       "rel": "tools/art/_preview/clay_sherry.png",
       "id": "clay_sherry",
       "kind": "preview",
@@ -7522,16 +6762,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "956afddd87900a81221e9f88992b72ee08a216b423718d941f6ea5de7e9d0e79"
-    },
-    {
-      "rel": "tools/art/_preview/death13.png",
-      "id": "death13",
-      "kind": "preview",
-      "w": 1356,
-      "h": 364,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "b1109ec0e3363c8cb93bb12f9bb757a754fea553c58abd919a2969210789303a"
     },
     {
       "rel": "tools/art/_preview/devo_doll.png",
@@ -7544,16 +6774,6 @@
       "sha256": "3b5d8561e7790c9100243c55bdf9cb1febabf520a41bc08617859c49dbaccf1f"
     },
     {
-      "rel": "tools/art/_preview/empress.png",
-      "id": "empress",
-      "kind": "preview",
-      "w": 2140,
-      "h": 268,
-      "date": "2026-10-11",
-      "red": false,
-      "sha256": "3128873306a6ff35db923b805d756486cce9404a05327558e60e598f4b06b67c"
-    },
-    {
       "rel": "tools/art/_preview/enya.png",
       "id": "enya",
       "kind": "preview",
@@ -7562,16 +6782,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "1b2a48a61ccf595a488342c9e8a837009e55b5c0216125da7f2317687c3d1293"
-    },
-    {
-      "rel": "tools/art/_preview/fool.png",
-      "id": "fool",
-      "kind": "preview",
-      "w": 1696,
-      "h": 312,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "5386bafc1d91b59416a43381fc04a0caef6d912d279e01c38624ce68622bb940"
     },
     {
       "rel": "tools/art/_preview/grayfly.png",
@@ -7594,26 +6804,6 @@
       "sha256": "74ba2422483fa423ca2944922700a52a348285cb97bdf9ce6eaa4182c4d5c9fb"
     },
     {
-      "rel": "tools/art/_preview/hangedman.png",
-      "id": "hangedman",
-      "kind": "preview",
-      "w": 928,
-      "h": 292,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "6581ae40077cb756e30813ed2b0dcf1263baec5b07bd7e64e73350a176f20614"
-    },
-    {
-      "rel": "tools/art/_preview/hiero.png",
-      "id": "hiero",
-      "kind": "preview",
-      "w": 1444,
-      "h": 316,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "13d125a3a9acd211fcc75314c6521b06a7301b6206b6ef15997483fe2db4fb77"
-    },
-    {
       "rel": "tools/art/_preview/holly.png",
       "id": "holly",
       "kind": "preview",
@@ -7624,16 +6814,6 @@
       "sha256": "ef3c9f84a114353b4c2f82f2841bc3976e7c2561a2d324346a8b3a0a1278848f"
     },
     {
-      "rel": "tools/art/_preview/highpriestess.png",
-      "id": "highpriestess",
-      "kind": "preview",
-      "w": 864,
-      "h": 252,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "63d43625eadb4365e25b6186242b1fa49f860cdad864c2ea9b60168b88482328"
-    },
-    {
       "rel": "tools/art/_preview/holhorse.png",
       "id": "holhorse",
       "kind": "preview",
@@ -7642,16 +6822,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "6cab361aa113c1ffa7f78439c93a918d0631512c4ebf20e95f595e8b7253005d"
-    },
-    {
-      "rel": "tools/art/_preview/horus.png",
-      "id": "horus",
-      "kind": "preview",
-      "w": 1272,
-      "h": 292,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "dc8bdc00fb554662fce5842f5ef8171ad6421e075d728914d611269954ed85ea"
     },
     {
       "rel": "tools/art/_preview/iggy.png",
@@ -7672,16 +6842,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "b65a8a2c46035917a5980ab529fd2f3918197e555dfd31433684e6ad512a9e16"
-    },
-    {
-      "rel": "tools/art/_preview/judgement.png",
-      "id": "judgement",
-      "kind": "preview",
-      "w": 1060,
-      "h": 360,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "f89c079d06d1e777f0b7d2fd7f39e1b85866ec634041172bb8e19fb00a9493ee"
     },
     {
       "rel": "tools/art/_preview/jotaro_kid.png",
@@ -7714,16 +6874,6 @@
       "sha256": "cd054c05e86df2d9b472030d34020bf6ce2a685be68c072e5beb36b93b216243"
     },
     {
-      "rel": "tools/art/_preview/lovers.png",
-      "id": "lovers",
-      "kind": "preview",
-      "w": 576,
-      "h": 116,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "853868a634141b11bf9f8d751d2ade7135becc9803697c09996265f870e3a292"
-    },
-    {
       "rel": "tools/art/_preview/khan.png",
       "id": "khan",
       "kind": "preview",
@@ -7732,16 +6882,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "5bd4734123de430b505efc81bc03b94ff5260de3e251de3f0106177da7582bbb"
-    },
-    {
-      "rel": "tools/art/_preview/magred.png",
-      "id": "magred",
-      "kind": "preview",
-      "w": 1712,
-      "h": 316,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "fb38831d14e1f9133126bd805ad209b01a4cd47bf8d6146d22dc7ed436fc1a4a"
     },
     {
       "rel": "tools/art/_preview/mariah.png",
@@ -8024,16 +7164,6 @@
       "sha256": "48bf4e42545ee38962e993fc373d53f737cefc19ac0e160d7543a1aa12ecc306"
     },
     {
-      "rel": "tools/art/_preview/osiris.png",
-      "id": "osiris",
-      "kind": "preview",
-      "w": 1200,
-      "h": 292,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "12c65da4541a922ddab85d5050bcfa6ae56813cd2eaabc1df7bbc33a8988c1fe"
-    },
-    {
       "rel": "tools/art/_preview/nukesaku.png",
       "id": "nukesaku",
       "kind": "preview",
@@ -8094,16 +7224,6 @@
       "sha256": "6f50f6d75d16167847d577065ee68ac4405d814e2257de3ea9a481fc4745b77c"
     },
     {
-      "rel": "tools/art/_preview/strength.png",
-      "id": "strength",
-      "kind": "preview",
-      "w": 1952,
-      "h": 256,
-      "date": "2026-10-11",
-      "red": false,
-      "sha256": "dd31ff6a8983ab4d157ea63d0d7bc4526764896c1a579545931d52f58ff47ce1"
-    },
-    {
       "rel": "tools/art/_preview/telence.png",
       "id": "telence",
       "kind": "preview",
@@ -8114,26 +7234,6 @@
       "sha256": "230fc3b4ef1adc988803b4287d0f02ec0f32d63335d353fa7c762081f2da4ae5"
     },
     {
-      "rel": "tools/art/_preview/theworld.png",
-      "id": "theworld",
-      "kind": "preview",
-      "w": 1468,
-      "h": 316,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "a50da5cdc33f26bb6427b753a01febdedb7fb5ef83348059d2709e4858bef12a"
-    },
-    {
-      "rel": "tools/art/_preview/towergray.png",
-      "id": "towergray",
-      "kind": "preview",
-      "w": 400,
-      "h": 132,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "49657cb1d6d95fb5be9e9bcd0821899060b4c5c72242144d84812fa126ffccf9"
-    },
-    {
       "rel": "tools/art/_preview/vanilla.png",
       "id": "vanilla",
       "kind": "preview",
@@ -8142,16 +7242,6 @@
       "date": "2026-10-10",
       "red": false,
       "sha256": "c5bb3d38b9267b2613eeea2dbd0c9ddf52f5a9977ef459027fce34d33a073c87"
-    },
-    {
-      "rel": "tools/art/_preview/wheel.png",
-      "id": "wheel",
-      "kind": "preview",
-      "w": 1064,
-      "h": 340,
-      "date": "2026-10-10",
-      "red": false,
-      "sha256": "2013f6de06a6dfdceee956fd115d89b3c68b271551ba74d413db5dbe52a1a903"
     },
     {
       "rel": "tools/art/_preview/zombie.png",
@@ -8504,26 +7594,6 @@
       "sha256": "f6e55426db6dcaef81e3d8365cb52fc9d070cd0738c907d226029bd7aa4a9937"
     },
     {
-      "rel": "第四部/assets/chars/highway.png",
-      "id": "highway",
-      "kind": "sheet",
-      "w": 292,
-      "h": 430,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "68354d06ca431498677789081cef62b98b2ff4416ceba014b1d47886dd3f96ab"
-    },
-    {
-      "rel": "第四部/assets/chars/highway_tmp.png",
-      "id": "highway_tmp",
-      "kind": "sheet",
-      "w": 292,
-      "h": 430,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "8a10fa87d36f65542beac5e6bac3f0b7ddded84501af2e6f95da496ed4ad9c4b"
-    },
-    {
       "rel": "第四部/assets/chars/kawajiri.png",
       "id": "kawajiri",
       "kind": "sheet",
@@ -8594,16 +7664,6 @@
       "sha256": "179cf5e7959f82751f83dd57b81ffdb795265019229e71494c302416d0df659e"
     },
     {
-      "rel": "第四部/assets/chars/ph11_killerq.png",
-      "id": "ph11_killerq",
-      "kind": "sheet",
-      "w": 292,
-      "h": 215,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "aa448f50333bdb289e4bf24b5e3c6f8eac94ca0286d63535301c755d48bab5d8"
-    },
-    {
       "rel": "第四部/assets/chars/rat_a.png",
       "id": "rat_a",
       "kind": "sheet",
@@ -8612,16 +7672,6 @@
       "date": "2026-11-03",
       "red": false,
       "sha256": "82bf9309fa538c419fb2309131e6c0e4da531cee11f706cca90e410b818ba9a3"
-    },
-    {
-      "rel": "第四部/assets/chars/ph7_killerqueen.png",
-      "id": "ph7_killerqueen",
-      "kind": "sheet",
-      "w": 292,
-      "h": 344,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "7cb3c3e909d8d2de00911e0a204449b4368979f50a186c1f4a8ac2d94b573053"
     },
     {
       "rel": "第四部/assets/chars/robber.png",
@@ -8662,16 +7712,6 @@
       "date": "2026-11-23",
       "red": false,
       "sha256": "a3aadb8ab4c264193a02351e5169dace67737a2d037b961c532dd1aa5ce75774"
-    },
-    {
-      "rel": "第四部/assets/chars/straycat.png",
-      "id": "straycat",
-      "kind": "sheet",
-      "w": 88,
-      "h": 104,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "0175ba9585940e1700540fccbab96e52a0c84ce64a3e2211e221d61b39d4e4cc"
     },
     {
       "rel": "第四部/assets/chars/spw_a.png",
@@ -13842,246 +12882,6 @@
       "date": "2026-11-03",
       "red": false,
       "sha256": "5a3956b47733b82a85906694ba93d7158dd0e3c668915eb5570de19454d3a91e"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/crazyd.png",
-      "id": "crazyd",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "11574a5cd794692493dc7f67d84b3a5aaadde6386c42fd5f33b94b498860358b"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/aqua.png",
-      "id": "aqua",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "2839a1803ad608f56f6ccfe481281ccfe6b3c568d2486e1aaa3b4ccc449c4f1a"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/badcompany.png",
-      "id": "badcompany",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "6d1660f8a424d46b629e2d4ecc5cadd76618808adae746fc35c66dadd4131dd6"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/cheaptrick.png",
-      "id": "cheaptrick",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "3b01d2545e948f9ea81e4b06c66b775fa9eede526249414c29c5720b2f48a3ae"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/cinderella.png",
-      "id": "cinderella",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "8a2c094f5d3be8905a950aaedd4804360e6287cfbce2e28cbe9f85bb14f26d7c"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/echoes1.png",
-      "id": "echoes1",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "4e8c477f63beaa7d1f99dd93998c2eaa039bb2b0f62ca533ba327ea32a005a9c"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/echoes2.png",
-      "id": "echoes2",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "c543c93cb43b649415d7a61201b2d65845c17c5ed965babba3f04d90db03eedd"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/echoes3.png",
-      "id": "echoes3",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "d6e61bcd1103cf13d01141fd8e1c43b2069a03842c5a03934cf974457460002c"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/fin_kq.png",
-      "id": "fin_kq",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "becdb5d133daf5d3b0292fcf2df3e79e66064118ac9b6305f9b80f50d1e62d0c"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/fin_straycat.png",
-      "id": "straycat",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "6993db3660368ccfe76f3738391372f6fa5f94c6bb912485ac9a2bcc069830e3"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/harvest.png",
-      "id": "harvest",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "270db821ad028e279a97e211a51f9563706e23990133139b7ce1249284e7e709"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/fin_echoes3.png",
-      "id": "fin_echoes3",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "74f48d7b30f8a0004bd343be67369a81f8fe62ac9654eafd8611b480527a39ff"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/heavensdoor.png",
-      "id": "heavensdoor",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "9f519674b0a82e52178485c62f22078ccfe70a202263d65eacf35c886b5dcc22"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/highway.png",
-      "id": "highway",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "a587a5be6ad2e4d540e366fa6ee921182b12de53fdae7a8e855167df094ede74"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/fin_thehand.png",
-      "id": "fin_thehand",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "667a77d831ba212c1d0d0980dc056bf5be91e191a3e17ce3dda1e112321d9327"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/hermit.png",
-      "id": "hermit",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "951761e0102956ccdd3a16f8bf510a11a3487f16c750efe4f6ed870c532f77a0"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/killerqueen.png",
-      "id": "killerqueen",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "44289326c37dba7f77296d101412d455dc0c092535b3346e8dae76a9bcfdcded"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/highway_tmp.png",
-      "id": "highway_tmp",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "9b4bedca744a7de0ffa25f966c68a92e07780f44aa490679df691e1b8c626614"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/ph7_killerqueen.png",
-      "id": "ph7_killerqueen",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "80f9ef69f8c3ed624ed49c255417376cd4105f0c4f9ee6374c58810890d01957"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/ph11_killerq.png",
-      "id": "ph11_killerq",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "eca7af79f181dea5e11aa7e4104c4186341bd9c1a5d1c075dc2d37e1ed5ab47e"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/pearljam.png",
-      "id": "pearljam",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "3a2453615120055afa0416de761aed860d87e0b4569ebad66608a34e26ab047e"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/rhcp.png",
-      "id": "rhcp",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "9f95c8b8022b8029bc6835bc3c345dd7478ffc3b266af9914babf08269a7c6f2"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/thehand.png",
-      "id": "thehand",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "c682b04fc50735583dd124305f5ef9d8a171613ba70b56263a2a42a5960d8cbc"
-    },
-    {
-      "rel": "第四部/assets/ui/standcard/thelock.png",
-      "id": "thelock",
-      "kind": "portrait",
-      "w": 192,
-      "h": 63,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "17de89d6e8351d705cac402109c4cf7b8951f9940fc7adabde4004ce79f51edd"
     }
   ],
   "protected": [
@@ -15272,178 +14072,1090 @@
       "h": 34,
       "date": "2026-11-03",
       "red": false
+    },
+    {
+      "rel": "assets/chars/darkbluemoon.png",
+      "id": "darkbluemoon",
+      "kind": "sheet",
+      "w": 96,
+      "h": 60,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/death13.png",
+      "id": "death13",
+      "kind": "sheet",
+      "w": 92,
+      "h": 176,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/empress.png",
+      "id": "empress",
+      "kind": "sheet",
+      "w": 44,
+      "h": 377,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/fool.png",
+      "id": "fool",
+      "kind": "sheet",
+      "w": 98,
+      "h": 235,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/geb.png",
+      "id": "geb",
+      "kind": "sheet",
+      "w": 51,
+      "h": 22,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/hangedman.png",
+      "id": "hangedman",
+      "kind": "sheet",
+      "w": 84,
+      "h": 72,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/highpriestess.png",
+      "id": "highpriestess",
+      "kind": "sheet",
+      "w": 80,
+      "h": 58,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/hiero.png",
+      "id": "hiero",
+      "kind": "sheet",
+      "w": 104,
+      "h": 190,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/horus.png",
+      "id": "horus",
+      "kind": "sheet",
+      "w": 60,
+      "h": 132,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/justice.png",
+      "id": "justice",
+      "kind": "sheet",
+      "w": 100,
+      "h": 50,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/judgement.png",
+      "id": "judgement",
+      "kind": "sheet",
+      "w": 84,
+      "h": 132,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/magred.png",
+      "id": "magred",
+      "kind": "sheet",
+      "w": 116,
+      "h": 234,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/lovers.png",
+      "id": "lovers",
+      "kind": "sheet",
+      "w": 12,
+      "h": 30,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/osiris.png",
+      "id": "osiris",
+      "kind": "sheet",
+      "w": 60,
+      "h": 132,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/towergray.png",
+      "id": "towergray",
+      "kind": "sheet",
+      "w": 34,
+      "h": 16,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/strength.png",
+      "id": "strength",
+      "kind": "sheet",
+      "w": 180,
+      "h": 145,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/darkbluemoon/darkbluemoon.png",
+      "id": "darkbluemoon",
+      "kind": "sheet",
+      "w": 148,
+      "h": 90,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/darkbluemoon/darkbluemoon.png",
+      "id": "darkbluemoon",
+      "kind": "sheet",
+      "w": 148,
+      "h": 90,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/death13/death13.png",
+      "id": "death13",
+      "kind": "sheet",
+      "w": 142,
+      "h": 280,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/death13/death13.png",
+      "id": "death13",
+      "kind": "sheet",
+      "w": 142,
+      "h": 280,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/empress/empress.png",
+      "id": "empress",
+      "kind": "sheet",
+      "w": 68,
+      "h": 598,
+      "date": "2026-10-11",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/fool/fool.png",
+      "id": "fool",
+      "kind": "sheet",
+      "w": 156,
+      "h": 370,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/hangedman/hangedman.png",
+      "id": "hangedman",
+      "kind": "sheet",
+      "w": 132,
+      "h": 112,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/hangedman/hangedman.png",
+      "id": "hangedman",
+      "kind": "sheet",
+      "w": 132,
+      "h": 112,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/hiero/hiero.png",
+      "id": "hiero",
+      "kind": "sheet",
+      "w": 162,
+      "h": 300,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/hiero/hiero.png",
+      "id": "hiero",
+      "kind": "sheet",
+      "w": 162,
+      "h": 300,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/highpriestess/highpriestess.png",
+      "id": "highpriestess",
+      "kind": "sheet",
+      "w": 124,
+      "h": 88,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/highpriestess/highpriestess.png",
+      "id": "highpriestess",
+      "kind": "sheet",
+      "w": 124,
+      "h": 88,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/horus/horus.png",
+      "id": "horus",
+      "kind": "sheet",
+      "w": 96,
+      "h": 208,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/horus/horus.png",
+      "id": "horus",
+      "kind": "sheet",
+      "w": 96,
+      "h": 208,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/judgement/judgement.png",
+      "id": "judgement",
+      "kind": "sheet",
+      "w": 132,
+      "h": 210,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/judgement/judgement.png",
+      "id": "judgement",
+      "kind": "sheet",
+      "w": 132,
+      "h": 210,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/lovers/lovers.png",
+      "id": "lovers",
+      "kind": "sheet",
+      "w": 16,
+      "h": 40,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/lovers/lovers.png",
+      "id": "lovers",
+      "kind": "sheet",
+      "w": 16,
+      "h": 40,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/magred/magred.png",
+      "id": "magred",
+      "kind": "sheet",
+      "w": 184,
+      "h": 360,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/osiris/osiris.png",
+      "id": "osiris",
+      "kind": "sheet",
+      "w": 96,
+      "h": 208,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/osiris/osiris.png",
+      "id": "osiris",
+      "kind": "sheet",
+      "w": 96,
+      "h": 208,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/strength/strength.png",
+      "id": "strength",
+      "kind": "sheet",
+      "w": 280,
+      "h": 220,
+      "date": "2026-10-11",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/theworld/theworld.png",
+      "id": "theworld",
+      "kind": "sheet",
+      "w": 304,
+      "h": 558,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/towergray/towergray.png",
+      "id": "towergray",
+      "kind": "sheet",
+      "w": 52,
+      "h": 24,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/towergray/towergray.png",
+      "id": "towergray",
+      "kind": "sheet",
+      "w": 52,
+      "h": 24,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/empress/empress.png",
+      "id": "empress",
+      "kind": "sheet",
+      "w": 64,
+      "h": 440,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/fool/fool.png",
+      "id": "fool",
+      "kind": "sheet",
+      "w": 120,
+      "h": 320,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/magred/magred.png",
+      "id": "magred",
+      "kind": "sheet",
+      "w": 164,
+      "h": 290,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/strength/strength.png",
+      "id": "strength",
+      "kind": "sheet",
+      "w": 280,
+      "h": 220,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/aqua.png",
+      "id": "aqua",
+      "kind": "sheet",
+      "w": 136,
+      "h": 81,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/cinderella.png",
+      "id": "cinderella",
+      "kind": "sheet",
+      "w": 104,
+      "h": 152,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/cheaptrick.png",
+      "id": "cheaptrick",
+      "kind": "sheet",
+      "w": 36,
+      "h": 60,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/echoes1.png",
+      "id": "echoes1",
+      "kind": "sheet",
+      "w": 228,
+      "h": 150,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/echoes2.png",
+      "id": "echoes2",
+      "kind": "sheet",
+      "w": 116,
+      "h": 150,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/harvest.png",
+      "id": "harvest",
+      "kind": "sheet",
+      "w": 28,
+      "h": 68,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/pearljam.png",
+      "id": "pearljam",
+      "kind": "sheet",
+      "w": 80,
+      "h": 11,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/sha.png",
+      "id": "sha",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/surface.png",
+      "id": "surface",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/hermit.png",
+      "id": "hermit",
+      "kind": "sheet",
+      "w": 10,
+      "h": 7,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/hermit.png",
+      "id": "hermit",
+      "kind": "sheet",
+      "w": 10,
+      "h": 7,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "assets/chars/wheel.png",
+      "id": "wheel",
+      "kind": "sheet",
+      "w": 104,
+      "h": 120,
+      "date": "2026-10-12",
+      "red": false
+    },
+    {
+      "rel": "assets/chars_new/wheel/wheel.png",
+      "id": "wheel",
+      "kind": "sheet",
+      "w": 164,
+      "h": 192,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_later_verified/chars_new/wheel/wheel.png",
+      "id": "wheel",
+      "kind": "sheet",
+      "w": 164,
+      "h": 192,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/cream.png",
+      "id": "cream",
+      "kind": "portrait",
+      "w": 140,
+      "h": 63,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/darkbluemoon.png",
+      "id": "darkbluemoon",
+      "kind": "portrait",
+      "w": 192,
+      "h": 64,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/ebonydevil.png",
+      "id": "ebonydevil",
+      "kind": "portrait",
+      "w": 218,
+      "h": 64,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/fool.png",
+      "id": "fool",
+      "kind": "portrait",
+      "w": 140,
+      "h": 63,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/hermit.png",
+      "id": "hermit",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/empress.png",
+      "id": "empress",
+      "kind": "portrait",
+      "w": 140,
+      "h": 63,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/hangedman.png",
+      "id": "hangedman",
+      "kind": "portrait",
+      "w": 166,
+      "h": 64,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/hiero.png",
+      "id": "hiero",
+      "kind": "portrait",
+      "w": 192,
+      "h": 64,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/justice.png",
+      "id": "justice",
+      "kind": "portrait",
+      "w": 140,
+      "h": 64,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/lovers.png",
+      "id": "lovers",
+      "kind": "portrait",
+      "w": 140,
+      "h": 63,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/magred.png",
+      "id": "magred",
+      "kind": "portrait",
+      "w": 218,
+      "h": 64,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/strength.png",
+      "id": "strength",
+      "kind": "portrait",
+      "w": 140,
+      "h": 63,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/theworld.png",
+      "id": "theworld",
+      "kind": "portrait",
+      "w": 140,
+      "h": 64,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/towergray.png",
+      "id": "towergray",
+      "kind": "portrait",
+      "w": 155,
+      "h": 63,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "assets/ui/standcard/yellowtemperance.png",
+      "id": "yellowtemperance",
+      "kind": "portrait",
+      "w": 195,
+      "h": 64,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/ch4_女帝缩放对照.png",
+      "id": "empress",
+      "kind": "preview",
+      "w": 1950,
+      "h": 1110,
+      "date": "2026-10-11",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/darkbluemoon.png",
+      "id": "darkbluemoon",
+      "kind": "preview",
+      "w": 1292,
+      "h": 192,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/death13.png",
+      "id": "death13",
+      "kind": "preview",
+      "w": 1356,
+      "h": 364,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/empress.png",
+      "id": "empress",
+      "kind": "preview",
+      "w": 2140,
+      "h": 268,
+      "date": "2026-10-11",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/fool.png",
+      "id": "fool",
+      "kind": "preview",
+      "w": 1696,
+      "h": 312,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/hangedman.png",
+      "id": "hangedman",
+      "kind": "preview",
+      "w": 928,
+      "h": 292,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/hiero.png",
+      "id": "hiero",
+      "kind": "preview",
+      "w": 1444,
+      "h": 316,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/highpriestess.png",
+      "id": "highpriestess",
+      "kind": "preview",
+      "w": 864,
+      "h": 252,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/horus.png",
+      "id": "horus",
+      "kind": "preview",
+      "w": 1272,
+      "h": 292,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/judgement.png",
+      "id": "judgement",
+      "kind": "preview",
+      "w": 1060,
+      "h": 360,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/lovers.png",
+      "id": "lovers",
+      "kind": "preview",
+      "w": 576,
+      "h": 116,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/magred.png",
+      "id": "magred",
+      "kind": "preview",
+      "w": 1712,
+      "h": 316,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/osiris.png",
+      "id": "osiris",
+      "kind": "preview",
+      "w": 1200,
+      "h": 292,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/strength.png",
+      "id": "strength",
+      "kind": "preview",
+      "w": 1952,
+      "h": 256,
+      "date": "2026-10-11",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/theworld.png",
+      "id": "theworld",
+      "kind": "preview",
+      "w": 1468,
+      "h": 316,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/towergray.png",
+      "id": "towergray",
+      "kind": "preview",
+      "w": 400,
+      "h": 132,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "tools/art/_preview/wheel.png",
+      "id": "wheel",
+      "kind": "preview",
+      "w": 1064,
+      "h": 340,
+      "date": "2026-10-10",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/highway.png",
+      "id": "highway",
+      "kind": "sheet",
+      "w": 292,
+      "h": 430,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/highway_tmp.png",
+      "id": "highway_tmp",
+      "kind": "sheet",
+      "w": 292,
+      "h": 430,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/ph11_killerq.png",
+      "id": "ph11_killerq",
+      "kind": "sheet",
+      "w": 292,
+      "h": 215,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/ph7_killerqueen.png",
+      "id": "ph7_killerqueen",
+      "kind": "sheet",
+      "w": 292,
+      "h": 344,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/straycat.png",
+      "id": "straycat",
+      "kind": "sheet",
+      "w": 88,
+      "h": 104,
+      "date": "2026-11-24",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/crazyd.png",
+      "id": "crazyd",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/aqua.png",
+      "id": "aqua",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/badcompany.png",
+      "id": "badcompany",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/cheaptrick.png",
+      "id": "cheaptrick",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/cinderella.png",
+      "id": "cinderella",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/echoes1.png",
+      "id": "echoes1",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/echoes2.png",
+      "id": "echoes2",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/echoes3.png",
+      "id": "echoes3",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/fin_kq.png",
+      "id": "fin_kq",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/fin_straycat.png",
+      "id": "straycat",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/harvest.png",
+      "id": "harvest",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/fin_echoes3.png",
+      "id": "fin_echoes3",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/heavensdoor.png",
+      "id": "heavensdoor",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/highway.png",
+      "id": "highway",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/fin_thehand.png",
+      "id": "fin_thehand",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/hermit.png",
+      "id": "hermit",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/killerqueen.png",
+      "id": "killerqueen",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/highway_tmp.png",
+      "id": "highway_tmp",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/ph7_killerqueen.png",
+      "id": "ph7_killerqueen",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/ph11_killerq.png",
+      "id": "ph11_killerq",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/pearljam.png",
+      "id": "pearljam",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/rhcp.png",
+      "id": "rhcp",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/thehand.png",
+      "id": "thehand",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
+    },
+    {
+      "rel": "第四部/assets/ui/standcard/thelock.png",
+      "id": "thelock",
+      "kind": "portrait",
+      "w": 192,
+      "h": 63,
+      "date": "2026-11-03",
+      "red": false
     }
   ],
   "parts": {
     "3": {
-      "chars/darkbluemoon": {
-        "part": 3,
-        "id": "darkbluemoon",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          96,
-          60
-        ],
-        "oldPath": "assets/chars/darkbluemoon.png",
-        "sha256": "3c0bd0f236db566600ea31643a3ae3abd0a3fd780f3a8973f3a0d729dff27a6e"
-      },
-      "chars/death13": {
-        "part": 3,
-        "id": "death13",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          92,
-          176
-        ],
-        "oldPath": "assets/chars/death13.png",
-        "sha256": "81e9b3d080c099f7393177664567221cf60472f5a1b5f900f4c953b67cfc4359"
-      },
-      "chars/empress": {
-        "part": 3,
-        "id": "empress",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          44,
-          377
-        ],
-        "oldPath": "assets/chars/empress.png",
-        "sha256": "c60e2459aed3404fde285eb22133d35ab268fe20e83d48a287faecbe2d52dd26"
-      },
-      "chars/fool": {
-        "part": 3,
-        "id": "fool",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          98,
-          235
-        ],
-        "oldPath": "assets/chars/fool.png",
-        "sha256": "b857656342cd5f6f743b05f19224066e8a43df06e1f95f8b8a52930415321801"
-      },
-      "chars/geb": {
-        "part": 3,
-        "id": "geb",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          51,
-          22
-        ],
-        "oldPath": "assets/chars/geb.png",
-        "sha256": "3ab635cd00a9d0f879b49acf88d54ff4e1c5c93f12ddfe406c52e0498ab7928b"
-      },
-      "chars/hangedman": {
-        "part": 3,
-        "id": "hangedman",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          84,
-          72
-        ],
-        "oldPath": "assets/chars/hangedman.png",
-        "sha256": "dcfba03fd5dc391d56493c98d33780343735058ef98075923099b767a88b95e6"
-      },
-      "chars/hermit": {
-        "part": 3,
-        "id": "hermit",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          10,
-          7
-        ],
-        "oldPath": "assets/chars/hermit.png",
-        "sha256": "fcfd4a272d25d6577861087f2d8bb892f3ad3516a4a7e7faf74668998e4b3ecd"
-      },
-      "chars/hiero": {
-        "part": 3,
-        "id": "hiero",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          104,
-          190
-        ],
-        "oldPath": "assets/chars/hiero.png",
-        "sha256": "c848ad893e09ea438b0e39cc107c8dc284ecc86a423f5d258ca1654903c41253"
-      },
-      "chars/highpriestess": {
-        "part": 3,
-        "id": "highpriestess",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          80,
-          58
-        ],
-        "oldPath": "assets/chars/highpriestess.png",
-        "sha256": "7ead1261bb26fa6cc9293642348fd1121281e6c6c088615056d0ed6ec768b058"
-      },
-      "chars/horus": {
-        "part": 3,
-        "id": "horus",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          60,
-          132
-        ],
-        "oldPath": "assets/chars/horus.png",
-        "sha256": "1af16a4ec7cb46f547dfec84bb5ce3f505627b617cd58a2a0ad49ea96a204754"
-      },
-      "chars/judgement": {
-        "part": 3,
-        "id": "judgement",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          84,
-          132
-        ],
-        "oldPath": "assets/chars/judgement.png",
-        "sha256": "391c1b21335efadeae5907c6b0a3583d6971f3168537641f1793cd7bb915656d"
-      },
-      "chars/justice": {
-        "part": 3,
-        "id": "justice",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          100,
-          50
-        ],
-        "oldPath": "assets/chars/justice.png",
-        "sha256": "63032609e06fc7f0153b75bbf37b14a0165c89842e1a676d618687272b0d20e8"
-      },
-      "chars/lovers": {
-        "part": 3,
-        "id": "lovers",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          12,
-          30
-        ],
-        "oldPath": "assets/chars/lovers.png",
-        "sha256": "ddb01e8ab8ca5dbab2d73886a8ea2743e5f7f2b7a6f261424926d1473c5bf8a0"
-      },
-      "chars/magred": {
-        "part": 3,
-        "id": "magred",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          116,
-          234
-        ],
-        "oldPath": "assets/chars/magred.png",
-        "sha256": "ec86abdc7c6af260bb911e8ece48e0543b112a63586838b8cc04708bbdffd9bb"
-      },
       "chars/npc_cow": {
         "part": 3,
         "id": "npc_cow",
@@ -15455,54 +15167,6 @@
         ],
         "oldPath": "assets/chars/npc_cow.png",
         "sha256": "4e8ba2e6ec131ecd5e25f2a4cf61e1d010ae95e1dd0ca20e50efdb5c1ea588a8"
-      },
-      "chars/osiris": {
-        "part": 3,
-        "id": "osiris",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          60,
-          132
-        ],
-        "oldPath": "assets/chars/osiris.png",
-        "sha256": "2a30164736afd2811bc36724862c88abf197f2c3c5e048b054fdec2e926030d4"
-      },
-      "chars/strength": {
-        "part": 3,
-        "id": "strength",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          180,
-          145
-        ],
-        "oldPath": "assets/chars/strength.png",
-        "sha256": "213ddf5b3f5c82230d1de6a0c1792245be4a5323a6cbaa0fad4397df68cc23fb"
-      },
-      "chars/towergray": {
-        "part": 3,
-        "id": "towergray",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          34,
-          16
-        ],
-        "oldPath": "assets/chars/towergray.png",
-        "sha256": "8f310dea97f9a11ad2a0418d4170738ae8d151495edf0f7ca22d5d2dede32382"
-      },
-      "chars/wheel": {
-        "part": 3,
-        "id": "wheel",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          104,
-          120
-        ],
-        "oldPath": "assets/chars/wheel.png",
-        "sha256": "ce01466f17336191e4161c8ea70725749e2ca7bea7ad65defe1d7dfeb569579a"
       },
       "heads/alessi/normal_0": {
         "part": 3,
@@ -17879,186 +17543,6 @@
         ],
         "oldPath": "assets/ui/namecard/vanilla.png",
         "sha256": "338e63ed3ad470aa64c86c010579e510ac569727af76c7ffe5a69313bf1ebf86"
-      },
-      "ui/standcard/cream": {
-        "part": 3,
-        "id": "cream",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          140,
-          63
-        ],
-        "oldPath": "assets/ui/standcard/cream.png",
-        "sha256": "9d549eea24883450ba96f1af9aef2451ba1fcd9104b0d094d254fa851ae04897"
-      },
-      "ui/standcard/darkbluemoon": {
-        "part": 3,
-        "id": "darkbluemoon",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          64
-        ],
-        "oldPath": "assets/ui/standcard/darkbluemoon.png",
-        "sha256": "c08bd51be181e7e0681a16c64dad7e7b855c1c28dfcaf46c325503a64ab86406"
-      },
-      "ui/standcard/ebonydevil": {
-        "part": 3,
-        "id": "ebonydevil",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          218,
-          64
-        ],
-        "oldPath": "assets/ui/standcard/ebonydevil.png",
-        "sha256": "d4bcafc9aca415e55304d059665955f2708da3ec06ee543a36ae3a242a0406de"
-      },
-      "ui/standcard/empress": {
-        "part": 3,
-        "id": "empress",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          140,
-          63
-        ],
-        "oldPath": "assets/ui/standcard/empress.png",
-        "sha256": "b31f4345cbde8e1e54ba98b864bc27c60a229288533751c11306c1fd7b411c1f"
-      },
-      "ui/standcard/fool": {
-        "part": 3,
-        "id": "fool",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          140,
-          63
-        ],
-        "oldPath": "assets/ui/standcard/fool.png",
-        "sha256": "efd5044b602b4ba125a5050c4480a35409be48cdda2d59a08e6f7a1f8fe28162"
-      },
-      "ui/standcard/hangedman": {
-        "part": 3,
-        "id": "hangedman",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          166,
-          64
-        ],
-        "oldPath": "assets/ui/standcard/hangedman.png",
-        "sha256": "72af85cd1ffce1e4eaf309c9985fef19d17cab47ec7ac986ca167d0855272a4d"
-      },
-      "ui/standcard/hermit": {
-        "part": 3,
-        "id": "hermit",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "assets/ui/standcard/hermit.png",
-        "sha256": "a3867866a1d409bcf8a34ef499e7917aac86976cf56811ad6dbae1f60a44a187"
-      },
-      "ui/standcard/hiero": {
-        "part": 3,
-        "id": "hiero",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          64
-        ],
-        "oldPath": "assets/ui/standcard/hiero.png",
-        "sha256": "e9c08d8a1854e8a7e581a298709ca649b1a01762c2c817d669d061ba3d43e078"
-      },
-      "ui/standcard/justice": {
-        "part": 3,
-        "id": "justice",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          140,
-          64
-        ],
-        "oldPath": "assets/ui/standcard/justice.png",
-        "sha256": "3568c20aab4725bdb48e21ac69a6a6149741150f8ccd843368f80d03d3a2d567"
-      },
-      "ui/standcard/lovers": {
-        "part": 3,
-        "id": "lovers",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          140,
-          63
-        ],
-        "oldPath": "assets/ui/standcard/lovers.png",
-        "sha256": "33306d01d7bcc0851e4fd6d857a7edc5045313725867b21dd20735effff7cf77"
-      },
-      "ui/standcard/magred": {
-        "part": 3,
-        "id": "magred",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          218,
-          64
-        ],
-        "oldPath": "assets/ui/standcard/magred.png",
-        "sha256": "cd68d0d2cccfcf33aca0ddcb46b4967780809e2ddacc64512eca9e41f10277b6"
-      },
-      "ui/standcard/strength": {
-        "part": 3,
-        "id": "strength",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          140,
-          63
-        ],
-        "oldPath": "assets/ui/standcard/strength.png",
-        "sha256": "ca51af52e44b5838ae4848c3504af4da77529607959174d8dd99bd8530274649"
-      },
-      "ui/standcard/theworld": {
-        "part": 3,
-        "id": "theworld",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          140,
-          64
-        ],
-        "oldPath": "assets/ui/standcard/theworld.png",
-        "sha256": "280b7def5e1f41bbc532ee4c260c026fe37ac4d5f100623852fb4cf2beaf0096"
-      },
-      "ui/standcard/towergray": {
-        "part": 3,
-        "id": "towergray",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          155,
-          63
-        ],
-        "oldPath": "assets/ui/standcard/towergray.png",
-        "sha256": "a3cb9aab8537c9babfd4c881a84daec25abd9899d35aec167d5e9f265641ff02"
-      },
-      "ui/standcard/yellowtemperance": {
-        "part": 3,
-        "id": "yellowtemperance",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          195,
-          64
-        ],
-        "oldPath": "assets/ui/standcard/yellowtemperance.png",
-        "sha256": "26c6bbf0ea3d5c3e16c497347fd6d726cf08637f05da493e1b92e14adffe7a78"
       }
     },
     "4": {
@@ -18073,18 +17557,6 @@
         ],
         "oldPath": "第四部/assets/chars/angelo.png",
         "sha256": "88cb0ae8399aea0fb7fe64266b20e0d3d1db996d09d7e5ba3b4cadb53fe900e2"
-      },
-      "chars/aqua": {
-        "part": 4,
-        "id": "aqua",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          136,
-          81
-        ],
-        "oldPath": "第四部/assets/chars/aqua.png",
-        "sha256": "8203d1cf80b595e8633d6a52e2d78ce6d42842995260dd4c3fcb40a47fdd06e1"
       },
       "chars/arnold": {
         "part": 4,
@@ -18194,30 +17666,6 @@
         "oldPath": "第四部/assets/chars/captain.png",
         "sha256": "2e5fcc2e42a17a8188f509ca30032e529022d576d6f8668a135ed373769fe52a"
       },
-      "chars/cheaptrick": {
-        "part": 4,
-        "id": "cheaptrick",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          36,
-          60
-        ],
-        "oldPath": "第四部/assets/chars/cheaptrick.png",
-        "sha256": "8a8cba6e716f45de6e3b4240e61fba41daa6218df179a75c3dd1df6f7c4a4974"
-      },
-      "chars/cinderella": {
-        "part": 4,
-        "id": "cinderella",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          104,
-          152
-        ],
-        "oldPath": "第四部/assets/chars/cinderella.png",
-        "sha256": "d430ac5ae6186d57b55ce9b7e7a12eb9f6ebc0bb0b0efc43d646e65843e26185"
-      },
       "chars/clerk": {
         "part": 4,
         "id": "clerk",
@@ -18277,30 +17725,6 @@
         ],
         "oldPath": "第四部/assets/chars/crew_oto.png",
         "sha256": "c9494481801c03814062c19945c0c6efae36e0a45e295595097f8e2c594f4e3b"
-      },
-      "chars/echoes1": {
-        "part": 4,
-        "id": "echoes1",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          228,
-          150
-        ],
-        "oldPath": "第四部/assets/chars/echoes1.png",
-        "sha256": "5b47715a77243695dab3805d8be6e3d4c92e49387432ee05a750ca11659089ad"
-      },
-      "chars/echoes2": {
-        "part": 4,
-        "id": "echoes2",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          116,
-          150
-        ],
-        "oldPath": "第四部/assets/chars/echoes2.png",
-        "sha256": "dea44b39cb1957f8813b1693949746d50b896994dbe4cbb473030b42461a3077"
       },
       "chars/fan_a": {
         "part": 4,
@@ -18362,18 +17786,6 @@
         "oldPath": "第四部/assets/chars/flirt.png",
         "sha256": "f6e55426db6dcaef81e3d8365cb52fc9d070cd0738c907d226029bd7aa4a9937"
       },
-      "chars/harvest": {
-        "part": 4,
-        "id": "harvest",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          28,
-          68
-        ],
-        "oldPath": "第四部/assets/chars/harvest.png",
-        "sha256": "3b380c7623669738f57981e51878af1a57260add92432273f9e8c3bd8f183e46"
-      },
       "chars/hayato": {
         "part": 4,
         "id": "hayato",
@@ -18397,42 +17809,6 @@
         ],
         "oldPath": "第四部/assets/chars/hazamada.png",
         "sha256": "fb1684a28f63016aa6aedb4bedd295a8257961aa23d8f9034005ec9edc5a6605"
-      },
-      "chars/hermit": {
-        "part": 4,
-        "id": "hermit",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          10,
-          7
-        ],
-        "oldPath": "第四部/assets/chars/hermit.png",
-        "sha256": "fcfd4a272d25d6577861087f2d8bb892f3ad3516a4a7e7faf74668998e4b3ecd"
-      },
-      "chars/highway": {
-        "part": 4,
-        "id": "highway",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          292,
-          430
-        ],
-        "oldPath": "第四部/assets/chars/highway.png",
-        "sha256": "68354d06ca431498677789081cef62b98b2ff4416ceba014b1d47886dd3f96ab"
-      },
-      "chars/highway_tmp": {
-        "part": 4,
-        "id": "highway_tmp",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          292,
-          430
-        ],
-        "oldPath": "第四部/assets/chars/highway_tmp.png",
-        "sha256": "8a10fa87d36f65542beac5e6bac3f0b7ddded84501af2e6f95da496ed4ad9c4b"
       },
       "chars/hirose_mom": {
         "part": 4,
@@ -18674,42 +18050,6 @@
         "oldPath": "第四部/assets/chars/paramedic.png",
         "sha256": "23b3d8de7ffd2d1a6a04c6e626b3779ee7dec302b37c9749087581781582db9b"
       },
-      "chars/pearljam": {
-        "part": 4,
-        "id": "pearljam",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          80,
-          11
-        ],
-        "oldPath": "第四部/assets/chars/pearljam.png",
-        "sha256": "3088c6fbe21902c8472845f761d5c15e95738b5b76e724b3a2e3c1338ec8ea90"
-      },
-      "chars/ph11_killerq": {
-        "part": 4,
-        "id": "ph11_killerq",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          292,
-          215
-        ],
-        "oldPath": "第四部/assets/chars/ph11_killerq.png",
-        "sha256": "aa448f50333bdb289e4bf24b5e3c6f8eac94ca0286d63535301c755d48bab5d8"
-      },
-      "chars/ph7_killerqueen": {
-        "part": 4,
-        "id": "ph7_killerqueen",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          292,
-          344
-        ],
-        "oldPath": "第四部/assets/chars/ph7_killerqueen.png",
-        "sha256": "7cb3c3e909d8d2de00911e0a204449b4368979f50a186c1f4a8ac2d94b573053"
-      },
       "chars/rat_a": {
         "part": 4,
         "id": "rat_a",
@@ -18817,18 +18157,6 @@
         ],
         "oldPath": "第四部/assets/chars/spw_a.png",
         "sha256": "cc448a845bbc79256c3243a9f2af3b5dcfdcfbcb3fbb639959e0cd050587c4f3"
-      },
-      "chars/straycat": {
-        "part": 4,
-        "id": "straycat",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          88,
-          104
-        ],
-        "oldPath": "第四部/assets/chars/straycat.png",
-        "sha256": "0175ba9585940e1700540fccbab96e52a0c84ce64a3e2211e221d61b39d4e4cc"
       },
       "chars/surface": {
         "part": 4,
@@ -25369,318 +24697,6 @@
         ],
         "oldPath": "第四部/assets/ui/namecard/yuya_tmp.png",
         "sha256": "5a3956b47733b82a85906694ba93d7158dd0e3c668915eb5570de19454d3a91e"
-      },
-      "ui/standcard/aqua": {
-        "part": 4,
-        "id": "aqua",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/aqua.png",
-        "sha256": "2839a1803ad608f56f6ccfe481281ccfe6b3c568d2486e1aaa3b4ccc449c4f1a"
-      },
-      "ui/standcard/badcompany": {
-        "part": 4,
-        "id": "badcompany",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/badcompany.png",
-        "sha256": "6d1660f8a424d46b629e2d4ecc5cadd76618808adae746fc35c66dadd4131dd6"
-      },
-      "ui/standcard/cheaptrick": {
-        "part": 4,
-        "id": "cheaptrick",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/cheaptrick.png",
-        "sha256": "3b01d2545e948f9ea81e4b06c66b775fa9eede526249414c29c5720b2f48a3ae"
-      },
-      "ui/standcard/cinderella": {
-        "part": 4,
-        "id": "cinderella",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/cinderella.png",
-        "sha256": "8a2c094f5d3be8905a950aaedd4804360e6287cfbce2e28cbe9f85bb14f26d7c"
-      },
-      "ui/standcard/crazyd": {
-        "part": 4,
-        "id": "crazyd",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/crazyd.png",
-        "sha256": "11574a5cd794692493dc7f67d84b3a5aaadde6386c42fd5f33b94b498860358b"
-      },
-      "ui/standcard/echoes1": {
-        "part": 4,
-        "id": "echoes1",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/echoes1.png",
-        "sha256": "4e8c477f63beaa7d1f99dd93998c2eaa039bb2b0f62ca533ba327ea32a005a9c"
-      },
-      "ui/standcard/echoes2": {
-        "part": 4,
-        "id": "echoes2",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/echoes2.png",
-        "sha256": "c543c93cb43b649415d7a61201b2d65845c17c5ed965babba3f04d90db03eedd"
-      },
-      "ui/standcard/echoes3": {
-        "part": 4,
-        "id": "echoes3",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/echoes3.png",
-        "sha256": "d6e61bcd1103cf13d01141fd8e1c43b2069a03842c5a03934cf974457460002c"
-      },
-      "ui/standcard/fin_echoes3": {
-        "part": 4,
-        "id": "fin_echoes3",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/fin_echoes3.png",
-        "sha256": "74f48d7b30f8a0004bd343be67369a81f8fe62ac9654eafd8611b480527a39ff"
-      },
-      "ui/standcard/fin_kq": {
-        "part": 4,
-        "id": "fin_kq",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/fin_kq.png",
-        "sha256": "becdb5d133daf5d3b0292fcf2df3e79e66064118ac9b6305f9b80f50d1e62d0c"
-      },
-      "ui/standcard/fin_straycat": {
-        "part": 4,
-        "id": "straycat",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/fin_straycat.png",
-        "sha256": "6993db3660368ccfe76f3738391372f6fa5f94c6bb912485ac9a2bcc069830e3"
-      },
-      "ui/standcard/fin_thehand": {
-        "part": 4,
-        "id": "fin_thehand",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/fin_thehand.png",
-        "sha256": "667a77d831ba212c1d0d0980dc056bf5be91e191a3e17ce3dda1e112321d9327"
-      },
-      "ui/standcard/harvest": {
-        "part": 4,
-        "id": "harvest",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/harvest.png",
-        "sha256": "270db821ad028e279a97e211a51f9563706e23990133139b7ce1249284e7e709"
-      },
-      "ui/standcard/heavensdoor": {
-        "part": 4,
-        "id": "heavensdoor",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/heavensdoor.png",
-        "sha256": "9f519674b0a82e52178485c62f22078ccfe70a202263d65eacf35c886b5dcc22"
-      },
-      "ui/standcard/hermit": {
-        "part": 4,
-        "id": "hermit",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/hermit.png",
-        "sha256": "951761e0102956ccdd3a16f8bf510a11a3487f16c750efe4f6ed870c532f77a0"
-      },
-      "ui/standcard/highway": {
-        "part": 4,
-        "id": "highway",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/highway.png",
-        "sha256": "a587a5be6ad2e4d540e366fa6ee921182b12de53fdae7a8e855167df094ede74"
-      },
-      "ui/standcard/highway_tmp": {
-        "part": 4,
-        "id": "highway_tmp",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/highway_tmp.png",
-        "sha256": "9b4bedca744a7de0ffa25f966c68a92e07780f44aa490679df691e1b8c626614"
-      },
-      "ui/standcard/killerqueen": {
-        "part": 4,
-        "id": "killerqueen",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/killerqueen.png",
-        "sha256": "44289326c37dba7f77296d101412d455dc0c092535b3346e8dae76a9bcfdcded"
-      },
-      "ui/standcard/pearljam": {
-        "part": 4,
-        "id": "pearljam",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/pearljam.png",
-        "sha256": "3a2453615120055afa0416de761aed860d87e0b4569ebad66608a34e26ab047e"
-      },
-      "ui/standcard/ph11_killerq": {
-        "part": 4,
-        "id": "ph11_killerq",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/ph11_killerq.png",
-        "sha256": "eca7af79f181dea5e11aa7e4104c4186341bd9c1a5d1c075dc2d37e1ed5ab47e"
-      },
-      "ui/standcard/ph7_killerqueen": {
-        "part": 4,
-        "id": "ph7_killerqueen",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/ph7_killerqueen.png",
-        "sha256": "80f9ef69f8c3ed624ed49c255417376cd4105f0c4f9ee6374c58810890d01957"
-      },
-      "ui/standcard/rhcp": {
-        "part": 4,
-        "id": "rhcp",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/rhcp.png",
-        "sha256": "9f95c8b8022b8029bc6835bc3c345dd7478ffc3b266af9914babf08269a7c6f2"
-      },
-      "ui/standcard/sha": {
-        "part": 4,
-        "id": "sha",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/sha.png",
-        "sha256": "e5e32b9893126a7344c19d2b5c73a968f8a8fe72783af3fd4866753545f8da61"
-      },
-      "ui/standcard/surface": {
-        "part": 4,
-        "id": "surface",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/surface.png",
-        "sha256": "f8f59876f6b977800529a50006330a81164540f6f6e2778640f5871825e49666"
-      },
-      "ui/standcard/thehand": {
-        "part": 4,
-        "id": "thehand",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/thehand.png",
-        "sha256": "c682b04fc50735583dd124305f5ef9d8a171613ba70b56263a2a42a5960d8cbc"
-      },
-      "ui/standcard/thelock": {
-        "part": 4,
-        "id": "thelock",
-        "kind": "portrait",
-        "purpose": "立绘卡",
-        "oldSize": [
-          192,
-          63
-        ],
-        "oldPath": "第四部/assets/ui/standcard/thelock.png",
-        "sha256": "17de89d6e8351d705cac402109c4cf7b8951f9940fc7adabde4004ce79f51edd"
       }
     },
     "5": {
@@ -25818,5 +24834,5 @@
       }
     }
   },
-  "originalKeyCount": 878
+  "originalKeyCount": 806
 }
