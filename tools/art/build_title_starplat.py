@@ -1,23 +1,26 @@
 """生成第三部标题页用的白金之星高清待机帧，并登记进预载表。
 
 用法：在仓库根目录运行 python tools/art/build_title_starplat.py
-原因：战斗里的白金之星是把 12-06 骨骼烘焙新图集（assets/chars_new/starplat，96×72 一格）缩到 61×45 的版本，
-标题页放大后发糊；标题只用待机首帧，直接取高清原图裁到不透明包围盒，不动战斗图集。
+原因：标题与三至六部战斗必须使用用户选定的同一设计；从新图集元数据取待机首帧，避免继续读旧图。
 输出：assets/ui/title_a/starplat_idle.png 与 data/title_starplat.js（键 ui/title_a/starplat_idle）。
 """
 import base64
+import json
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "assets" / "chars_new" / "starplat" / "starplat.png"
+SOURCE = ROOT / "assets" / "stands" / "starplat-v3" / "atlas.png"
 OUT = ROOT / "assets" / "ui" / "title_a" / "starplat_idle.png"
 
 
 def main():
     sheet = Image.open(SOURCE).convert("RGBA")
-    frame = sheet.crop((0, 0, 96, 72))          # 待机行第 0 帧
+    meta = json.loads(SOURCE.with_suffix('.json').read_text(encoding='utf-8'))
+    w, h = meta['cell']
+    row = meta['animations']['idle']['row']
+    frame = sheet.crop((0, row * h, w, (row + 1) * h))
     frame = frame.crop(frame.getbbox())
     frame.save(OUT, optimize=True)
     data = "data:image/png;base64," + base64.b64encode(OUT.read_bytes()).decode("ascii")

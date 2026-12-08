@@ -10,6 +10,7 @@
   // 第三部承太郎的 top 为35；1倍跟随本体身高，57只用于换算原图像素。
   const BODY_REF = 35;
   const SIZE_SCALE = {
+    starplat: 1.1, // 白金之星略高于承太郎，精确显示高度由图集 fixedRatio 固定。
     hiero: 1, // 法皇是人形替身。
     chariot: 1, // 银色战车是人形替身。
     magred: 1.2, // 红色魔术师比人高一头。
@@ -32,6 +33,8 @@
   };
   // 只换形象的替身沿用原动作语义；缺失的逻辑名明确指向原有行，避免静默落到 idle。
   const ACTION_ALIASES = {
+    starplat: { punch_heavy: 'upper', special: 'rush', guard: 'block', cmd: 'pose',
+      talk: 'idle', win: 'pose', shock: 'hurt', getup: 'hurt', fly: 'dash', attack: 'punch', cast: 'pose' },
     hiero: { punch: 'cast', punch2: 'cast', punch_heavy: 'whip', rush: 'cast', special: 'cast', pose: 'idle' },
     chariot: { punch: 'thrust', punch2: 'thrust', punch_heavy: 'thrust', rush: 'thrust', attack: 'thrust', special: 'thrust', block: 'parry', pose: 'idle' },
     magred: { punch2: 'punch', punch_heavy: 'heavy', rush: 'cast', special: 'cast', pose: 'idle' },

@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "counts": {
+    "背景": 184,
+    "配乐": 268,
+    "音效": 517,
+    "角色": 286,
+    "说话人": 1286,
+    "道具": 87,
+    "特效": 226,
+    "地图": 124,
+    "界面:titles": 54,
+    "界面:chapters": 13,
+    "界面:namecards": 35,
+    "界面:locations": 31,
+    "界面:vs": 29,
+    "界面:sfx": 72,
+    "动作": 821,
+    "界面:standcards": 13,
+    "界面:specials": 10,
+    "像素立绘角色": 31
+  },
+  "assets": {
+    "chars": 94,
+    "props": 132,
+    "scene": 97,
+    "bg": 79,
+    "images": 1997,
+    "fx": 101,
+    "sfx": 193,
+    "music": 13,
+    "glyphs": {
+      "12": 1951,
+      "16": 1951
+    }
+  },
+  "boundary": "静态字面量及实际元数据；变量、拼接、模板插值、嵌套对象动作归属需实际运行验收。未把动作、头像或声音回退算作资源存在。",
+  "full_report": "D:\\CodeWorkSpace\\jojo-final-1205\\art\\stands_gen\\p3-starplat-v3\\asset-contract-full.json"
+}
