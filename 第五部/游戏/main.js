@@ -1,6 +1,6 @@
 // 第五部入口沿用现成引擎；序章和第1章仍可直接试玩，后续按通关记录解锁。
 'use strict';
-(function () {
+(async function () {
   const G = window.G;
   const part6 = window.JOJO_PART6 || null;
   if (part6) part6.activate();
@@ -61,6 +61,8 @@
     music: ['daily', 'tension', 'battle', 'sad', 'victory'], next: i + 1 }));
   G.DEMO = null;
   G.curChapter = null;
+  // 设置及附属状态先由 core 恢复，再读取进度与成就。
+  if (window.XHSStore && window.XHSStore.ready && typeof window.XHSStore.ready.then === 'function') await G.store.hydrate();
   const KEY = 'p5-progress';
   const saved = G.store.get(KEY, null);
   const valid = saved && saved.v === 1 && Number.isInteger(saved.max) && saved.max >= 0 && saved.max <= LAST;
@@ -109,7 +111,7 @@
     const pages = Math.ceil(G.CHAPTERS.length / 5);
     for (;;) {
       const start = page * 5, cs = G.CHAPTERS.slice(start, start + 5);
-      const allowed = G.dbg.autotest ? LAST : Math.max(1, G.progress.max);
+      const allowed = window.XHS_VARIANT === 'full' || G.dbg.autotest ? LAST : Math.max(1, G.progress.max);
       const disabled = cs.map((c, i) => !c.run || start + i > allowed ? i : -1).filter(i => i >= 0);
       const opts = cs.map((c, i) => c.title + (!c.run ? '（制作中）' : disabled.includes(i) ? '（未解锁）' : ''));
       const prev = opts.length; opts.push('上一页'); const next = opts.length; opts.push('下一页'); const back = opts.length; opts.push('返回');
@@ -401,6 +403,26 @@
     const el = document.getElementById('loading') || document.getElementById('rot').appendChild(document.createElement('div'));
     el.id = 'loading'; el.textContent = '运行遇到错误：' + String(e.message || e) + '\n请查看浏览器控制台。';
   }
+  // 跟随实际战斗的胜败结果反馈；取消或换章不能发出迟到的结算触感。
+  const fight = G.S.fight;
+  if (typeof fight === 'function' && window.XHSHaptic && typeof window.XHSHaptic.fire === 'function') G.S.fight = async function () {
+    const run = G.runId, pending = fight.apply(this, arguments), context = G.world.fight;
+    const finish = () => {
+      if (window.XHSHaptic && typeof window.XHSHaptic.fire === 'function') {
+        try { window.XHSHaptic.fire('finish'); } catch (e) { /* 平台反馈不影响结算 */ }
+      }
+    };
+    if (context && typeof context.fail === 'function') {
+      const fail = context.fail;
+      context.fail = function () {
+        if (run === G.runId && G.world.fight === context) finish();
+        return fail.apply(this, arguments);
+      };
+    }
+    const result = await pending;
+    if (run === G.runId && context && (!G.world.fight || G.world.fight === context) && result && result.result === 'win') finish();
+    return result;
+  };
   async function boot() {
     const el = document.getElementById('loading');
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 python3 第五部/tools/build_p5.py'; return; }
@@ -412,4 +434,8 @@
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }
   boot().catch(showError);
-})();
+})().catch(e => {
+  console.error(e);
+  const el = document.getElementById('loading');
+  if (el) el.textContent = '存档恢复失败：' + String(e.message || e);
+});

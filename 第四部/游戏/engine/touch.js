@@ -3,8 +3,9 @@
 //   网址后面加 ?touch=1 强制显示（电脑上调试用）　?touch=0 强制不显示
 // 点菜单 / 选项靠 G.input.tap（UI 坐标；ui.js / main.js 判断点中了哪一项）。
 'use strict';
-(function () {
+(async function () {
   const G = window.G;
+  if (window.XHSStore && window.XHSStore.ready && typeof window.XHSStore.ready.then === 'function') await G.store.hydrate();
   const I = G.input;
   const root = document.getElementById('tc');
   const ua = navigator.userAgent;
@@ -27,7 +28,12 @@
   // ---------------------------------------------------------------- 按钮 / 方向 → 按键
   const buzz = (ms = 9) => {
     const act = navigator.userActivation;
-    if (!T.haptic || !navigator.vibrate || (act && !act.hasBeenActive)) return;   // 没碰过页面时调 vibrate 浏览器会打警告
+    if (!T.haptic) return;
+    if (window.XHSHaptic && typeof window.XHSHaptic.fire === 'function') {
+      try { window.XHSHaptic.fire('tap'); } catch (e) { /* 触感失败不能打断按键 */ }
+      return;
+    }
+    if (typeof navigator.vibrate !== 'function' || (act && !act.hasBeenActive)) return;
     try { navigator.vibrate(ms); } catch (e) { /* 不支持就算了 */ }
   };
   const el = {
@@ -299,7 +305,8 @@
 
   // ---------------------------------------------------------------- 全屏（安卓 Chrome 全屏后还能锁横屏；iPhone 的 Safari 没有网页全屏，要“添加到主屏幕”）
   const de = document.documentElement;
-  const reqFs = de.requestFullscreen || de.webkitRequestFullscreen;
+  const inXhs = typeof window.XHS_VARIANT !== 'undefined';
+  const reqFs = !inXhs && (de.requestFullscreen || de.webkitRequestFullscreen);
   const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
   const inFs = () => document.fullscreenElement || document.webkitFullscreenElement;
   if (!reqFs) el.full.style.display = 'none';
@@ -338,6 +345,10 @@
   let wake = null;
   async function keepAwake() {
     try {
+      if (inXhs) {
+        if (!document.hidden && window.XHSPlatform && typeof window.XHSPlatform.keepScreenOn === 'function') await window.XHSPlatform.keepScreenOn(true);
+        return; // 容器使用平台常亮，不能再申请网页 Wake Lock。
+      }
       if (navigator.wakeLock && !wake && !document.hidden) {
         wake = await navigator.wakeLock.request('screen');
         wake.addEventListener('release', () => { wake = null; });
@@ -372,7 +383,7 @@
       keepAwake();
       whenBooted(() => {        // 等标题出来了再弹，载入时弹的提示没人看得见
         if (once('touch-tip')) toast('左手方向盘；右手 J 出拳（连点＝连打）/ K 闪避 / L 格挡 / U 必杀（走动时 U＝替身调查）；右边的“换”换队长', 6500);
-        if (T.ios && !navigator.standalone && once('touch-ios-tip')) toast('iPhone 想全屏玩：点浏览器的“分享”→“添加到主屏幕”，再从桌面图标打开', 7000);
+        if (!inXhs && T.ios && !navigator.standalone && once('touch-ios-tip')) toast('iPhone 想全屏玩：点浏览器的“分享”→“添加到主屏幕”，再从桌面图标打开', 7000);
       });
     } else {
       clearInterval(timer);
@@ -398,4 +409,4 @@
   document.addEventListener('gesturestart', (e) => e.preventDefault());       // iOS 老版本的双指缩放
 
   setOn(force !== null ? force : isCoarse());
-})();
+})().catch(e => { console.error(e); });

@@ -1,6 +1,6 @@
 // 启动、标题、章节、设置与存档集中在入口，章节只负责自己的剧情与玩法。
 'use strict';
-(function () {
+(async function () {
   const G = window.G;
   const names = [
     ['prologue', '序章　东京', '替身之名'], ['ch1', '第1章　香港', '灰塔与银色战车'],
@@ -15,10 +15,12 @@
     music: ['daily', 'travel', 'battle', 'tension', 'sad', 'ominous', 'boss', 'ending', 'victory'], next: i + 1 }));
   // 体验版：发布包的 index.html 在 main.js 前写 window.JOJO_DEMO = { last: 1 }（tools\dev\make_demo.py）；开发时网址加 ?demo=1 也能看。
   //   只开放到第 last 章（0 = 序章），打完那一章出「体验版到此结束」；标题曲换成原工程的 title（STAND PROUD 是商业歌曲，不随发布包分发）
-  const DEMO = window.JOJO_DEMO || (/[?&]demo=1(&|$)/.test(location.search) ? { last: 1 } : null);
+  const DEMO = window.XHS_VARIANT === 'full' ? null : window.JOJO_DEMO || (/[?&]demo=1(&|$)/.test(location.search) ? { last: 1 } : null);
   const LAST = DEMO ? G.clamp(DEMO.last | 0, 0, names.length - 1) : names.length - 1;
   G.DEMO = DEMO ? { last: LAST } : null;
   G.curChapter = null;
+  // 设置及附属状态先由 core 恢复，再读取进度与成就。
+  if (window.XHSStore && window.XHSStore.ready && typeof window.XHSStore.ready.then === 'function') await G.store.hydrate();
   // 存档（键 progress）。版本号仍是 v:1，只加了可选字段：旧版本读到新存档照样认得（多出来的字段它忽略），回退到旧包也不会丢「继续」。
   //   max = 玩到的最远一章；last = 最近开始的一章；clear = 打穿终章；
   //   done = 打完过的章序号；play = 累计游玩秒数（只算世界在走的时候，暂停不算）；at = 最后一次写档的时间（ms）。
@@ -115,9 +117,9 @@
   const hasSave = () => { const P = G.progress.info(); return P.max > 0 || P.at > 0 || P.done.length > 0 || extrasCount().fights + extrasCount().souv > 0; };
   function saveRows() {
     const P = G.progress.info(), X = extrasCount(), S = G.store.status(), where = [];
-    // 存放位置：哪条通道最近一次写成功（或还没试过）就算数；两条都失败才告诉玩家“这次玩的不会留下”
+    // 只显示当前使用的存储通道，避免取消双写后仍让玩家误以为保留了两份。
     if (S.hasXhs && S.xhs !== false) where.push('小红书小工具存储');
-    if (S.local !== false) where.push('本机浏览器');
+    if (!S.hasXhs && S.local !== false) where.push('本机浏览器');
     const rows = ['最远：' + G.CHAPTERS[P.max].title, '通关：' + P.done.length + ' / ' + P.total + ' 章' + (P.clear ? '　★全部通关' : ''),
       '游玩：' + fmtPlay(P.play), '存档：' + fmtAt(P.at)];
     if (X.fights || X.souvTotal) rows.push('战斗评价 ' + X.fights + ' 场　纪念品 ' + X.souv + ' / ' + X.souvTotal);
@@ -461,18 +463,39 @@
     const el = document.getElementById('loading') || document.getElementById('rot').appendChild(document.createElement('div'));
     el.id = 'loading'; el.textContent = '运行遇到错误：' + String(e.message || e) + '\n请查看浏览器控制台。';
   }
+  // 跟随实际战斗的胜败结果反馈；取消或换章不能发出迟到的结算触感。
+  const fight = G.S.fight;
+  if (typeof fight === 'function' && window.XHSHaptic && typeof window.XHSHaptic.fire === 'function') G.S.fight = async function () {
+    const run = G.runId, pending = fight.apply(this, arguments), context = G.world.fight;
+    const finish = () => {
+      if (window.XHSHaptic && typeof window.XHSHaptic.fire === 'function') {
+        try { window.XHSHaptic.fire('finish'); } catch (e) { /* 平台反馈不影响结算 */ }
+      }
+    };
+    if (context && typeof context.fail === 'function') {
+      const fail = context.fail;
+      context.fail = function () {
+        if (run === G.runId && G.world.fight === context) finish();
+        return fail.apply(this, arguments);
+      };
+    }
+    const result = await pending;
+    if (run === G.runId && context && (!G.world.fight || G.world.fight === context) && result && result.result === 'win') finish();
+    return result;
+  };
   async function boot() {
     const el = document.getElementById('loading');
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 tools\\build_assets.py'; return; }
-    // 小红书容器的存档接口只有异步版：和载入资源同时回读，标题出来之前最多再等 1.5 s（超时照常进游戏，用本机浏览器里的那份）
-    const storeReady = G.store.hydrate();
     await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
     await G.preloadStandRemaster?.();
     // 训练与恢复存档可能在第一句对白前显示队伍，先读入同一套正脸。
     await Promise.allSettled(Object.keys(G.D.heroes || {}).map(cid => G.loadQPortrait(cid)));
     G.initFonts(); G.audio.init(); await G.audio.loadSfx();
-    await storeReady;
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }
   boot().catch(showError);
-})();
+})().catch(e => {
+  console.error(e);
+  const el = document.getElementById('loading');
+  if (el) el.textContent = '存档恢复失败：' + String(e.message || e);
+});

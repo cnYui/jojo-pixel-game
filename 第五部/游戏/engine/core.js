@@ -139,24 +139,37 @@
   };
 
   // ================================================================ 存储与设置（§4.1.6）
+  // 容器存储只由适配层负责；恢复完成前不读写底层，避免默认值覆盖旧存档。
+  const platformReady = window.XHSStore && window.XHSStore.ready;
+  let storeReady = !(platformReady && typeof platformReady.then === 'function');
+  const ready = storeReady ? Promise.resolve() : platformReady.then(() => { storeReady = true; });
+  ready.catch(() => {}); // 启动入口显示恢复失败，不能偷偷改用另一份存档。
+  const storage = () => window.XHSStore || localStorage;
   G.store = {
     get(key, def) {
+      if (!storeReady) return def;
       try {
-        const v = localStorage.getItem('jojo-' + key);
+        const store = storage(), v = typeof store.getItem === 'function' ? store.getItem('jojo-' + key) : null;
         return v == null ? def : JSON.parse(v);
       } catch (e) { return def; }
     },
     set(key, val) {
-      try { localStorage.setItem('jojo-' + key, JSON.stringify(val)); } catch (e) { /* 隐私模式 / 存满了：这次有效 */ }
+      if (!storeReady) return;
+      try {
+        const store = storage(), json = JSON.stringify(val);
+        if (typeof store.setItem === 'function' && json !== undefined) store.setItem('jojo-' + key, json);
+      } catch (e) { /* 存储失败不改写其它通道，防止串档 */ }
     },
+    hydrate() { return ready; },
   };
   const SET_DEF = { reduceFlash: false, musicVol: 0.8, sfxVol: 0.9, grunts: false, mashHold: false, touchSize: 1 };
   G.settings = Object.assign({}, SET_DEF);
-  (function loadSettings() {
+  function loadSettings() {
     const s = G.store.get('settings', null);
     if (!s || typeof s !== 'object') return;
     for (const k in SET_DEF) if (typeof s[k] === typeof SET_DEF[k]) G.settings[k] = s[k];
-  })();
+  }
+  if (storeReady) loadSettings(); else ready.then(loadSettings, () => {});
   Object.defineProperty(G.settings, 'save', {
     enumerable: false,
     value() {
