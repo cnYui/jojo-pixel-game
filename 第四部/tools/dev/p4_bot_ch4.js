@@ -88,10 +88,14 @@
       else hold([]);
       return;
     }
-    if (!e.hidden && e.alpha > 0.5) { fb.build = null; brawl(e, fb, { dodgeAt: 0.16 }); return; }
-    // 它在地下：在离自己最近的格栅上做一块黏地，然后守在旁边
+    // 先实际完成一次黏地诱捕，避免随机钻出位置让直接追打跳过必验机关。
+    if (d.stuckN > 0 && !e.hidden && e.alpha > 0.5) { fb.build = null; brawl(e, fb, { dodgeAt: 0.16 }); return; }
+    // 在离自己最近的格栅上做黏地；等待时格挡，不提前把敌人打进收尾。
     const live = (d.stickies || []).find((s) => s.t > 1.5);
-    if (live) { go(live.x - 36, live.y, 4); if (!fb.build) face(1); return; }
+    if (live) {
+      if (!go(live.x - 36, live.y, 4) || !face(1)) return;
+      hold(['guard']); return;
+    }
     const g = GR.slice().sort((a, b) => Math.abs(a[0] - p.x) - Math.abs(b[0] - p.x))[0];
     const rub = (d.rubbles || []).find((r) => Math.abs(r.x - g[0]) < 12 && Math.abs(r.y - g[1]) < 6);
     if (rub) {
