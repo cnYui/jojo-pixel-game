@@ -247,6 +247,7 @@
       if (!s) throw new Error('音乐数据为空：' + name);
       const blob = new Blob([b64ToU8(s)], { type: 'audio/mpeg' });
       delete JA().music[name];                 // Blob 做好就删 base64；Blob 留着（回标题再用）
+      // 小红书构建不启用 stream 配置：容器禁止 Blob URL 媒体，沿用包内解码音频。
       const url = URL.createObjectURL(blob);
       const el = new Audio();
       el.preload = 'auto';

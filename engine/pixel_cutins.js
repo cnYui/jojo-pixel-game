@@ -21,7 +21,7 @@
         try {
           await G.res.loadPack('pixel_cutins');
           const image = G.image(key);
-          if (!G.ready(image)) await image?.decode();
+          if (!G.ready(image) && image && typeof image.decode === 'function') await image.decode();
           return G.ready(image) ? image : null;
         } catch (_) { return null; }
       })());

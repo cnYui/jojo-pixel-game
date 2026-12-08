@@ -19,7 +19,7 @@
   /* 屏幕画布：位图 320s × 180s（s 为整数），CSS 尺寸由 core.js 的 G.resize 写；最近邻放大 */
   #screen { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
             image-rendering: pixelated; image-rendering: crisp-edges; }
-  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  #loading { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
              color: #bbb; font: 14px/1.7 "Microsoft YaHei", sans-serif; letter-spacing: 1px; white-space: pre-line; }
 
   /* ================================================================ 触屏操作（手机 / 平板横屏）
@@ -38,7 +38,7 @@
   body.tc-idle .tc-part:not(.on):not(.tc-dim):not(.tc-off):not(.pulse):not(.ready) { opacity: .34; }   /* 手离开屏幕 2.5 秒：按键淡下去 */
 
   /* 方向盘 */
-  #tc-pad { left: calc(env(safe-area-inset-left, 0px) + var(--b) * .5); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--b) * .42);
+  #tc-pad { left: calc(var(--b) * .5); bottom: calc(var(--b) * .42);
             width: calc(var(--b) * 2.5); height: calc(var(--b) * 2.5); border-radius: 50%; }
   #tc-pad svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   #tc-pad .ring { fill: rgba(16, 14, 32, .26); stroke: rgba(255, 211, 74, .85); stroke-width: 3; }
@@ -50,7 +50,7 @@
   #tc-pad.on #tc-knob { background: rgba(255, 211, 74, .5); }
 
   /* 按钮组：J 在最右（连点最顺手），U 在 J 右上。--x / --y = 圆心离组中心多少个 --b，--s = 直径是 --b 的几倍（技术约定 §4.3.5） */
-  #tc-btns { position: absolute; right: calc(env(safe-area-inset-right, 0px) + var(--b) * .35); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--b) * .3);
+  #tc-btns { position: absolute; right: calc(var(--b) * .35); bottom: calc(var(--b) * .3);
              width: calc(var(--b) * 3); height: calc(var(--b) * 3.4); pointer-events: none; }
   .tc-btn { --d: calc(var(--b) * var(--s)); width: var(--d); height: var(--d);
             left: calc(50% + var(--b) * var(--x) - var(--d) / 2); top: calc(50% + var(--b) * var(--y) - var(--d) / 2);
@@ -58,7 +58,7 @@
             display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; text-align: center; }
   .tc-btn::after { content: ""; position: absolute; top: -4px; left: -4px; right: -4px; bottom: -4px; border-radius: 50%; }   /* 比看到的大一圈，手指偏一点也按得到 */
   .tc-btn b { font: 800 calc(var(--d) * .4) / 1 "Arial Black", Impact, "Segoe UI", system-ui, sans-serif; color: var(--c); text-shadow: 0 0 3px rgba(0, 0, 0, .85); }
-  .tc-btn i { font-style: normal; font-weight: 700; font-size: max(10px, calc(var(--d) * .19)); margin-top: calc(var(--d) * .04); opacity: .95; text-shadow: 0 0 3px rgba(0, 0, 0, .85); }
+  .tc-btn i { font-style: normal; font-weight: 700; font-size: 10px; margin-top: calc(var(--d) * .04); opacity: .95; text-shadow: 0 0 3px rgba(0, 0, 0, .85); }
   .tc-btn.on { background: var(--c); transform: scale(.93); }
   .tc-btn.on b, .tc-btn.on i { color: #1a1020; }
   .tc-i { --s: .82; --x: -0.15; --y: -1.7; --c: #c3a5ec; }
@@ -80,9 +80,9 @@
   .tc-sys::after { content: ""; position: absolute; top: -6px; left: -6px; right: -6px; bottom: -6px; border-radius: 50%; }
   .tc-sys svg { width: 52%; height: 52%; fill: none; stroke: #fff4d6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
   .tc-sys.on { background: rgba(255, 211, 74, .6); }
-  #tc-pause { top: calc(env(safe-area-inset-top, 0px) + var(--b) * .2); right: calc(env(safe-area-inset-right, 0px) + var(--b) * .35); }
-  #tc-full  { top: calc(env(safe-area-inset-top, 0px) + var(--b) * .2); right: calc(env(safe-area-inset-right, 0px) + var(--b) * 1.25); }
-  #tc-swap  { right: calc(env(safe-area-inset-right, 0px) + var(--b) * .5); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--b) * 3.9); }
+  #tc-pause { top: calc(var(--b) * .2); right: calc(var(--b) * .35); }
+  #tc-full  { top: calc(var(--b) * .2); right: calc(var(--b) * 1.25); }
+  #tc-swap  { right: calc(var(--b) * .5); bottom: calc(var(--b) * 3.9); }
   #tc-swap svg { width: 62%; height: 62%; stroke-width: 2.4; }
 
   #tc-toast { position: fixed; left: 50%; top: 4%; z-index: 30; max-width: 52%; transform: translateX(-50%); padding: 7px 14px; border-radius: 8px;
@@ -91,6 +91,17 @@
   #tc-toast.show { opacity: 1; }
   body.tc-achievements #tc, body.tc-achievements #tc-toast { visibility: hidden; }
   #rot { position:absolute;left:0;top:0;overflow:hidden; }
+  /* 旧内核会延后解析含 var 的声明，增强放进能力检测，避免覆盖基础定位。 */
+  @supports (top: env(safe-area-inset-top, 0px)) {
+    #tc-pad { left: calc(env(safe-area-inset-left, 0px) + var(--b) * .5); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--b) * .42); }
+    #tc-btns { right: calc(env(safe-area-inset-right, 0px) + var(--b) * .35); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--b) * .3); }
+    #tc-pause { top: calc(env(safe-area-inset-top, 0px) + var(--b) * .2); right: calc(env(safe-area-inset-right, 0px) + var(--b) * .35); }
+    #tc-full { top: calc(env(safe-area-inset-top, 0px) + var(--b) * .2); right: calc(env(safe-area-inset-right, 0px) + var(--b) * 1.25); }
+    #tc-swap { right: calc(env(safe-area-inset-right, 0px) + var(--b) * .5); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--b) * 3.9); }
+  }
+  @supports (font-size: max(10px, 1px)) {
+    .tc-btn i { font-size: max(10px, calc(var(--d) * .19)); }
+  }
 </style>
 </head>
 <body>

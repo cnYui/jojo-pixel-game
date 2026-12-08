@@ -3,7 +3,7 @@
 //   标题曲：仓库里只有自己写的芯片音乐 title（商业歌曲不随包分发）；本地用 --include-user-audio 构建、放了用户指定的歌时
 //   改放 title_song（第四部/tools/p4_title_song.py）。暂停菜单多一页「发型记录」。
 'use strict';
-(function () {
+(async function () {
   const G = window.G;
   const names = [
     ['prologue', '序章　杜王町', '仗助登场'], ['ch1', '第1章　虹村家', '弓与箭'],
@@ -19,6 +19,8 @@
     music: ['daily', 'tension', 'battle', 'sad', 'victory'], next: i + 1 }));
   G.DEMO = null;
   G.curChapter = null;
+  // 设置及附属状态先由 core 恢复，再读取进度与成就。
+  if (window.XHSStore && window.XHSStore.ready && typeof window.XHSStore.ready.then === 'function') await G.store.hydrate();
   const KEY = 'p4-progress';
   const saved = G.store.get(KEY, null);
   const valid = saved && saved.v === 1 && Number.isInteger(saved.max) && saved.max >= 0 && saved.max <= LAST;
@@ -324,6 +326,26 @@
     const el = document.getElementById('loading') || document.getElementById('rot').appendChild(document.createElement('div'));
     el.id = 'loading'; el.textContent = '运行遇到错误：' + String(e.message || e) + '\n请查看浏览器控制台。';
   }
+  // 跟随实际战斗的胜败结果反馈；取消或换章不能发出迟到的结算触感。
+  const fight = G.S.fight;
+  if (typeof fight === 'function' && window.XHSHaptic && typeof window.XHSHaptic.fire === 'function') G.S.fight = async function () {
+    const run = G.runId, pending = fight.apply(this, arguments), context = G.world.fight;
+    const finish = () => {
+      if (window.XHSHaptic && typeof window.XHSHaptic.fire === 'function') {
+        try { window.XHSHaptic.fire('finish'); } catch (e) { /* 平台反馈不影响结算 */ }
+      }
+    };
+    if (context && typeof context.fail === 'function') {
+      const fail = context.fail;
+      context.fail = function () {
+        if (run === G.runId && G.world.fight === context) finish();
+        return fail.apply(this, arguments);
+      };
+    }
+    const result = await pending;
+    if (run === G.runId && context && (!G.world.fight || G.world.fight === context) && result && result.result === 'win') finish();
+    return result;
+  };
   async function boot() {
     const el = document.getElementById('loading');
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 python3 第四部/tools/build_p4.py'; return; }
@@ -335,4 +357,8 @@
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
   }
   boot().catch(showError);
-})();
+})().catch(e => {
+  console.error(e);
+  const el = document.getElementById('loading');
+  if (el) el.textContent = '存档恢复失败：' + String(e.message || e);
+});

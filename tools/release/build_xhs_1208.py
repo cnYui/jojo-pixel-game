@@ -1,0 +1,519 @@
+"""从当前克隆构建三至五部的小红书试玩／完整版，最后调用原横屏门禁并只读审计。
+
+例：python tools/release/build_xhs_1208.py --part p5 --variant demo --variant full --out D:/CodeWorkSpace/xhs-paid-1208/out-w3
+默认要求 tools/xhs/xhs_platform.js 与 xhs_share_art.js；--platform-dir 仅用于独立集成／临时占位自测。
+沿用 1205 的音频与图片配方，JS 同时指定 chrome61,es2017；转译不替代运行期能力检测。
+"""
+import argparse
+import base64
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+sys.dont_write_bytecode = True
+import force_landscape as landscape
+from audit_xhs_1208 import (TARGET, TITLES, audit_package, compile_js, completion_text,
+                            find_esbuild, git_head, print_summary)
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCES = {'p3': ROOT, 'p4': ROOT / '第四部/游戏', 'p5': ROOT / '第五部/游戏'}
+TEMPLATES = Path('D:/CodeWorkSpace/jojo-landscape-1205/in')
+AUDIO_RECIPE = Path('D:/CodeWorkSpace/jojo4_release/tools/audio_patch.py')
+REQUIRED_PLATFORM = ('xhs_platform.js', 'xhs_share_art.js')
+OPTIONAL_PLATFORM = ('xhs_share_art_data.js', 'xhs_abil_cfg.js', 'xhs_cloud.js', 'xhs_abilities.js')
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_template(part, directory):
+    path = directory / (part + '-xhs-base.zip')
+    if not path.is_file():
+        raise ValueError('缺少只读模板 ZIP：' + str(path))
+    with zipfile.ZipFile(path) as package:
+        return path, {info.filename: package.read(info) for info in package.infolist() if not info.is_dir()}
+
+
+def load_platform(directory):
+    missing = [str(directory / name) for name in REQUIRED_PLATFORM if not (directory / name).is_file()]
+    if missing:
+        raise ValueError('缺少必需的小红书适配文件：' + '、'.join(missing) +
+                         '。请先接入 W1 产物；占位自测可用 --platform-dir 指向仓库外临时目录')
+    return {name: (directory / name).read_bytes() for name in REQUIRED_PLATFORM + OPTIONAL_PLATFORM
+            if (directory / name).is_file()}
+
+
+def source_scripts(source):
+    selected = {path.relative_to(source).as_posix(): path
+                for folder in ('data', 'engine', 'story', 'src')
+                for path in (source / folder).rglob('*.js')
+                if path.is_file()}
+    selected['main.js'] = source / 'main.js'
+    return {name: path for name, path in sorted(selected.items())
+            if name != 'data/music/title_song.js' and not name.startswith('data/_')}
+
+
+def collect_licenses(source):
+    path = source / 'engine/vendor/pixelfx-LICENSE.txt'
+    if not path.is_file():
+        return {}
+    # JSON 只改变容器格式，许可全文（含换行）保持与输入逐字符一致。
+    text = path.read_bytes().decode('utf-8')
+    return {'licenses.json': (json.dumps({'engine/vendor/pixelfx-LICENSE.txt': text}, ensure_ascii=False, indent=2) + '\n').encode('utf-8')}
+
+
+def compact_images(data, cache, background=False):
+    # 保留 1205 配方：场景 Q80，人物、头像和界面逐像素一致的无损 WebP，尺寸不变。
+    from PIL import Image
+    cache.mkdir(parents=True, exist_ok=True)
+    def convert(encoded):
+        raw = base64.b64decode(encoded)
+        target = cache / (digest(raw) + ('-bg80' if background else '') + '.txt')
+        if target.exists():
+            try:
+                Image.open(io.BytesIO(base64.b64decode(target.read_text('ascii').split(',', 1)[1]))).verify()
+            except (ValueError, OSError):
+                target.unlink()
+        if not target.exists():
+            original = Image.open(io.BytesIO(raw)).convert('RGBA')
+            buffer = io.BytesIO()
+            if background:
+                original.save(buffer, 'WEBP', quality=80, method=4, alpha_quality=100, use_sharp_yuv=True)
+            else:
+                original.save(buffer, 'WEBP', lossless=True, quality=100, method=4, exact=True)
+            webp = buffer.getvalue()
+            restored = Image.open(io.BytesIO(webp)).convert('RGBA')
+            if restored.size != original.size or (not background and restored.tobytes() != original.tobytes()):
+                raise ValueError('图片压缩破坏尺寸或无损像素合同')
+            uri = ('data:image/webp;base64,' + base64.b64encode(webp).decode('ascii')) if len(webp) < len(raw) else 'data:image/png;base64,' + encoded
+            temporary = target.with_suffix('.tmp')
+            temporary.write_text(uri, 'ascii')
+            os.replace(temporary, target)
+        return target.read_text('ascii')
+    text = data.decode('utf-8')
+    pattern = r'data:image/png;base64,([A-Za-z0-9+/=]+)'
+    unique = list(dict.fromkeys(re.findall(pattern, text)))
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        converted = dict(zip(unique, workers.map(convert, unique)))
+    return re.sub(pattern, lambda match: converted[match[1]], text).encode('utf-8')
+
+
+def load_audio_recipe(path, cache):
+    if not path.is_file():
+        raise ValueError('缺少 1205 音频配方：' + str(path) + '；可用 --audio-recipe 指定')
+    if not shutil.which('ffmpeg'):
+        raise ValueError('音频打包需要已有 ffmpeg，请将它加入 PATH')
+    spec = importlib.util.spec_from_file_location('xhs_1208_audio_recipe', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.CACHE = str(cache)
+    return module
+
+
+def polyfill(legacy):
+    if 'polyfill.js' not in legacy:
+        raise ValueError('模板缺少 polyfill.js')
+    return legacy['polyfill.js'] + b'''\n(function(){
+      if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{configurable:true,writable:true,value:function(index){
+        var n=Number(index)||0;n=n<0?Math.ceil(n):Math.floor(n);if(n<0)n+=this.length;
+        return n<0||n>=this.length?void 0:this[n];
+      }});
+      if(!Promise.allSettled)Promise.allSettled=function(values){return Promise.all(Array.from(values).map(function(value){
+        return Promise.resolve(value).then(function(value){return {status:'fulfilled',value:value};},
+          function(reason){return {status:'rejected',reason:reason};});
+      }));};
+    })();\n'''
+
+
+def patch_audio(text):
+    # 复用旧配方的音频路由与静态预载；允许 W2 已经移除了 Blob 流式分支。
+    original = 'comp.connect(ctx.destination);'
+    if original in text:
+        text = text.replace(original, 'comp.connect(window.XHS_AUDIO ? window.XHS_AUDIO.out(ctx) : ctx.destination);')
+    elif 'XHS_AUDIO.out(ctx)' not in text:
+        raise ValueError('无法识别音频输出路由')
+    text = text.replace("if (!s) { await G.res.loadScript(m.file, { again: true }); s = JA().music[name]; }", '')
+    text = text.replace('const u8 = b64ToU8(s);\n      delete JA().music[name];',
+                        'const u8 = b64ToU8(s);\n      // 小红书静态预载后保留音频数据，释放解码缓冲后才能重新播放。')
+    # 旧源码的潜伏回退也不能调用 Chrome 61 没有的 Blob.arrayBuffer；不修改游戏源文件。
+    text = text.replace('st.blob.arrayBuffer()', '''new Promise(function(resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function() { resolve(reader.result); };
+      reader.onerror = function() { reject(reader.error); };
+      reader.readAsArrayBuffer(st.blob);
+    })''')
+    return text
+
+
+def replace_assignment(text, name, expression, required=True):
+    """只替换一个常量初始化式，平衡括号以兼容 W2 的运行期变体表达式。"""
+    match = re.search(r'\b' + re.escape(name) + r'\s*=\s*', text)
+    if not match:
+        if required:
+            raise ValueError('无法识别构建副本中的常量：' + name)
+        return text
+    i, start, depth = match.end(), match.end(), 0
+    while i < len(text):
+        c = text[i]
+        if c in "'\"`":
+            quote = c
+            i += 1
+            while i < len(text):
+                if text[i] == '\\':
+                    i += 2
+                elif text[i] == quote:
+                    i += 1
+                    break
+                else:
+                    i += 1
+            continue
+        if text.startswith('/*', i):
+            end = text.find('*/', i + 2)
+            if end < 0:
+                raise ValueError('常量初始化式有未闭合注释：' + name)
+            i = end + 2
+            continue
+        if text.startswith('//', i):
+            end = text.find('\n', i + 2)
+            i = len(text) if end < 0 else end + 1
+            continue
+        if c in '([{':
+            depth += 1
+        elif c in ')]}':
+            depth -= 1
+        elif c in ',;' and depth == 0:
+            return text[:start] + expression + text[i:]
+        i += 1
+    raise ValueError('无法找到常量初始化式结尾：' + name)
+
+
+def variant_core(text, part, variant):
+    prefix = 'jojo-%s-%s-' % (part, 'first' if variant == 'demo' else 'full')
+    name = next((key for key in ('PFX', 'PREFIX') if re.search(r'\b' + key + r'\s*=', text)), None)
+    if name:
+        text = replace_assignment(text, name, json.dumps(prefix))
+    else:
+        # 第四／五部旧存储直接拼字面量，先在同一闭包内提取前缀再替换其读写位置。
+        if not re.search(r'([\'"])jojo-\1', text) or 'G.store =' not in text:
+            raise ValueError('无法识别游戏存档前缀，请核对 W2 的 core.js 存储合同')
+        text = text.replace('G.store =', 'const PFX = ' + json.dumps(prefix) + ';\n  G.store =', 1)
+        text = re.sub(r'([\'"])jojo-\1', 'PFX', text)
+    # 第三部历史存储还使用独立的时间戳／快照键，它们也必须与另一变体隔离。
+    for constant, suffix in [('STAMP_KEY', 'save-t'), ('XHS_KEY', 'save')]:
+        text = replace_assignment(text, constant, json.dumps(prefix + suffix), required=False)
+    text = re.sub(r'([\'"])jojo-\1', lambda match: json.dumps(prefix), text)
+    return text
+
+
+def variant_main(text, part, variant):
+    # 入口的变体开关负责业务分支；试玩仍按模板只注册 ch1，不能因源码只新增 full 分支而漏限章。
+    if part == 'p3':
+        text = replace_assignment(text, 'DEMO', '{ last: 0 }' if variant == 'demo' else 'null')
+    if variant == 'demo':
+        match = re.search(r'(\bconst names\s*=\s*(?:part6\s*\?\s*part6\.names\s*:\s*)?)(\[[\s\S]*?\n\s*\]);', text)
+        if not match:
+            raise ValueError('无法识别旧版章节表，拒绝生成未限章的试玩包')
+        chapter = re.search(r'\[\s*([\'"])ch1\1\s*,[^\[\]]*\]', match[2])
+        if not chapter:
+            raise ValueError('旧版章节表缺少 ch1')
+        text = text[:match.start(2)] + '[' + chapter[0] + ']' + text[match.end(2):]
+        # 与旧模板相同，在本章任务与取消编号确认完成后才显示非跳转提示。
+        marker = 'if (id !== G.runId) return;'
+        start = text.index('G.playFrom =')
+        pos = text.find(marker, start)
+        if pos < 0:
+            raise ValueError('无法识别旧版首章结束位置')
+        pos += len(marker)
+        text = text[:pos] + '\n      window.__XHS_FIRST_CHAPTER_END.show();' + text[pos:]
+    elif part == 'p5':
+        text = replace_assignment(text, 'allowed', 'LAST')
+    return text, '试玩只注册 ch1；完整版保留全部章节且不伪造通关记录'
+
+
+def platform_bundle(platform, legacy, part, variant):
+    prefix = 'jojo-%s-%s-' % (part, 'first' if variant == 'demo' else 'full')
+    config = dict(id='jojo' + part[1:], part=part[1:], name=TITLES[part], title=TITLES[part],
+                  prefix=prefix, keyRe='^' + prefix, ignoreRe='^' + prefix + '(touch-tip|probe)$',
+                  bundleKey=prefix + 'storage-v1', canvas='#screen', host='#rot',
+                  pos=dict(x='center', y='bottom', dx=0, dy=8),
+                  legacyBundleKeys=[prefix + 'save', 'jojo-save'] if part == 'p3' and variant == 'demo' else [],
+                  text='像素风 JoJo《' + TITLES[part] + '》同人剧情游戏，在小红书小工具里就能玩。')
+    initial = 'window.XHS_PART=' + json.dumps(part) + ';\nwindow.__XHS_ABIL=' + json.dumps(config, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    # 海报描述是素材数据，继续从对应部别模板读取；不执行模板中的历史适配代码。
+    if 'xhs_share_art_data.js' in legacy:
+        raw = legacy['xhs_share_art_data.js'].decode('utf-8').split('=', 1)[1].lstrip()
+        art = json.JSONDecoder().raw_decode(raw)[0]
+        art['subtitle'] = '完整剧情' if variant == 'full' else '第一章试玩'
+        initial += 'window.__XHS_ILLUSTRATION_DATA=' + json.dumps(art, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    elif 'xhs_share_art_data.js' not in platform and 'xhs_abil_cfg.js' not in platform:
+        raise ValueError('模板和新适配均缺少分享海报数据')
+    # W1 可以交付单文件，也可以拆开新配置、云档与 UI；一并编入新平台入口以固定前三脚本顺序。
+    # 这些实现只从 tools/xhs 读取，ZIP 中不出现旧能力／配置脚本名。
+    chunks = [initial.encode('utf-8')]
+    for name in ('xhs_abil_cfg.js', 'xhs_platform.js', 'xhs_cloud.js', 'xhs_abilities.js'):
+        if name in platform:
+            chunks.append(platform[name])
+    output = {'xhs_platform.js': b'\n;\n'.join(chunks), 'xhs_share_art.js': platform['xhs_share_art.js']}
+    if 'xhs_share_art_data.js' in platform:
+        output['xhs_share_art_data.js'] = platform['xhs_share_art_data.js']
+    return output
+
+
+def demo_notice(legacy, part):
+    name = 'xhs_first_chapter_end.js'
+    if name not in legacy:
+        raise ValueError('模板缺少试玩结束提示脚本：' + name)
+    text = legacy[name].decode('utf-8').replace('\r\n', '\n')
+    start, end = text.find("    var text = "), text.find('    message.textContent = text;')
+    if start < 0 or end < start:
+        raise ValueError('试玩结束提示脚本结构已变化')
+    text = text[:start] + '    var text = ' + json.dumps(completion_text(part), ensure_ascii=False) + ';\n' + text[end:]
+    # 原模板的 Flex gap 与 max-content 在旧内核不可靠，关闭按钮改用物理 margin。
+    text = text.replace('width:max-content;', 'width:calc(100% - 24px);')
+    text = text.replace('gap:12px;', '')
+    text = text.replace('min-height:44px;flex-shrink:0;', 'min-height:44px;flex-shrink:0;margin-left:12px;')
+    return text.encode('utf-8')
+
+
+def build_html(html, old_html, source_landscape, scripts):
+    if not source_landscape:
+        rot_style = re.search(r'\s*#rot\s*\{[^}]+\}', old_html)
+        screen_style = re.search(r'#screen\s*\{[^}]+\}', old_html)
+        if not rot_style or not screen_style:
+            raise ValueError('旧模板缺少横屏布局')
+        html = html.replace('</style>', rot_style[0] + '\n</style>')
+        html, count = re.subn(r'#screen\s*\{[^}]+\}', lambda _: screen_style[0], html)
+        if count != 1:
+            raise ValueError('入口 #screen 不唯一')
+        html = html.replace('#loading { position: fixed;', '#loading { position: absolute;')
+        if '  #tc-rotate {' in html:
+            start, end = html.index('  #tc-rotate {'), html.index('  #tc-toast {')
+            html = html[:start] + landscape.ROTATE_CSS + html[end:]
+    if '<div id="rot">' not in html:
+        html = html.replace('<body>', '<body>\n<div id="rot">')
+        first_script = re.search(r'<script\b', html)
+        if not first_script:
+            raise ValueError('入口没有游戏脚本')
+        pos = first_script.start()
+        html = html[:pos] + '</div>\n' + html[pos:]
+    html = re.sub(r'<script\b[^>]*>.*?</script>\s*', '', html, flags=re.S | re.I)
+    html = re.sub(r'<!--.*?-->', '', html, flags=re.S)
+    html = html.replace('</body>', '\n'.join('<script src="' + name + '"></script>' for name in scripts) + '\n</body>')
+    if 'rel="icon"' not in html:
+        html = html.replace('</head>', '<link rel="icon" href="data:,">\n</head>')
+    return html.encode('utf-8')
+
+
+def landscape_gate(files):
+    """运行原 force_landscape.patch_files 的显示／触控合同，不将旧适配哨兵写入包。"""
+    # 原函数只识别旧适配文件名。新适配自行布局，不可再套旧平台的文本替换。
+    # 哨兵只存在于内存；不调用带 200 条历史硬限的 write_zip，不更改门禁源码。
+    probe = dict(files, **{'xhs_abilities.js': b''})
+    original_patch = landscape.patch_xhs
+    try:
+        landscape.patch_xhs = lambda text, name: text
+        changes = landscape.patch_files(probe)
+    finally:
+        landscape.patch_xhs = original_patch
+    if set(changes) - set(files):
+        raise ValueError('横屏门禁试图输出识别哨兵')
+    return dict(files, **changes), sorted(changes)
+
+
+def write_zip(files, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary = tempfile.mkstemp(prefix=target.name + '.', suffix='.tmp', dir=target.parent)
+    os.close(descriptor)
+    try:
+        with zipfile.ZipFile(temporary, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as package:
+            for name, value in sorted(files.items()):
+                package.writestr(zipfile.ZipInfo(name, date_time=(2026, 12, 8, 0, 0, 0)), value,
+                                 compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+        os.replace(temporary, target)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def common_part(part, args, esbuild):
+    source = SOURCES[part]
+    template, legacy = read_template(part, args.templates)
+    selected = source_scripts(source)
+    proof = {name: digest(path.read_bytes()) for name, path in selected.items()}
+    print(part + '：重打音频，32 kbps／单声道 32 kHz；两变体共享此次压缩结果', flush=True)
+    meta = json.JSONDecoder().raw_decode((source / 'data/data_meta.js').read_text('utf-8').split('=', 1)[1].lstrip())[0]
+    audio = load_audio_recipe(args.audio_recipe, args.work_dir / 'cache/audio')
+    audio_dir = args.work_dir / 'audio' / part
+    audio_stats = audio.pack_data(str(audio_dir), meta, str(source), 12, music_kbps=32, sfx_kbps=32, all_music=True)
+    if 'title_song' in meta.get('audio', {}).get('music', {}):
+        raise ValueError('音频配方未排除 title_song')
+    files = {}
+    for index, (name, path) in enumerate(selected.items()):
+        if name.startswith('data/music/') or re.fullmatch(r'data/sfx(?:_\d+)?\.js', name):
+            continue
+        data = path.read_bytes()
+        if name == 'engine/audio.js':
+            data = patch_audio(data.decode('utf-8')).encode('utf-8')
+        if b'data:image/png;base64,' in data:
+            print(part + '：压缩图片 ' + name, flush=True)
+            data = compact_images(data, args.work_dir / 'cache/images', name.startswith('data/img_scene_'))
+        files[name] = compile_js(data, esbuild)
+        if index % 40 == 0:
+            print('%s：编译 %d / %d JS' % (part, index + 1, len(selected)), flush=True)
+    for name in audio_stats['sfx_files'] + audio_stats['music_files']:
+        files[name] = compile_js((audio_dir / name).read_bytes(), esbuild)
+    files['data/data_meta.js'] = compile_js('window.GAME_DATA=' + json.dumps(meta, ensure_ascii=False, separators=(',', ':')) + ';\n', esbuild)
+    if not {'data/jp_words.js', 'engine/jp_battle_fx.js'} <= files.keys():
+        raise ValueError('缺少日文招式资源合同')
+    # 白名单复用模板：只保留音频路由、polyfill 和分享图片，不带回任何旧平台能力／存储脚本。
+    files.update({name: data for name, data in legacy.items() if name.startswith('assets/share_art/')})
+    files['polyfill.js'] = compile_js(polyfill(legacy), esbuild)
+    if 'engine/audio_xhs.js' not in legacy:
+        raise ValueError('模板缺少 engine/audio_xhs.js')
+    files['engine/audio_xhs.js'] = compile_js(legacy['engine/audio_xhs.js'], esbuild)
+    files.update(collect_licenses(source))
+    return files, legacy, dict(source_files=proof, audio=audio_stats, template=str(template),
+                               template_sha256=digest(template.read_bytes()), source_head=git_head())
+
+
+def build_variant(part, variant, common, legacy, proof, platform, args, esbuild):
+    source = SOURCES[part]
+    files = dict(common)
+    core = variant_core(files['engine/core.js'].decode('utf-8'), part, variant)
+    source_landscape = 'G.landscapeVersion' in core
+    if not source_landscape:
+        old_core = legacy['engine/core.js'].decode('utf-8').replace('\r\n', '\n')
+        start, end = core.index('  G.scale = 2;'), core.index('  G.cam =')
+        a, b = old_core.index('  G.scale = 2;'), old_core.index('  G.cam =')
+        layout = old_core[a:b].replace('G.W * s) G.screen.width = G.W * s;', 'G.UW) G.screen.width = G.UW;')
+        layout = layout.replace('G.H * s) G.screen.height = G.H * s;', 'G.UH) G.screen.height = G.UH;')
+        if 'G.screen.width = G.UW' not in layout:
+            raise ValueError('旧模板横屏位图合同缺失')
+        core = core[:start] + layout + core[end:]
+    files['engine/core.js'] = compile_js(core, esbuild)
+    main, gate_source = variant_main((source / 'main.js').read_text('utf-8'), part, variant)
+    files['main.js'] = compile_js(main, esbuild)
+    bundled_platform = platform_bundle(platform, legacy, part, variant)
+    files.update({name: compile_js(data, esbuild) for name, data in bundled_platform.items()})
+    # 唯一变体配置是离线文件，必须在平台适配与游戏启动前运行。
+    files['xhs_variant.js'] = ("window.XHS_VARIANT='%s';window.XHS_REWARD=true;\n" % variant).encode('utf-8')
+    if variant == 'demo':
+        files['xhs_first_chapter_end.js'] = compile_js(demo_notice(legacy, part), esbuild)
+    html = (source / 'index.html').read_text('utf-8')
+    ordered = re.findall(r'<script\b[^>]*\bsrc=[\'"]([^\'"]+)[\'"][^>]*></script>', html, re.I)
+    ordered = [name for name in ordered if not Path(name).name.startswith(('xhs_', 'polyfill'))]
+    if 'engine/audio.js' not in ordered or 'data/sfx.js' not in ordered:
+        raise ValueError('游戏入口缺少音频脚本')
+    if 'engine/audio_xhs.js' not in ordered:
+        ordered.insert(ordered.index('engine/audio.js'), 'engine/audio_xhs.js')
+    extras = sorted(name for name in files if name.startswith('data/') and name not in ordered
+                    and (name.startswith(('data/img_', 'data/music/')) or re.fullmatch(r'data/sfx_\d+\.js', name)))
+    index = ordered.index('data/sfx.js') + 1
+    ordered[index:index] = extras
+    scripts = ['polyfill.js', 'xhs_variant.js', 'xhs_platform.js']
+    scripts += [name for name in ('xhs_share_art_data.js', 'xhs_share_art.js') if name in bundled_platform]
+    if variant == 'demo':
+        scripts.append('xhs_first_chapter_end.js')
+    scripts = list(dict.fromkeys(scripts + ordered))
+    missing = [name for name in scripts if name not in files]
+    if missing:
+        raise ValueError('入口引用未打包：' + '、'.join(missing))
+    files['index.html'] = build_html(html, legacy['index.html'].decode('utf-8').replace('\r\n', '\n'), source_landscape, scripts)
+    # 最后一个内容变更必须经过原 force_landscape.py；此后只压缩、回读、审计，不再修补文件。
+    files, changed = landscape_gate(files)
+    if args.preflight:
+        return dict(variant=variant, entries=len(files), landscape_checked=True,
+                    landscape_changed=changed, scripts=len(scripts), variant_gate=gate_source)
+    target = args.out / ('%s-xhs-%s.zip' % (part, variant))
+    write_zip(files, target)
+    record = audit_package(target, part, variant, esbuild)
+    record.update(proof, variant_gate=gate_source, platform_dir=str(args.platform_dir),
+                  platform_sources={name: digest(data) for name, data in platform.items()},
+                  landscape_gate='force_landscape.py:patch_files（内存识别哨兵不入包）',
+                  landscape_changed=changed, js_target=TARGET,
+                  image_conversion='场景 WebP Q80；人物头像界面无损，尺寸保持不变')
+    target.with_suffix('.build.json').write_text(json.dumps(record, ensure_ascii=False, indent=2), 'utf-8')
+    target.with_suffix('.audit.json').write_text(json.dumps({key: value for key, value in record.items() if key not in proof}, ensure_ascii=False, indent=2), 'utf-8')
+    print_summary(record)
+    if not record['ok']:
+        raise ValueError('最终包审计失败，不能用于发布：' + str(target))
+    return record
+
+
+def preflight(part, platform, args, esbuild):
+    template, legacy = read_template(part, args.templates)
+    selected = source_scripts(SOURCES[part])
+    def check(item):
+        name, path = item
+        try:
+            data = path.read_bytes()
+            if name == 'engine/audio.js':
+                data = patch_audio(data.decode('utf-8'))
+            return name, compile_js(data, esbuild)
+        except ValueError as error:
+            raise ValueError(name + '：' + str(error)) from error
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        files = dict(workers.map(check, selected.items()))
+    files['polyfill.js'] = compile_js(polyfill(legacy), esbuild)
+    files['engine/audio_xhs.js'] = compile_js(legacy['engine/audio_xhs.js'], esbuild)
+    files.update(collect_licenses(SOURCES[part]))
+    checks = []
+    for variant in args.variant:
+        checks.append(build_variant(part, variant, files, legacy, {}, platform, args, esbuild))
+    record = dict(part=part, source_head=git_head(), preflight=True, js_files=len(selected),
+                  variants=checks, js_target=TARGET, template=str(template),
+                  platform_dir=str(args.platform_dir), ok=True)
+    (args.out / (part + '-preflight.json')).write_text(json.dumps(record, ensure_ascii=False, indent=2), 'utf-8')
+    print('%s 预检 PASS：%d 个源 JS、变体转换／提示、入口引用和原横屏门禁；未执行图片／音频压缩及最终 ZIP 审计' % (part, len(selected)), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--part', choices=SOURCES, action='append', required=True)
+    parser.add_argument('--variant', choices=['demo', 'full'], action='append', required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--platform-dir', type=Path, default=ROOT / 'tools/xhs')
+    parser.add_argument('--templates', type=Path, default=TEMPLATES)
+    parser.add_argument('--audio-recipe', type=Path, default=AUDIO_RECIPE)
+    parser.add_argument('--work-dir', type=Path, help='缓存及音频中间文件目录，默认 <out>/.work')
+    parser.add_argument('--esbuild', type=Path)
+    parser.add_argument('--preflight', action='store_true', help='只验证输入及 JS 转译，不生成发布包')
+    args = parser.parse_args()
+    try:
+        args.part = list(dict.fromkeys(args.part))
+        args.variant = list(dict.fromkeys(args.variant))
+        args.out = args.out.resolve()
+        args.work_dir = args.work_dir.resolve() if args.work_dir else args.out / '.work'
+        args.platform_dir = args.platform_dir.resolve()
+        # 先检查新适配，再启动耗时压缩，避免误用 ZIP 内的历史平台实现。
+        platform = load_platform(args.platform_dir)
+        esbuild = find_esbuild(args.esbuild)
+        args.out.mkdir(parents=True, exist_ok=True)
+        records = []
+        for part in args.part:
+            if args.preflight:
+                preflight(part, platform, args, esbuild)
+                continue
+            common, legacy, proof = common_part(part, args, esbuild)
+            for variant in args.variant:
+                records.append(build_variant(part, variant, common, legacy, proof, platform, args, esbuild))
+        if records:
+            (args.out / 'build-manifest.json').write_text(json.dumps(records, ensure_ascii=False, indent=2), 'utf-8')
+        return 0
+    except (ValueError, OSError, KeyError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
+        parser.exit(1, '构建失败：%s\n' % error)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
