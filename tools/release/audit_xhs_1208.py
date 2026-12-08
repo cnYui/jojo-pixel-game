@@ -1,5 +1,7 @@
-"""只读审计小红书试玩／完整版 ZIP；非目录文件平台硬限 200，超过 180 提醒预留余量。"""
+"""只读审计小红书试玩／完整版 ZIP；含官方标题曲，总包 ≤ 9.5 MiB、文件 ≤ 180。"""
 import argparse
+import base64
+import binascii
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from html.parser import HTMLParser
@@ -17,6 +19,9 @@ import zipfile
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 MIB = 1024 * 1024
+ZIP_BUDGET = 19 * MIB // 2
+ENTRY_BUDGET = 180
+TITLE_FILE = 'data/music/title_song.js'
 TARGET = 'chrome61,es2017'  # 同时取两个目标的兼容交集，ES2017 不是替代 Chrome 61 的运行期保证。
 TITLES = {'p3': '星尘斗士像素剧场', 'p4': '不灭钻石像素剧场', 'p5': '黄金之风像素剧场'}
 ALLOWED = {'.html', '.css', '.js', '.json', '.png', '.jpg', '.jpeg', '.gif', '.webp',
@@ -266,6 +271,53 @@ class PageAudit(HTMLParser):
     handle_startendtag = handle_starttag
 
 
+def audit_title_song(files, scripts, errors):
+    """标题曲须静态预载、base64 有效且采用 buffer 循环，避免有文件却仍播芯片曲。"""
+    if TITLE_FILE not in files:
+        errors.append('缺少必需的官方标题曲：' + TITLE_FILE)
+        return None
+    if TITLE_FILE not in scripts:
+        errors.append('标题曲未在入口静态预载：' + TITLE_FILE)
+    text = files[TITLE_FILE].decode('utf-8', 'replace')
+    match = re.search(r'''JOJO_AUDIO\.music\[(?:"title_song"|'title_song')\]\s*=\s*["']([A-Za-z0-9+/=]+)["']''', text)
+    if not match:
+        errors.append('标题曲不是预期的 base64 MP3 格式')
+        return None
+    try:
+        raw = base64.b64decode(match[1], validate=True)
+    except (ValueError, binascii.Error):
+        errors.append('标题曲 base64 无效')
+        return None
+    if not (raw.startswith(b'ID3') or (len(raw) > 2 and raw[0] == 255 and raw[1] & 224 == 224)):
+        errors.append('标题曲缺少 MP3 文件头')
+    if len(raw) > MIB:
+        errors.append('标题曲解码后超过 1 MiB')
+    decoded = '\n'.join(data.decode('utf-8', 'replace') for name, data in files.items()
+                        if name.endswith('.js') and not name.startswith(('data/music/', 'data/img_', 'data/sfx')))
+    # esbuild 会去掉 JSON 键的引号；这里只读取扁平元数据，不执行包内代码。
+    metadata = re.search(r'''(?:\btitle_song|["']title_song["'])\s*:\s*(\{[^{}]*\})''', decoded)
+    if not metadata:
+        errors.append('标题曲缺少 G.D.audio.music.title_song 元数据')
+    else:
+        text = metadata[1]
+        values = {}
+        for key in ('sec', 'samples', 'encDelay', 'loopStart', 'loopEnd'):
+            value = re.search(r'''(?:\b|["'])''' + key + r'''["']?\s*:\s*(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)''', text)
+            if value:
+                values[key] = float(value[1])
+        if (len(values) != 5 or not 0 < values.get('sec', 0) <= 120 or
+                abs(values.get('samples', 0) - values.get('sec', 0) * 44100) > 1 or
+                values.get('samples', 0) % 1 or values.get('encDelay', 0) <= 0 or
+                values.get('loopStart') != 0 or values.get('loopEnd') != values.get('sec')):
+            errors.append('标题曲时长／采样／循环点元数据不一致或超过 120 秒')
+        if TITLE_FILE not in text or re.search(r'''\bstream["']?\s*:\s*true''', text):
+            errors.append('标题曲路径不正确或启用了小红书不支持的流式播放')
+    main = files.get('main.js', b'').decode('utf-8', 'replace')
+    if re.search(r'!DEMO\s*&&\s*G\.D\.audio\.music\.title_song', main):
+        errors.append('试玩标题仍被 DEMO 条件强制切回芯片曲')
+    return dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+
+
 def audit_package(archive, part, variant, esbuild):
     archive = Path(archive).resolve()
     errors, warnings = [], []
@@ -283,8 +335,8 @@ def audit_package(archive, part, variant, esbuild):
             record['source_head'] = proof.get('source_head')
     except (OSError, ValueError):
         pass
-    if record['bytes'] > 10 * MIB:
-        errors.append('ZIP 超过 10 MiB')
+    if record['bytes'] > ZIP_BUDGET:
+        errors.append('ZIP 超过 9.5 MiB 构建预算')
     try:
         with zipfile.ZipFile(archive) as package:
             infos = package.infolist()
@@ -294,8 +346,8 @@ def audit_package(archive, part, variant, esbuild):
                           max_file_bytes=max((i.file_size for i in infos), default=0))
             if entries > 200:
                 errors.append('文件条目 %d 个，超过平台硬限 200' % entries)
-            elif entries > 180:
-                warnings.append('文件条目 %d 个，超过建议值 180，接近平台硬限 200' % entries)
+            elif entries > ENTRY_BUDGET:
+                errors.append('文件条目 %d 个，超过构建预算 180' % entries)
             if len(names) != len(set(names)):
                 errors.append('ZIP 存在重名条目')
             if record['unpacked_bytes'] > 30 * MIB:
@@ -329,8 +381,8 @@ def audit_package(archive, part, variant, esbuild):
     for name in files:
         if PurePosixPath(name).name in OLD_ADAPTERS:
             errors.append('残留旧平台适配：' + name)
-        if name.startswith('assets/audio/user/') or name == 'data/music/title_song.js':
-            errors.append('包含未授权分发音频：' + name)
+        if name.startswith('assets/audio/user/'):
+            errors.append('包含未截取的用户音频目录：' + name)
     scripts = []
     js_files = {}
     for name, data in files.items():
@@ -365,6 +417,7 @@ def audit_package(archive, part, variant, esbuild):
         errors.extend(issue for issue in workers.map(check_js, sorted(js_files.items())) if issue)
     if scripts[:3] != ['polyfill.js', 'xhs_variant.js', 'xhs_platform.js']:
         errors.append('入口前三个脚本顺序应为 polyfill.js → xhs_variant.js → xhs_platform.js')
+    record['title_song'] = audit_title_song(files, scripts, errors)
     expected = "window.XHS_VARIANT='%s';window.XHS_REWARD=true;" % variant
     if files.get('xhs_variant.js', b'').decode('utf-8', 'replace').strip() != expected:
         errors.append('XHS_VARIANT / XHS_REWARD 配置不正确')

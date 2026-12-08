@@ -34,6 +34,25 @@ REQUIRED_PLATFORM = ('xhs_platform.js', 'xhs_share_art.js')
 OPTIONAL_PLATFORM = ('xhs_share_art_data.js', 'xhs_abil_cfg.js', 'xhs_cloud.js', 'xhs_abilities.js')
 BUNDLE_LIMIT = 6 * 1024 * 1024
 BUNDLE_SEPARATOR = b'\n;\n'
+TITLE_FILE = 'data/music/title_song.js'
+# 只读输入采用已核对曲目和哈希的本机版本；缺失即失败，不能借用其他部的歌。
+TITLE_SOURCES = {
+    'p3': Path('D:/CodeWorkSpace/233-ads-20261129/tb/p3/游戏/assets/audio/user/title_song.mp3'),
+    'p4': Path('D:/CodeWorkSpace/jojo4_release/repo_bgm/第四部/assets/audio/user/title_song.mp3'),
+    'p5': Path('D:/CodeWorkSpace/233-ads-20261129/tb/p5-g2/data/music/title_song.js'),
+}
+TITLE_NAMES = {'p3': 'STAND PROUD', 'p4': 'Great Days breakdown', 'p5': "il vento d'oro"}
+TITLE_HASHES = {
+    'p3': '230cc6a9e5d4e392632f2c4882b8076e6b8a2a7e03a1ebb55ecb486ecfeaa8a2',
+    'p4': 'eb3c614db5182df6e295969d030b21108f3a471ac2edbce7ddc393c8845666dc',
+    'p5': '0e05a305bd70e94276142087358293908b339a1c64ff5d4392aa88bc43399b69',
+}
+# 四部用户指定的循环源只有 67.76 秒，取前 11 个周期，不补长或换歌。
+TITLE_SECONDS = {'p3': 96.0, 'p4': 62.117333333333335, 'p5': 110.0}
+# 三部低码率重编码实测峰值超满幅，预留 2 dB 避免播放削顶。
+TITLE_GAIN_DB = {'p3': -2, 'p4': 0, 'p5': 0}
+TITLE_SR = 44100
+TITLE_FADE = 2
 
 
 def digest(data):
@@ -64,7 +83,7 @@ def source_scripts(source):
                 if path.is_file()}
     selected['main.js'] = source / 'main.js'
     return {name: path for name, path in sorted(selected.items())
-            if name != 'data/music/title_song.js' and not name.startswith('data/_')}
+            if not name.startswith('data/_')}
 
 
 def collect_licenses(source):
@@ -122,6 +141,65 @@ def load_audio_recipe(path, cache):
     spec.loader.exec_module(module)
     module.CACHE = str(cache)
     return module
+
+
+def build_title_song(part, args, meta):
+    """本机标题曲只在发布中间目录转码；按实际解码样本登记，兼容现有循环补丁。"""
+    source = args.title_sources.get(part, TITLE_SOURCES[part]).resolve()
+    if not source.is_file():
+        raise ValueError('缺少 %s 标题曲源文件：%s；用 --title-source %s=路径 指定' % (part, source, part))
+    raw = source.read_bytes()
+    input_hash = digest(raw)
+    if source.suffix.lower() == '.js':
+        match = re.search(rb'JOJO_AUDIO\.music\["title_song"\]\s*=\s*"([A-Za-z0-9+/=]+)"', raw)
+        if not match:
+            raise ValueError('标题曲 JS 不是可识别的 base64 MP3：' + str(source))
+        raw = base64.b64decode(match[1], validate=True)
+    raw_hash = digest(raw)
+    if part not in args.title_sources and raw_hash != TITLE_HASHES[part]:
+        raise ValueError('默认标题曲与已核对的曲目哈希不符：' + str(source))
+    directory = args.work_dir / 'title' / part
+    directory.mkdir(parents=True, exist_ok=True)
+    original = directory / ('source' + ('.mp3' if source.suffix.lower() == '.js' else source.suffix))
+    original.write_bytes(raw)
+    # ffprobe 的 duration 含容器填充；采样数以真正解码的 PCM 为准。
+    probe = json.loads(subprocess.check_output([
+        'ffprobe', '-v', 'error', '-show_entries', 'stream=channels:format=duration', '-of', 'json', str(original)]))
+    duration = min(TITLE_SECONDS[part], float(probe['format']['duration']))
+    if duration <= TITLE_FADE:
+        raise ValueError('标题曲源文件短于淡出区间：' + str(source))
+    channels = probe['streams'][0]['channels']
+    mono = 'pan=mono|c0=0.5*c0+0.5*c1' if channels == 2 else 'aformat=channel_layouts=mono'
+    target = directory / 'title_song.mp3'
+    subprocess.run([
+        'ffmpeg', '-y', '-v', 'error', '-i', str(original), '-map', '0:a:0', '-vn', '-t', str(duration),
+        '-af', mono + ',volume=%sdB,afade=t=out:st=%s:d=%s' % (TITLE_GAIN_DB[part], duration - TITLE_FADE, TITLE_FADE),
+        '-ar', str(TITLE_SR), '-ac', '1', '-c:a', 'libmp3lame', '-b:a', str(args.title_kbps) + 'k',
+        '-map_metadata', '-1', '-id3v2_version', '0', '-write_id3v1', '0', '-write_xing', '1', str(target),
+    ], check=True)
+    encoded = target.read_bytes()
+    if len(encoded) > 1024 * 1024:
+        raise ValueError('标题曲 MP3 超过单条 base64 的 1 MiB 预算，请降低 --title-kbps')
+    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(target), '-f', 's16le',
+                                   '-ac', '1', '-ar', str(TITLE_SR), '-'])
+    samples = len(pcm) // 2
+    sec = samples / TITLE_SR
+    # 输出固定为 44.1 kHz LAME，576 编码延迟 + 529 解码延迟，与原引擎约定一致。
+    metadata = dict(file=TITLE_FILE, sec=round(sec, 9), samples=samples, encDelay=1105,
+                    loopStart=0, loopEnd=round(sec, 9))
+    meta['audio']['music']['title_song'] = metadata
+    for name, pack in meta['packs'].items():
+        if 'title' in name and name.startswith('bg_'):
+            pack['music'] = ['title_song']
+    script = ('window.JOJO_AUDIO=window.JOJO_AUDIO||{music:{},sfx:{}};'
+              'JOJO_AUDIO.music["title_song"]="' + base64.b64encode(encoded).decode('ascii') + '";\n').encode('ascii')
+    proof = dict(name=TITLE_NAMES[part], source=str(source), source_sha256=input_hash, audio_sha256=raw_hash,
+                 source_seconds=float(probe['format']['duration']), start=0, end=sec, kbps=args.title_kbps,
+                 channels=1, sample_rate=TITLE_SR, fade_out_seconds=TITLE_FADE, bytes=len(encoded),
+                 gain_db=TITLE_GAIN_DB[part], sha256=digest(encoded), metadata=metadata)
+    print('%s：标题曲 %s，0–%.6f 秒，%d kbps 单声道，%d 字节' %
+          (part, TITLE_NAMES[part], sec, args.title_kbps, len(encoded)), flush=True)
+    return script, proof
 
 
 def polyfill(legacy):
@@ -223,6 +301,8 @@ def variant_main(text, part, variant):
     # 入口的变体开关负责业务分支；试玩仍按模板只注册 ch1，不能因源码只新增 full 分支而漏限章。
     if part == 'p3':
         text = replace_assignment(text, 'DEMO', '{ last: 0 }' if variant == 'demo' else 'null')
+        # 试玩的旧规则强制芯片曲；只在小红书构建副本解除，不改源码或其他平台。
+        text = re.sub(r'!DEMO\s*&&\s*(G\.D\.audio\.music\.title_song)', r'\1', text)
     if variant == 'demo':
         match = re.search(r'(\bconst names\s*=\s*(?:part6\s*\?\s*part6\.names\s*:\s*)?)(\[[\s\S]*?\n\s*\]);', text)
         if not match:
@@ -423,13 +503,14 @@ def common_part(part, args, esbuild):
     template, legacy = read_template(part, args.templates)
     selected = source_scripts(source)
     proof = {name: digest(path.read_bytes()) for name, path in selected.items()}
-    print(part + '：重打音频，32 kbps／单声道 32 kHz；两变体共享此次压缩结果', flush=True)
+    print(part + '：其余音频 32 kbps／单声道 32 kHz；两变体共享此次压缩结果', flush=True)
     meta = json.JSONDecoder().raw_decode((source / 'data/data_meta.js').read_text('utf-8').split('=', 1)[1].lstrip())[0]
     audio = load_audio_recipe(args.audio_recipe, args.work_dir / 'cache/audio')
     audio_dir = args.work_dir / 'audio' / part
     audio_stats = audio.pack_data(str(audio_dir), meta, str(source), 12, music_kbps=32, sfx_kbps=32, all_music=True)
-    if 'title_song' in meta.get('audio', {}).get('music', {}):
-        raise ValueError('音频配方未排除 title_song')
+    title_script, title_proof = build_title_song(part, args, meta)
+    if 'title_song' not in meta['audio']['music']:
+        raise ValueError('小红书标题曲���须存在')
     files = {}
     for index, (name, path) in enumerate(selected.items()):
         if name.startswith('data/music/') or re.fullmatch(r'data/sfx(?:_\d+)?\.js', name):
@@ -445,6 +526,8 @@ def common_part(part, args, esbuild):
             print('%s：编译 %d / %d JS' % (part, index + 1, len(selected)), flush=True)
     for name in audio_stats['sfx_files'] + audio_stats['music_files']:
         files[name] = compile_js((audio_dir / name).read_bytes(), esbuild)
+    # 原音频配方处理其他音乐；标题曲独立截取，保留其静态预载和输出路由。
+    files[TITLE_FILE] = compile_js(title_script, esbuild)
     files['data/data_meta.js'] = compile_js('window.GAME_DATA=' + json.dumps(meta, ensure_ascii=False, separators=(',', ':')) + ';\n', esbuild)
     if not {'data/jp_words.js', 'engine/jp_battle_fx.js'} <= files.keys():
         raise ValueError('缺少日文招式资源合同')
@@ -455,7 +538,7 @@ def common_part(part, args, esbuild):
         raise ValueError('模板缺少 engine/audio_xhs.js')
     files['engine/audio_xhs.js'] = compile_js(legacy['engine/audio_xhs.js'], esbuild)
     files.update(collect_licenses(source))
-    return files, legacy, dict(source_files=proof, audio=audio_stats, template=str(template),
+    return files, legacy, dict(source_files=proof, audio=audio_stats, title_song=title_proof, template=str(template),
                                template_sha256=digest(template.read_bytes()), source_head=git_head())
 
 
@@ -538,6 +621,10 @@ def preflight(part, platform, args, esbuild):
             raise ValueError(name + '：' + str(error)) from error
     with ThreadPoolExecutor(max_workers=4) as workers:
         files = dict(workers.map(check, selected.items()))
+    meta = json.JSONDecoder().raw_decode((SOURCES[part] / 'data/data_meta.js').read_text('utf-8').split('=', 1)[1].lstrip())[0]
+    title_script, _ = build_title_song(part, args, meta)
+    files[TITLE_FILE] = compile_js(title_script, esbuild)
+    files['data/data_meta.js'] = compile_js('window.GAME_DATA=' + json.dumps(meta, ensure_ascii=False) + ';', esbuild)
     files['polyfill.js'] = compile_js(polyfill(legacy), esbuild)
     files['engine/audio_xhs.js'] = compile_js(legacy['engine/audio_xhs.js'], esbuild)
     files.update(collect_licenses(SOURCES[part]))
@@ -548,7 +635,7 @@ def preflight(part, platform, args, esbuild):
                   variants=checks, js_target=TARGET, template=str(template),
                   platform_dir=str(args.platform_dir), ok=True)
     (args.out / (part + '-preflight.json')).write_text(json.dumps(record, ensure_ascii=False, indent=2), 'utf-8')
-    print('%s 预检 PASS：%d 个源 JS、变体转换／提示、入口引用和原横屏门禁；未执行图片／音频压缩及最终 ZIP 审计' % (part, len(selected)), flush=True)
+    print('%s 预检 PASS：%d 个源 JS、标题曲、变体转换／提示、入口引用和原横屏门禁；未执行图片／其余音频压缩及最终 ZIP 审计' % (part, len(selected)), flush=True)
 
 
 def main():
@@ -559,13 +646,21 @@ def main():
     parser.add_argument('--platform-dir', type=Path, default=ROOT / 'tools/xhs')
     parser.add_argument('--templates', type=Path, default=TEMPLATES)
     parser.add_argument('--audio-recipe', type=Path, default=AUDIO_RECIPE)
+    parser.add_argument('--title-source', action='append', default=[], metavar='PART=PATH', help='覆盖对应部的本机标题曲源文件（MP3 或 base64 JS）')
+    parser.add_argument('--title-kbps', type=int, choices=[48, 56, 64], default=64, help='标题曲单声道码率；默认 64，超预算时可降低')
     parser.add_argument('--work-dir', type=Path, help='缓存及音频中间文件目录，默认 <out>/.work')
     parser.add_argument('--esbuild', type=Path)
-    parser.add_argument('--preflight', action='store_true', help='只验证输入及 JS 转译，不生成发布包')
+    parser.add_argument('--preflight', action='store_true', help='只验证输入、标题曲及 JS 转译，不生成发布包')
     args = parser.parse_args()
     try:
         args.part = list(dict.fromkeys(args.part))
         args.variant = list(dict.fromkeys(args.variant))
+        args.title_sources = {}
+        for item in args.title_source:
+            part, separator, path = item.partition('=')
+            if part not in SOURCES or not separator or not path:
+                raise ValueError('--title-source 应为 p3=路径、p4=路径 或 p5=路径')
+            args.title_sources[part] = Path(path)
         args.out = args.out.resolve()
         args.work_dir = args.work_dir.resolve() if args.work_dir else args.out / '.work'
         args.platform_dir = args.platform_dir.resolve()
