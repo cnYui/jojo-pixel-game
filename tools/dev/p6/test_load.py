@@ -23,6 +23,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 
 def run_one(pw, src):
+    if src == 'data':
+        sys.path.insert(0, str(pathlib.Path(HERE).parents[1]))
+        from missing_art import ROOT, read_meta, validate
+        validate(3, read_meta(ROOT).get('missingArt', {}))
     browser = pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--allow-file-access-from-files"])
     page = browser.new_page(viewport={"width": 900, "height": 700})
     console, pageerr = [], []

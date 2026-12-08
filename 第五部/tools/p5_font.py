@@ -1,6 +1,7 @@
 # 沿用第四部12/16px文泉驿点阵烘焙法，额外收集开发脚本，后续剧情新增字也会进入字库。
 import io
 import os
+import re
 import tarfile
 import urllib.request
 from pathlib import Path
@@ -47,7 +48,12 @@ def charset():
         chars.update(previous.get(str(size), {}).get('glyphs', {}))
     files = [GAME / 'main.js', *GAME.glob('engine/*.js'), *GAME.glob('story/*.js'), *GAME.glob('src/**/*.js'), *P5.glob('docs/*.md')]
     for path in files:
-        chars.update(ch for ch in path.read_text(encoding='utf-8')
+        text = path.read_text(encoding='utf-8')
+        if path.suffix == '.js':
+            # 注释不进入画面；保留字符串中的汉字，避免实现说明要求扩充运行字库。
+            text = re.sub(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|//[^\n]*|/\*[\s\S]*?\*/''',
+                          lambda m: m[0] if m[0][0] in "\"'`" else '', text)
+        chars.update(ch for ch in text
                      if ord(ch) >= 0x80 and ch != '\ufeff' and not 0xD800 <= ord(ch) <= 0xDFFF)
     chars.update(chr(c) for c in range(0x20, 0x7f))
     return sorted(chars)

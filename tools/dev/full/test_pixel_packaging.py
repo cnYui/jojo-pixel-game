@@ -6,16 +6,21 @@ import os
 from pathlib import Path
 import re
 import zipfile
+import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 REQUIRED = {'engine/pixel_cutins.js', 'data/img_pixel_cutins.js'}
+sys.path.insert(0, str(ROOT / 'tools'))
+from missing_art import read_meta, validate
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', type=Path, default=ROOT / 'tools/_playtest/cutin-p3/packaging')
+    ap.add_argument('--static-only', action='store_true', help='只验证收集器、ZIP 与内联内容，跳过 Playwright')
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    validate(3, read_meta(ROOT).get('missingArt', {}))
     # 只执行平台打包器原有文件枚举，不读取该旧脚本引用的其他工作目录和平台配置。
     tree = ast.parse((ROOT / 'tools/release/build_final_1205.py').read_text('utf-8'))
     build = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'build')
@@ -53,6 +58,10 @@ def main():
 
     single = args.out / 'pixel-single-file.html'
     single.write_text(re.sub(r'<script\s+src="([^"]+)"></script>', replace, html), encoding='utf-8', newline='\n')
+    assert 'missingArt' in single.read_text('utf-8'), '单文件版本漏收缺图登记表'
+    if args.static_only:
+        print('PASS 平台与体验版收集器、ZIP 字节回读、缺图登记内联；未运行浏览器')
+        return
     errors, requests = [], []
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
