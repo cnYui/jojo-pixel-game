@@ -152,7 +152,7 @@
   };
   const DARKMOON = trial => ({
     vs: 'darkbluemoon', music: 'battle', gauge: { label: '氧气', max: 100, value: 100 }, bench: 'hide',
-    waves: [[{ actor: 'darkbluemoon', kit: 'e_darkmoon', boss: true, hp: 700, poiseMax: 60, speed: 90, x: 430, y: 165, pivot: 'center', fly: { z: 10, bob: 2 },
+    waves: [[{ actor: 'darkbluemoon', kit: 'e_darkmoon', boss: true, hp: 700, poiseMax: 60, speed: 90, x: 430, y: 125,
       phases: [{ at: .5, run: async (S, e, c) => {
         if (trial) return;   // 星尘试炼里不播台词，但阶段照切（半血它就换打法）
         if (c.attempt > 0) { await S.say('fake_tennille', '藤壶会一直长下去！', { name: '冒牌坦尼尔船长', pos: 'top' }); return; }
@@ -161,11 +161,11 @@
       } }] }]],
     onWave: async (s, i, es, a, c) => {
       Object.assign(c.data, { barnacles: 0, bubbleX: 0, bubbleUntil: 0, nextBubble: 6, scrape: 0, damageCarry: 0, baseSpeed: c.player.speed, fingers: 0 });
-      s.hint(a > 0 ? '氧气见底会掉血：进气泡柱补气。漩涡结束它停在中间时按 U。'
-        : '水下：氧气一直在掉，走进冒出来的气泡柱补气；按住 L 两秒刮掉身上的藤壶；漩涡结束它停在中间——按 U 星之指！', 12);
+      const swim = '用方向键上下左右游，进入气泡柱补气。';
+      s.hint(swim + (trial ? '' : '按住 L 刮掉藤壶，漩涡停后对准它按 U 星之指。'), 12);
     },
     // 2026-10-10 晚：氧气每秒 −4 → −3、气泡柱每 10 s → 8 s 冒一次、持续 4 → 5 s、见底每秒 −5 → −4（整章自动测试在这场输了 4 次，都是憋死的；规划 §6.1 同步改）
-    // 气泡柱冒在承太郎左右 30–90 px（水下走速只有 38 px/s：原来随机冒在 640 宽场地的任何地方，4 s 内根本走不到）；
+    // 气泡柱贯穿水层，出现在承太郎左右 30–90 px 内，让水下减速后仍能游到。
     //   站在里面每秒净补 6（原来 +6 减掉每秒 −4 只剩 +2，补不回来）
     tick(c, dt) {
       const d = c.data, p = c.player, b = c.boss;
@@ -173,20 +173,41 @@
       if (d.nextBubble <= 0) { d.nextBubble += 8; d.bubbleX = G.clamp(p.x + (Math.random() < .5 ? -1 : 1) * G.rand(30, 90), 40, 600); d.bubbleUntil = c.t + 5; G.combat.fxAt('bubbles', { x0: d.bubbleX - 8, y0: 16, x1: d.bubbleX + 8, y1: 178 }, p, 5); }
       const inBubble = c.t < d.bubbleUntil && Math.abs(p.x - d.bubbleX) <= 8;
       c.gauge.add((-3 + (inBubble ? 10 : 0)) * dt);
-      p.speed = d.baseSpeed * .6 * Math.max(.5, 1 - d.barnacles * .1);
+      p.speed = d.baseSpeed * .8 * Math.max(.5, 1 - d.barnacles * .1);
       if (G.input.isDown('guard')) { d.scrape += dt; if (d.scrape >= 2 && d.barnacles) { d.scrape -= 2; d.barnacles--; G.audio.sfx('glass_break', { rate: 1.8, vol: .6 }); } } else d.scrape = 0;
       d.damageCarry += (d.barnacles + (c.gauge.value <= 0 ? 4 : 0)) * dt;
       while (d.damageCarry >= 1) { d.damageCarry--; J.harm(c, 1); }
-      if (d.vortex && b) {
-        const v = d.vortex; v.t += dt;
-        if (!v.snd) { v.snd = true; snd('whirlpool', 'water_gush', { vol: .8 }, { vol: .6, rate: .7 }); }
-        if (v.t < 2) { b.x = 320 + Math.cos(v.t * Math.PI) * 260; b.y = 166 + Math.sin(v.t * Math.PI) * 7; }
-        else {
-          b.x = 320; b.y = 166;
-          const dx = 320 - p.x; p.x += Math.sign(dx) * Math.min(Math.abs(dx), 60 * dt);
-          v.hitT = (v.hitT || 0) + dt;
-          if (Math.abs(dx) <= 16 && v.hitT >= J.f(20)) { v.hitT = 0; G.combat.hit(b, p, { dmg: 6, slot: 'enemy', push: 0, guard: 'none' }); }
-        }
+      const v = d.vortex;
+      if (!v || !b || G.time?.isFrozen(b)) return;
+      if (!b.atk || b.atkId !== 'DB_VORTEX' || b.dead) {
+        d.vortex = null;
+        return;
+      }
+      if (v.t === 0) snd('whirlpool', 'water_gush', { vol: .8 }, { vol: .6, rate: .7 });
+      v.t += dt;
+      const st = G.world.stage, centerX = 320, centerY = 120;
+      if (v.t < 2) {
+        // 从当前水深入弧，最后游回中心。移动和命中共用同一份坐标。
+        const u = v.t / 2, wave = Math.sin(u * 2 * Math.PI);
+        const [left, right] = st.bounds();
+        const x = G.clamp(centerX + (v.x - centerX) * (1 - u) + 90 * wave * Math.sin(u * Math.PI), left, right);
+        b.facing = Math.sign(x - b.x) || b.facing;
+        b.x = x;
+        b.y = G.clamp(centerY + (v.y - centerY) * (1 - u) + 26 * wave, st.yMin, st.yMax);
+        b.play('swim');
+        return;
+      }
+      b.x = centerX;
+      b.y = centerY;
+      const dx = centerX - p.x, dy = centerY - p.y, distance = Math.hypot(dx, dy);
+      if (distance > 0) {
+        const step = Math.min(distance, 60 * dt);
+        G.world.move(p, dx / distance * step, dy / distance * step);
+      }
+      v.hitT += dt;
+      if (distance <= 16 && v.hitT >= J.f(20)) {
+        v.hitT = 0;
+        G.combat.hit(b, p, { dmg: 6, slot: 'enemy', push: 0, guard: 'none' });
       }
     },
     testHint: c => ({ oxygen: c.gauge.value, barnacles: c.data.barnacles, vortex: !!c.data.vortex, bubbleX: c.data.bubbleX, bubbleActive: c.t < c.data.bubbleUntil, starWindow: c.t < c.data.openUntil }),
