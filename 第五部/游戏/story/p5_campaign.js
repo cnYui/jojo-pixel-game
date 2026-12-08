@@ -64,7 +64,8 @@
     if (!scene?.apparition || scene.apparitionCue !== text) return false;
     // 同一场景重播台词也只生成一次；换场后由新场景重新接管。
     if (G.world.stage.find('campaign_apparition')) return false;
-    S.spawn('prop:'+scene.apparition,228,157,{id:'campaign_apparition'});
+    const apparition=S.spawn('prop:'+scene.apparition,228,157,{id:'campaign_apparition'});
+    if(scene.apparition==='notoriousbig')P.nonhumanAttacks.bigApparition(apparition,S.player);
     S.mark('p5_campaign_apparition');
     return true;
   };

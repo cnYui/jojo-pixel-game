@@ -275,6 +275,60 @@
   const S8 = { arena: [44, 472], josuke: [80, 160], stove: [171, 152],
     hides: [{ x: 340, y: 150, name: '桌子底下' }, { x: 292, y: 156, name: '左边椅子后面' }, { x: 388, y: 156, name: '右边椅子后面' },
       { x: 410, y: 166, name: '倒下的椅子后面' }, { x: 258, y: 148, name: '冰箱底下' }] };
+  // 炮架以实际弹道出口为轴。HUD 的两倍像素先落在同一世界坐标，再做朝向镜像。
+  function rattTurret(g, muzzle, aim, age) {
+    const flip = aim.x < muzzle.x ? -1 : 1;
+    const spread = G.clamp(age / .23, 0, 1);
+    const recoil = age >= .5 ? Math.max(0, 1 - (age - .5) / .13) : 0;
+    const fold = age > .67 ? G.clamp((.86 - age) / .19, 0, 1) : 1;
+    const deployment = Math.max(.12, spread * fold);
+    const ink = '#272c28', shadow = '#414638', armor = '#656b4d', light = '#a3a78a';
+    const outline = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(Math.round(x), Math.round(y), w, h); };
+    g.save();
+    g.translate(Math.round(muzzle.x), Math.round(muzzle.y));
+    g.scale(2 * flip, 2);
+    const back = 2.5 * recoil;
+    // 三脚逐节张开，椭圆炮罩由像素块叠成，正前方镜头保持青灰色。
+    for (const [offset, side] of [[-9, -1], [-5, 0], [-1, 1]]) {
+      const base = Math.round(offset - back);
+      const footX = base + Math.round(side * deployment * 3);
+      const height = Math.max(2, Math.round(3 + deployment * 8));
+      for (let y = 0; y <= height; y++) {
+        const x = base + Math.round((footX - base) * y / height);
+        outline(x - 1, y + 1, 3, 1, ink);
+        outline(x, y + 1, 1, 1, y % 3 ? light : armor);
+      }
+      outline(footX - 1, 1 + height, 3, 1, shadow);
+    }
+    const coverHeight = Math.max(2, Math.round(14 * deployment));
+    for (let y = 0; y < coverHeight; y++) {
+      const u = (y + .5) / coverHeight;
+      const r = Math.max(1, Math.round(4.6 * Math.sqrt(u * (2 - u))));
+      outline(-5 - back - r, y - coverHeight + 1, 2 * r + 1, 1, ink);
+      if (r > 1) {
+        outline(-4 - back - r, y - coverHeight + 1, 2 * r - 1, 1, armor);
+        outline(-4 - back - r, y - coverHeight + 1, 1, 1, light);
+        outline(-6 - back + r, y - coverHeight + 1, 1, 1, shadow);
+      }
+    }
+    if (deployment > .55) {
+      outline(-4 - back, -6, 4, 5, ink);
+      outline(-3 - back, -5, 3, 3, '#bfb9a6');
+      outline(-2 - back, -4, 2, 2, '#716c5b');
+      outline(-3 - back, -5, 1, 1, '#e9e0d1');
+      outline(-3 - back, 0, 3, 2, shadow);
+      for (let x = -8; x < -3; x += 2) outline(x - back, -2, 1, 2, light);
+    }
+    if (recoil > .65) {
+      outline(-1, -1, 6, 3, '#d29363');
+      outline(1, 0, 6, 1, '#fff0b7');
+      outline(3, -2, 2, 5, '#ffe3a0');
+    }
+    g.restore();
+  }
+
+  R.drawRattTurret = rattTurret;
+
   function ratLayer(ctx) {
     return P4().overlay((g) => {
       const d = ctx.data, p = player();
@@ -284,9 +338,16 @@
       }
       // 瞄准时的红色细线（世界层那条在黑屋里也看得见，这里只在枪口加一个亮点）
       const rat = G.S.actor('rat_a');
-      if (rat && rat.mem && rat.mem.mode === 'aim' && !rat.mem.fired && G.cam) {
-        const q = G.cam.w2u(rat.x + rat.facing * 6, rat.y - 10, 0);
-        g.fillStyle = Math.floor(clk().ui * 12) % 2 ? '#ff3030' : '#ffd0d0'; g.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 2, 4, 4);
+      if (rat && p && rat.visible && (rat.anim === 'aim' || rat.anim === 'fire') && G.cam) {
+        const q = G.cam.w2u(rat.x + rat.facing * 8, rat.y, rat.z + 10);
+        const aim = G.cam.w2u(p.x, p.y, p.z + 10);
+        const age = d.duel ? (rat.anim === 'fire' ? .5 + rat.animT : Math.min(.49, rat.animT))
+          : rat.mem.t || 0;
+        if (age <= .86) rattTurret(g, q, aim, age);
+        if (age < .5) {
+          g.fillStyle = Math.floor(rat.ownT * 12) % 2 ? '#ff3030' : '#ffd0d0';
+          g.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 2, 2);
+        }
       }
     }, { z: 1 });
   }
@@ -367,7 +428,9 @@
     await S.narrate('它把枪口对准了我。……我也一样。', { pos: 'top' });
     for (let tries = 0; ; tries++) {
       // 它和仗助同时开火：L 用平底锅弹开飞镖，紧接着 J
+      rat.play('aim', { restart: true });
       const r1 = await S.press({ key: 'guard', window: 0.6, label: 'L！用平底锅挡！' });
+      rat.play('fire', { restart: true });
       S.sfx('knife_throw', 0.8);
       if (r1 === 'miss' && tries < 3) {
         S.sfx('stab', 0.8); p.hp = Math.max(1, p.hp - 20); p.flash = 1; d.melt = true;
@@ -446,6 +509,7 @@
         if (Math.floor(t * 8) % 2) { g.fillStyle = '#ffffff'; g.fillRect(Math.round(r.x) - 1, Math.round(r.y) - 5, 2, 10); g.fillRect(Math.round(r.x) - 5, Math.round(r.y) - 1, 10, 2); }
         // 枪口对准仗助的红线（仗助在画面左下）
         const j = G.cam.w2u(HILL.josuke[0], HILL.josuke[1] - 20, 0);
+        rattTurret(g, r, j, Math.min(.49, d.revealT));
         g.strokeStyle = 'rgba(255,48,48,0.8)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(r.x, r.y); g.lineTo(j.x, j.y); g.stroke(); g.setLineDash([]);
       }
     }, { z: 2 });
