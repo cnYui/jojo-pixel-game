@@ -170,11 +170,11 @@ module.exports=async function(page,base,check){
         }
       }
     }
-    result.trackingBombs=overhead&&drops.size===3&&landings.length===3&&landings.every(Boolean)&&
-      effect.craters.length===3&&effect.raid===null&&pilot.stand.renderHidden===false;
+    result.trackingBombs=overhead&&drops.size===6&&landings.length===6&&landings.every(Boolean)&&
+      effect.craters.length===6&&effect.raid===null&&pilot.stand.renderHidden===false;
     return result;
   });
-  for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十七个小游戏登记','games'],['七人小队与剧情专属形态招式','heroes'],['移动目标头顶投弹、换位追踪、三次留坑与返航','trackingBombs'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
+  for(const [name,key]of [['稳定场景与旧战斗编号','ids'],['十七个小游戏登记','games'],['七人小队与剧情专属形态招式','heroes'],['移动目标头顶投弹、换位追踪、六次留坑与返航','trackingBombs'],['跑酷循环背景','wrap'],['树荫减伤与日照全伤','sun'],['三次调查扩大日照','tree'],['同时最多两处预警','cap'],['缩小速度与阶段复原回血','shrink'],['实际弹体反弹定格物','fixed'],['场景检查点保存','saved']])check(name,values[key],values);
   for(const [key,label]of Object.entries({iron:'里苏特预见一秒二与飞机现身',blade:'刀片实际挣脱入口',mold:'下坡霉菌增加与停步消退',sound:'塞可移动索敌与静止露头',standHidden:'潜地时残留召唤不可泄露位置且露头恢复绘制',counter:'红光预警反击与熄灭破绽',erase:'终战复用时间删除',reset:'四战阶段重置机关和副作用',clash:'觉醒失败续战重做且胜后不重复',mirror:'镜中人备用间隔与实际覆盖一致',backdrops:'四张晚期背景实际用于对应战斗',explore:'第8终章三处调查与队友对话'}))check(label,values.endgame[key],values.endgame);
   for(const [key,label] of Object.entries({ice:'衰老减速和实际拾冰降温',hook:'钓线两段预警和上限',cubes:'地砖持续危险区和物件真假判定',vent:'撞边后通气孔三秒增伤',ventStable:'通气孔窗口不会被残留冲刺带离',ricochet:'冰面实际弹体反射',water:'冲突潜水免伤与换水洼',reverse:'反话三秒预警后反转',erase:'时间删除残影与延迟落招'}))check(label,values.late[key],values.late);
   check('第5至7章每战前后各补至少三句',values.dialogueGrowth);

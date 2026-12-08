@@ -193,7 +193,11 @@
   function hit(att,t,move,o={}) {
     const m=normMove(move),slot=m.slot,info={slot,shot:o.shot||null,rushHits:att && att.rush ? att.rush.n+1 : 0};
     if(!t || t.dead || t.remove)return {dmg:0};
-    if(!o.queued && G.time && G.time.isFrozen(t)){G.time.queueHit(t,att,m);return {queued:true,dmg:0};}
+    if(!o.queued && G.time && G.time.isFrozen(t)){
+      G.time.queueHit(t,att,m);
+      if(att===W().player && m.dmg>0)G.fx?.hit(t.x,midY(t),m.fxHit,{by:att,accent:m.accent});
+      return {queued:true,dmg:0};
+    }
     if(!o.queued && t.iframe>0)return evade(t,att,m,o);
     if(!o.queued && t.invuln>0)return {invuln:true,dmg:0};
     // 隐藏网的捕捉先于飞虫闪避钩子，否则“未定身就闪避”会使网永远无法命中。
@@ -413,7 +417,23 @@
     let x=(i.isDown('right')?1:0)-(i.isDown('left')?1:0),y=(i.isDown('down')?1:0)-(i.isDown('up')?1:0);if(a.controlReverseUntil>now())x=-x;if(x || y){const d=Math.hypot(x,y);W().move(a,x/d*a.speed*dt,y/d*a.speed*.6*dt);if(x)a.facing=Math.sign(x);if(a.state!=='walk')state(a,'walk');play(a,'walk');}else if(a.state==='walk')idle(a);
     if(G.post && G.post.pulse)G.post.pulse('lowhp',w.combat && a.hp/a.maxHp<=CFG.lowHp);
   }
-  function startPlayerMove(a,id){if(!id)return;a._attackStart=now();a._rushRequest=false;startMove(a,id);}
+  function startPlayerMove(a,id){
+    if(!id)return;
+    const time=G.time,m=getMove(id);
+    if(time?.by===a && time.flowScale()===0 && m && m.melee!==false && !m.shot && !m.hazard){
+      const facing=a.facing;
+      let best=Infinity,aim=facing;
+      for(const t of targets(a)){
+        if(t.team!=='enemy' || !time.isFrozen(t))continue;
+        const distance=Math.hypot(t.x-a.x,t.y-a.y);
+        if(distance>=best)continue;
+        a.facing=Math.sign(t.x-a.x)||facing;
+        if(hitCheck(a,m,t)){aim=a.facing;best=distance;}
+      }
+      a.facing=aim;
+    }
+    a._attackStart=now();a._rushRequest=false;startMove(a,id);
+  }
   function targetOf(a){const c=ctx(),fn=a.targetPick || kitOf(a).targetPick;let t=fn?fn(a,c):null;if(Array.isArray(t))t=t.reduce((b,x)=>!b || Math.hypot(x.x-a.x,x.y-a.y)<Math.hypot(b.x-a.x,b.y-a.y)?x:b,null);return alive(t)?t:enemySide(a)?W().player:targets(a).sort((x,y)=>Math.abs(x.x-a.x)-Math.abs(y.x-a.x))[0];}
   function updateEnemy(a,dt){
     const w=W(),c=ctx();if(a.dead || w.cine || !w.combat || !w.player || w.player.hp<=0)return;
@@ -519,6 +539,7 @@
     };
   }
   async function special(p){
+    if(G.time?.active && G.time.by===p)return false;
     const c=ctx(),base=p.kit || G.KITS[p.cid] || {},k=kitOf(p),s=k.special,run=G.runId;if(!s || p._specialCd>0)return false;
     const story=s!==base.special,open=!s.window || s.window(c),use=story && open ? s : base.special;if(!use)return false;const need=use.need==null?100:use.need;
     if(p.energy<need)return false;

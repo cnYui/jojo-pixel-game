@@ -103,9 +103,12 @@
           if (Math.abs(e.x - p.x) > 40) await C.dash(e.x - p.facing * 24, e.y, .14);
           C.stand('punch', { dx: 18 });
           await C.wait(.15);
-          e.atk = null; e.tele = null; e.mem.dash = null;
-          G.combat.hit(p, e, { slot: 'special', dmg: 30, guard: 'none', energy: 0 });
-          e.rootT = Math.max(2.8, e.rootT || 0); e.stunT = Math.max(1.8, e.stunT || 0);
+          if (!C.valid() || e.dead || e.remove) return;
+          const hit = G.combat.hit(p, e, { slot: 'special', dmg: 30, guard: 'none', energy: 0 });
+          if (!hit.dmg || e.dead) return;
+          e.atk = null; e.tele = null; e.mem.dash = null; e._push = null;
+          e.mem.gravityUntil = G.clk.world + 5;
+          e.play('hurt');
           C.fx('shockwave', { x: e.x, y: e.y - 4, r_max: 48, dur: .45, colour: '#7af0b8' });
           C.sfx('wall_slam'); C.word('咚——！', e);
           await C.wait(.55);
@@ -151,16 +154,18 @@
   }
   M.select = (trial, initial = MAIN) => new Promise(resolve => {
     const prev = G.scene, squad = new Set([MAIN, 'okuyasu']);
-    let cursor = Math.max(0, ids.indexOf(initial)), message = '', act = koichiMax();
+    const available = trial ? roster : roster.slice(0, 6);
+    const selectableIds = available.map(([cid]) => cid);
+    let cursor = Math.max(0, selectableIds.indexOf(initial)), message = '', act = trial ? koichiMax() : (M.practiceAct || 1);
     const end = value => { G.setScene(prev); resolve(value); };
-    const cycleAct = () => { act = act % koichiMax() + 1; };
+    const cycleAct = () => { act = act % 3 + 1; };
     function choose(i) {
-      if (i === ids.length) {
+      if (i === selectableIds.length) {
         if (squad.size) end([...squad]);
         else message = '请至少选择一名角色。';
         return;
       }
-      const cid = ids[i];
+      const cid = selectableIds[i];
       if (!trial) { M.practiceAct = act; end(cid); return; }
       message = '';
       if (squad.has(cid)) squad.delete(cid);
@@ -175,16 +180,16 @@
         const I = G.input, tap = I.tap;
         if (I.hit('pause') || (tap && tap.x >= 542 && tap.y < 42)) { end(null); return; }
         if (tap) {
-          if (!trial && koichiMax() > 1 && tap.x >= 404 && tap.x < 542 && tap.y < 42) { cycleAct(); return; }
-          if (trial && tap.x >= 452 && tap.y >= 288 && tap.y < 345) { choose(ids.length); return; }
-          const i = ids.findIndex((id, j) => {
+          if (!trial && tap.x >= 404 && tap.x < 542 && tap.y < 42) { cycleAct(); return; }
+          if (trial && tap.x >= 452 && tap.y >= 288 && tap.y < 345) { choose(selectableIds.length); return; }
+          const i = selectableIds.findIndex((id, j) => {
             const { x, y, w, h } = tile(j);
             return tap.x >= x && tap.x < x + w && tap.y >= y && tap.y < y + h;
           });
           if (i >= 0) { cursor = i; choose(i); }
           return;
         }
-        const length = ids.length + (trial ? 1 : 0);
+        const length = selectableIds.length + (trial ? 1 : 0);
         if (!trial && I.hit('technique')) cycleAct();
         const d = I.hit('right') ? 1 : I.hit('left') ? -1 : I.hit('down') || I.hit('up') ? 4 : 0;
         if (d) cursor = (cursor + d + length) % length;
@@ -194,15 +199,15 @@
         fill(g, 0, 0, 640, 360, '#21182d');
         text(g, trial ? TITLE + '　编队' : '替身训练场', 18, 18, '#ffe3a3', true);
         text(g, '返回', 567, 21);
-        if (!trial && koichiMax() > 1) text(g, 'I 康一 ACT' + act, 410, 21, '#9bddba');
-        roster.forEach(([cid, name, , accent], i) => {
+        if (!trial) text(g, 'I 康一 ACT' + act, 410, 21, '#9bddba');
+        available.forEach(([cid, name, , accent], i) => {
           const { x, y, w, h } = tile(i), active = trial && squad.has(cid);
           fill(g, x, y, w, h, cursor === i ? accent : '#6e5a7c');
           fill(g, x + 1, y + 1, w - 2, h - 2, active ? '#47354d' : '#302338');
-          const kit = actorKit(cid, act), atlas = G.atlas(kit.standId || cid);
-          // 名册中的替身未必有 pose，沿用已有动作，避免选择界面产生缺帧回退。
-          const pose = atlas.has('pose') ? 'pose' : atlas._first;
-          atlas.draw(g, pose, atlas.frameAt(pose, G.clk.ui), x + 78, y + 64, { scale: 1.3 });
+          const kit = actorKit(cid, act), standId = kit.standId || cid, atlas = G.atlas(standId);
+          // 替身选人卡固定展示待机首帧，避免沿用出拳或战斗 pose。
+          const pose = atlas.has('idle') ? 'idle' : atlas.has('pose') ? 'pose' : atlas._first;
+          atlas.draw(g, pose, 0, x + 78, y + 64, { scale: 1.3 });
           text(g, name, x + 10, y + 63, '#fff0d9', true);
           text(g, standName(cid, act), x + 10, y + 86, accent);
           if (active) {
@@ -211,11 +216,11 @@
           }
         });
         if (trial) {
-          fill(g, 454, 288, 168, 56, cursor === ids.length ? '#a86f97' : '#49314b');
+          fill(g, 454, 288, 168, 56, cursor === selectableIds.length ? '#a86f97' : '#49314b');
           text(g, '开始试炼', 502, 307, '#ffe3a3', true);
           text(g, message || '已选 ' + squad.size + ' / ' + MAX_PARTY + ' 人', 18, 307);
         } else {
-          const kit = actorKit(ids[cursor], act);
+          const kit = actorKit(selectableIds[cursor], act);
           text(g, 'J 出招　' + (kit.technique ? 'I ' + kit.technique.name + '　' : '') +
             (kit.special ? 'U ' + kit.special.name : ''), 18, 304, '#ffe3a3', true);
         }
@@ -227,15 +232,22 @@
     c.hazard({ owner: c.boss, side: 'enemy', shape: 'ellipse', x, y, rx: 28, ry: 10,
       warn: .85, dur: .18, once: true, dmg: damage, push: 14, sfx: 'explosion', fxActive: 'explosion' });
   }
-  function dart(c, e, p) {
+  function dart(c, e, p, turret) {
     const target = { x: p.x, y: p.y }, ang = Math.atan2(target.y - e.y, target.x - e.x);
     return c.hazard({ owner: e, side: 'enemy', shape: 'ellipse', x: target.x, y: target.y, rx: 14, ry: 7,
-      warn: .58, dur: .08, dmg: 0, once: true, onActive: () => c.shoot(e,
-        { kind: 'dart', speed: 230, life: 2, dmg: 21, reflect: false, ang, hitR: [3, 6, 20], colour: '#cc79c2' },
-        { x: e.x, y: e.y, z: 14 }) });
+      warn: .58, dur: .08, dmg: 0, once: true, onActive: () => {
+        const origin = { x: e.x, y: e.y, z: 14 };
+        if (turret) turret.fired = { at: c.t, origin };
+        c.shoot(e, { kind: 'dart', speed: 230, life: 2, dmg: 21, reflect: false,
+          ang, hitR: [3, 6, 20], colour: '#cc79c2' }, origin);
+      } });
   }
   function cast(c, e, p, stage) {
-    if (stage.pattern === 'dart') { dart(c, e, p); return; }
+    if (stage.pattern === 'dart') {
+      const shot = c.data.rattTurret = {};
+      shot.cue = dart(c, e, p, shot);
+      return;
+    }
     if (stage.pattern === 'heat') {
       const x = c.data.heat.x, y = c.data.heat.y;
       bomb(c, x, y, 25);
@@ -253,8 +265,13 @@
       }); return;
     }
     if (stage.pattern === 'lock') {
-      c.hazard({ owner: e, side: 'enemy', shape: 'ellipse', x: p.x, y: p.y, rx: 20, ry: 10,
-        warn: .73, dur: .15, dmg: 12, root: .65, once: true, sfx: 'clang' }); return;
+      const lock = c.data.trialLock = {};
+      lock.cue = c.hazard({ owner: e, side: 'enemy', shape: 'ellipse', x: p.x, y: p.y, rx: 20, ry: 10,
+        warn: .73, dur: .15, dmg: 12, root: .65, once: true, sfx: 'clang',
+        onHit(_hazard, target, result) {
+          if (result.dmg && !result.guard) lock.attach = { target, at: c.t };
+        } });
+      return;
     }
     if (stage.pattern === 'bomb' && c.data.cycle % 3 === 2) { bomb(c, p.x, p.y); return; }
     if (stage.pattern === 'final' && e.phaseI && c.data.cycle % 3 === 2) {
@@ -328,6 +345,35 @@
       await G.ui.notice({ text: '本次广告未完成，队伍未复活。' });
     }
   }
+  function drawRattTrial(g, ctx) {
+    const shot = ctx.data.rattTurret, rat = ctx.boss;
+    if (!shot) return;
+    const { cue, fired } = shot;
+    const age = fired ? .5 + ctx.t - fired.at : cue.t / cue.warn * .5;
+    if (age > .86 || !fired && cue.dead) return;
+    const origin = fired?.origin || { x: rat.x, y: rat.y, z: 14 };
+    const muzzle = G.cam.w2u(origin.x, origin.y, origin.z);
+    const aim = G.cam.w2u(cue.x, cue.y, 14);
+    G.P4CH5.drawRattTurret(g, muzzle, aim, age);
+  }
+  function drawLockTrial(g, ctx) {
+    const lock = ctx.data.trialLock;
+    if (!lock) return;
+    if (lock.attach) {
+      const { target, at } = lock.attach, age = ctx.t - at;
+      if (target.remove || target.dead || !target.visible || age >= .93) return;
+      const frame = age < .08 ? 1 : age < .17 ? 2 : age < .65 ? 0 : 3 + Math.floor((age - .65) / .07);
+      const p = G.cam.w2u(target.x, target.y, target.z + 7);
+      G.ui.sheet(g, 'lock_s', frame, p.x, p.y, 2);
+      return;
+    }
+    const { cue } = lock;
+    if (cue.dead) return;
+    const t = G.clamp(cue.t / cue.warn, 0, 1);
+    const p = G.cam.w2u(cue.x, cue.y, 7 + Math.sin(t * Math.PI / 2) * 6);
+    G.ui.sheet(g, 'lock_s', 1, p.x, p.y, 2, { alpha: .22 + .46 * t });
+  }
+  const trialArt = { dart: drawRattTrial, lock: drawLockTrial, tower: (g, c) => G.P4CH10.drawTowerAttack(g, c) };
   M.play = async (S, squad) => {
     const original = [...new Set(squad)].filter(cid => ids.includes(cid)).slice(0, MAX_PARTY);
     if (!original.length) return 'squad';
@@ -350,6 +396,7 @@
       await S.setStage(map, { x: 115, y: 157, facing: 1, music: 'battle' });
       if (id !== G.runId) return;
       const start = G.clk.world, boss = enemy(stage);
+      let overlay = null;
       try {
         await S.fight({ id: stage.id, trial: true, lead, swap: run.alive.length > 1,
           singleActive: true, allies: [], bench: 'hide', arena: [10, map.x1 - 10], losable: true,
@@ -358,6 +405,13 @@
           onWave(_, _index, _actors, _attempt, c) {
             Object.assign(c.data, { next: 1.2, cycle: 0, heat: { x: 148, y: 160 },
               addBomb: (x, y) => bomb(c, x, y) });
+            const drawAttack = trialArt[stage.pattern];
+            if (drawAttack) {
+              overlay?.close();
+              overlay = P.overlay(g => {
+                if (G.world.fight === c && c.boss && !c.boss.dead) drawAttack(g, c);
+              });
+            }
             G.ui.hint(hints[stage.pattern] || '第 ' + number + ' 关　' + stage.name, 3);
           },
           onPhase(_s, _boss, phase) {
@@ -373,6 +427,8 @@
         elapsed += G.clk.world - start;
         run.alive = [...original]; lead = original[0]; retrying = true; i--;
         continue;
+      } finally {
+        overlay?.close();
       }
       lead = run.alive.includes(S.player.cid) ? S.player.cid : run.alive[0];
       elapsed += G.clk.world - start;
@@ -388,7 +444,7 @@
     if (!row) return;
     M.practice = cid;
     const allyId = cid === 'okuyasu' || cid === G.P4CH10.cid.yuya() ? MAIN : 'okuyasu';
-    const act = M.practiceAct || koichiMax();
+    const act = M.practiceAct || 1;
     S.party([cid, allyId], { leader: cid });
     setKit(G.party.get(cid), act); setKit(G.party.get(allyId));
     await S.setStage(G.p4Stage.base('p4_practice', 'morioh_road', 320, { yMin: 145, yMax: 174 }),

@@ -74,6 +74,8 @@
 
   // 爆炸：坦克停 0.35 s 张嘴（地上红圈），然后白光、危险区判定。打在热源上那个热源熄掉；自己毫发无伤，退开
   function armBlast(S, c, sha, tgt) {
+    // 爆炸预警照常推进，名称仅覆盖画面。
+    G.jpFx.showSkill({title:'p4_sha'}, sha);
     const m = sha.mem;
     m.armed = 0.35;
     sha.atk = null; sha.tele = null; sha.state = 'idle'; sha.play('boom');
@@ -299,6 +301,7 @@
   // =====================================================================================================================
   const Cc = { arena: [300, 820], jotaro: [470, 160], kira: [640, 158], koichi: [400, 168], sha: [560, 150] };
   function coinBomb(S, c, kira) {
+    G.jpFx.showSkill({title:'p4_killerqueen'}, kira);
     const p = player(), st = G.world.stage;
     const x = G.clamp(p.x + (Math.random() * 24 - 12), c.spec.arena[0] + 10, c.spec.arena[1] - 10), y = G.clamp(p.y, st.yMin, st.yMax);
     kira.play('throw');

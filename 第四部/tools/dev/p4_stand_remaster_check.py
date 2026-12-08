@@ -50,7 +50,8 @@ DRAW = """
     for (const [name, anim] of Object.entries(meta.animations)) {
       if (name.startsWith('portrait')) continue;
       for (let frame = 0; frame < anim.frames; frame++) for (const flip of [false, true]) {
-        const canvas = G.mkCanvas(220, 160);
+        // 测试会反复读回像素，明确使用读取画布以免产生性能警告。
+        const canvas = G.mkCanvas(220, 160, true);
         atlas.draw(canvas.g, name, frame, 110, 130, { flip });
         const data = canvas.g.getImageData(0, 0, 220, 160).data;
         let any = false;
@@ -91,7 +92,7 @@ DRAW = """
         if (!moves.length || moves.some(([,move]) => move.stand !== 'cast')) registrationErrors.push('ability-visual');
       }
     }
-    const canvas = G.mkCanvas(400, 300), bounds = pixels => {
+    const canvas = G.mkCanvas(400, 300, true), bounds = pixels => {
       let minY = 999, maxY = -1;
       for (let y = 0; y < pixels.h; y++) for (let x = 0; x < pixels.w; x++) {
         if (pixels.u32[y * pixels.w + x] >>> 24) { minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
@@ -106,7 +107,7 @@ DRAW = """
     // 名义身高按本体32×相对倍率取整；稀疏边缘可能被最近邻采样省去，以独立参考图逐像素验收实际显示。
     if (Math.abs(fx.height - shown.height) > 1) missing.push('特效显示高度');
     for (const flip of [false, true]) {
-      const actual = G.mkCanvas(400, 300), expected = G.mkCanvas(400, 300);
+      const actual = G.mkCanvas(400, 300, true), expected = G.mkCanvas(400, 300, true);
       atlas.draw(actual.g, 'idle', 0, 200, 200, { flip });
       expected.g.translate(200, 200); expected.g.scale(flip ? -ratio : ratio, ratio);
       expected.g.drawImage(G.image(atlas.key), 0, 0, ...meta.cell, -meta.pivot[0], -meta.pivot[1], ...meta.cell);

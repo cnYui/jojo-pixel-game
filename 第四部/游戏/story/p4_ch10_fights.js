@@ -164,6 +164,8 @@
     G.hud.timer = null;
     S.hint(null);
     await S.say(mk.cid, '我刚才就已经变成这根电线了！', { expr: 'smile' });
+    // 剧情变形绕过战斗大招入口，名条与实际变形同时开始。
+    G.jpFx.showSkill({title:'mikitaka'}, mk);
     mk.visible = false;
     S.sfx('whoosh', 1);
     S.sfxText('嗡——', { wx: TW.wireOut[0], wy: TW.arm[2], wz: 30 }, { dur: 0.8 });
@@ -208,6 +210,7 @@
       if (ctxCd(d, 'mag', 6)) {
         const near = Math.abs(ty.x - p.x) < 130;
         cine(c, async () => {
+          G.jpFx.showSkill({title:'mikitaka'}, p);
           const mg = T().prop(S, 'magnet', p.x + p.facing * 10, p.y + 0.5, { id: 'mk_mag', z: 14 });
           p.visible = false;
           S.sfx('blip', 0.8); S.sfxText('磁铁！', mg, { dur: 0.7 });
@@ -235,33 +238,81 @@
     d['cd_' + k] = now;
     return true;
   }
+  function drawTowerAttack(g, c) {
+    if (G.world.fight !== c || !c.boss || c.boss.dead) return;
+    const e = c.boss, q = c.data.towerRebound;
+    if (q && c.t - q.at < .24) {
+      const age = c.t - q.at;
+      const x = G.lerp(q.x, q.targetX, G.clamp(age / .05, 0, 1));
+      const y = G.lerp(q.y, q.targetY, G.clamp(age / .05, 0, 1));
+      const p = G.cam.w2u(x, y, 0), root = G.cam.w2u(q.x, q.y, 0);
+      const steps = Math.min(20, Math.ceil(Math.hypot(p.x - root.x, p.y - root.y) / 3)) || 1;
+      g.save();
+      g.globalAlpha *= Math.max(0, 1 - age / .24);
+      for (let i = 0; i <= steps; i++) {
+        const r = i / steps, xx = G.lerp(root.x, p.x, r), yy = G.lerp(root.y, p.y, r);
+        const k = Math.sin(r * Math.PI), wave = Math.cos(i * Math.PI / 2) * (6 - 3 * r) * k;
+        g.fillStyle = i % 3 ? '#86bca1' : '#e1f9c6';
+        g.fillRect(Math.round(xx), Math.round(yy + wave), i === steps ? 5 : 3, i === steps ? 5 : 2);
+      }
+      g.restore();
+    }
+
+    const swinging = e.atk && e.atkId === 'TY_BAR';
+    if (!swinging && e.tele?.move !== 'TY_BAR') return;
+    // 钢梁在预警中转到目标方向，峰值沿用原招式的 90px 近战范围。
+    const origin = G.cam.w2u(e.x, e.y, 17), direction = e.facing;
+    const release = swinging ? e.atkT - e.atk.active[0] : 0;
+    const t = G.clamp(release / .30, 0, 1);
+    const swing = swinging ? G.clamp(release * 30 + 2 / 3, 0, 1) * (1 - G.clamp((release - .12) / .18, 0, 1)) : 0;
+    const length = 27 + (90 - 27) * swing;
+    const end = G.cam.w2u(e.x + direction * length, e.y, 17 - (swinging ? 9 * Math.cos(t * Math.PI) : 12));
+    g.save();
+    g.translate(origin.x, origin.y);
+    g.rotate(Math.atan2(end.y - origin.y, end.x - origin.x));
+    const span = Math.round(Math.hypot(end.x - origin.x, end.y - origin.y));
+    g.fillStyle = '#292d38'; g.fillRect(0, -3, span, 7);
+    g.fillStyle = '#777e8b'; g.fillRect(1, -2, span - 2, 4);
+    g.fillStyle = '#d0d3ce'; g.fillRect(1, -2, span - 2, 1);
+    g.fillStyle = '#a0a6a6';
+    for (let i = 8; i < span - 4; i += 12) g.fillRect(i, 0, 2, 2);
+    g.restore();
+  }
+
+  R.drawTowerAttack = drawTowerAttack;
+
   R.fightSuperfly = async function (S) {
     S.hint(null);
     const mk = R.cid.mikitaka();
-    const res = await S.fight({
-      id: 'b15_superfly', arena: [TW.mid[0] + 4, TW.mid[1] - 4], lead: 'josuke', swap: true, allies: [mk],
-      music: 'battle', after: null, dmgScale: DMG, losable: true, energy: { start: 0 },
-      waves: [[{ kit: 'e_toyohiro', actor: 'toyohiro', cid: 'toyohiro', id: 'toyohiro', name: '钢田一丰大', x: 200, y: TW.mid[2], boss: true, hp: 800, minHp: 1 }]],
-      testHint: (ctx) => {
-        const ty = G.S.actor('toyohiro'), d = ctx.data;
-        return { phase: d.phase, hp: ty ? ty.hp : null, merged: !!(ty && ty.mem.merged), fixHits: d.fixHits || 0, reflects: d.reflects || 0, slide: d.slideT ? Math.round(d.slideT) : 0 };
-      },
-      onWave: async (S2, wi, spawned, attempt, ctx) => {
-        const d = ctx.data;
-        d.phase = 'A';
-        R.level(TW.mid);
-        const p = player(), m2 = member(mk), js = member('josuke'), ty = S2.actor('toyohiro');
-        Object.assign(p, { x: 110, y: TW.mid[2], facing: 1 });
-        if (js) { js.tint = null; js.visible = true; }
-        if (m2) Object.assign(m2, { x: 96, y: TW.mid[2] + 2, visible: true });
-        if (ty) { ty.mem.merged = false; ty.alpha = 1; ty.tint = null; ty.mem.mt = 0; ty.z = 0; ty.rot = 0; }
-        rivetsSetup(S2, d);
-        G.world.snapCamera();
-        S2.hint('丰大会钻进铁架：那时候打他会被弹回来。Q 换未起隆，U 变磁铁能把他吸出来', 7);
-      },
-      tick: (c, dt) => superflyTick(S, c, dt),
-      endWhen: (c) => !!c.data.won,
-    });
+    let overlay, res;
+    try {
+      res = await S.fight({
+        id: 'b15_superfly', arena: [TW.mid[0] + 4, TW.mid[1] - 4], lead: 'josuke', swap: true, allies: [mk],
+        music: 'battle', after: null, dmgScale: DMG, losable: true, energy: { start: 0 },
+        waves: [[{ kit: 'e_toyohiro', actor: 'toyohiro', cid: 'toyohiro', id: 'toyohiro', name: '钢田一丰大', x: 200, y: TW.mid[2], boss: true, hp: 800, minHp: 1 }]],
+        testHint: (ctx) => {
+          const ty = G.S.actor('toyohiro'), d = ctx.data;
+          return { phase: d.phase, hp: ty ? ty.hp : null, merged: !!(ty && ty.mem.merged), fixHits: d.fixHits || 0, reflects: d.reflects || 0, slide: d.slideT ? Math.round(d.slideT) : 0 };
+        },
+        onWave: async (S2, wi, spawned, attempt, ctx) => {
+          const d = ctx.data;
+          d.phase = 'A';
+          R.level(TW.mid);
+          const p = player(), m2 = member(mk), js = member('josuke'), ty = S2.actor('toyohiro');
+          Object.assign(p, { x: 110, y: TW.mid[2], facing: 1 });
+          if (js) { js.tint = null; js.visible = true; }
+          if (m2) Object.assign(m2, { x: 96, y: TW.mid[2] + 2, visible: true });
+          if (ty) { ty.mem.merged = false; ty.alpha = 1; ty.tint = null; ty.mem.mt = 0; ty.z = 0; ty.rot = 0; }
+          rivetsSetup(S2, d);
+          overlay?.close();
+          overlay = P4().overlay(g => drawTowerAttack(g, ctx), { z: 1 });
+          G.world.snapCamera();
+          S2.hint('丰大会钻进铁架：那时候打他会被弹回来。Q 换未起隆，U 变磁铁能把他吸出来', 7);
+        },
+        tick: (c, dt) => superflyTick(S, c, dt),
+        endWhen: (c) => !!c.data.won,
+      });
+    } finally { overlay?.close(); }
     for (const a of G.world.stage.actors) if (a.id && (a.id.indexOf('tw_rv') === 0 || a.id === 'mk_mag')) a.remove = true;
     const ty = S.actor('toyohiro');
     if (ty) { ty.team = 'npc'; ty.brain = null; ty.atk = null; ty.tele = null; ty.alpha = 1; ty.tint = null; ty.mem.merged = false; ty.state = 'idle'; ty.play('down'); }
@@ -300,6 +351,8 @@
   function yuyaHeal(S, c, p) {
     if (p.energy < 100) { S.emote(p, '能量还不够……', 0.8); return; }
     p.energy = 0;
+    // 训练和剧情共用此入口，显示名称不增加治疗前的等待。
+    G.jpFx.showSkill({title:'yuya'}, p);
     return cine(c, async () => {
       const hs = p.stand;
       if (hs) S.standAct(p, 'reach', { dx: 18, z: 4, dur: 0.8 });

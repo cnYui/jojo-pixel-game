@@ -6,7 +6,10 @@
   for(const n of [2,3,4,5])stage('map_ch'+n,'world_map',320,160,170);
   // 第2章 2026-10-10 晚按体验版重做：包船甲板、货轮甲板改成 640 宽（tools\bg_new\yacht_deck.py / freighter_deck.py），
   //   漂流那一夜换成雾海 sea_fog（tools\bg_new\sea_fog.py；pick ship / tint night），可走带照背景的 walk
-  stage('boat_ch2','yacht_deck',640,146,172);stage('sea_ch2','sea_day');stage('underwater_ch2','underwater',640,158,178);
+  stage('boat_ch2','yacht_deck',640,146,172);stage('sea_ch2','sea_day');
+  // 水下战在整片水层游动，绘制时也不把游动坐标当作地面投影。
+  stage('underwater_ch2','underwater',640,60,174);
+  ST.underwater_ch2.hideShadows = true;
   stage('dinghy_ch2','sea_fog',320,150,170);stage('freighter_ch2','freighter_deck',640,146,172);stage('hold_ch2','freighter_corridor',640,148,176);
   // 对白默认放上面（engine\ui.js makeDlg 读 dlgPos）：这几张图人都站在画面下半，底部对话框会把人挡掉一半
   for(const id of ['boat_ch2','sea_ch2','dinghy_ch2','freighter_ch2','hold_ch2'])ST[id].dlgPos='top';

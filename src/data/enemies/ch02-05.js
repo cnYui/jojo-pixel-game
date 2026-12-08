@@ -6,7 +6,43 @@
   // 近战停靠距离必须随人物缩放，娃娃的短射程才能命中静止玩家。
   const closeBrain=(e,dt,c)=>{if(!dt||e.rootT>0)return true;const p=c.player;e.facing=p.x>e.x?1:-1;G.AI.approach(e,p,34*((G.D&&G.D.ck)||1),dt);if(e.cool<=0&&G.combat.tokens()<2){const id=G.AI.pickMove(e,c);if(id){G.AI.tele(e,id);e.cool=.7;}}return true;};
   const kit=(id,hp,speed,moves,o={})=>K[id]=Object.assign({hp,speed,moves,brain:closeBrain},o);
-  kit('e_darkmoon',700,90,['DB_CLAW','DB_SCALE','DB_AMBUSH'],{poiseMax:60,dmgMul:(t,a,m)=>{const c=G.world.fight;return c&&c.t<data(c).damageOpenUntil?1.5:1;},brain(e,dt,c){if(!dt)return true;const d=data(c);d.nextVortex=d.nextVortex==null?8:d.nextVortex;if(c.t>=d.nextVortex&&!e.atk&&!e.tele){d.nextVortex=c.t+(e.hp<=e.maxHp*.5?10:15);G.AI.tele(e,'DB_VORTEX');return true;}if(e.atk&&e.atkId==='DB_VORTEX')return true;return closeBrain(e,dt,c);}});
+  kit('e_darkmoon',700,90,['DB_CLAW','DB_SCALE','DB_AMBUSH'],{
+    poiseMax: 60,
+    dmgMul: () => {
+      const c = G.world.fight;
+      return c && c.t < data(c).damageOpenUntil ? 1.5 : 1;
+    },
+    brain(e, dt, c) {
+      if (!dt || e.rootT > 0) return true;
+      const d = c.data, p = c.player;
+      d.nextVortex ??= 8;
+      if (c.t >= d.nextVortex) {
+        d.nextVortex = c.t + (e.hp <= e.maxHp * .5 ? 10 : 15);
+        G.AI.tele(e, 'DB_VORTEX');
+        return true;
+      }
+      if (c.t < d.openUntil) return true;
+
+      const dx = p.x - e.x, dy = p.y - e.y;
+      const keep = 28 * ((G.D && G.D.ck) || 1);
+      const moveX = Math.sign(dx) * Math.max(0, Math.abs(dx) - keep);
+      const distance = Math.hypot(moveX, dy);
+      if (dx) e.facing = Math.sign(dx);
+      // 横向抵达近战距离后仍可单独上潜或下潜，直到与玩家对齐。
+      if (distance > 1) {
+        const step = Math.min(distance, e.speed * dt);
+        G.world.move(e, moveX / distance * step, dy / distance * step);
+      }
+      e.play('swim');
+      if (Math.abs(p.y - e.y) > 8 || e.cool > 0 || G.combat.tokens() >= 2) return true;
+      const id = G.AI.pickMove(e, c);
+      if (id) {
+        G.AI.tele(e, id);
+        e.cool = .7;
+      }
+      return true;
+    },
+  });
   // 2026-10-10 晚第2章重做：自动测试 36 次只有 1 次打碎三只眼睛（每秒掉约 3 血、40 s 耗死）——间隔 1.6 → 2.4 s（每碎一只再 +0.5 s），
   //   管道 8 → 6、吊钩 16 → 12、扔东西 10 → 8、扑抓 18 → 14（规划 §6.1 第 4 战同步改了）。
   // 机关间隔 1.2 s → 1.6 s（每碎一只眼睛再 +0.6 s）：原来 1.2 s 一下，招本身就要 0.9–1.1 s，等于一招接一招，没空在眼睛底下打一套 J3 + 连打

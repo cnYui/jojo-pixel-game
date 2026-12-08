@@ -8,6 +8,9 @@ require('node:module').Module._initPaths();
 const { chromium } = require('playwright');
 const { P5Bot } = require('./p5_bot');
 const argv = process.argv.slice(2), opt = (k, d) => argv.includes(k) ? argv[argv.indexOf(k) + 1] : d;
+// 并行验收会共享浏览器算力，允许延长真实时间预算，不改变机器人和游戏时钟。
+const timeout = Number(opt('--timeout', '900'));
+assert(Number.isFinite(timeout) && timeout > 0, '--timeout 需要正数秒');
 const p5root = path.resolve(__dirname, '../..');
 const inside = value => {
   const full = path.resolve(value), rel = path.relative(p5root, full);
@@ -55,7 +58,7 @@ async function main() {
     browser = await chromium.launch({ headless: !argv.includes('--headed'), args: ['--autoplay-policy=no-user-gesture-required'] });
     page = await browser.newPage({ viewport: { width, height }, hasTouch: extended });
     page.on('pageerror', e => report.errors.push(e.stack || String(e)));
-    page.on('console', m => { if (m.type() === 'error') report.errors.push(m.text()); });
+    page.on('console', m => { if (['warning', 'error'].includes(m.type())) report.errors.push(m.text()); });
     page.on('requestfailed', r => report.requests.push(r.url() + ' ' + r.failure()?.errorText));
     page.on('response', r => { if (r.status() >= 400) report.requests.push(r.status() + ' ' + r.url()); });
     if (recording) {
@@ -164,7 +167,7 @@ async function main() {
       }
       if (await bot.act(s)) break;
       await bot.step(8);
-      if (Date.now() - t0 > (recording ? 3600000 : 900000)) throw new Error('试玩超时');
+      if (Date.now() - t0 > (recording ? 3600000 : timeout * 1000)) throw new Error('试玩超时');
     }
     report.battles=await page.evaluate(()=>G.P5.battleResults||[]);
     report.games=await page.evaluate(()=>G.P5.gameResults);

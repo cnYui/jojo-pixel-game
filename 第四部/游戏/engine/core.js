@@ -407,19 +407,15 @@
 
   G.resize = function () {
     G.layoutFrame();
-    const dpr = window.devicePixelRatio || 1;
-    let s = Math.floor(Math.min((G.vw * dpr) / G.W, (G.vh * dpr) / G.H));
-    const fit = s < 2;                        // 窗口太小（物理宽 < 640）
-    s = Math.max(2, s);
-    G.scale = s;
+    // 与第三、五、六部一致：按窗口等比放大，不再只取整数倍（整数倍会在 1536×730、1920×940 这类窗口四周多出一圈黑边）。
     // 位图固定开到 UI 层原生的 640×360，放大交给 CSS（pixelated）：按屏幕物理像素开到 1920×1080 时，
     // 软件渲染的低端安卓每帧要多填 9 倍像素，是卡顿主因
+    const fit = Math.min(G.vw / G.UW, G.vh / G.UH);
+    G.scale = fit * 2;
     if (G.screen.width !== G.UW) G.screen.width = G.UW;
     if (G.screen.height !== G.UH) G.screen.height = G.UH;
-    let cssW = (G.W * s) / dpr, cssH = (G.H * s) / dpr;
-    if (fit) { const k = Math.min(G.vw / cssW, G.vh / cssH); cssW *= k; cssH *= k; }   // 极小窗口才非整数缩小
-    G.screen.style.width = cssW + 'px';
-    G.screen.style.height = cssH + 'px';
+    G.screen.style.width = G.UW * fit + 'px';
+    G.screen.style.height = G.UH * fit + 'px';
     G.sctx.imageSmoothingEnabled = false;
   };
   addEventListener('resize', G.resize);

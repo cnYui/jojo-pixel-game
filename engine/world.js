@@ -778,7 +778,7 @@
       const op = g.globalCompositeOperation;
       g.globalCompositeOperation = 'multiply';
       for (const a of st.actors) {
-        if (a.remove || !a.visible || !a.shadow || a.rot || a.alpha <= 0.3 || a.z >= 40) continue;
+        if (st.def.hideShadows || a.remove || !a.visible || !a.shadow || a.rot || a.alpha <= 0.3 || a.z >= 40) continue;
         if (imm && imm.has(a)) continue;
         const c = shadowCanvas(a.shadowW);
         g.drawImage(c, Math.round(a.x - camX - c.width / 2), Math.round(a.y - camY - c.height / 2));

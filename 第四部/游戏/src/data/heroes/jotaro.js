@@ -18,6 +18,8 @@
   };
   // 欧拉欧拉：切入 0.92 s（combat 放）→ 起势 0.5 s → 冲刺 8f → 交替连打 60f（15 × 5）→ 终结 30（共 105）
   async function spJotaro(p, C) {
+    // 模组被剧情直接调用时也显示同款名条，不插入新的等待或动作。
+    G.jpFx?.showSkill?.(K.jotaro.special, p);
     const t = C.target(180);
     C.aim(t);
     // 与第三部相同的四段演出；伤害、命中范围和本体冲刺目标保持本部原值。

@@ -233,6 +233,7 @@
       const ow = this.owner;
       // 机关只隐藏绘制；残留出招重新召唤时也不能暴露潜地位置。
       if (this.mode === 'hidden' || this.renderHidden || !ow.visible || !this.atlas || this.kind === 'vine') return;
+      if (this.id === 'sexpistols' && G.P5?.drawPistols?.(g, ow, camX, camY)) return;
       const flip = (ow.facing || 1) < 0, sy0 = ow.y - this.oz() - camY, scale = ow.scale || 1;
       if (this.ghosts.length) {
         const col = light(this.ghost || this.color, 0.3), n = this.ghosts.length;
