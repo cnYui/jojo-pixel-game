@@ -281,12 +281,13 @@
         const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
         g.fillStyle = i % 3 ? '#f2c94c' : '#fff6d0'; g.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
-      // 对齐第四部标题的脚底线与人物高度；两者每半秒同步切换姿势，替身仍用旧图集。
-      // 旧图基准高分别为 34/35；本体接口按每秒 3 帧取姿势，换算离散时刻才能保持同步。
+      // 对齐第四部标题的脚底线与人物高度；本体每半秒切换一次站立姿势。
+      // 旧图基准高 35；本体接口按每秒 3 帧取姿势，换算离散时刻才能保持同步。
       const frame = Math.floor(t * 2) % 2;
-      const stand = G.atlas('starplat');
-      stand.draw(g, 'pose', frame, 132, 148, {
-        scale: 57 / 34, aura: { color: '#8ab0ff', t, alpha: .45 },
+      // 替身是静态悬浮的待机姿态（idle 首帧，不出拳），只做 1 像素上下浮动，周期约 2 秒。
+      // 白金之星的重绘图集是 Q 版比例，替身规矩是成人比例，所以仍用旧图集的 idle 首帧（站立悬浮）。旧图只有 61×45，放大到与本体同高约 1.75 倍。
+      G.atlas('starplat').draw(g, 'idle', 0, 134, 148 + Math.round(Math.sin(t * Math.PI)), {
+        scale: 1.75, aura: { color: '#8ab0ff', t, alpha: .45 },
       });
       G.drawRemasteredBody(g, 'jotaro', G.atlas('jotaro'), 'pose', 170, 155, { scale: 64 / 35, bodyTime: frame / 3 });
     },

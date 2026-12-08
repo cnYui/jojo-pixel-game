@@ -235,14 +235,14 @@
         g.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
       const frame = Math.floor(t * 2) % 2;
-      // 只补偿标题图集的透明留边与身高差，不改变战斗世界中的角色尺寸和判定。
+      // 替身是静态悬浮的待机姿态（idle 首帧，不出拳），只做 1 像素上下浮动，周期约 2 秒。
+      const bob = Math.round(Math.sin(t * Math.PI));
       if (part6) {
-        G.atlas('stone_free').draw(g, 'pose', frame, 144, 148, { scale: 2, aura: { color: '#8cdef0', t, alpha: .45 } });
+        G.atlas('stone_free').draw(g, 'idle', 0, 144, 148 + bob, { scale: 2, aura: { color: '#8cdef0', t, alpha: .45 } });
         // 徐伦没有独立 pose，idle 的前两帧最接近第四部的站立展示。
         G.atlas('jolyne').draw(g, 'idle', frame, 173, 155, { scale: 2.37 });
       } else {
-        // 首帧轮廓窄两像素，补偿后两帧与本体分别留出 3、1 像素，和第四部一致。
-        G.atlas('goldexp').draw(g, 'pose', frame, frame ? 140 : 142, 146, { scale: 2.12, aura: { color: '#ffd860', t, alpha: .45 } });
+        G.atlas('goldexp').draw(g, 'idle', 0, 142, 146 + bob, { scale: 2.12, aura: { color: '#ffd860', t, alpha: .45 } });
         G.atlas('giorno').draw(g, 'pose', frame, 173, 155, { scale: 2.16 });
       }
     },
