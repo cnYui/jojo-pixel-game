@@ -6,12 +6,44 @@
   const pixc = Object.create(null);        // key → { w, h, u32 }
   const scripts = Object.create(null);     // src → Promise
 
-  // key → Image | null。key 不在 GAME_DATA.img 里：记 missingImg、返回 null（调用方必须容忍 null，银魂坑 A4）
+  // 登记缺图仍使用原尺寸，保证图集切帧、像素缓存和 UI 缩放沿用同一合同。
+  function missingImage(key, entry) {
+    const [w, h] = entry.oldSize, cv = G.mkCanvas(w, h), g = cv.g;
+    const tile = Math.max(4, Math.min(16, Math.floor(Math.min(w, h) / 4)));
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ff00ff';
+    for (let y = 0; y < h; y += tile) for (let x = 0; x < w; x += tile) {
+      if (((x / tile + y / tile) & 1) === 0) g.fillRect(x, y, tile, tile);
+    }
+    const size = Math.max(1, Math.min(24, Math.floor(Math.min(h / 4, w / 3))));
+    // 保留棋盘格外沿，极小替身图也不会被标签涂成纯色。
+    g.save(); g.beginPath(); g.rect(1, 1, Math.max(0, w - 2), Math.max(0, h - 2)); g.clip();
+    g.font = size + 'px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.strokeStyle = '#000'; g.lineWidth = Math.max(.25, Math.min(3, size / 6)); g.fillStyle = '#fff';
+    const short = key.length > 30 ? key.slice(0, 12) + '…' + key.slice(-17) : key;
+    for (const [text, y] of [['缺图', h / 2 - size / 2], [short, h / 2 + size / 2]]) {
+      g.strokeText(text, w / 2, y, w); g.fillText(text, w / 2, y, w);
+    }
+    g.restore();
+    // 返回真正的 Image，保留 naturalWidth、decode 和依赖 src 的染色缓存接口。
+    const im = new Image(w, h); im.src = cv.toDataURL('image/png');
+    cv.width = cv.height = 0;
+    return im;
+  }
+
+  // 登记过的缺口生成一次占位；未知 key 保持 null，并记入 missingImg。
   G.image = function (key) {
     const hit = imgs[key];
     if (hit) return hit;
     const D = G.D, src = D && D.img ? D.img[key] : null;
-    if (!src) { G.dbg.missingImg.add(String(key)); return null; }
+    if (!src) {
+      const entry = D && D.missingArt && D.missingArt[key];
+      if (entry) {
+        (G.dbg.missingArt || (G.dbg.missingArt = new Set())).add(String(key));
+        return (imgs[key] = missingImage(String(key), entry));
+      }
+      G.dbg.missingImg.add(String(key)); return null;
+    }
     const im = new Image();
     im.decoding = 'async';
     im.src = src;

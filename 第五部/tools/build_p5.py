@@ -11,6 +11,8 @@ import time
 from PIL import Image, ImageDraw
 
 from p5_paths import REPO, GAME, ASSETS, META, SHARED_ART, SHARED_CAST, load_json, save_json
+sys.path.insert(0, str(REPO / 'tools'))
+from missing_art import filter_images
 
 DATA = GAME / 'data'
 MUSIC = ['title', 'daily', 'tension', 'battle', 'sad', 'victory']
@@ -140,6 +142,7 @@ def main():
     parser.add_argument('--no-font', action='store_true', help='复用第五部已生成字库')
     parser.add_argument('--rebuild-art', action='store_true', help='重新导出已有道具及序章/第1章装饰卡；默认使用已检入图与元数据')
     parser.add_argument('--portraits-only', action='store_true', help='只重打包原创头像，不重建其他资源')
+    parser.add_argument('--preserve-starplat', action='store_true', help='保留本部现有白金之星元数据，供并行资源任务使用')
     args = parser.parse_args()
     if args.portraits_only:
         build_portraits()
@@ -169,8 +172,8 @@ def main():
         pm.setdefault('props', {}).update(build_props())
         save_json(META / 'props.json', pm)
     bg = parts('bg', load_json(META / 'bg.json', {}))
-    ui_images(font)
     if args.rebuild_art:
+        ui_images(font)
         import p5_ui
         p5_ui.build()
     uim = parts('ui', load_json(META / 'ui.json', {}))
@@ -182,6 +185,8 @@ def main():
               stands={'starplat': p3['stands']['starplat'], **cm.get('stands', {})},
               props=pm.get('props', {}), scene=pm.get('scene', {}), bg=bg, font=font, fxtex=p3['fxtex'], video={})
     images = {k: uri for k, uri in p3img.items() if any(k.startswith(prefix) for prefix in REUSE)}
+    if args.preserve_starplat:
+        gd['chars']['starplat'] = read_gd(DATA / 'data_meta.js')['chars']['starplat']
     groups = {'core': set(images)}
     p4 = load_json(SHARED_ART / 'characters.json')
     for cid in SHARED_CAST:
@@ -191,8 +196,10 @@ def main():
             if cid in p4.get(section, {}):
                 gd[section][cid] = copy.deepcopy(p4[section][cid])
         for key in {character['image'], *(key for frames in character.get('heads', {}).values() for key in frames)}:
-            images[key] = image_uri(SHARED_ART / (key + '.png'))
-            groups['core'].add(key)
+            source = SHARED_ART / (key + '.png')
+            if source.is_file():
+                images[key] = image_uri(source)
+                groups['core'].add(key)
     gd['heroes']['koichi']['stand'] = 'echoes3'
     for char in gd['chars'].values():
         heads = char.get('heads', {})
@@ -243,7 +250,8 @@ def main():
         refs(gd[section])
     for char in gd['chars'].values():
         want.update(key for frames in char.get('heads', {}).values() for key in frames)
-    missing = want - images.keys()
+    gd['missingArt'] = filter_images(5, images, groups)
+    missing = want - images.keys() - gd['missingArt'].keys()
     if missing:
         raise RuntimeError('元数据缺图：' + ', '.join(sorted(missing)))
     DATA.mkdir(parents=True, exist_ok=True)

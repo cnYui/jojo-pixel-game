@@ -8,6 +8,7 @@
   // 第五部乔鲁诺 top 为30、米斯达 top 为33，主角尺度取31；1倍跟随本体身高，57只用于换算原图像素。
   const BODY_REF = 31;
   const SIZE_SCALE = {
+    starplat: 1.1, // 白金之星略高于承太郎，精确显示高度由图集 fixedRatio 固定。
     goldexp: 1, stickyfingers: 1, moodyblues: 1, // 标准人形替身。
     purplehaze: 1.2, // 紫烟是大块头。
     spicegirl: 1, // 标准人形替身。
@@ -83,6 +84,12 @@
     // 冲突也作为 Boss 本体出场；保留有效的旧语义映射，避免移动和倒地误回退。
     meta.amap = Object.fromEntries(Object.entries(previousNames).filter(([name, target]) =>
       !meta.animations[name] && typeof target === 'string' && meta.animations[target]));
+    if (id === 'starplat') {
+      // 保留拳影、时停和剧情入口的旧逻辑名，且不让旧 punch2 映射覆盖换手直拳。
+      meta.aliases = { punch_heavy: 'upper', special: 'rush', guard: 'block', cmd: 'pose',
+        talk: 'idle', win: 'pose', shock: 'hurt', getup: 'hurt', fly: 'dash', attack: 'punch', cast: 'pose' };
+      meta.amap = {};
+    }
   }
 
   // 新图增加了解码任务；核心包、人物和章节包都分批，避免浏览器拒绝后续图片。
