@@ -162,7 +162,8 @@
       }
     }finally{
       if(active()){
-        W.combat=false;W.free=previous.free;W.cine=null;W.stage.x0=previous.x0;W.stage.x1=previous.x1;W.shots=[];W.hazards=[];W.slow=1;G.time.clear();
+        // 条件胜利不一定经过 Boss 终结演出，恢复自由移动前也须同步收尾连打。
+        W.combat=false;W.free=false;for(const a of W.stage.actors)G.combat.settleRush(a);W.free=previous.free;W.cine=null;W.stage.x0=previous.x0;W.stage.x1=previous.x1;W.shots=[];W.hazards=[];W.slow=1;G.time.clear();
         for(const a of managed){if(a.stand)a.stand.recall({instant:true});if(a.mem&&a.mem.buzz&&a.mem.buzz.stop)a.mem.buzz.stop(.05);}
         for(const a of managed)if(a.team==='object'||a.team==='npc')a.remove=true;
         for(const s of saved){for(const k of stateKeys)if(k!=='x'&&k!=='y')s.a[k]=s.values[k];s.a.team=s.a===W.player?'player':s.values.team;if(s.a.stand)s.a.stand.recall();}
