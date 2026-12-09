@@ -1,6 +1,7 @@
 # 验证实际图集边界和只读复用结果，避免仅靠浏览器走动掩盖数据缺项。
 import base64
 import io
+import os
 import json
 import sys
 from pathlib import Path
@@ -96,8 +97,8 @@ def main():
         assert image.getchannel('A').getextrema() == (0, 255) and not chariot['placeholder']
     checks.append('银色战车镇魂曲透明剪影与脚底锚点')
     result = dict(ok=True, checks=checks, images=len(images), chars=len(gd['chars']), backgrounds=len(gd['bg']))
-    out = Path(__file__).resolve().parent / '_out'
-    out.mkdir(exist_ok=True)
+    out = Path(os.environ.get('P5_TEST_OUT', str(Path(__file__).resolve().parent / '_out')))
+    out.mkdir(parents=True, exist_ok=True)
     (out / 'contract.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     print(f'PASS：{len(checks)}项资源合同检查')
 

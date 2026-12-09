@@ -1,4 +1,4 @@
-// 机器人只读快照并通过 Playwright 的真实键盘操作，不改血量、坐标、剧情标志或胜负。
+// 机器人只读快照，经正式输入队列或真实键盘操作，不改血量、坐标、剧情标志或胜负。
 'use strict';
 class P5Bot {
   constructor(page, options = {}) {
@@ -8,16 +8,25 @@ class P5Bot {
     this.options = options; this.losses = new Set(); this.wins = new Set(); this.streetSpot = 0;
     this.started = false; this.finished = false; this.readUntil = 0; this.text = null;
   }
+  async keyEvent(key, down) {
+    if (this.options.keyboard || this.options.record) return this.page.keyboard[down ? 'down' : 'up'](key);
+    return this.page.evaluate(({ key, down }) => {
+      const code = key.length === 1 ? 'Key' + key.toUpperCase() : key;
+      const action = G.input.KEYMAP[code];
+      if (!action) throw new Error('机器人没有键位映射：' + key);
+      G.input[down ? 'press' : 'release'](action, 'p5-bot:' + code);
+    }, { key, down });
+  }
   async keys(keys = []) {
     const want = new Set(keys.map(k=>this.reversed?(k==='ArrowLeft'?'ArrowRight':k==='ArrowRight'?'ArrowLeft':k):k));
-    for (const k of this.held) if (!want.has(k)) await this.page.keyboard.up(k);
-    for (const k of want) if (!this.held.has(k)) await this.page.keyboard.down(k);
+    for (const k of this.held) if (!want.has(k)) await this.keyEvent(k, false);
+    for (const k of want) if (!this.held.has(k)) await this.keyEvent(k, true);
     this.held = want;
   }
   async tap(key) {
     if(this.reversed)key=key==='ArrowLeft'?'ArrowRight':key==='ArrowRight'?'ArrowLeft':key;
-    await this.page.keyboard.down(key); await this.step(2);
-    await this.page.keyboard.up(key); await this.step(2);
+    await this.keyEvent(key, true); await this.step(2);
+    await this.keyEvent(key, false); await this.step(2);
   }
   async step(frames = 8) {
     if (this.options.record) return this.page.waitForTimeout(frames * 1000 / 60);
@@ -85,7 +94,8 @@ class P5Bot {
       if (s.scene === 'title' && this.started) { this.finished = true; return true; }
       if (s.menuItems.includes('再来一次')) {
         this.failed = true; this.retry = true; this.losses.add(s.fightId);
-        await this.choose(s, s.attempt>=2&&s.menuItems.includes('放水再来')?'放水再来':'再来一次'); return false;
+        if (s.attempt >= 3) throw new Error('同一战斗连续失败，需定位原因：' + s.fightId);
+        await this.choose(s, '再来一次'); return false;
       }
       if (s.menuItems.includes('继续下一章')) {
         if (this.options.chapter === 'prologue' || this.options.chapter === s.currentChapter) await this.choose(s, '返回标题');
