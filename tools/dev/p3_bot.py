@@ -156,9 +156,12 @@ def main():
 
             def chariot(self, s):
                 # 开场先实际闪避一次，避免只靠纵向走位通关却漏掉 K 键验收。
-                if not (s.get('counts') or {}).get('dodge') and not s.get('dodgeCd') and not s.get('playerAtk') and not s.get('playerRush'):
-                    self.hold(['ArrowRight' if s['px'] < 140 else 'ArrowLeft'])
-                    self.pulse('k')
+                if (not (s.get('counts') or {}).get('dodge') and not s.get('dodgeCd')
+                        and not s.get('playerAtk') and not s.get('playerRush')
+                        and s.get('pstate') in ('idle', 'walk', 'guard')):
+                    # 真实键盘跨过多个逻辑帧，避免按下与释放都落在游戏采样之间。
+                    self.hold()
+                    self.pulse('k', .06)
                     return
                 h = s.get('fightHint') or {}
                 if h.get('phase') == 2 and not h.get('statueUsed'):
