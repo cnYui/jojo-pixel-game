@@ -21,7 +21,7 @@ fs.mkdirSync(out, { recursive: true });
 // 每帧采样而非只看最后一张快照，防止短暂的战斗、标记和音效孤儿漏报。
 function helpers() {
   G.dbg.hold = true;
-  const evidence = window.__p3 = { marks: [], fights: [], stages: [], events: [], rushLoopLeaks: [], inputs: 0 };
+  const evidence = window.__p3 = { marks: [], fights: [], stages: [], events: [], rushLoops: [], rushLoopLeaks: [], inputs: 0 };
   let lastFight = null, lastStage = null;
   const mark = G.S.mark;
   G.S.mark = function (id) {
@@ -41,8 +41,11 @@ function helpers() {
     if (h?.stop && rushNames.has(name)) {
       const r = { name, h, live: true, t: G.clk.ui, bad: 0,
         scripted: !G.world.combat, stage: G.world.stage?.id };
+      const life = { name, opened: r.t, stage: r.stage };
+      r.life = life;
+      evidence.rushLoops.push(life);
       const stop = h.stop;
-      h.stop = function () { r.live = false; return stop.apply(this, arguments); };
+      h.stop = function () { r.live = false; life.stopped = G.clk.ui; return stop.apply(this, arguments); };
       loops.push(r);
     }
     return h;
@@ -68,7 +71,11 @@ function helpers() {
         if (owned.has(r.h)) r.bad = 0;
         else if (++r.bad >= 2) {
           r.flagged = true;
-          evidence.rushLoopLeaks.push({ name: r.name, opened: r.t, seen: G.clk.ui, stage, fight });
+          const owner = W.stage?.actors.find(a => a.rush?.loop === r.h);
+          evidence.rushLoopLeaks.push({ ...r.life, seen: G.clk.ui, stage, fight,
+            owner: owner ? { cid: owner.cid, state: owner.state, stopT: owner.stopT,
+              frozen: G.time?.isFrozen(owner), hold: owner.hold, script: !!owner.script } : null,
+            cine: W.cine?.by, hitStop: G.hitStopAll_t, advancing: ticking });
         }
       }
       loops = loops.filter(r => r.live);
