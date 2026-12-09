@@ -11,7 +11,18 @@ const argv = process.argv.slice(2), opt = (k, d) => argv.includes(k) ? argv[argv
 // 并行验收会共享浏览器算力，允许延长真实时间预算，不改变机器人和游戏时钟。
 const timeout = Number(opt('--timeout', '900'));
 assert(Number.isFinite(timeout) && timeout > 0, '--timeout 需要正数秒');
-const outputPath = value => path.resolve(value);
+const p5root = path.resolve(__dirname, '../..');
+// 测试产物只允许写当前第五部或系统临时目录，避免误落到其他游戏和源码目录。
+const outputRoots = [p5root, path.resolve(process.env.TEMP || process.env.TMP || require('node:os').tmpdir())];
+const outputPath = value => {
+  const full = path.resolve(value);
+  const allowed = outputRoots.some(root => {
+    const relative = path.relative(root, full);
+    return relative === '' || (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative));
+  });
+  if (!allowed) throw new Error('输出只能写第五部或系统临时目录：' + value);
+  return full;
+};
 const record = opt('--record', null), chapter = opt('--chapter', null);
 const keyboard = argv.includes('--keyboard');
 const achievements = argv.includes('--achievements');
