@@ -109,6 +109,9 @@ def main():
 
             def st(self):
                 s = super().st()
+                if cfg.chapter == 'ch9':
+                    s['anubisCounterReady'] = self.page.evaluate('''() => !!(G.world.fight &&
+                        G.world.player?.mem.anubisCounterUntil >= G.world.fight.t)''')
                 # 独立钩子抓到的全部标记也供既有章节专用验证使用。
                 got = {m[1] for m in self.marks}
                 for m in self.page.evaluate('() => window.__p3.marks'):
@@ -137,6 +140,24 @@ def main():
                     self.hold()
                     self.pulse('Enter')
                     return True
+                if cfg.chapter == 'ch9' and s.get('choice'):
+                    # 按阿布德尔刚讲过的内容选择文字，不读取调试事件中的答案序号。
+                    quiz = self.page.evaluate('() => G.ui.choiceBox ? {title:G.ui.choiceBox.title,idx:G.ui.choiceBox.idx} : null')
+                    answers = {'哪一个是死者的守护神？': '豺狼头的神',
+                               '这座神殿祭祀的是哪两位神？': '索贝克和荷鲁斯',
+                               '阿努比斯在审判死者时做什么？': '用天平称死者的心脏'}
+                    if quiz and quiz['title'] in answers:
+                        self.hold()
+                        answer = answers[quiz['title']]
+                        options = s['choice']
+                        if answer not in options:
+                            raise RuntimeError('象形文字选项缺少讲解对应内容：' + str(options))
+                        for _ in range((options.index(answer) - quiz['idx']) % len(options)):
+                            self.pulse('ArrowDown')
+                        self.note('ch9_quiz_answer', question=quiz['title'], answer=answer)
+                        self.page.wait_for_timeout(125)
+                        self.pulse('Enter')
+                        return True
                 return super().advance(s)
 
             def teach(self, s):
@@ -206,6 +227,166 @@ def main():
                         return
                 return super().chariot(s)
 
+            def anubis(self, s, boss_cid):
+                b = self.boss()
+                if not b:
+                    self.hold()
+                    return
+                memory = (s.get('fightHint') or {}).get('memory') or []
+                key = tuple(memory)
+                if self.mechanic.get('anubis_memory') != key:
+                    self.mechanic['anubis_memory'] = key
+                    self.note('anubis_memory', memory=memory, bossHp=b['hp'])
+                # 普通 U 的后续段会被记招挡开，只在第一段足以收尾时使用。
+                locked = 'J1' in memory and '格挡反击' in memory
+                special_open = self.anubis_special_open(s, boss_cid, b)
+                if boss_cid == 'khan':
+                    special_open = (b['hp'] <= 15 and 'U' not in memory
+                                    and (s.get('energy') or 0) >= 100 and not s.get('anubisCounterReady'))
+                if special_open:
+                    self.hold()
+                    if not self.pressed_recently('anubis_special', .8):
+                        self.pulse('u')
+                    return
+                now = page.clock
+                # 白金之星的第二、三拳比银色战车短，先贴近，给前一拳的击退留出余量。
+                keep = 18 if boss_cid == 'khan' else 28
+                recover = boss_cid == 'khan' and locked
+                if recover:
+                    # 已记住的起手在射程外空挥，再用步进更远的下一拳命中，正常挤掉旧记忆。
+                    keep = 33 if 'J2' not in memory else 37
+                if now < self.guard_until:
+                    self.hold(self.guard_keys)
+                    return
+                raw = next((a for a in self.m.get('actors') or []
+                            if a.get('cid') == boss_cid and a.get('team') == 'enemy'), {})
+                tele = raw.get('tele') or {}
+                left = tele.get('left', -1)
+                next_slot = {'J1': 'J2', 'J2': 'J3'}.get(s.get('playerAtk'))
+                chaining = next_slot and (next_slot not in memory or recover)
+                need_counter = ((not memory or 'J1' in memory) and '格挡反击' not in memory
+                                and not s.get('anubisCounterReady') and not chaining)
+                # 已记住的第一刺会直接打断三连，不能指望贴身连按进入连打。
+                # 三刺后等白光精准格挡，用独立的反击类型挤掉 J1，再开始下一轮。
+                if chaining:
+                    # 第一刺的击退会改变距离；连招窗口里继续接键，不能重新走位错过 J2/J3。
+                    self.hold()
+                    if now >= self.next_attack:
+                        self.pulse('j')
+                        self.next_attack = now + .10
+                    return
+                # 敌方预警结束后直接从 active 帧起招；等 atk 出现才防守已经迟了。
+                if tele and 0 <= left <= .18:
+                    if tele['m'] == 'AN_SLASH' and need_counter:
+                        self.precise_guard(s, left, secs=.18, target=.06, toward_x=b['x'])
+                        return
+                    if now >= self.next_defense and not s.get('dodgeCd'):
+                        if left > .06:
+                            self.hold()
+                            self.page.wait_for_timeout((left - .06) * 1000)
+                        self.anubis_dodge_dash(s)
+                        return
+                if s.get('playerAtk') == 'J3':
+                    self.hold()
+                    return
+                if s.get('playerAtk'):
+                    # 新一刺可能还没进入判定帧，等它命中更新记忆后再决定下一刺。
+                    self.hold()
+                    return
+                if need_counter:
+                    self.approach(s, b['x'], b['y'], keep=keep)
+                    return
+                if recover:
+                    if s.get('anubisCounterReady'):
+                        self.hold()
+                        return
+                    if abs(abs(s['px'] - b['x']) - keep) > .8 or abs(s['py'] - b['y']) > 1:
+                        side = -1 if s['px'] < b['x'] else 1
+                        self.move(s, b['x'] + side * keep, b['y'], .8)
+                        return
+                    if not self.face(s, 1 if b['x'] >= s['px'] else -1):
+                        return
+                    self.hold()
+                    if now >= self.next_attack:
+                        self.note('anubis_whiff_chain', memory=memory, distance=abs(s['px'] - b['x']))
+                        self.pulse('j')
+                        self.next_attack = now + .10
+                    return
+                # 第一刺起手留出第三刺的前冲距离；旧 approach 允许贴到 keep-18，会冲过贴墙敌人。
+                if abs(s['px'] - b['x']) < keep - 4:
+                    side = 1 if s['px'] >= b['x'] else -1
+                    target = b['x'] + side * keep
+                    if target < (s.get('x0') or 0) + 8 or target > (s.get('x1') or 320) - 8:
+                        target = b['x'] - side * keep
+                    self.move(s, target, b['y'], 2)
+                    return
+                self.melee(s, b, keep=keep, rush=False)
+
+            def t_b18c_anubis(self, s):
+                b = self.boss()
+                if not b:
+                    self.hold()
+                    return
+                if page.clock < self.guard_until:
+                    self.hold(self.guard_keys)
+                    return
+                # 刀的近战范围也随人物缩放；旧走法站在 54 像素外，紫色突刺根本碰不到承太郎。
+                # 这场靠夹刀结束，先走进真实攻击距离，再按预警精准格挡，不向同伴盲目出拳。
+                if not self.approach(s, b['x'], b['y'], keep=26, ytol=2):
+                    return
+                tele = b.get('tele') or {}
+                left = tele.get('left', -1)
+                if tele and 0 <= left <= .18:
+                    self.precise_guard(s, left, secs=.25, target=.05, toward_x=b['x'])
+                    return
+                if not self.face(s, 1 if b['x'] >= s['px'] else -1):
+                    return
+                self.hold()
+
+            def mechanic_fight(self, s, tactic):
+                # 街道是多个章节共用的阶段名，玛丽亚战不能被恋人的街头任务截走。
+                if s.get('fightId') == 'b19_bast':
+                    return self.t_b19_bast(s)
+                return super().mechanic_fight(s, tactic)
+
+            def t_b19_bast(self, s):
+                b = self.boss()
+                if not b:
+                    self.hold()
+                    return
+                h, d = s.get('fightHint') or {}, self.m.get('data') or {}
+                # 只有列车预警和通过时才离轨；平时对齐脚点，避免纵深不够而持续空挥。
+                if d.get('trainOn'):
+                    if s['py'] > 154:
+                        self.move(s, s['px'], 152, 2)
+                    else:
+                        self.hold(['l'])
+                    return
+                if h.get('clap'):
+                    self.hold()
+                    self.pulse('i', .06)
+                    return
+                if (s.get('hp') or 0) < .35 * (s.get('maxHp') or 1) and not self.pressed_recently('bast_swap', 4):
+                    self.hold()
+                    self.pulse('q', .06)
+                    return
+                if (s.get('energy') or 0) >= 100 and abs(b['x'] - s['px']) < 180 and not s.get('playerRush'):
+                    self.hold()
+                    self.pulse('u', .06)
+                    return
+                mate = next((m for m in self.m.get('members') or [] if m['cid'] != s.get('leader') and m['cid'] in ('joseph', 'avdol')), None)
+                if b['hp'] <= b['mhp'] * .5 + .5 and mate:
+                    side = -1 if mate['x'] > b['x'] else 1
+                    self.move(s, b['x'] + side * 46, b['y'], 3)
+                    return
+                if self.defend_mid(s, prefer='dodge'):
+                    return
+                # 击退后先接完三连，不能在连招窗口里追逐移动目标而漏掉后两击。
+                if s.get('playerAtk') or s.get('playerRush'):
+                    self.attack(s)
+                    return
+                self.melee(s, b, keep=24 if s.get('leader') == 'joseph' else 18)
+
         route_args = playtest.parser().parse_args([cfg.chapter, '--out', str(cfg.out), '--timeout', str(cfg.max_min * 60)] + (['--shots-off'] if cfg.no_shots else []))
         tester = Route(page, route_args, cfg.out)
         try:
@@ -221,6 +402,8 @@ def main():
             tester.errors.append({'kind': 'missing_marks', 'items': missing})
         if cfg.chapter == 'ch6' and not any(n['kind'] == 'dream_knife_found' and n['fightT'] < 40 for n in tester.notes):
             tester.errors.append({'kind': 'dream_knife_not_found_before_timeout'})
+        if cfg.chapter == 'ch9' and tester.page.evaluate('() => !!G.flags.ch9Quiz') is not True:
+            tester.errors.append({'kind': 'ch9_quiz_not_solved'})
         bad = [e for e in evidence['events'] if e['type'] in ('loop_error', 'script_error', 'api_missing', 'fx_unknown', 'fx_error', 'tpl_px_error', 'startup_error', 'look_missing', 'video_missing')]
         if bad:
             tester.errors.append({'kind': 'game_events', 'items': bad})
