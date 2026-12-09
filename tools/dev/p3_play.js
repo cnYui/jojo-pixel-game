@@ -39,7 +39,8 @@ function helpers() {
   G.audio.loop = function (name) {
     const h = loop.apply(this, arguments);
     if (h?.stop && rushNames.has(name)) {
-      const r = { name, h, live: true, t: G.clk.ui, bad: 0 };
+      const r = { name, h, live: true, t: G.clk.ui, bad: 0,
+        scripted: !G.world.combat, stage: G.world.stage?.id };
       const stop = h.stop;
       h.stop = function () { r.live = false; return stop.apply(this, arguments); };
       loops.push(r);
@@ -62,6 +63,8 @@ function helpers() {
       const owned = new Set((W.stage?.actors || []).filter(a => ticking && a.state === 'rush' && a.rush && !a.hold).map(a => a.rush.loop));
       for (const r of loops) {
         if (!r.live || r.flagged) continue;
+        // 剧情欧拉插画自行持有循环句柄；到下一场景、恢复自由移动或章末仍在响才是漏停。
+        if (r.scripted && r.stage === stage && !W.free && !G.ui.menu) continue;
         if (owned.has(r.h)) r.bad = 0;
         else if (++r.bad >= 2) {
           r.flagged = true;
@@ -114,6 +117,10 @@ function helpers() {
     const evidence = await page.evaluate(() => ({ ...window.__p3, missingArt: [...(G.dbg.missingArt || [])], progress: G.progress.info(), clock: G.clk.ui }));
     Object.assign(report, { chapter, mode: args.includes('--keyboard') ? 'keyboard' : 'fast', evidence, pageErrors: errors, consoleErrors });
     report.errors.push(...errors, ...consoleErrors.map(message => ({ kind: 'console_error', message })));
+    const chapterIndex = chapter === 'prologue' ? 0 : chapter === 'final' ? 12 : Number(chapter.slice(2));
+    if (!evidence.progress.done.includes(chapterIndex)) report.errors.push({ kind: 'progress_not_completed', chapterIndex });
+    if (report.debug_autowin?.length || Object.keys(report.assist_picked || {}).length || report.final?.assist)
+      report.errors.push({ kind: 'unauthorized_assist' });
     if (evidence.rushLoopLeaks.length) report.errors.push({ kind: 'rush_loop_leak', items: evidence.rushLoopLeaks });
     report.ok = code === 0 && report.errors.length === 0;
     fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));

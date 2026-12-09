@@ -24,11 +24,12 @@ EXPECTED = {
     'prologue': ['pro_pinky', 'pro_stand_title', 'pro_photo', 'pro_birthmark', 'pro_stairs_landed',
                  'pro_knee_slit', 'pro_fleshbud_peek', 'pro_hg_final', 'pro_ora_finish', 'pro_pluck',
                  'pro_holly_down', 'pro_fly', 'pro_50days', 'pro_egypt', 'pro_tbc'],
-    'ch1': ['ch1_tbc'], 'ch2': ['ch2_tbc'],
-    'ch6': ['ch6_camel', 'b12_sun', 'b13a_death13', 'b13b_death13'],
-    'ch7': ['ch7_wishes', 'b14a_judgement', 'b14b_judgement', 'b15a_highpriestess', 'b15b_highpriestess'],
-    'ch8': ['b16a_geb', 'b16b_geb', 'b17_prophecy1', 'b17_prophecy2', 'b17_prophecy3'],
-    'ch9': ['b18a_anubis', 'b18b_anubis', 'b18c_anubis', 'b19_bast', 'b20a_seth', 'b20b_seth'],
+    'ch1': ['ch1_tbc'], 'ch2': ['ch2_tbc'], 'ch3': ['ch3_tbc'],
+    'ch4': ['ch4_tbc'], 'ch5': ['ch5_tbc'],
+    'ch6': ['ch6_camel', 'b12_sun', 'b13a_death13', 'b13b_death13', 'ch6_complete'],
+    'ch7': ['ch7_wishes', 'b14a_judgement', 'b14b_judgement', 'b15a_highpriestess', 'b15b_highpriestess', 'ch7_complete'],
+    'ch8': ['b16a_geb', 'b16b_geb', 'b17_prophecy1', 'b17_prophecy2', 'b17_prophecy3', 'ch8_complete'],
+    'ch9': ['b18a_anubis', 'b18b_anubis', 'b18c_anubis', 'b19_bast', 'b20a_seth', 'b20b_seth', 'ch9_complete'],
     'ch10': ['ch10_darby', 'ch10_cat_bet', 'ch10_cat', 'ch10_soul_pol', 'ch10_joseph_cheat',
              'ch10_soul_jo', 'ch10_poker', 'ch10_reveal', 'ch10_cairo_search', 'ch10_rooftop',
              'ch10_gray_frame', 'ch10_holhorse_down', 'ch10_falcon', 'ch10_sewer_frost', 'ch10_mansion'],
@@ -137,6 +138,21 @@ def main():
                     self.pulse('Enter')
                     return True
                 return super().advance(s)
+
+            def teach(self, s):
+                if (s.get('fightHint') or {}).get('step') == 5:
+                    obj = next((o for o in s.get('objects') or [] if o[0] == 'pipe'), None)
+                    if obj:
+                        # 转向也会走一小步；进入实际出拳范围后连续攻击，避免在单个目标点左右振荡。
+                        nearby = 6 <= s['px'] - obj[1] <= 44 and abs(s['py'] - obj[2]) <= 8
+                        if s.get('playerAtk') or s.get('playerRush') or nearby or self.move(s, obj[1] + 28, obj[2], 4):
+                            if s.get('pfacing') != -1:
+                                self.hold()
+                                self.pulse('ArrowLeft', 1 / 60)
+                                s = self.st()
+                            self.attack(s)
+                        return
+                return super().teach(s)
 
         route_args = playtest.parser().parse_args([cfg.chapter, '--out', str(cfg.out), '--timeout', str(cfg.max_min * 60)] + (['--shots-off'] if cfg.no_shots else []))
         tester = Route(page, route_args, cfg.out)
