@@ -26,7 +26,8 @@ STORY_SHOTS = {
     '你摸了鼻子': 'captain_caught', '这丫头就去喂鲨鱼': 'hostage', '我接住她了': 'anne_saved', '承太郎被拖下去了': 'dragged',
     '我的暗蓝之月': 'captain_ko', '是炸弹！': 'bomb', '这次可不算我的': 'explosion', '我爸爸在新加坡': 'drift_night',
     '像是在等我们': 'freighter_fog', '它在看报纸': 'ape_cage', '刚才还在吊车下面': 'sailor_gone', '这艘船……就是替身': 'strength_reveal',
-    '替身使者是你吗': 'hold_intro', '船……变小了': 'freighter_end', '这回总该能到新加坡了': 'ch2_end',
+    '替身使者是你吗': 'hold_intro', '船……变小了': 'freighter_end', '我们被关在一个很黑的地方': 'sailors_emerge',
+    '这回总该能到新加坡了': 'ch2_end',
     # 第3章（2026-10-11 重做后的台词）
     '终于踩到不晃的地面了': 'arrival', '你的护照呢': 'police', '我要单人间': 'hotel_single', '先把房间检查一遍': 'hotel_room',
     '冰箱门，自己开了': 'fridge_open', '想不到我会在冰箱里吧': 'devo_appear', '恨够了': 'devo_doll', '再也没有醒来': 'devo_end',
