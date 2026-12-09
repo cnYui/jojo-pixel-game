@@ -165,11 +165,12 @@
     await linesTop(S, [['polnareff', '船……变小了？', 'shock'], ['joseph', 'OH MY GOD! 我们刚才站在一只猩猩的替身上？！', 'shock'],
       ['avdol', '本体被打倒，替身就撑不住那么大的样子了。']]);
     // 船员从小破船的船舱里钻出来——都没事
-    //   小破船船尾的驾驶室占 x 105–132（rusty_boat pivot −57…−30）：两个船员从驾驶室顶上的舱口一个个钻出来，站在顶上（z 26 = 顶棚高）
+    // 船和人物已经一起缩放；舱口位置和屋顶高度也按船心缩放，否则水手会悬在船外。
+    const boatK = (G.D && G.D.ck) || 1;
     for (const [id, x] of [['esailor_a', 112], ['esailor_c', 126]]) {
-      const s = S.spawn('npc_sailor', x, 171, { id, team: 'npc', name: '船员', shadow: false });
+      const s = S.spawn('npc_sailor', 162 + (x - 162) * boatK, 179 - 8 * boatK, { id, team: 'npc', name: '船员', shadow: false });
       s.facing = 1; s.z = 0; S.sfx('door', { vol: .4, rate: 1.4 });
-      await S.animate(.35, k => { s.z = 26 * k; });
+      await S.animate(.35, k => { s.z = 26 * boatK * k; });
     }
     await S.say('npc_sailor', '我们被关在一个很黑的地方……醒过来就在这儿了。幸好都没事。', { name: '船员', pos: 'top', actor: S.actor('esailor_a') });
     await S.say('npc_sailor', '……我的帽子呢？我的帽子掉哪儿去了？', { name: '船员（老张）', pos: 'top', actor: S.actor('esailor_c') });
