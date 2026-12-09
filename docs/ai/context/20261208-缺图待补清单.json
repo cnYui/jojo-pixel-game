@@ -1,5 +1,5 @@
 {
-  "total": 806,
+  "total": 757,
   "summary": {
     "3": {
       "战斗图集": 1,
@@ -8,9 +8,9 @@
       "命名卡": 16
     },
     "4": {
-      "战斗图集": 66,
-      "头像各表情帧": 487,
-      "命名卡": 43
+      "战斗图集": 58,
+      "头像各表情帧": 477,
+      "命名卡": 12
     },
     "5": {
       "战斗图集": 1,
@@ -2628,19 +2628,6 @@
         "sha256": "88cb0ae8399aea0fb7fe64266b20e0d3d1db996d09d7e5ba3b4cadb53fe900e2",
         "name": "片桐安十郎（送奶工）"
       },
-      "chars/arnold": {
-        "part": 4,
-        "id": "arnold",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          124,
-          100
-        ],
-        "oldPath": "第四部/assets/chars/arnold.png",
-        "sha256": "3000b3e32701043c6baf158e6a7e9aa5cdd1afc5a93df930b24c8a55bb912be1",
-        "name": "阿诺德"
-      },
       "chars/aya": {
         "part": 4,
         "id": "aya",
@@ -2667,19 +2654,6 @@
         "sha256": "f50a1b13543579177d8d5b2549479f4400391fd993ca77634fd830876878520e",
         "name": "广濑绫那"
       },
-      "chars/badco_heli": {
-        "part": 4,
-        "id": "badco_heli",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          48,
-          60
-        ],
-        "oldPath": "第四部/assets/chars/badco_heli.png",
-        "sha256": "68ab9381c4faebe4156161d0d44714574dfc5e01662ae7c2cd9d2d5e795fd08f",
-        "name": "坏公司·直升机"
-      },
       "chars/badco_soldier": {
         "part": 4,
         "id": "badco_soldier",
@@ -2692,19 +2666,6 @@
         "oldPath": "第四部/assets/chars/badco_soldier.png",
         "sha256": "2f70b4c8edf7eb52232ccf6febed37bc255dae3716f3bf64efd371c25b18c6aa",
         "name": "坏公司·步兵"
-      },
-      "chars/badco_tank": {
-        "part": 4,
-        "id": "badco_tank",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          44,
-          60
-        ],
-        "oldPath": "第四部/assets/chars/badco_tank.png",
-        "sha256": "d6901154fd2da112c6c1a5829fcd4206cdfa348618fdd686a0e3347c5b7aa02b",
-        "name": "坏公司·坦克"
       },
       "chars/biker_a": {
         "part": 4,
@@ -3083,19 +3044,6 @@
         "sha256": "7b83ef26ee1a19a8ff042ffa3c735bb311e8fdbef167623a4da771d0d207f920",
         "name": "支仓未起隆"
       },
-      "chars/nijimura_dad": {
-        "part": 4,
-        "id": "nijimura_dad",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          56,
-          42
-        ],
-        "oldPath": "第四部/assets/chars/nijimura_dad.png",
-        "sha256": "a81d2ec3b573a9c672655b56d46acce2dfee5671fbd2e4ca889ca4f4d256f096",
-        "name": "虹村兄弟的父亲"
-      },
       "chars/nurse9": {
         "part": 4,
         "id": "nurse9",
@@ -3160,19 +3108,6 @@
         "oldPath": "第四部/assets/chars/paramedic.png",
         "sha256": "23b3d8de7ffd2d1a6a04c6e626b3779ee7dec302b37c9749087581781582db9b",
         "name": "女急救员"
-      },
-      "chars/rat_a": {
-        "part": 4,
-        "id": "rat_a",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          48,
-          90
-        ],
-        "oldPath": "第四部/assets/chars/rat_a.png",
-        "sha256": "82bf9309fa538c419fb2309131e6c0e4da531cee11f706cca90e410b818ba9a3",
-        "name": "老鼠"
       },
       "chars/reimi": {
         "part": 4,
@@ -3251,19 +3186,6 @@
         "oldPath": "第四部/assets/chars/shinobu.png",
         "sha256": "47961d8ebcd898cc27a86e0a104d8b866a546569612cf8302e1e2ffad47a6cb9",
         "name": "川尻忍"
-      },
-      "chars/shizuka": {
-        "part": 4,
-        "id": "shizuka",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          34,
-          32
-        ],
-        "oldPath": "第四部/assets/chars/shizuka.png",
-        "sha256": "59f0f655651c7563160002b570ca66ead5506ce370496cf61e6106f0471f4ed5",
-        "name": "乔斯达·静"
       },
       "chars/spw_a": {
         "part": 4,
@@ -3408,32 +3330,6 @@
         "sha256": "657a6917196b3190153092190601ee8872882ba1c126c595ddd197fbf48dd114",
         "name": "东尼欧·特拉萨迪"
       },
-      "chars/toyohiro": {
-        "part": 4,
-        "id": "toyohiro",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          136,
-          204
-        ],
-        "oldPath": "第四部/assets/chars/toyohiro.png",
-        "sha256": "7ee26ee20b18d489dc49fd4ecf0d1fc9fb930d6fe45d125b7790e6815ebf4b62",
-        "name": "钢田一丰大"
-      },
-      "chars/yoshihiro": {
-        "part": 4,
-        "id": "yoshihiro",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          108,
-          162
-        ],
-        "oldPath": "第四部/assets/chars/yoshihiro.png",
-        "sha256": "8b6a01ee841054f8184ce3473b094a17a5535b9bd4173de4b62d6d35473b6aa1",
-        "name": "吉良吉广"
-      },
       "chars/yukako": {
         "part": 4,
         "id": "yukako",
@@ -3576,32 +3472,6 @@
         "oldPath": "第四部/assets/heads/angelo/smile_1.png",
         "sha256": "ba2cacba74a1592242f951336932575b7347715a20b5146f3691009ea086a1ac",
         "name": "片桐安十郎（送奶工）"
-      },
-      "heads/aqua/normal_0": {
-        "part": 4,
-        "id": "aqua",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/aqua/normal_0.png",
-        "sha256": "3ffca97a25e02bad3b9d2e5049dd1ecdbfcc81cf0dd09380f5b51568a41b2e28",
-        "name": "水中项链"
-      },
-      "heads/aqua/normal_1": {
-        "part": 4,
-        "id": "aqua",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/aqua/normal_1.png",
-        "sha256": "45d1285e8bf57b9cf2c9785471bb092f3c0ad34f6328f9910ac55818095a55ef",
-        "name": "水中项链"
       },
       "heads/arnold/normal_0": {
         "part": 4,
@@ -4044,32 +3914,6 @@
         "oldPath": "第四部/assets/heads/captain/smile_1.png",
         "sha256": "c98dac0b457cb453d3a47718f550be6f6ee68cfa251fb97541c61da7a0191235",
         "name": "船长"
-      },
-      "heads/cheaptrick/normal_0": {
-        "part": 4,
-        "id": "cheaptrick",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/cheaptrick/normal_0.png",
-        "sha256": "c100a7a047661ddbe11e9c867321a2fb408a0a89efdab05a320ad8e044ece191",
-        "name": "Cheap Trick"
-      },
-      "heads/cheaptrick/normal_1": {
-        "part": 4,
-        "id": "cheaptrick",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/cheaptrick/normal_1.png",
-        "sha256": "83d31d9fcd7309293d92c359406e5a5513f1315a26ce0eeeb43bc113bc365835",
-        "name": "Cheap Trick"
       },
       "heads/clerk/normal_0": {
         "part": 4,
@@ -7438,32 +7282,6 @@
         "sha256": "45e936a39be1218ce26b6a293e46026bfb8bf2e79668dee4a62db01297d13d6e",
         "name": "杉本铃美"
       },
-      "heads/rhcp/normal_0": {
-        "part": 4,
-        "id": "rhcp",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/rhcp/normal_0.png",
-        "sha256": "b4bacbd82155d62579da7ed4765f3ffac672483875fbc1cf672739150dacc095",
-        "name": "辣妹"
-      },
-      "heads/rhcp/normal_1": {
-        "part": 4,
-        "id": "rhcp",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/rhcp/normal_1.png",
-        "sha256": "53c528f7ff78550a7d7d912bcaa054487d643fc1d4f2f8ff25bc43b894aa2499",
-        "name": "辣妹"
-      },
       "heads/robber/normal_0": {
         "part": 4,
         "id": "robber",
@@ -8268,58 +8086,6 @@
         ],
         "oldPath": "第四部/assets/heads/surface/rage_1.png",
         "sha256": "298a9d91805a8396f6d01ae099484deb2b20f368af1fada3fcf1cac5582840de",
-        "name": "表面"
-      },
-      "heads/surface/shock_0": {
-        "part": 4,
-        "id": "surface",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/surface/shock_0.png",
-        "sha256": "0c8eee2fbe1e8c18aa343e198e1abcf45ce27316347dd4a1ab48ce603686efe4",
-        "name": "表面"
-      },
-      "heads/surface/shock_1": {
-        "part": 4,
-        "id": "surface",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/surface/shock_1.png",
-        "sha256": "bef27f927a1650fd73f7c38c2a988ae6ce1768012559489c856ac663ac201b56",
-        "name": "表面"
-      },
-      "heads/surface/smile_0": {
-        "part": 4,
-        "id": "surface",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/surface/smile_0.png",
-        "sha256": "547dcf4a93d7491be027712cb106efbfa616c4a05746eb032f314925ddb63bbc",
-        "name": "表面"
-      },
-      "heads/surface/smile_1": {
-        "part": 4,
-        "id": "surface",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/surface/smile_1.png",
-        "sha256": "20e7559bf3579a0ef80a53f4ae8e2056d999cd5b96de1299625db694cf09ddc2",
         "name": "表面"
       },
       "heads/surface_cut/normal_0": {
@@ -9804,32 +9570,6 @@
         "sha256": "cab7c9a1f9af8292b626da8a1fa638c88538b85fb7168927c3fec2f8378ef273",
         "name": "喷上裕也"
       },
-      "ui/namecard/angelo": {
-        "part": 4,
-        "id": "angelo",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          224,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/angelo.png",
-        "sha256": "da3f94e2d3ce8d84f4f9293fe0f7063d88fd976d8bd873c418b64befcc6af55b",
-        "name": "片桐安十郎（送奶工）"
-      },
-      "ui/namecard/aya": {
-        "part": 4,
-        "id": "aya",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          268,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/aya.png",
-        "sha256": "df7f95ffb96b9fe7e97b81629ec9bd576e1a5aea5593251967de722bc581b7f1",
-        "name": "辻彩"
-      },
       "ui/namecard/fin_hayato": {
         "part": 4,
         "id": "fin_hayato",
@@ -9895,71 +9635,6 @@
         "sha256": "be05b5b2661f174b5f7f69ac770fa5b024100a1791790755d4b28eb95046a11c",
         "name": "岸边露伴"
       },
-      "ui/namecard/hayato": {
-        "part": 4,
-        "id": "hayato",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          196,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/hayato.png",
-        "sha256": "b05770ffa46f1cf24252de34d651724da5fa0cd31d034e5c4e76a0614d476d40",
-        "name": "川尻早人"
-      },
-      "ui/namecard/hazamada": {
-        "part": 4,
-        "id": "hazamada",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          187,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/hazamada.png",
-        "sha256": "9900acc3f510efa28524929a5b1fa29453c4922792cb595cfb0ffa1987572f80",
-        "name": "间田敏和"
-      },
-      "ui/namecard/joseph_old": {
-        "part": 4,
-        "id": "joseph_old",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          229,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/joseph_old.png",
-        "sha256": "5a32701a838e6ea8f832ddf3904599cc842fbba2db484387bbc9e089fe528a4e",
-        "name": "乔瑟夫·乔斯达"
-      },
-      "ui/namecard/josuke": {
-        "part": 4,
-        "id": "josuke",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          211,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/josuke.png",
-        "sha256": "9e9e228221132a54bf1ab3d73dd42e7f4004813a88a2979cb36f2d8d8a3a0062",
-        "name": "东方仗助"
-      },
-      "ui/namecard/jotaro4": {
-        "part": 4,
-        "id": "jotaro4",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          217,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/jotaro4.png",
-        "sha256": "69a31c5cc42dae483bf46c1aad89d66f17f039d4e1a8358cfec9e973db5938a3",
-        "name": "空条承太郎"
-      },
       "ui/namecard/kawajiri": {
         "part": 4,
         "id": "kawajiri",
@@ -9973,71 +9648,6 @@
         "sha256": "adae429855b6ac5b432331ba6b8db250f127715c64c0b7eb57d07d70003d0097",
         "name": "川尻浩作"
       },
-      "ui/namecard/keicho": {
-        "part": 4,
-        "id": "keicho",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          199,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/keicho.png",
-        "sha256": "1c026fd7805a8aefff0e28734dfe712f03713af3773e56638526192f1f54223c",
-        "name": "虹村形兆"
-      },
-      "ui/namecard/kinoto": {
-        "part": 4,
-        "id": "kinoto",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          248,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/kinoto.png",
-        "sha256": "ce23e1cba47cfb45c7d5c8916774758d703bcf19caa2d90bc2fe4f4251c193d0",
-        "name": "乙雅三"
-      },
-      "ui/namecard/kira": {
-        "part": 4,
-        "id": "kira",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          227,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/kira.png",
-        "sha256": "dc83a4aa4873e96212bc36cbb1cc1a0b505ab49e3d678a4cefd478c10d8dceb5",
-        "name": "吉良吉影"
-      },
-      "ui/namecard/koichi": {
-        "part": 4,
-        "id": "koichi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          221,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/koichi.png",
-        "sha256": "bf45fe09307287a4bee85d03b69a685695fc600ba6a6f3e6668bcb14e567416d",
-        "name": "广濑康一"
-      },
-      "ui/namecard/mikitaka": {
-        "part": 4,
-        "id": "mikitaka",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          206,
-          50
-        ],
-        "oldPath": "第四部/assets/ui/namecard/mikitaka.png",
-        "sha256": "e2af60aa1715f078d23bd6f82aa7c458a35e5ec00b8445e8abc692e513b7a8ae",
-        "name": "支仓未起隆"
-      },
       "ui/namecard/mikitaka_tmp": {
         "part": 4,
         "id": "mikitaka_tmp",
@@ -10050,58 +9660,6 @@
         "oldPath": "第四部/assets/ui/namecard/mikitaka_tmp.png",
         "sha256": "132a9bf7a0ccb8c09a7b9553607d31d9e527b34343c263e964cd0637ca5d6e18",
         "name": "支仓未起隆"
-      },
-      "ui/namecard/okuyasu": {
-        "part": 4,
-        "id": "okuyasu",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          221,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/okuyasu.png",
-        "sha256": "196b7f04d1527fffbe873d48c5674748df3a2aa19dfaa37abd441cc8cb095242",
-        "name": "虹村亿泰"
-      },
-      "ui/namecard/otoishi": {
-        "part": 4,
-        "id": "otoishi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          204,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/otoishi.png",
-        "sha256": "ff9e7892fd7054cedde8aa34616239e609b33ff6062524102c01aa881eaeacc1",
-        "name": "音石明"
-      },
-      "ui/namecard/oyanagi": {
-        "part": 4,
-        "id": "oyanagi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          137,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/oyanagi.png",
-        "sha256": "5853a81051ca7162f021d89523f28ec65c9462b70c42fbdfdaf11f859189a96f",
-        "name": "大柳贤"
-      },
-      "ui/namecard/paramedic": {
-        "part": 4,
-        "id": "paramedic",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          173,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/paramedic.png",
-        "sha256": "052b543b6c43d67c4a9adf3b2caf5bcce98ff6a1d70eb03d8d828c02dab627d6",
-        "name": "女急救员"
       },
       "ui/namecard/ph11_hayato": {
         "part": 4,
@@ -10154,201 +9712,6 @@
         "oldPath": "第四部/assets/ui/namecard/ph11_rohan.png",
         "sha256": "491bf29b6a1c088f4de5677c3ceb19b01d816bfdfa7eae99fbbde4b700a0243a",
         "name": "岸边露伴"
-      },
-      "ui/namecard/reimi": {
-        "part": 4,
-        "id": "reimi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          172,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/reimi.png",
-        "sha256": "d3e34757cba5257d9beea225105d4e40c9d770a3f1c8ef8d224788c288bc1b72",
-        "name": "杉本铃美"
-      },
-      "ui/namecard/rohan": {
-        "part": 4,
-        "id": "rohan",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          137,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/rohan.png",
-        "sha256": "7a07f076e6e603ec04c9d3cbaec1982f1faf8a926599f5c51eb868805b46fffc",
-        "name": "岸边露伴"
-      },
-      "ui/namecard/ryohei": {
-        "part": 4,
-        "id": "ryohei",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          150,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/ryohei.png",
-        "sha256": "5e715b9fbb125e9586b41ee49d5ce849d57a325d58cbe8f6c9c27287e05b08ce",
-        "name": "东方良平"
-      },
-      "ui/namecard/shigechi": {
-        "part": 4,
-        "id": "shigechi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          174,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/shigechi.png",
-        "sha256": "46ed3e7e5b17eb5e82da763a0451eafe31fa85e1c1b616723cd9b5e4036fc843",
-        "name": "矢安宫重清"
-      },
-      "ui/namecard/shinobu": {
-        "part": 4,
-        "id": "shinobu",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          207,
-          47
-        ],
-        "oldPath": "第四部/assets/ui/namecard/shinobu.png",
-        "sha256": "d18fb47a14a42e6eade1208b2a73b9532d8146d1c89ed42db8a42623b4867cac",
-        "name": "川尻忍"
-      },
-      "ui/namecard/shizuka": {
-        "part": 4,
-        "id": "shizuka",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          222,
-          50
-        ],
-        "oldPath": "第四部/assets/ui/namecard/shizuka.png",
-        "sha256": "1b928ea4ffdf24c59d0a1a8f08cf12fdf6df048741d46aabf7c26331c684fe5c",
-        "name": "乔斯达·静"
-      },
-      "ui/namecard/tailor": {
-        "part": 4,
-        "id": "tailor",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          150,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/tailor.png",
-        "sha256": "05208fe484dc7ad2d567823a374a97cc20ca868ed143c2cf1d93386c9fb0b321",
-        "name": "裁缝店老板"
-      },
-      "ui/namecard/tamami": {
-        "part": 4,
-        "id": "tamami",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          194,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/tamami.png",
-        "sha256": "c0092a9cec8cdb6444f0a72f455b28c33c3b1b77681665a34bcf1db58c6e5973",
-        "name": "小林玉美"
-      },
-      "ui/namecard/terunosuke": {
-        "part": 4,
-        "id": "terunosuke",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          137,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/terunosuke.png",
-        "sha256": "aa827da821fd8de2c5afa35082c10d40c54cdd52623da34259047c9b8c78e357",
-        "name": "宫本辉之辅"
-      },
-      "ui/namecard/tomoko": {
-        "part": 4,
-        "id": "tomoko",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          137,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/tomoko.png",
-        "sha256": "3fb6971fb0dcb37a9856b4a630c6ea44cb912bc1638d9e9a2e92bb3fb5f0147c",
-        "name": "东方朋子"
-      },
-      "ui/namecard/tonio": {
-        "part": 4,
-        "id": "tonio",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          244,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/tonio.png",
-        "sha256": "d56b9eca2e25bbb815ad3a5c18628ab39b69d78f037016a71bec51561d3f3915",
-        "name": "东尼欧·特拉萨迪"
-      },
-      "ui/namecard/toyohiro": {
-        "part": 4,
-        "id": "toyohiro",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          138,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/toyohiro.png",
-        "sha256": "c801b184f647640198759eeb32496bdbe7809e4c45d5d43a77799797ebfc0ab4",
-        "name": "钢田一丰大"
-      },
-      "ui/namecard/yoshihiro": {
-        "part": 4,
-        "id": "yoshihiro",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          195,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/yoshihiro.png",
-        "sha256": "03b1d57b9b5aa7af68434d9653310861fe16e34cfac3f2c70a57c9b3281d6907",
-        "name": "吉良吉广"
-      },
-      "ui/namecard/yukako": {
-        "part": 4,
-        "id": "yukako",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          174,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/yukako.png",
-        "sha256": "8b29bbdd84aae99a69451557600e83e92d7c2f0cc028c981906261c18108b05e",
-        "name": "山岸由花子"
-      },
-      "ui/namecard/yuya": {
-        "part": 4,
-        "id": "yuya",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          221,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/yuya.png",
-        "sha256": "00dd159a14f1804f7b9b5785a251fffaced6cb2c3e0d32f6f477cc142de38e30",
-        "name": "喷上裕也"
       },
       "ui/namecard/yuya_tmp": {
         "part": 4,

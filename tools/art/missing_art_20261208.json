@@ -804,26 +804,6 @@
       "sha256": "657a6917196b3190153092190601ee8872882ba1c126c595ddd197fbf48dd114"
     },
     {
-      "rel": "第四部/assets/chars/toyohiro.png",
-      "id": "toyohiro",
-      "kind": "sheet",
-      "w": 136,
-      "h": 204,
-      "date": "2026-11-23",
-      "red": false,
-      "sha256": "7ee26ee20b18d489dc49fd4ecf0d1fc9fb930d6fe45d125b7790e6815ebf4b62"
-    },
-    {
-      "rel": "第四部/assets/chars/yoshihiro.png",
-      "id": "yoshihiro",
-      "kind": "sheet",
-      "w": 108,
-      "h": 162,
-      "date": "2026-11-23",
-      "red": false,
-      "sha256": "8b6a01ee841054f8184ce3473b094a17a5535b9bd4173de4b62d6d35473b6aa1"
-    },
-    {
       "rel": "第四部/assets/heads/sha/normal_0.png",
       "id": "sha",
       "kind": "portrait",
@@ -842,16 +822,6 @@
       "date": "2026-11-24",
       "red": false,
       "sha256": "a749f5bb71a788cce3529bbbc28cee027bb1769cea4691e1e9a8bfb275e5aec7"
-    },
-    {
-      "rel": "第四部/assets/heads/surface/shock_1.png",
-      "id": "surface",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-23",
-      "red": false,
-      "sha256": "bef27f927a1650fd73f7c38c2a988ae6ce1768012559489c856ac663ac201b56"
     },
     {
       "rel": "第四部/assets/heads/surface/rage_0.png",
@@ -884,16 +854,6 @@
       "sha256": "298a9d91805a8396f6d01ae099484deb2b20f368af1fada3fcf1cac5582840de"
     },
     {
-      "rel": "第四部/assets/heads/surface/smile_1.png",
-      "id": "surface",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-23",
-      "red": false,
-      "sha256": "20e7559bf3579a0ef80a53f4ae8e2056d999cd5b96de1299625db694cf09ddc2"
-    },
-    {
       "rel": "第四部/assets/heads/surface/normal_1.png",
       "id": "surface",
       "kind": "portrait",
@@ -902,26 +862,6 @@
       "date": "2026-11-23",
       "red": false,
       "sha256": "9ed0b8fc87ecedd821a98128bc08bdef19c326b66ca195877cbff528149195a4"
-    },
-    {
-      "rel": "第四部/assets/heads/surface/smile_0.png",
-      "id": "surface",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-23",
-      "red": false,
-      "sha256": "547dcf4a93d7491be027712cb106efbfa616c4a05746eb032f314925ddb63bbc"
-    },
-    {
-      "rel": "第四部/assets/heads/surface/shock_0.png",
-      "id": "surface",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-23",
-      "red": false,
-      "sha256": "0c8eee2fbe1e8c18aa343e198e1abcf45ce27316347dd4a1ab48ce603686efe4"
     },
     {
       "rel": "assets/chars/alessi_heads/normal_0.png",
@@ -7414,16 +7354,6 @@
       "sha256": "982144608cef78055def676700d16099968563d5acdff897537d9a93516d1c94"
     },
     {
-      "rel": "第四部/assets/chars/badco_heli.png",
-      "id": "badco_heli",
-      "kind": "sheet",
-      "w": 48,
-      "h": 60,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "68ab9381c4faebe4156161d0d44714574dfc5e01662ae7c2cd9d2d5e795fd08f"
-    },
-    {
       "rel": "第四部/assets/chars/biker_a.png",
       "id": "biker_a",
       "kind": "sheet",
@@ -7444,16 +7374,6 @@
       "sha256": "2f70b4c8edf7eb52232ccf6febed37bc255dae3716f3bf64efd371c25b18c6aa"
     },
     {
-      "rel": "第四部/assets/chars/arnold.png",
-      "id": "arnold",
-      "kind": "sheet",
-      "w": 124,
-      "h": 100,
-      "date": "2026-11-23",
-      "red": false,
-      "sha256": "3000b3e32701043c6baf158e6a7e9aa5cdd1afc5a93df930b24c8a55bb912be1"
-    },
-    {
       "rel": "第四部/assets/chars/ayana.png",
       "id": "ayana",
       "kind": "sheet",
@@ -7462,16 +7382,6 @@
       "date": "2026-11-23",
       "red": false,
       "sha256": "f50a1b13543579177d8d5b2549479f4400391fd993ca77634fd830876878520e"
-    },
-    {
-      "rel": "第四部/assets/chars/badco_tank.png",
-      "id": "badco_tank",
-      "kind": "sheet",
-      "w": 44,
-      "h": 60,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "d6901154fd2da112c6c1a5829fcd4206cdfa348618fdd686a0e3347c5b7aa02b"
     },
     {
       "rel": "第四部/assets/chars/captain.png",
@@ -7644,16 +7554,6 @@
       "sha256": "7b83ef26ee1a19a8ff042ffa3c735bb311e8fdbef167623a4da771d0d207f920"
     },
     {
-      "rel": "第四部/assets/chars/nijimura_dad.png",
-      "id": "nijimura_dad",
-      "kind": "sheet",
-      "w": 56,
-      "h": 42,
-      "date": "2026-11-23",
-      "red": false,
-      "sha256": "a81d2ec3b573a9c672655b56d46acce2dfee5671fbd2e4ca889ca4f4d256f096"
-    },
-    {
       "rel": "第四部/assets/chars/nurse9.png",
       "id": "nurse9",
       "kind": "sheet",
@@ -7664,16 +7564,6 @@
       "sha256": "179cf5e7959f82751f83dd57b81ffdb795265019229e71494c302416d0df659e"
     },
     {
-      "rel": "第四部/assets/chars/rat_a.png",
-      "id": "rat_a",
-      "kind": "sheet",
-      "w": 48,
-      "h": 90,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "82bf9309fa538c419fb2309131e6c0e4da531cee11f706cca90e410b818ba9a3"
-    },
-    {
       "rel": "第四部/assets/chars/robber.png",
       "id": "robber",
       "kind": "sheet",
@@ -7682,16 +7572,6 @@
       "date": "2026-11-23",
       "red": false,
       "sha256": "b3372bdfa307eb0d9f904e061578ed1dbd0254cc063c8b8859d81250ff2cb4da"
-    },
-    {
-      "rel": "第四部/assets/chars/shizuka.png",
-      "id": "shizuka",
-      "kind": "sheet",
-      "w": 34,
-      "h": 32,
-      "date": "2026-11-23",
-      "red": false,
-      "sha256": "59f0f655651c7563160002b570ca66ead5506ce370496cf61e6106f0471f4ed5"
     },
     {
       "rel": "第四部/assets/chars/shinobu.png",
@@ -7862,26 +7742,6 @@
       "date": "2026-11-23",
       "red": false,
       "sha256": "286f041f7a92f905e6d8e990baaa698e73a484036f97253097c5ffcdc95cec09"
-    },
-    {
-      "rel": "第四部/assets/heads/aqua/normal_0.png",
-      "id": "aqua",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "3ffca97a25e02bad3b9d2e5049dd1ecdbfcc81cf0dd09380f5b51568a41b2e28"
-    },
-    {
-      "rel": "第四部/assets/heads/aqua/normal_1.png",
-      "id": "aqua",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "45d1285e8bf57b9cf2c9785471bb092f3c0ad34f6328f9910ac55818095a55ef"
     },
     {
       "rel": "第四部/assets/heads/arnold/normal_1.png",
@@ -8222,26 +8082,6 @@
       "date": "2026-11-23",
       "red": false,
       "sha256": "476fccdf1db98db8ada82017c5f5ce1f7e5f6e2a1f979a09b5f5a30981cd0474"
-    },
-    {
-      "rel": "第四部/assets/heads/cheaptrick/normal_1.png",
-      "id": "cheaptrick",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "83d31d9fcd7309293d92c359406e5a5513f1315a26ce0eeeb43bc113bc365835"
-    },
-    {
-      "rel": "第四部/assets/heads/cheaptrick/normal_0.png",
-      "id": "cheaptrick",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "c100a7a047661ddbe11e9c867321a2fb408a0a89efdab05a320ad8e044ece191"
     },
     {
       "rel": "第四部/assets/heads/clerk/normal_0.png",
@@ -10734,26 +10574,6 @@
       "sha256": "45e936a39be1218ce26b6a293e46026bfb8bf2e79668dee4a62db01297d13d6e"
     },
     {
-      "rel": "第四部/assets/heads/rhcp/normal_0.png",
-      "id": "rhcp",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "b4bacbd82155d62579da7ed4765f3ffac672483875fbc1cf672739150dacc095"
-    },
-    {
-      "rel": "第四部/assets/heads/rhcp/normal_1.png",
-      "id": "rhcp",
-      "kind": "portrait",
-      "w": 32,
-      "h": 32,
-      "date": "2026-11-24",
-      "red": false,
-      "sha256": "53c528f7ff78550a7d7d912bcaa054487d643fc1d4f2f8ff25bc43b894aa2499"
-    },
-    {
       "rel": "第四部/assets/heads/robber/rage_0.png",
       "id": "robber",
       "kind": "portrait",
@@ -12464,16 +12284,6 @@
       "sha256": "03a7b71efabd3da80cae5d750f481871b8d06ad39e7ca399799c09f487bdfd50"
     },
     {
-      "rel": "第四部/assets/ui/namecard/aya.png",
-      "id": "aya",
-      "kind": "portrait",
-      "w": 268,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "df7f95ffb96b9fe7e97b81629ec9bd576e1a5aea5593251967de722bc581b7f1"
-    },
-    {
       "rel": "第四部/assets/ui/namecard/fin_reimi.png",
       "id": "fin_reimi",
       "kind": "portrait",
@@ -12482,16 +12292,6 @@
       "date": "2026-11-03",
       "red": false,
       "sha256": "2110af7facd3e7d7511962560b238271a02c85c462079f8e3d9cd657e6e32b94"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/angelo.png",
-      "id": "angelo",
-      "kind": "portrait",
-      "w": 224,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "da3f94e2d3ce8d84f4f9293fe0f7063d88fd976d8bd873c418b64befcc6af55b"
     },
     {
       "rel": "第四部/assets/ui/namecard/fin_hayato.png",
@@ -12524,66 +12324,6 @@
       "sha256": "26f2b22dd59c0e97fb1cdb84fe9fb8d395ac997b28c7429c9a8429891d5470d3"
     },
     {
-      "rel": "第四部/assets/ui/namecard/hazamada.png",
-      "id": "hazamada",
-      "kind": "portrait",
-      "w": 187,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "9900acc3f510efa28524929a5b1fa29453c4922792cb595cfb0ffa1987572f80"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/hayato.png",
-      "id": "hayato",
-      "kind": "portrait",
-      "w": 196,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "b05770ffa46f1cf24252de34d651724da5fa0cd31d034e5c4e76a0614d476d40"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/josuke.png",
-      "id": "josuke",
-      "kind": "portrait",
-      "w": 211,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "9e9e228221132a54bf1ab3d73dd42e7f4004813a88a2979cb36f2d8d8a3a0062"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/jotaro4.png",
-      "id": "jotaro4",
-      "kind": "portrait",
-      "w": 217,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "69a31c5cc42dae483bf46c1aad89d66f17f039d4e1a8358cfec9e973db5938a3"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/joseph_old.png",
-      "id": "joseph_old",
-      "kind": "portrait",
-      "w": 229,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "5a32701a838e6ea8f832ddf3904599cc842fbba2db484387bbc9e089fe528a4e"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/kira.png",
-      "id": "kira",
-      "kind": "portrait",
-      "w": 227,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "dc83a4aa4873e96212bc36cbb1cc1a0b505ab49e3d678a4cefd478c10d8dceb5"
-    },
-    {
       "rel": "第四部/assets/ui/namecard/kawajiri.png",
       "id": "kawajiri",
       "kind": "portrait",
@@ -12592,16 +12332,6 @@
       "date": "2026-11-03",
       "red": false,
       "sha256": "adae429855b6ac5b432331ba6b8db250f127715c64c0b7eb57d07d70003d0097"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/kinoto.png",
-      "id": "kinoto",
-      "kind": "portrait",
-      "w": 248,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "ce23e1cba47cfb45c7d5c8916774758d703bcf19caa2d90bc2fe4f4251c193d0"
     },
     {
       "rel": "第四部/assets/ui/namecard/mikitaka_tmp.png",
@@ -12614,56 +12344,6 @@
       "sha256": "132a9bf7a0ccb8c09a7b9553607d31d9e527b34343c263e964cd0637ca5d6e18"
     },
     {
-      "rel": "第四部/assets/ui/namecard/keicho.png",
-      "id": "keicho",
-      "kind": "portrait",
-      "w": 199,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "1c026fd7805a8aefff0e28734dfe712f03713af3773e56638526192f1f54223c"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/koichi.png",
-      "id": "koichi",
-      "kind": "portrait",
-      "w": 221,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "bf45fe09307287a4bee85d03b69a685695fc600ba6a6f3e6668bcb14e567416d"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/mikitaka.png",
-      "id": "mikitaka",
-      "kind": "portrait",
-      "w": 206,
-      "h": 50,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "e2af60aa1715f078d23bd6f82aa7c458a35e5ec00b8445e8abc692e513b7a8ae"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/okuyasu.png",
-      "id": "okuyasu",
-      "kind": "portrait",
-      "w": 221,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "196b7f04d1527fffbe873d48c5674748df3a2aa19dfaa37abd441cc8cb095242"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/otoishi.png",
-      "id": "otoishi",
-      "kind": "portrait",
-      "w": 204,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "ff9e7892fd7054cedde8aa34616239e609b33ff6062524102c01aa881eaeacc1"
-    },
-    {
       "rel": "第四部/assets/ui/namecard/ph11_hayato.png",
       "id": "ph11_hayato",
       "kind": "portrait",
@@ -12672,26 +12352,6 @@
       "date": "2026-11-03",
       "red": false,
       "sha256": "e95222b56455d837a4feeabf939fa1106f787059a89e9d0dcc9cdef6f0a05376"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/oyanagi.png",
-      "id": "oyanagi",
-      "kind": "portrait",
-      "w": 137,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "5853a81051ca7162f021d89523f28ec65c9462b70c42fbdfdaf11f859189a96f"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/paramedic.png",
-      "id": "paramedic",
-      "kind": "portrait",
-      "w": 173,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "052b543b6c43d67c4a9adf3b2caf5bcce98ff6a1d70eb03d8d828c02dab627d6"
     },
     {
       "rel": "第四部/assets/ui/namecard/ph11_kosaku.png",
@@ -12704,36 +12364,6 @@
       "sha256": "d4645dda0e6a711b45250aa6daa1ee9d98f1b7cc0b71b6a500d2a95d81e79290"
     },
     {
-      "rel": "第四部/assets/ui/namecard/reimi.png",
-      "id": "reimi",
-      "kind": "portrait",
-      "w": 172,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "d3e34757cba5257d9beea225105d4e40c9d770a3f1c8ef8d224788c288bc1b72"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/ryohei.png",
-      "id": "ryohei",
-      "kind": "portrait",
-      "w": 150,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "5e715b9fbb125e9586b41ee49d5ce849d57a325d58cbe8f6c9c27287e05b08ce"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/shinobu.png",
-      "id": "shinobu",
-      "kind": "portrait",
-      "w": 207,
-      "h": 47,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "d18fb47a14a42e6eade1208b2a73b9532d8146d1c89ed42db8a42623b4867cac"
-    },
-    {
       "rel": "第四部/assets/ui/namecard/ph11_reimi.png",
       "id": "ph11_reimi",
       "kind": "portrait",
@@ -12744,16 +12374,6 @@
       "sha256": "5ec51a8f43ba0ffa5e27086159cfc2c80f5038327105635a601eede118f6381c"
     },
     {
-      "rel": "第四部/assets/ui/namecard/shigechi.png",
-      "id": "shigechi",
-      "kind": "portrait",
-      "w": 174,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "46ed3e7e5b17eb5e82da763a0451eafe31fa85e1c1b616723cd9b5e4036fc843"
-    },
-    {
       "rel": "第四部/assets/ui/namecard/ph11_rohan.png",
       "id": "ph11_rohan",
       "kind": "portrait",
@@ -12762,116 +12382,6 @@
       "date": "2026-11-03",
       "red": false,
       "sha256": "491bf29b6a1c088f4de5677c3ceb19b01d816bfdfa7eae99fbbde4b700a0243a"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/rohan.png",
-      "id": "rohan",
-      "kind": "portrait",
-      "w": 137,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "7a07f076e6e603ec04c9d3cbaec1982f1faf8a926599f5c51eb868805b46fffc"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/terunosuke.png",
-      "id": "terunosuke",
-      "kind": "portrait",
-      "w": 137,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "aa827da821fd8de2c5afa35082c10d40c54cdd52623da34259047c9b8c78e357"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/shizuka.png",
-      "id": "shizuka",
-      "kind": "portrait",
-      "w": 222,
-      "h": 50,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "1b928ea4ffdf24c59d0a1a8f08cf12fdf6df048741d46aabf7c26331c684fe5c"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/tamami.png",
-      "id": "tamami",
-      "kind": "portrait",
-      "w": 194,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "c0092a9cec8cdb6444f0a72f455b28c33c3b1b77681665a34bcf1db58c6e5973"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/tailor.png",
-      "id": "tailor",
-      "kind": "portrait",
-      "w": 150,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "05208fe484dc7ad2d567823a374a97cc20ca868ed143c2cf1d93386c9fb0b321"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/tonio.png",
-      "id": "tonio",
-      "kind": "portrait",
-      "w": 244,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "d56b9eca2e25bbb815ad3a5c18628ab39b69d78f037016a71bec51561d3f3915"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/tomoko.png",
-      "id": "tomoko",
-      "kind": "portrait",
-      "w": 137,
-      "h": 49,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "3fb6971fb0dcb37a9856b4a630c6ea44cb912bc1638d9e9a2e92bb3fb5f0147c"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/yoshihiro.png",
-      "id": "yoshihiro",
-      "kind": "portrait",
-      "w": 195,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "03b1d57b9b5aa7af68434d9653310861fe16e34cfac3f2c70a57c9b3281d6907"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/toyohiro.png",
-      "id": "toyohiro",
-      "kind": "portrait",
-      "w": 138,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "c801b184f647640198759eeb32496bdbe7809e4c45d5d43a77799797ebfc0ab4"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/yuya.png",
-      "id": "yuya",
-      "kind": "portrait",
-      "w": 221,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "00dd159a14f1804f7b9b5785a251fffaced6cb2c3e0d32f6f477cc142de38e30"
-    },
-    {
-      "rel": "第四部/assets/ui/namecard/yukako.png",
-      "id": "yukako",
-      "kind": "portrait",
-      "w": 174,
-      "h": 48,
-      "date": "2026-11-03",
-      "red": false,
-      "sha256": "8b29bbdd84aae99a69451557600e83e92d7c2f0cc028c981906261c18108b05e"
     },
     {
       "rel": "第四部/assets/ui/namecard/yuya_tmp.png",
@@ -15152,6 +14662,496 @@
       "h": 63,
       "date": "2026-11-03",
       "red": false
+    },
+    {
+      "rel": "第四部/assets/chars/toyohiro.png",
+      "id": "toyohiro",
+      "kind": "sheet",
+      "w": 136,
+      "h": 204,
+      "date": "2026-11-23",
+      "red": false,
+      "sha256": "7ee26ee20b18d489dc49fd4ecf0d1fc9fb930d6fe45d125b7790e6815ebf4b62"
+    },
+    {
+      "rel": "第四部/assets/chars/yoshihiro.png",
+      "id": "yoshihiro",
+      "kind": "sheet",
+      "w": 108,
+      "h": 162,
+      "date": "2026-11-23",
+      "red": false,
+      "sha256": "8b6a01ee841054f8184ce3473b094a17a5535b9bd4173de4b62d6d35473b6aa1"
+    },
+    {
+      "rel": "第四部/assets/heads/surface/shock_1.png",
+      "id": "surface",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-23",
+      "red": false,
+      "sha256": "bef27f927a1650fd73f7c38c2a988ae6ce1768012559489c856ac663ac201b56"
+    },
+    {
+      "rel": "第四部/assets/heads/surface/smile_1.png",
+      "id": "surface",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-23",
+      "red": false,
+      "sha256": "20e7559bf3579a0ef80a53f4ae8e2056d999cd5b96de1299625db694cf09ddc2"
+    },
+    {
+      "rel": "第四部/assets/heads/surface/smile_0.png",
+      "id": "surface",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-23",
+      "red": false,
+      "sha256": "547dcf4a93d7491be027712cb106efbfa616c4a05746eb032f314925ddb63bbc"
+    },
+    {
+      "rel": "第四部/assets/heads/surface/shock_0.png",
+      "id": "surface",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-23",
+      "red": false,
+      "sha256": "0c8eee2fbe1e8c18aa343e198e1abcf45ce27316347dd4a1ab48ce603686efe4"
+    },
+    {
+      "rel": "第四部/assets/chars/badco_heli.png",
+      "id": "badco_heli",
+      "kind": "sheet",
+      "w": 48,
+      "h": 60,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "68ab9381c4faebe4156161d0d44714574dfc5e01662ae7c2cd9d2d5e795fd08f"
+    },
+    {
+      "rel": "第四部/assets/chars/arnold.png",
+      "id": "arnold",
+      "kind": "sheet",
+      "w": 124,
+      "h": 100,
+      "date": "2026-11-23",
+      "red": false,
+      "sha256": "3000b3e32701043c6baf158e6a7e9aa5cdd1afc5a93df930b24c8a55bb912be1"
+    },
+    {
+      "rel": "第四部/assets/chars/badco_tank.png",
+      "id": "badco_tank",
+      "kind": "sheet",
+      "w": 44,
+      "h": 60,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "d6901154fd2da112c6c1a5829fcd4206cdfa348618fdd686a0e3347c5b7aa02b"
+    },
+    {
+      "rel": "第四部/assets/chars/nijimura_dad.png",
+      "id": "nijimura_dad",
+      "kind": "sheet",
+      "w": 56,
+      "h": 42,
+      "date": "2026-11-23",
+      "red": false,
+      "sha256": "a81d2ec3b573a9c672655b56d46acce2dfee5671fbd2e4ca889ca4f4d256f096"
+    },
+    {
+      "rel": "第四部/assets/chars/rat_a.png",
+      "id": "rat_a",
+      "kind": "sheet",
+      "w": 48,
+      "h": 90,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "82bf9309fa538c419fb2309131e6c0e4da531cee11f706cca90e410b818ba9a3"
+    },
+    {
+      "rel": "第四部/assets/chars/shizuka.png",
+      "id": "shizuka",
+      "kind": "sheet",
+      "w": 34,
+      "h": 32,
+      "date": "2026-11-23",
+      "red": false,
+      "sha256": "59f0f655651c7563160002b570ca66ead5506ce370496cf61e6106f0471f4ed5"
+    },
+    {
+      "rel": "第四部/assets/heads/aqua/normal_0.png",
+      "id": "aqua",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-24",
+      "red": false,
+      "sha256": "3ffca97a25e02bad3b9d2e5049dd1ecdbfcc81cf0dd09380f5b51568a41b2e28"
+    },
+    {
+      "rel": "第四部/assets/heads/aqua/normal_1.png",
+      "id": "aqua",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-24",
+      "red": false,
+      "sha256": "45d1285e8bf57b9cf2c9785471bb092f3c0ad34f6328f9910ac55818095a55ef"
+    },
+    {
+      "rel": "第四部/assets/heads/cheaptrick/normal_1.png",
+      "id": "cheaptrick",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-24",
+      "red": false,
+      "sha256": "83d31d9fcd7309293d92c359406e5a5513f1315a26ce0eeeb43bc113bc365835"
+    },
+    {
+      "rel": "第四部/assets/heads/cheaptrick/normal_0.png",
+      "id": "cheaptrick",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-24",
+      "red": false,
+      "sha256": "c100a7a047661ddbe11e9c867321a2fb408a0a89efdab05a320ad8e044ece191"
+    },
+    {
+      "rel": "第四部/assets/heads/rhcp/normal_0.png",
+      "id": "rhcp",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-24",
+      "red": false,
+      "sha256": "b4bacbd82155d62579da7ed4765f3ffac672483875fbc1cf672739150dacc095"
+    },
+    {
+      "rel": "第四部/assets/heads/rhcp/normal_1.png",
+      "id": "rhcp",
+      "kind": "portrait",
+      "w": 32,
+      "h": 32,
+      "date": "2026-11-24",
+      "red": false,
+      "sha256": "53c528f7ff78550a7d7d912bcaa054487d643fc1d4f2f8ff25bc43b894aa2499"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/aya.png",
+      "id": "aya",
+      "kind": "portrait",
+      "w": 268,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "df7f95ffb96b9fe7e97b81629ec9bd576e1a5aea5593251967de722bc581b7f1"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/angelo.png",
+      "id": "angelo",
+      "kind": "portrait",
+      "w": 224,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "da3f94e2d3ce8d84f4f9293fe0f7063d88fd976d8bd873c418b64befcc6af55b"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/hazamada.png",
+      "id": "hazamada",
+      "kind": "portrait",
+      "w": 187,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "9900acc3f510efa28524929a5b1fa29453c4922792cb595cfb0ffa1987572f80"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/hayato.png",
+      "id": "hayato",
+      "kind": "portrait",
+      "w": 196,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "b05770ffa46f1cf24252de34d651724da5fa0cd31d034e5c4e76a0614d476d40"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/josuke.png",
+      "id": "josuke",
+      "kind": "portrait",
+      "w": 211,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "9e9e228221132a54bf1ab3d73dd42e7f4004813a88a2979cb36f2d8d8a3a0062"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/jotaro4.png",
+      "id": "jotaro4",
+      "kind": "portrait",
+      "w": 217,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "69a31c5cc42dae483bf46c1aad89d66f17f039d4e1a8358cfec9e973db5938a3"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/joseph_old.png",
+      "id": "joseph_old",
+      "kind": "portrait",
+      "w": 229,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "5a32701a838e6ea8f832ddf3904599cc842fbba2db484387bbc9e089fe528a4e"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/kira.png",
+      "id": "kira",
+      "kind": "portrait",
+      "w": 227,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "dc83a4aa4873e96212bc36cbb1cc1a0b505ab49e3d678a4cefd478c10d8dceb5"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/kinoto.png",
+      "id": "kinoto",
+      "kind": "portrait",
+      "w": 248,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "ce23e1cba47cfb45c7d5c8916774758d703bcf19caa2d90bc2fe4f4251c193d0"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/keicho.png",
+      "id": "keicho",
+      "kind": "portrait",
+      "w": 199,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "1c026fd7805a8aefff0e28734dfe712f03713af3773e56638526192f1f54223c"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/koichi.png",
+      "id": "koichi",
+      "kind": "portrait",
+      "w": 221,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "bf45fe09307287a4bee85d03b69a685695fc600ba6a6f3e6668bcb14e567416d"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/mikitaka.png",
+      "id": "mikitaka",
+      "kind": "portrait",
+      "w": 206,
+      "h": 50,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "e2af60aa1715f078d23bd6f82aa7c458a35e5ec00b8445e8abc692e513b7a8ae"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/okuyasu.png",
+      "id": "okuyasu",
+      "kind": "portrait",
+      "w": 221,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "196b7f04d1527fffbe873d48c5674748df3a2aa19dfaa37abd441cc8cb095242"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/otoishi.png",
+      "id": "otoishi",
+      "kind": "portrait",
+      "w": 204,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "ff9e7892fd7054cedde8aa34616239e609b33ff6062524102c01aa881eaeacc1"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/oyanagi.png",
+      "id": "oyanagi",
+      "kind": "portrait",
+      "w": 137,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "5853a81051ca7162f021d89523f28ec65c9462b70c42fbdfdaf11f859189a96f"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/paramedic.png",
+      "id": "paramedic",
+      "kind": "portrait",
+      "w": 173,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "052b543b6c43d67c4a9adf3b2caf5bcce98ff6a1d70eb03d8d828c02dab627d6"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/reimi.png",
+      "id": "reimi",
+      "kind": "portrait",
+      "w": 172,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "d3e34757cba5257d9beea225105d4e40c9d770a3f1c8ef8d224788c288bc1b72"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/ryohei.png",
+      "id": "ryohei",
+      "kind": "portrait",
+      "w": 150,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "5e715b9fbb125e9586b41ee49d5ce849d57a325d58cbe8f6c9c27287e05b08ce"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/shinobu.png",
+      "id": "shinobu",
+      "kind": "portrait",
+      "w": 207,
+      "h": 47,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "d18fb47a14a42e6eade1208b2a73b9532d8146d1c89ed42db8a42623b4867cac"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/shigechi.png",
+      "id": "shigechi",
+      "kind": "portrait",
+      "w": 174,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "46ed3e7e5b17eb5e82da763a0451eafe31fa85e1c1b616723cd9b5e4036fc843"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/rohan.png",
+      "id": "rohan",
+      "kind": "portrait",
+      "w": 137,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "7a07f076e6e603ec04c9d3cbaec1982f1faf8a926599f5c51eb868805b46fffc"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/terunosuke.png",
+      "id": "terunosuke",
+      "kind": "portrait",
+      "w": 137,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "aa827da821fd8de2c5afa35082c10d40c54cdd52623da34259047c9b8c78e357"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/shizuka.png",
+      "id": "shizuka",
+      "kind": "portrait",
+      "w": 222,
+      "h": 50,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "1b928ea4ffdf24c59d0a1a8f08cf12fdf6df048741d46aabf7c26331c684fe5c"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/tamami.png",
+      "id": "tamami",
+      "kind": "portrait",
+      "w": 194,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "c0092a9cec8cdb6444f0a72f455b28c33c3b1b77681665a34bcf1db58c6e5973"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/tailor.png",
+      "id": "tailor",
+      "kind": "portrait",
+      "w": 150,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "05208fe484dc7ad2d567823a374a97cc20ca868ed143c2cf1d93386c9fb0b321"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/tonio.png",
+      "id": "tonio",
+      "kind": "portrait",
+      "w": 244,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "d56b9eca2e25bbb815ad3a5c18628ab39b69d78f037016a71bec51561d3f3915"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/tomoko.png",
+      "id": "tomoko",
+      "kind": "portrait",
+      "w": 137,
+      "h": 49,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "3fb6971fb0dcb37a9856b4a630c6ea44cb912bc1638d9e9a2e92bb3fb5f0147c"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/yoshihiro.png",
+      "id": "yoshihiro",
+      "kind": "portrait",
+      "w": 195,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "03b1d57b9b5aa7af68434d9653310861fe16e34cfac3f2c70a57c9b3281d6907"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/toyohiro.png",
+      "id": "toyohiro",
+      "kind": "portrait",
+      "w": 138,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "c801b184f647640198759eeb32496bdbe7809e4c45d5d43a77799797ebfc0ab4"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/yuya.png",
+      "id": "yuya",
+      "kind": "portrait",
+      "w": 221,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "00dd159a14f1804f7b9b5785a251fffaced6cb2c3e0d32f6f477cc142de38e30"
+    },
+    {
+      "rel": "第四部/assets/ui/namecard/yukako.png",
+      "id": "yukako",
+      "kind": "portrait",
+      "w": 174,
+      "h": 48,
+      "date": "2026-11-03",
+      "red": false,
+      "sha256": "8b29bbdd84aae99a69451557600e83e92d7c2f0cc028c981906261c18108b05e"
     }
   ],
   "parts": {
@@ -17558,18 +17558,6 @@
         "oldPath": "第四部/assets/chars/angelo.png",
         "sha256": "88cb0ae8399aea0fb7fe64266b20e0d3d1db996d09d7e5ba3b4cadb53fe900e2"
       },
-      "chars/arnold": {
-        "part": 4,
-        "id": "arnold",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          124,
-          100
-        ],
-        "oldPath": "第四部/assets/chars/arnold.png",
-        "sha256": "3000b3e32701043c6baf158e6a7e9aa5cdd1afc5a93df930b24c8a55bb912be1"
-      },
       "chars/aya": {
         "part": 4,
         "id": "aya",
@@ -17594,18 +17582,6 @@
         "oldPath": "第四部/assets/chars/ayana.png",
         "sha256": "f50a1b13543579177d8d5b2549479f4400391fd993ca77634fd830876878520e"
       },
-      "chars/badco_heli": {
-        "part": 4,
-        "id": "badco_heli",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          48,
-          60
-        ],
-        "oldPath": "第四部/assets/chars/badco_heli.png",
-        "sha256": "68ab9381c4faebe4156161d0d44714574dfc5e01662ae7c2cd9d2d5e795fd08f"
-      },
       "chars/badco_soldier": {
         "part": 4,
         "id": "badco_soldier",
@@ -17617,18 +17593,6 @@
         ],
         "oldPath": "第四部/assets/chars/badco_soldier.png",
         "sha256": "2f70b4c8edf7eb52232ccf6febed37bc255dae3716f3bf64efd371c25b18c6aa"
-      },
-      "chars/badco_tank": {
-        "part": 4,
-        "id": "badco_tank",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          44,
-          60
-        ],
-        "oldPath": "第四部/assets/chars/badco_tank.png",
-        "sha256": "d6901154fd2da112c6c1a5829fcd4206cdfa348618fdd686a0e3347c5b7aa02b"
       },
       "chars/biker_a": {
         "part": 4,
@@ -17978,18 +17942,6 @@
         "oldPath": "第四部/assets/chars/mikitaka.png",
         "sha256": "7b83ef26ee1a19a8ff042ffa3c735bb311e8fdbef167623a4da771d0d207f920"
       },
-      "chars/nijimura_dad": {
-        "part": 4,
-        "id": "nijimura_dad",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          56,
-          42
-        ],
-        "oldPath": "第四部/assets/chars/nijimura_dad.png",
-        "sha256": "a81d2ec3b573a9c672655b56d46acce2dfee5671fbd2e4ca889ca4f4d256f096"
-      },
       "chars/nurse9": {
         "part": 4,
         "id": "nurse9",
@@ -18049,18 +18001,6 @@
         ],
         "oldPath": "第四部/assets/chars/paramedic.png",
         "sha256": "23b3d8de7ffd2d1a6a04c6e626b3779ee7dec302b37c9749087581781582db9b"
-      },
-      "chars/rat_a": {
-        "part": 4,
-        "id": "rat_a",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          48,
-          90
-        ],
-        "oldPath": "第四部/assets/chars/rat_a.png",
-        "sha256": "82bf9309fa538c419fb2309131e6c0e4da531cee11f706cca90e410b818ba9a3"
       },
       "chars/reimi": {
         "part": 4,
@@ -18133,18 +18073,6 @@
         ],
         "oldPath": "第四部/assets/chars/shinobu.png",
         "sha256": "47961d8ebcd898cc27a86e0a104d8b866a546569612cf8302e1e2ffad47a6cb9"
-      },
-      "chars/shizuka": {
-        "part": 4,
-        "id": "shizuka",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          34,
-          32
-        ],
-        "oldPath": "第四部/assets/chars/shizuka.png",
-        "sha256": "59f0f655651c7563160002b570ca66ead5506ce370496cf61e6106f0471f4ed5"
       },
       "chars/spw_a": {
         "part": 4,
@@ -18278,30 +18206,6 @@
         "oldPath": "第四部/assets/chars/tonio.png",
         "sha256": "657a6917196b3190153092190601ee8872882ba1c126c595ddd197fbf48dd114"
       },
-      "chars/toyohiro": {
-        "part": 4,
-        "id": "toyohiro",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          136,
-          204
-        ],
-        "oldPath": "第四部/assets/chars/toyohiro.png",
-        "sha256": "7ee26ee20b18d489dc49fd4ecf0d1fc9fb930d6fe45d125b7790e6815ebf4b62"
-      },
-      "chars/yoshihiro": {
-        "part": 4,
-        "id": "yoshihiro",
-        "kind": "sheet",
-        "purpose": "战斗图集",
-        "oldSize": [
-          108,
-          162
-        ],
-        "oldPath": "第四部/assets/chars/yoshihiro.png",
-        "sha256": "8b6a01ee841054f8184ce3473b094a17a5535b9bd4173de4b62d6d35473b6aa1"
-      },
       "chars/yukako": {
         "part": 4,
         "id": "yukako",
@@ -18433,30 +18337,6 @@
         ],
         "oldPath": "第四部/assets/heads/angelo/smile_1.png",
         "sha256": "ba2cacba74a1592242f951336932575b7347715a20b5146f3691009ea086a1ac"
-      },
-      "heads/aqua/normal_0": {
-        "part": 4,
-        "id": "aqua",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/aqua/normal_0.png",
-        "sha256": "3ffca97a25e02bad3b9d2e5049dd1ecdbfcc81cf0dd09380f5b51568a41b2e28"
-      },
-      "heads/aqua/normal_1": {
-        "part": 4,
-        "id": "aqua",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/aqua/normal_1.png",
-        "sha256": "45d1285e8bf57b9cf2c9785471bb092f3c0ad34f6328f9910ac55818095a55ef"
       },
       "heads/arnold/normal_0": {
         "part": 4,
@@ -18865,30 +18745,6 @@
         ],
         "oldPath": "第四部/assets/heads/captain/smile_1.png",
         "sha256": "c98dac0b457cb453d3a47718f550be6f6ee68cfa251fb97541c61da7a0191235"
-      },
-      "heads/cheaptrick/normal_0": {
-        "part": 4,
-        "id": "cheaptrick",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/cheaptrick/normal_0.png",
-        "sha256": "c100a7a047661ddbe11e9c867321a2fb408a0a89efdab05a320ad8e044ece191"
-      },
-      "heads/cheaptrick/normal_1": {
-        "part": 4,
-        "id": "cheaptrick",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/cheaptrick/normal_1.png",
-        "sha256": "83d31d9fcd7309293d92c359406e5a5513f1315a26ce0eeeb43bc113bc365835"
       },
       "heads/clerk/normal_0": {
         "part": 4,
@@ -21998,30 +21854,6 @@
         "oldPath": "第四部/assets/heads/reimi/smile_1.png",
         "sha256": "45e936a39be1218ce26b6a293e46026bfb8bf2e79668dee4a62db01297d13d6e"
       },
-      "heads/rhcp/normal_0": {
-        "part": 4,
-        "id": "rhcp",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/rhcp/normal_0.png",
-        "sha256": "b4bacbd82155d62579da7ed4765f3ffac672483875fbc1cf672739150dacc095"
-      },
-      "heads/rhcp/normal_1": {
-        "part": 4,
-        "id": "rhcp",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/rhcp/normal_1.png",
-        "sha256": "53c528f7ff78550a7d7d912bcaa054487d643fc1d4f2f8ff25bc43b894aa2499"
-      },
       "heads/robber/normal_0": {
         "part": 4,
         "id": "robber",
@@ -22765,54 +22597,6 @@
         ],
         "oldPath": "第四部/assets/heads/surface/rage_1.png",
         "sha256": "298a9d91805a8396f6d01ae099484deb2b20f368af1fada3fcf1cac5582840de"
-      },
-      "heads/surface/shock_0": {
-        "part": 4,
-        "id": "surface",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/surface/shock_0.png",
-        "sha256": "0c8eee2fbe1e8c18aa343e198e1abcf45ce27316347dd4a1ab48ce603686efe4"
-      },
-      "heads/surface/shock_1": {
-        "part": 4,
-        "id": "surface",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/surface/shock_1.png",
-        "sha256": "bef27f927a1650fd73f7c38c2a988ae6ce1768012559489c856ac663ac201b56"
-      },
-      "heads/surface/smile_0": {
-        "part": 4,
-        "id": "surface",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/surface/smile_0.png",
-        "sha256": "547dcf4a93d7491be027712cb106efbfa616c4a05746eb032f314925ddb63bbc"
-      },
-      "heads/surface/smile_1": {
-        "part": 4,
-        "id": "surface",
-        "kind": "portrait",
-        "purpose": "头像各表情帧",
-        "oldSize": [
-          32,
-          32
-        ],
-        "oldPath": "第四部/assets/heads/surface/smile_1.png",
-        "sha256": "20e7559bf3579a0ef80a53f4ae8e2056d999cd5b96de1299625db694cf09ddc2"
       },
       "heads/surface_cut/normal_0": {
         "part": 4,
@@ -24182,30 +23966,6 @@
         "oldPath": "第四部/assets/heads/yuya/smile_1.png",
         "sha256": "cab7c9a1f9af8292b626da8a1fa638c88538b85fb7168927c3fec2f8378ef273"
       },
-      "ui/namecard/angelo": {
-        "part": 4,
-        "id": "angelo",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          224,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/angelo.png",
-        "sha256": "da3f94e2d3ce8d84f4f9293fe0f7063d88fd976d8bd873c418b64befcc6af55b"
-      },
-      "ui/namecard/aya": {
-        "part": 4,
-        "id": "aya",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          268,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/aya.png",
-        "sha256": "df7f95ffb96b9fe7e97b81629ec9bd576e1a5aea5593251967de722bc581b7f1"
-      },
       "ui/namecard/fin_hayato": {
         "part": 4,
         "id": "fin_hayato",
@@ -24266,66 +24026,6 @@
         "oldPath": "第四部/assets/ui/namecard/fin_rohan.png",
         "sha256": "be05b5b2661f174b5f7f69ac770fa5b024100a1791790755d4b28eb95046a11c"
       },
-      "ui/namecard/hayato": {
-        "part": 4,
-        "id": "hayato",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          196,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/hayato.png",
-        "sha256": "b05770ffa46f1cf24252de34d651724da5fa0cd31d034e5c4e76a0614d476d40"
-      },
-      "ui/namecard/hazamada": {
-        "part": 4,
-        "id": "hazamada",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          187,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/hazamada.png",
-        "sha256": "9900acc3f510efa28524929a5b1fa29453c4922792cb595cfb0ffa1987572f80"
-      },
-      "ui/namecard/joseph_old": {
-        "part": 4,
-        "id": "joseph_old",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          229,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/joseph_old.png",
-        "sha256": "5a32701a838e6ea8f832ddf3904599cc842fbba2db484387bbc9e089fe528a4e"
-      },
-      "ui/namecard/josuke": {
-        "part": 4,
-        "id": "josuke",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          211,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/josuke.png",
-        "sha256": "9e9e228221132a54bf1ab3d73dd42e7f4004813a88a2979cb36f2d8d8a3a0062"
-      },
-      "ui/namecard/jotaro4": {
-        "part": 4,
-        "id": "jotaro4",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          217,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/jotaro4.png",
-        "sha256": "69a31c5cc42dae483bf46c1aad89d66f17f039d4e1a8358cfec9e973db5938a3"
-      },
       "ui/namecard/kawajiri": {
         "part": 4,
         "id": "kawajiri",
@@ -24338,66 +24038,6 @@
         "oldPath": "第四部/assets/ui/namecard/kawajiri.png",
         "sha256": "adae429855b6ac5b432331ba6b8db250f127715c64c0b7eb57d07d70003d0097"
       },
-      "ui/namecard/keicho": {
-        "part": 4,
-        "id": "keicho",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          199,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/keicho.png",
-        "sha256": "1c026fd7805a8aefff0e28734dfe712f03713af3773e56638526192f1f54223c"
-      },
-      "ui/namecard/kinoto": {
-        "part": 4,
-        "id": "kinoto",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          248,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/kinoto.png",
-        "sha256": "ce23e1cba47cfb45c7d5c8916774758d703bcf19caa2d90bc2fe4f4251c193d0"
-      },
-      "ui/namecard/kira": {
-        "part": 4,
-        "id": "kira",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          227,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/kira.png",
-        "sha256": "dc83a4aa4873e96212bc36cbb1cc1a0b505ab49e3d678a4cefd478c10d8dceb5"
-      },
-      "ui/namecard/koichi": {
-        "part": 4,
-        "id": "koichi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          221,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/koichi.png",
-        "sha256": "bf45fe09307287a4bee85d03b69a685695fc600ba6a6f3e6668bcb14e567416d"
-      },
-      "ui/namecard/mikitaka": {
-        "part": 4,
-        "id": "mikitaka",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          206,
-          50
-        ],
-        "oldPath": "第四部/assets/ui/namecard/mikitaka.png",
-        "sha256": "e2af60aa1715f078d23bd6f82aa7c458a35e5ec00b8445e8abc692e513b7a8ae"
-      },
       "ui/namecard/mikitaka_tmp": {
         "part": 4,
         "id": "mikitaka_tmp",
@@ -24409,54 +24049,6 @@
         ],
         "oldPath": "第四部/assets/ui/namecard/mikitaka_tmp.png",
         "sha256": "132a9bf7a0ccb8c09a7b9553607d31d9e527b34343c263e964cd0637ca5d6e18"
-      },
-      "ui/namecard/okuyasu": {
-        "part": 4,
-        "id": "okuyasu",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          221,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/okuyasu.png",
-        "sha256": "196b7f04d1527fffbe873d48c5674748df3a2aa19dfaa37abd441cc8cb095242"
-      },
-      "ui/namecard/otoishi": {
-        "part": 4,
-        "id": "otoishi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          204,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/otoishi.png",
-        "sha256": "ff9e7892fd7054cedde8aa34616239e609b33ff6062524102c01aa881eaeacc1"
-      },
-      "ui/namecard/oyanagi": {
-        "part": 4,
-        "id": "oyanagi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          137,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/oyanagi.png",
-        "sha256": "5853a81051ca7162f021d89523f28ec65c9462b70c42fbdfdaf11f859189a96f"
-      },
-      "ui/namecard/paramedic": {
-        "part": 4,
-        "id": "paramedic",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          173,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/paramedic.png",
-        "sha256": "052b543b6c43d67c4a9adf3b2caf5bcce98ff6a1d70eb03d8d828c02dab627d6"
       },
       "ui/namecard/ph11_hayato": {
         "part": 4,
@@ -24505,186 +24097,6 @@
         ],
         "oldPath": "第四部/assets/ui/namecard/ph11_rohan.png",
         "sha256": "491bf29b6a1c088f4de5677c3ceb19b01d816bfdfa7eae99fbbde4b700a0243a"
-      },
-      "ui/namecard/reimi": {
-        "part": 4,
-        "id": "reimi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          172,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/reimi.png",
-        "sha256": "d3e34757cba5257d9beea225105d4e40c9d770a3f1c8ef8d224788c288bc1b72"
-      },
-      "ui/namecard/rohan": {
-        "part": 4,
-        "id": "rohan",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          137,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/rohan.png",
-        "sha256": "7a07f076e6e603ec04c9d3cbaec1982f1faf8a926599f5c51eb868805b46fffc"
-      },
-      "ui/namecard/ryohei": {
-        "part": 4,
-        "id": "ryohei",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          150,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/ryohei.png",
-        "sha256": "5e715b9fbb125e9586b41ee49d5ce849d57a325d58cbe8f6c9c27287e05b08ce"
-      },
-      "ui/namecard/shigechi": {
-        "part": 4,
-        "id": "shigechi",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          174,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/shigechi.png",
-        "sha256": "46ed3e7e5b17eb5e82da763a0451eafe31fa85e1c1b616723cd9b5e4036fc843"
-      },
-      "ui/namecard/shinobu": {
-        "part": 4,
-        "id": "shinobu",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          207,
-          47
-        ],
-        "oldPath": "第四部/assets/ui/namecard/shinobu.png",
-        "sha256": "d18fb47a14a42e6eade1208b2a73b9532d8146d1c89ed42db8a42623b4867cac"
-      },
-      "ui/namecard/shizuka": {
-        "part": 4,
-        "id": "shizuka",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          222,
-          50
-        ],
-        "oldPath": "第四部/assets/ui/namecard/shizuka.png",
-        "sha256": "1b928ea4ffdf24c59d0a1a8f08cf12fdf6df048741d46aabf7c26331c684fe5c"
-      },
-      "ui/namecard/tailor": {
-        "part": 4,
-        "id": "tailor",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          150,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/tailor.png",
-        "sha256": "05208fe484dc7ad2d567823a374a97cc20ca868ed143c2cf1d93386c9fb0b321"
-      },
-      "ui/namecard/tamami": {
-        "part": 4,
-        "id": "tamami",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          194,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/tamami.png",
-        "sha256": "c0092a9cec8cdb6444f0a72f455b28c33c3b1b77681665a34bcf1db58c6e5973"
-      },
-      "ui/namecard/terunosuke": {
-        "part": 4,
-        "id": "terunosuke",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          137,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/terunosuke.png",
-        "sha256": "aa827da821fd8de2c5afa35082c10d40c54cdd52623da34259047c9b8c78e357"
-      },
-      "ui/namecard/tomoko": {
-        "part": 4,
-        "id": "tomoko",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          137,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/tomoko.png",
-        "sha256": "3fb6971fb0dcb37a9856b4a630c6ea44cb912bc1638d9e9a2e92bb3fb5f0147c"
-      },
-      "ui/namecard/tonio": {
-        "part": 4,
-        "id": "tonio",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          244,
-          49
-        ],
-        "oldPath": "第四部/assets/ui/namecard/tonio.png",
-        "sha256": "d56b9eca2e25bbb815ad3a5c18628ab39b69d78f037016a71bec51561d3f3915"
-      },
-      "ui/namecard/toyohiro": {
-        "part": 4,
-        "id": "toyohiro",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          138,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/toyohiro.png",
-        "sha256": "c801b184f647640198759eeb32496bdbe7809e4c45d5d43a77799797ebfc0ab4"
-      },
-      "ui/namecard/yoshihiro": {
-        "part": 4,
-        "id": "yoshihiro",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          195,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/yoshihiro.png",
-        "sha256": "03b1d57b9b5aa7af68434d9653310861fe16e34cfac3f2c70a57c9b3281d6907"
-      },
-      "ui/namecard/yukako": {
-        "part": 4,
-        "id": "yukako",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          174,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/yukako.png",
-        "sha256": "8b29bbdd84aae99a69451557600e83e92d7c2f0cc028c981906261c18108b05e"
-      },
-      "ui/namecard/yuya": {
-        "part": 4,
-        "id": "yuya",
-        "kind": "portrait",
-        "purpose": "命名卡",
-        "oldSize": [
-          221,
-          48
-        ],
-        "oldPath": "第四部/assets/ui/namecard/yuya.png",
-        "sha256": "00dd159a14f1804f7b9b5785a251fffaced6cb2c3e0d32f6f477cc142de38e30"
       },
       "ui/namecard/yuya_tmp": {
         "part": 4,
@@ -24834,5 +24246,5 @@
       }
     }
   },
-  "originalKeyCount": 806
+  "originalKeyCount": 757
 }
