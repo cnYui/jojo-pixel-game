@@ -21,7 +21,7 @@ fs.mkdirSync(out, { recursive: true });
 // 每帧采样而非只看最后一张快照，防止短暂的战斗、标记和音效孤儿漏报。
 function helpers() {
   G.dbg.hold = true;
-  const evidence = window.__p3 = { marks: [], fights: [], stages: [], events: [], rushLoops: [], rushLoopLeaks: [], inputs: 0 };
+  const evidence = window.__p3 = { marks: [], fights: [], stages: [], events: [], rushLoops: [], ambientLoops: [], rushLoopLeaks: [], inputs: 0 };
   let lastFight = null, lastStage = null;
   const mark = G.S.mark;
   G.S.mark = function (id) {
@@ -34,6 +34,14 @@ function helpers() {
     return ev.apply(this, arguments);
   };
   const rushNames = new Set(Object.values(G.KITS || {}).map(k => k?.rush?.loop).filter(Boolean));
+  // 篝火和火焰连打共用音频名，按调用入口辨认环境音，不能只凭名称判漏停。
+  let ambientDepth = 0;
+  const ambient = G.S.ambient;
+  G.S.ambient = function () {
+    ambientDepth++;
+    try { return ambient.apply(this, arguments); }
+    finally { ambientDepth--; }
+  };
   let loops = [];
   const loop = G.audio.loop;
   G.audio.loop = function (name) {
@@ -43,10 +51,10 @@ function helpers() {
         scripted: !G.world.combat, stage: G.world.stage?.id };
       const life = { name, opened: r.t, stage: r.stage };
       r.life = life;
-      evidence.rushLoops.push(life);
+      (ambientDepth ? evidence.ambientLoops : evidence.rushLoops).push(life);
       const stop = h.stop;
       h.stop = function () { r.live = false; life.stopped = G.clk.ui; return stop.apply(this, arguments); };
-      loops.push(r);
+      if (!ambientDepth) loops.push(r);
     }
     return h;
   };

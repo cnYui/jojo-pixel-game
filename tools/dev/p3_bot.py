@@ -154,6 +154,29 @@ def main():
                         return
                 return super().teach(s)
 
+            def t_b13a_death13(self, s):
+                h = s.get('fightHint') or {}
+                mem = self.mechanic.setdefault('dream_boxes', {'checked': []})
+                if h.get('knife'):
+                    if not mem.get('found'):
+                        mem['found'] = True
+                        self.note('dream_knife_found', fightT=s.get('fightT'), checked=mem['checked'])
+                    self.hold()
+                    if not self.pressed_recently('engrave', 1.0):
+                        self.pulse('e')
+                    return
+                if self.scythe_guard(s):
+                    return
+                # 逐个检查画面里的箱子，不读取随机小刀位置，也不靠超时自动刻字过关。
+                boxes = self.page.evaluate('() => G.world.stage.hotspots.map(h => ({id:h.id,x:h.x,y:h.y||160}))')
+                box = next((b for b in boxes if b['id'] not in mem['checked']), None)
+                if box is None:
+                    raise RuntimeError('三个玩具箱都查过却没有拿到小刀')
+                if self.move(s, box['x'], box['y'], 8):
+                    self.hold()
+                    self.pulse('e')
+                    mem['checked'].append(box['id'])
+
             def chariot(self, s):
                 # 开场先实际闪避一次，避免只靠纵向走位通关却漏掉 K 键验收。
                 if (not (s.get('counts') or {}).get('dodge') and not s.get('dodgeCd')
@@ -196,6 +219,8 @@ def main():
         missing = sorted(set(EXPECTED.get(cfg.chapter, [])) - seen)
         if missing:
             tester.errors.append({'kind': 'missing_marks', 'items': missing})
+        if cfg.chapter == 'ch6' and not any(n['kind'] == 'dream_knife_found' and n['fightT'] < 40 for n in tester.notes):
+            tester.errors.append({'kind': 'dream_knife_not_found_before_timeout'})
         bad = [e for e in evidence['events'] if e['type'] in ('loop_error', 'script_error', 'api_missing', 'fx_unknown', 'fx_error', 'tpl_px_error', 'startup_error', 'look_missing', 'video_missing')]
         if bad:
             tester.errors.append({'kind': 'game_events', 'items': bad})
