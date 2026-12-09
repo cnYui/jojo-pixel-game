@@ -154,6 +154,32 @@ def main():
                         return
                 return super().teach(s)
 
+            def chariot(self, s):
+                # 开场先实际闪避一次，避免只靠纵向走位通关却漏掉 K 键验收。
+                if not (s.get('counts') or {}).get('dodge') and not s.get('dodgeCd') and not s.get('playerAtk') and not s.get('playerRush'):
+                    self.hold(['ArrowRight' if s['px'] < 140 else 'ArrowLeft'])
+                    self.pulse('k')
+                    return
+                h = s.get('fightHint') or {}
+                if h.get('phase') == 2 and not h.get('statueUsed'):
+                    b = next((e for e in s.get('enemies') or [] if e[13]), None)
+                    if b:
+                        mem = self.mechanic.setdefault('b02_chariot', {})
+                        # 正面防守会被连续推回右墙；先闪过敌人再去金色箭头，不让读招分支抢走诱饵走位。
+                        if b[1] <= 44:
+                            mem['statueLureRight'] = True
+                        if b[1] >= 95:
+                            mem['statueLureRight'] = False
+                        target = 240 if mem.get('statueLureRight') else 34
+                        if self.move(s, target, 152, 3):
+                            return
+                        direction = 1 if target > s['px'] else -1
+                        if 0 < (b[1] - s['px']) * direction < 72 and not s.get('dodgeCd'):
+                            self.hold(['ArrowRight' if direction > 0 else 'ArrowLeft'])
+                            self.pulse('k')
+                        return
+                return super().chariot(s)
+
         route_args = playtest.parser().parse_args([cfg.chapter, '--out', str(cfg.out), '--timeout', str(cfg.max_min * 60)] + (['--shots-off'] if cfg.no_shots else []))
         tester = Route(page, route_args, cfg.out)
         try:
