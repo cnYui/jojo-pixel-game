@@ -198,6 +198,27 @@ def main():
                     self.pulse('e')
                     mem['checked'].append(box['id'])
 
+            def petshop(self, s):
+                e = (s.get('fx2') or {}).get('e') or {}
+                tele = e.get('tele') or {}
+                # 荷鲁斯已改用原路径三连爪，不再创建 mem.dash；须在预警结束前弹反第一爪。
+                # 仍按游戏的八帧窗口与真实 L 输入结算，不能等不存在的飞行对象。
+                if tele.get('move') == 'PS_DIVE':
+                    if not self.face(s, 1 if e['x'] >= s['px'] else -1):
+                        return
+                    left = tele['dur'] - tele['t']
+                    if left <= .10:
+                        self.hold(['l'])
+                        self.page.wait_for_timeout((max(0, left) + .08) * 1000)
+                        self.note('petshop_claw_parry', fight=s.get('fightId'), warningLeft=left)
+                    else:
+                        self.hold()
+                    return
+                if e.get('atkId') == 'PS_DIVE' and not e.get('dash'):
+                    self.hold(['l'])
+                    return
+                return super().petshop(s)
+
             def chariot(self, s):
                 # 开场先实际闪避一次，避免只靠纵向走位通关却漏掉 K 键验收。
                 if (not (s.get('counts') or {}).get('dodge') and not s.get('dodgeCd')
