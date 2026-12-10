@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw
 
 from p5_paths import REPO, GAME, ASSETS, META, SHARED_ART, SHARED_CAST, load_json, save_json
 sys.path.insert(0, str(REPO / 'tools'))
-from missing_art import filter_images
+from missing_art import filter_images, image_objects
 
 DATA = GAME / 'data'
 MUSIC = ['title', 'daily', 'tension', 'battle', 'sad', 'victory']
@@ -251,14 +251,19 @@ def main():
     for char in gd['chars'].values():
         want.update(key for frames in char.get('heads', {}).values() for key in frames)
     gd['missingArt'] = filter_images(5, images, groups)
-    missing = want - images.keys() - gd['missingArt'].keys()
+    side_art = DATA / 'side-remaster.js'
+    side_remaster = set()
+    if side_art.is_file():
+        for sprites in image_objects(side_art.read_text(encoding='utf-8')):
+            side_remaster.update(sprites)
+    missing = want - images.keys() - gd['missingArt'].keys() - side_remaster
     if missing:
         raise RuntimeError('元数据缺图：' + ', '.join(sorted(missing)))
     DATA.mkdir(parents=True, exist_ok=True)
     write_text(DATA / 'data_meta.js', 'window.GAME_DATA = ' + json.dumps(gd, ensure_ascii=False, separators=(',', ':')) + ';\n')
     for name, keys in sorted(groups.items()):
         keys = sorted(keys)
-        payload = json.dumps({k: images[k] for k in keys}, ensure_ascii=False, separators=(',', ':'))
+        payload = json.dumps({k: images[k] for k in keys if k not in side_remaster}, ensure_ascii=False, separators=(',', ':'))
         text = '(function(){var D=window.GAME_DATA;Object.assign(D.img,' + payload + ');D.packKeys[' + json.dumps(name) + ']=' + json.dumps(keys, ensure_ascii=False) + ';D.packsLoaded[' + json.dumps(name) + ']=true;})();\n'
         write_text(DATA / f'img_{name}.js', text)
     build_portraits()

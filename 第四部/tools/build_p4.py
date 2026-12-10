@@ -219,10 +219,13 @@ def main():
             want.add(p['image'])
     gd['missingArt'] = filter_images(4, gd['img'], groups)
     auxiliary = set()
+    replacement_keys = set()
     for source in Path(DATA).glob('*.js'):
         if not source.name.startswith('img_'):
             for images in image_objects(source.read_text('utf-8')):
                 auxiliary.update(images)
+                if source.name in {'side-remaster.js', 'surface-portraits.js'}:
+                    replacement_keys.update(images)
     miss = sorted(k for k in want if k not in gd['img'] and k not in gd['missingArt'] and k not in auxiliary)
     if miss:
         raise RuntimeError('元数据有未登记的缺图：' + ', '.join(miss))
@@ -235,7 +238,8 @@ def main():
     sizes = {'data_meta.js': len(js.encode('utf-8'))}
     for rp, keys in sorted(groups.items()):
         fname = 'img_core.js' if rp == 'core' else f'img_{rp}.js'
-        parts = [json.dumps(k, ensure_ascii=False) + ':' + json.dumps(gd['img'][k]) for k in keys]
+        parts = [json.dumps(k, ensure_ascii=False) + ':' + json.dumps(gd['img'][k])
+                 for k in keys if k not in replacement_keys]
         tail = f'D.packKeys[{json.dumps(rp)}]={json.dumps(keys, ensure_ascii=False)};D.packsLoaded[{json.dumps(rp)}]=true;'
         js = '(function(){var D=window.GAME_DATA;Object.assign(D.img,{' + ','.join(parts) + '});' + tail + '})();\n'
         write_text(os.path.join(DATA, fname), js)

@@ -74,6 +74,8 @@
     for (const f of FIELDS) if (!(f in D)) err('GAME_DATA 缺字段 ' + f);
     if (Object.keys(D.img).length) err('data_meta.js 里 img 应该是空对象');
     await loadScript(ROOT + 'img_core.js');
+    // 正式入口在基础包后载入路人专包，夹具没有该资源。
+    if (SRC === 'data') await loadScript(ROOT + 'p3-npc-art.js');
     const core = (D.packKeys && D.packKeys.core) || [];
     if (!core.length) err('packKeys.core 为空');
     if (!D.packsLoaded.core) err('packsLoaded.core 不是 true');

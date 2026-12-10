@@ -51,6 +51,38 @@
     return '#555566';
   }
   // 头像帧的原图尺寸不参与对白排版。
+  // 按图中可见像素统一对白头像的留白，源图尺寸和原构图不再决定头像框大小。
+  const portraitBounds = new WeakMap();
+  function drawDialoguePortrait(g, image, x, y, size) {
+    if (!G.ready(image)) return;
+    let bounds = portraitBounds.get(image);
+    if (!bounds) {
+      const w = image.naturalWidth, h = image.naturalHeight;
+      const canvas = G.mkCanvas(w, h, true);
+      const ctx = canvas.g;
+      ctx.drawImage(image, 0, 0);
+      let pixels;
+      try { pixels = ctx.getImageData(0, 0, w, h).data; }
+      catch (error) {
+        if (error.name !== 'SecurityError') throw error;
+        // 本地独立包禁读跨源像素时，头像仍绘制在固定尺寸的框中。
+      }
+      let left = w, top = h, right = -1, bottom = -1;
+      if (pixels) for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+        if (pixels[(yy * w + xx) * 4 + 3] < 48) continue;
+        left = Math.min(left, xx); top = Math.min(top, yy);
+        right = Math.max(right, xx); bottom = Math.max(bottom, yy);
+      }
+      bounds = right >= 0 ? [left, top, right - left + 1, bottom - top + 1] : [0, 0, w, h];
+      portraitBounds.set(image, bounds);
+    }
+    const [sx, sy, sw, sh] = bounds;
+    const inner = size - 6;
+    const ratio = Math.min(inner / sw, inner / sh);
+    const dw = Math.max(1, Math.round(sw * ratio)), dh = Math.max(1, Math.round(sh * ratio));
+    g.drawImage(image, sx, sy, sw, sh, x + Math.round((size - dw) / 2), y + size - 3 - dh, dw, dh);
+  }
+
   function headOf(cid, expr) {
     if (!cid || !G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
     const h = G.head(cid, expr || 'normal');
@@ -66,9 +98,15 @@
       meta = meta.startsWith('scene:') ? (D.scene || {})[meta.slice(6)] : (D.props || {})[meta.replace(/^prop:/, '')];
     }
     if (!meta) return false;
-    const im = G.image(meta.image);
+    const art = G.D?.p3NpcArt;
+    const detailKey = art?.sources[meta.image];
+    const detail = detailKey ? G.image(detailKey) : null;
+    const detailReady = G.ready(detail);
+    const im = detailReady ? detail : G.image(meta.image);
     if (!G.ready(im)) return false;
     const [w, h] = meta.size || [im.naturalWidth, im.naturalHeight];
+    const density = detailReady ? art.scale : 1;
+    const sw = w * density, sh = h * density;
     const n = meta.frames || 1;
     const f = Math.max(0, Math.min(n - 1, frame | 0));
     const pv = o.anchor === 'tl' ? [0, 0] : (meta.pivot || [w / 2, h]);
@@ -77,8 +115,8 @@
     g.save();
     g.imageSmoothingEnabled = false;
     if (o.alpha != null) g.globalAlpha *= o.alpha;
-    if (flip) { g.translate(dx + w * scale, dy); g.scale(-1, 1); g.drawImage(im, f * w, 0, w, h, 0, 0, w * scale, h * scale); }
-    else g.drawImage(im, f * w, 0, w, h, dx, dy, w * scale, h * scale);
+    if (flip) { g.translate(dx + w * scale, dy); g.scale(-1, 1); g.drawImage(im, f * sw, 0, sw, sh, 0, 0, w * scale, h * scale); }
+    else g.drawImage(im, f * sw, 0, sw, sh, dx, dy, w * scale, h * scale);
     g.restore();
     return true;
   }
@@ -731,7 +769,7 @@
         g.fillStyle = '#282446'; g.fillRect(px - 1, py - 1, size + 2, size + 2);
         const pf = typing && head.length > 1 ? Math.floor(G.clk.ui * 8) % 2 : 0;
         const im = G.ready(head[pf]) ? head[pf] : head[0];
-        G.drawPortrait(g, im, px, py, size);
+        drawDialoguePortrait(g, im, px, py, size);
       }
       if (d.name) {
         const tw = F.width(d.name) + 14;
@@ -794,7 +832,7 @@
       let tx = x0 + 10;
       if (b.head) {
         const cy = y0 + Math.round((hh - BARK_PORTRAIT) / 2);
-        G.drawPortrait(g, b.head[0], x0 + 7, cy, BARK_PORTRAIT);
+        drawDialoguePortrait(g, b.head[0], x0 + 7, cy, BARK_PORTRAIT);
         tx = x0 + BARK_PORTRAIT + 20;
       }
       if (b.name) F.draw(g, b.name, tx, y0 - 13, b.color, { outline: '#140c18' });
@@ -862,7 +900,7 @@
       let tx = x0 + 18;
       const hd = n.who ? headOf(n.who, n.expr) : null;
       if (hd) {
-        G.drawPortrait(g, hd[0], x0 + 8, y0 + 4, 56);
+        drawDialoguePortrait(g, hd[0], x0 + 8, y0 + 4, 56);
         tx = x0 + 74;
       }
       const tw = n.title ? F.draw(g, n.title, tx, y0 + 12, '#ffe26e', { outline: '#140c18' }) : 0;

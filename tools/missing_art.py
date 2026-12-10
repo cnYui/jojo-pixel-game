@@ -28,6 +28,14 @@ def image_objects(text):
             yield value
 
 
+def p3_npc_images(game):
+    """读取随游戏启动的第三部路人图包，旧 PNG 可在同键已被接管后退役。"""
+    source = Path(game) / 'data/p3-npc-art.js'
+    if not source.is_file():
+        return {}
+    return json.JSONDecoder().raw_decode(source.read_text('utf-8').split('const assets = ', 1)[1])[0]
+
+
 def packed_images(game):
     images = {}
     for path in sorted((Path(game) / 'data').glob('*.js')):

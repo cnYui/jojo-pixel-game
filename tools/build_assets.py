@@ -37,7 +37,7 @@ import subprocess  # noqa: E402
 import time  # noqa: E402
 import traceback  # noqa: E402
 import zlib  # noqa: E402
-from missing_art import registry as missing_art_registry
+from missing_art import p3_npc_images, registry as missing_art_registry
 
 HERE = os.path.dirname(os.path.abspath(__file__))     # 游戏\tools
 GAME = os.path.dirname(HERE)                          # 游戏
@@ -522,8 +522,9 @@ class Build:
             return False
         if newest_mtime(list(inputs) + [os.path.abspath(__file__)]) > os.path.getmtime(mp):
             return False
+        npc_images = {} if self.fixture_mode else p3_npc_images(self.game)
         for k, e in self.img_index.items():
-            if e.get("step") == step and not os.path.exists(self.img_path(k)):
+            if e.get("step") == step and k not in npc_images and not os.path.exists(self.img_path(k)):
                 return False
         self.cached_steps.append(step)
         print("  （缓存：输入没变，跳过）")
@@ -1260,8 +1261,9 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
     groups = {}
     missing_art = missing_art_registry(3) if not B.fixture_mode else {}
     gd['missingArt'] = missing_art
+    npc_keys = set() if B.fixture_mode else p3_npc_images(B.game).keys()
     for key, e in sorted(B.img_index.items()):
-        if key in missing_art or not os.path.isfile(B.img_path(key)):
+        if key in missing_art or (key not in npc_keys and not os.path.isfile(B.img_path(key))):
             continue
         pack = e.get("pack") or "core"
         if key.startswith("bg/"):
@@ -1330,6 +1332,8 @@ def assemble(B, data_dir, file_prefix="data/", packs_override=None, extra_meta=N
                 continue
             parts = []
             for key in keys:
+                if key in npc_keys:
+                    continue
                 fp = B.packaged_img_path(key)
                 if not fp or not os.path.exists(fp):
                     continue
@@ -1418,7 +1422,8 @@ def step_data(B):
     files = [B.img_path(k) for k in B.img_index]
     if (not B.force and os.path.exists(out) and os.path.exists(os.path.join(B.data, "img_core.js"))
             and newest_mtime(metas + files + [os.path.join(B.assets, "bg_gpt"),
-                                             os.path.join(B.registry, "packs.json"), os.path.abspath(__file__)])
+                                             os.path.join(B.registry, "packs.json"),
+                                             os.path.join(B.data, "p3-npc-art.js"), os.path.abspath(__file__)])
             <= os.path.getmtime(out)):
         B.cached_steps.append("data")
         print("  （缓存：输入没变，跳过）")
@@ -1486,8 +1491,9 @@ def step_check(B, snap0):
     for name, sec in (("chars", chars), ("props", pm), ("bg", bgm), ("ui", ui),
                       ("font", B.load_meta("font", {})), ("fxtex", B.load_meta("fxtex", {}))):
         walk(sec, name)
-    for k, e in B.img_index.items():
-        if not os.path.exists(B.img_path(k)) and k not in missing_art:
+    npc_images = {} if B.fixture_mode else p3_npc_images(B.game)
+    for k in B.img_index:
+        if k not in npc_images and not os.path.exists(B.img_path(k)) and k not in missing_art:
             errs.append(f"img_index 里的文件不存在：{k}")
 
     # 3. amap → animations，headAlias → heads
