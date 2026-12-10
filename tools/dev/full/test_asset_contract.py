@@ -191,8 +191,9 @@ def run():
 const G={STAGES:{},NAMES:{}},context=vm.createContext({window:{G}});
 for(const p of JSON.parse(process.argv[1]))vm.runInContext(fs.readFileSync(p,'utf8'),context,{filename:p,timeout:1000});
 process.stdout.write(JSON.stringify(G.STAGES));'''
+    # 启动 Node 可能受共享 Windows runner 调度拖慢；单个地图脚本仍限时 1 秒。
     stage_result = subprocess.run(['node', '-e', stage_js, json.dumps(stage_files)], cwd=GAME,
-                                  capture_output=True, text=True, encoding='utf-8', timeout=10)
+                                  capture_output=True, text=True, encoding='utf-8', timeout=60)
     if stage_result.returncode:
         issue('地图注册执行', 'stages', 'src/data/stages/*.js', stage_result.stderr.strip())
     else:
