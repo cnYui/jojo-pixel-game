@@ -212,9 +212,9 @@ def patch_xhs(s, name):
     return s
 
 
-def patch_files(files):
+def patch_files(files, *, prepared_layout=False):
     source_landscape = b'G.landscapeVersion' in files['engine/core.js']
-    if b'G.releaseLandscapeChecked' in files['engine/core.js'] or (MARKER.encode() in files['engine/core.js'] and not source_landscape):
+    if b'G.releaseLandscapeChecked' in files['engine/core.js'] or (MARKER.encode() in files['engine/core.js'] and not (source_landscape or prepared_layout)):
         raise ValueError('此包已经处理过 force_landscape.py，拒绝重复修补')
     if files['index.html'].count(b'<div id="rot">') != 1:
         raise ValueError('缺少唯一 #rot 根容器')
@@ -230,7 +230,16 @@ def patch_files(files):
                 raise ValueError('源版触屏合同缺项：' + required)
         changes['engine/core.js'] = files['engine/core.js'] + b'\nG.releaseLandscapeChecked=true;\n'
     else:
-        for name, transform in [('engine/core.js', patch_core), ('engine/touch.js', patch_touch), ('index.html', patch_html)]:
+        core = files['engine/core.js'].decode('utf-8')
+        if prepared_layout:
+            # 已校对过的模板横屏段仍需验证打包后的坐标入口。
+            for marker in ('G.rot = fh > fw;', 'G.layoutFrame =', 'G.pt =', 'G.vw', 'G.vh'):
+                if marker not in core:
+                    raise ValueError('模板横屏段缺项：' + marker)
+            changes['engine/core.js'] = files['engine/core.js'] + b'\nG.releaseLandscapeChecked=true;\n'
+        else:
+            changes['engine/core.js'] = patch_core(core).encode('utf-8')
+        for name, transform in [('engine/touch.js', patch_touch), ('index.html', patch_html)]:
             changes[name] = transform(files[name].decode('utf-8')).encode('utf-8')
     main = files['main.js'].decode('utf-8')
     if 'document.body.appendChild(document.createElement("div"))' in main:
@@ -245,8 +254,13 @@ def patch_files(files):
         for name in ['xhs_share_art.js', 'xhs_storage.js', 'xhs_abilities.js']:
             if name in files:
                 changes[name] = patch_xhs(files[name].decode('utf-8'), name).encode('utf-8')
+    elif 'iq_orient.js' in files:
+        # 爱奇艺的 SDK 桥接沿用独立脚本，仍执行下方横屏禁止项检查。
+        adapters = [name for name in ('iq_ad.js', 'engine/iq_ad.js') if name in files]
+        if len(adapters) != 1 or b'showRewardAdByH5Game' not in files[adapters[0]]:
+            raise ValueError('爱奇艺激励广告桥接缺失或重复')
     else:
-        raise ValueError('未知平台包：未找到 233 或小红书适配')
+        raise ValueError('未知平台包：未找到适配脚本')
     for name, value in {**files, **changes}.items():
         if not name.endswith(('.js', '.html', '.css')):
             continue

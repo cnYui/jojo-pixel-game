@@ -1,0 +1,489 @@
+{
+  "schema": 1,
+  "packages": [
+    {
+      "id": "233-p3-standard-f58ff91c6632d3c4cda0b49edf3aee5e9dda0cb54f55ba9b22729607ac086e21",
+      "platform": "233",
+      "part": "p3",
+      "variant": "standard",
+      "version": "1.0.13",
+      "source_commit": "c3c4b492ce3531665990f3e0e9f74cde1419aabc",
+      "sha256": "f58ff91c6632d3c4cda0b49edf3aee5e9dda0cb54f55ba9b22729607ac086e21",
+      "filename": "p3-233.zip",
+      "history": [
+        {
+          "state": "uploaded",
+          "at": "2026-12-09T11:07:58+00:00",
+          "evidence": "233-release-1209/upload_233_summary.json 登记创建平台版本，记录为未送审；233-release-1209/audit/p345/p3-233-build.json 的包校验值与建版记录一致。"
+        }
+      ],
+      "bytes": 8673982,
+      "notes": "同名本地 ZIP 为另一字节版本，SHA-256 为 fe712594d6667d97e8be0e0795f20d406373e2892e6bfa162b1c7d4ffb4bb851。"
+    },
+    {
+      "id": "233-p3-standard-fe712594d6667d97e8be0e0795f20d406373e2892e6bfa162b1c7d4ffb4bb851",
+      "platform": "233",
+      "part": "p3",
+      "variant": "standard",
+      "version": null,
+      "source_commit": null,
+      "sha256": "fe712594d6667d97e8be0e0795f20d406373e2892e6bfa162b1c7d4ffb4bb851",
+      "filename": "p3-233.zip",
+      "history": [
+        {
+          "state": "unknown",
+          "at": "2026-12-09T11:47:08+00:00",
+          "evidence": "233-release-1209/out/p3-233.zip 的 SHA-256 与建版记录不同，无法确认源码、版本或平台状态。"
+        }
+      ],
+      "bytes": 8673982,
+      "local_archive": "233-release-1209/out/p3-233.zip"
+    },
+    {
+      "id": "233-p4-standard-29a207d3cb5041c806d90cfcbfdd7f5e4840b19d740d28399036e728063cc17e",
+      "platform": "233",
+      "part": "p4",
+      "variant": "standard",
+      "version": "1.0.9",
+      "source_commit": "c3c4b492ce3531665990f3e0e9f74cde1419aabc",
+      "sha256": "29a207d3cb5041c806d90cfcbfdd7f5e4840b19d740d28399036e728063cc17e",
+      "filename": "p4-233.zip",
+      "history": [
+        {
+          "state": "uploaded",
+          "at": "2026-12-09T11:07:58+00:00",
+          "evidence": "233-release-1209/upload_233_summary.json 登记创建平台版本，记录为未送审；233-release-1209/audit/p345/p4-233-build.json 的包校验值与建版记录一致。"
+        }
+      ],
+      "bytes": 7685511,
+      "local_archive": "233-release-1209/out/p4-233.zip"
+    },
+    {
+      "id": "233-p5-standard-f4278dcd5286e9e1f5652ac50bd155012b60e1c1dd731bfadbb4355066fb28cb",
+      "platform": "233",
+      "part": "p5",
+      "variant": "standard",
+      "version": "1.0.6",
+      "source_commit": "c3c4b492ce3531665990f3e0e9f74cde1419aabc",
+      "sha256": "f4278dcd5286e9e1f5652ac50bd155012b60e1c1dd731bfadbb4355066fb28cb",
+      "filename": "p5-233.zip",
+      "history": [
+        {
+          "state": "uploaded",
+          "at": "2026-12-09T11:07:58+00:00",
+          "evidence": "233-release-1209/upload_233_summary.json 登记创建平台版本，记录为未送审；233-release-1209/audit/p345/p5-233-build.json 的包校验值与建版记录一致。"
+        }
+      ],
+      "bytes": 6009968,
+      "notes": "同名本地 ZIP 为另一字节版本，SHA-256 为 a2cd7cae3f70743e19a332d968720ae250f065bf9375c5d40406d90935b47105。"
+    },
+    {
+      "id": "233-p5-standard-a2cd7cae3f70743e19a332d968720ae250f065bf9375c5d40406d90935b47105",
+      "platform": "233",
+      "part": "p5",
+      "variant": "standard",
+      "version": null,
+      "source_commit": null,
+      "sha256": "a2cd7cae3f70743e19a332d968720ae250f065bf9375c5d40406d90935b47105",
+      "filename": "p5-233.zip",
+      "history": [
+        {
+          "state": "unknown",
+          "at": "2026-12-09T11:47:09+00:00",
+          "evidence": "233-release-1209/out/p5-233.zip 的 SHA-256 与建版记录不同，无法确认源码、版本或平台状态。"
+        }
+      ],
+      "bytes": 6009975,
+      "local_archive": "233-release-1209/out/p5-233.zip"
+    },
+    {
+      "id": "iqiyi-p3-standard-c716afd9dabf1f9631c4b9daf15176c28c688b81773b105fcbada744c02804ba",
+      "platform": "iqiyi",
+      "part": "p3",
+      "variant": "standard",
+      "version": "v1.3.0",
+      "source_commit": null,
+      "sha256": "c716afd9dabf1f9631c4b9daf15176c28c688b81773b105fcbada744c02804ba",
+      "filename": "jojo3-iqiyi-1.3.0-20261204.zip",
+      "history": [
+        {
+          "state": "in_review",
+          "at": "2026-12-04T12:28:00+09:00",
+          "evidence": "iqiyi-reward-20261204/review-submitted-20261204.json 归档后台观察显示当时审核中；本地 ZIP 校验值一致，源码与后续状态待核实。"
+        }
+      ],
+      "bytes": 9676040,
+      "local_archive": "iqiyi-reward-20261204/upload/jojo3-iqiyi-1.3.0-20261204.zip"
+    },
+    {
+      "id": "iqiyi-p3-standard-v1.2.0-portal-observation",
+      "platform": "iqiyi",
+      "part": "p3",
+      "variant": "standard",
+      "version": "v1.2.0",
+      "source_commit": null,
+      "sha256": null,
+      "filename": "jojo3-iqiyi-ad-20261125-nocur.zip",
+      "history": [
+        {
+          "state": "live",
+          "at": "2026-12-04T12:28:00+09:00",
+          "evidence": "iqiyi-reward-20261204/review-submitted-20261204.json 归档后台观察记录确认当时的线上版本，尚无对应 ZIP 校验值或源码提交记录。"
+        }
+      ]
+    },
+    {
+      "id": "iqiyi-p3-standard-bd465fc2c4b4ecea9a8fd8a7379f2d3b2e89251cfb9356d04f137a92e54af250",
+      "platform": "iqiyi",
+      "part": "p3",
+      "variant": "standard",
+      "version": null,
+      "source_commit": null,
+      "sha256": "bd465fc2c4b4ecea9a8fd8a7379f2d3b2e89251cfb9356d04f137a92e54af250",
+      "filename": "jojo3-iqiyi-1209.zip",
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-09T11:06:16+00:00",
+          "evidence": "iqiyi-release-1209/build_iqiyi_summary.json 只记录构建和 ZIP 校验值，无法确认源码、平台版本或后续状态。"
+        }
+      ],
+      "bytes": 8665356,
+      "local_archive": "iqiyi-release-1209/jojo3-iqiyi-1209.zip"
+    },
+    {
+      "id": "iqiyi-p5-standard-9cf1039751688016cb9ad9afe4a1d2f7f111e32509dc9cb50ea9fa2112108d58",
+      "platform": "iqiyi",
+      "part": "p5",
+      "variant": "standard",
+      "version": "v1.4.0",
+      "source_commit": null,
+      "sha256": "9cf1039751688016cb9ad9afe4a1d2f7f111e32509dc9cb50ea9fa2112108d58",
+      "filename": "jojo5-iqiyi-1.4.0-20261204.zip",
+      "history": [
+        {
+          "state": "in_review",
+          "at": "2026-12-04T12:28:00+09:00",
+          "evidence": "iqiyi-reward-20261204/review-submitted-20261204.json 归档后台观察显示当时审核中；本地 ZIP 校验值一致，源码与后续状态待核实。"
+        }
+      ],
+      "bytes": 5348228,
+      "local_archive": "iqiyi-reward-20261204/upload/jojo5-iqiyi-1.4.0-20261204.zip"
+    },
+    {
+      "id": "iqiyi-p5-standard-v1.3.0-portal-observation",
+      "platform": "iqiyi",
+      "part": "p5",
+      "variant": "standard",
+      "version": "v1.3.0",
+      "source_commit": null,
+      "sha256": null,
+      "filename": "jojo5-iqiyi-ad-perf-20261130.zip",
+      "history": [
+        {
+          "state": "live",
+          "at": "2026-12-04T12:28:00+09:00",
+          "evidence": "iqiyi-reward-20261204/review-submitted-20261204.json 归档后台观察记录确认当时的线上版本，尚无对应 ZIP 校验值或源码提交记录。"
+        }
+      ]
+    },
+    {
+      "id": "iqiyi-p5-standard-dfbe27c918d36c4ec64c31710deef524b97399227b9f82ba5cde856d39637b9b",
+      "platform": "iqiyi",
+      "part": "p5",
+      "variant": "standard",
+      "version": null,
+      "source_commit": null,
+      "sha256": "dfbe27c918d36c4ec64c31710deef524b97399227b9f82ba5cde856d39637b9b",
+      "filename": "jojo5-iqiyi-1209.zip",
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-09T11:06:16+00:00",
+          "evidence": "iqiyi-release-1209/build_iqiyi_summary.json 只记录构建和 ZIP 校验值，无法确认源码、平台版本或后续状态。"
+        }
+      ],
+      "bytes": 5999742,
+      "local_archive": "iqiyi-release-1209/jojo5-iqiyi-1209.zip"
+    },
+    {
+      "id": "xhs-p3-demo-1.0.22-portal-observation",
+      "platform": "xhs",
+      "part": "p3",
+      "variant": "demo",
+      "version": "1.0.22",
+      "source_commit": null,
+      "sha256": null,
+      "filename": null,
+      "history": [
+        {
+          "state": "live",
+          "at": "2026-12-08T06:52:00+00:00",
+          "evidence": "xhs-paid-1208/list.json 归档列表显示已发布；该应用与试玩建版记录的应用编号相同。源码及 ZIP 待核实。"
+        }
+      ]
+    },
+    {
+      "id": "xhs-p3-demo-44317a660856719436f0b9a3af7fc5e3c9b27e9f665a69092b8832b83c43f08c",
+      "platform": "xhs",
+      "part": "p3",
+      "variant": "demo",
+      "version": null,
+      "source_commit": "9f9c3d28c792417605cd7df2c3c2f5b979639ec2",
+      "sha256": "44317a660856719436f0b9a3af7fc5e3c9b27e9f665a69092b8832b83c43f08c",
+      "filename": "p3-xhs-demo.zip",
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-08T08:07:51+00:00",
+          "evidence": "xhs-paid-1208/out-w6/build-manifest.json 与本地 ZIP 的 SHA-256 一致；平台版本及后续状态待核实。"
+        }
+      ],
+      "bytes": 9363915,
+      "local_archive": "xhs-paid-1208/out-w6/p3-xhs-demo.zip"
+    },
+    {
+      "id": "xhs-p3-demo-36b84b7501c2ec8df99ca4ce38bd89556b4247cb1bc99e3ff3562aa1ba95c4bb",
+      "platform": "xhs",
+      "part": "p3",
+      "variant": "demo",
+      "version": "1.0.23",
+      "source_commit": "3d6a28b2aad8dc1be21bd95917225d643989482a",
+      "sha256": "36b84b7501c2ec8df99ca4ce38bd89556b4247cb1bc99e3ff3562aa1ba95c4bb",
+      "filename": "p3-xhs-demo.zip",
+      "history": [
+        {
+          "state": "unknown",
+          "at": "2026-12-08T08:47:53+00:00",
+          "evidence": "xhs-paid-1208/submit-p3-demo.json 的提交参数可按 MD5 对应本地 ZIP，平台审核及上线结果待核实。"
+        }
+      ],
+      "bytes": 9364348,
+      "local_archive": "xhs-paid-1208/out4/p3-xhs-demo.zip"
+    },
+    {
+      "id": "xhs-p3-demo-670e64d751fd6cf1f756bb9877c4fe0db11ec479649351531972d1d550b22380",
+      "platform": "xhs",
+      "part": "p3",
+      "variant": "demo",
+      "version": "1.0.24",
+      "source_commit": "690e537ddd15de4fac1e17a713d028ce98bc8ea6",
+      "sha256": "670e64d751fd6cf1f756bb9877c4fe0db11ec479649351531972d1d550b22380",
+      "filename": "p3-xhs-demo.zip",
+      "history": [
+        {
+          "state": "unknown",
+          "at": "2026-12-08T12:51:12+00:00",
+          "evidence": "xhs-paid-1208/submit5-p3-demo.json 的提交参数可按 MD5 对应本地 ZIP，平台审核及上线结果待核实。"
+        }
+      ],
+      "bytes": 9420588,
+      "local_archive": "xhs-paid-1208/out5/p3-xhs-demo.zip"
+    },
+    {
+      "id": "xhs-p3-full-cd4d1f9d1e11f61a1c370713bc59683ed81dbfcffd382fc919357a6af1647cb5",
+      "platform": "xhs",
+      "part": "p3",
+      "variant": "full",
+      "version": null,
+      "source_commit": "9f9c3d28c792417605cd7df2c3c2f5b979639ec2",
+      "sha256": "cd4d1f9d1e11f61a1c370713bc59683ed81dbfcffd382fc919357a6af1647cb5",
+      "filename": "p3-xhs-full.zip",
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-08T08:07:55+00:00",
+          "evidence": "xhs-paid-1208/out-w6/build-manifest.json 与本地 ZIP 的 SHA-256 一致；平台版本及后续状态待核实。"
+        }
+      ],
+      "bytes": 9362866,
+      "local_archive": "xhs-paid-1208/out-w6/p3-xhs-full.zip"
+    },
+    {
+      "id": "xhs-p4-demo-1.0.11-portal-observation",
+      "platform": "xhs",
+      "part": "p4",
+      "variant": "demo",
+      "version": "1.0.11",
+      "source_commit": null,
+      "sha256": null,
+      "filename": null,
+      "history": [
+        {
+          "state": "live",
+          "at": "2026-12-08T06:52:00+00:00",
+          "evidence": "xhs-paid-1208/list.json 归档列表显示已发布；该应用与试玩建版记录的应用编号相同。源码及 ZIP 待核实。"
+        }
+      ]
+    },
+    {
+      "id": "xhs-p4-demo-5491a4c98c59029e218fa94eb8ace5b6761a8790d912b7856c4b44759c9b9de7",
+      "platform": "xhs",
+      "part": "p4",
+      "variant": "demo",
+      "version": null,
+      "source_commit": "9f9c3d28c792417605cd7df2c3c2f5b979639ec2",
+      "sha256": "5491a4c98c59029e218fa94eb8ace5b6761a8790d912b7856c4b44759c9b9de7",
+      "filename": "p4-xhs-demo.zip",
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-08T08:08:09+00:00",
+          "evidence": "xhs-paid-1208/out-w6/build-manifest.json 与本地 ZIP 的 SHA-256 一致；平台版本及后续状态待核实。"
+        }
+      ],
+      "bytes": 8152458,
+      "local_archive": "xhs-paid-1208/out-w6/p4-xhs-demo.zip"
+    },
+    {
+      "id": "xhs-p4-demo-dc65e8ee94e79f795b9dc083d5a876afafd3de788282354705468aa6fdd845d9",
+      "platform": "xhs",
+      "part": "p4",
+      "variant": "demo",
+      "version": "1.0.12",
+      "source_commit": "3d6a28b2aad8dc1be21bd95917225d643989482a",
+      "sha256": "dc65e8ee94e79f795b9dc083d5a876afafd3de788282354705468aa6fdd845d9",
+      "filename": "p4-xhs-demo.zip",
+      "history": [
+        {
+          "state": "unknown",
+          "at": "2026-12-08T08:38:28+00:00",
+          "evidence": "xhs-paid-1208/submit-p4-demo.json 的提交参数可按 MD5 对应本地 ZIP，平台审核及上线结果待核实。"
+        }
+      ],
+      "bytes": 8152892,
+      "local_archive": "xhs-paid-1208/out4/p4-xhs-demo.zip"
+    },
+    {
+      "id": "xhs-p4-demo-2f1e5e8ceca3f86548fdefb11ef6a015f0e3f73ded3ff735d725bd123ddcda62",
+      "platform": "xhs",
+      "part": "p4",
+      "variant": "demo",
+      "version": "1.0.13",
+      "source_commit": "690e537ddd15de4fac1e17a713d028ce98bc8ea6",
+      "sha256": "2f1e5e8ceca3f86548fdefb11ef6a015f0e3f73ded3ff735d725bd123ddcda62",
+      "filename": "p4-xhs-demo.zip",
+      "history": [
+        {
+          "state": "unknown",
+          "at": "2026-12-08T12:51:12+00:00",
+          "evidence": "xhs-paid-1208/submit5-p4-demo.json 的提交参数可按 MD5 对应本地 ZIP，平台审核及上线结果待核实。"
+        }
+      ],
+      "bytes": 8210221,
+      "local_archive": "xhs-paid-1208/out5/p4-xhs-demo.zip"
+    },
+    {
+      "id": "xhs-p4-full-c27bb22364d6b3b3cdf3446ac8ac1fd42281d671c02a75d5ca377a9c9b757a2e",
+      "platform": "xhs",
+      "part": "p4",
+      "variant": "full",
+      "version": null,
+      "source_commit": "9f9c3d28c792417605cd7df2c3c2f5b979639ec2",
+      "sha256": "c27bb22364d6b3b3cdf3446ac8ac1fd42281d671c02a75d5ca377a9c9b757a2e",
+      "filename": "p4-xhs-full.zip",
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-08T08:08:18+00:00",
+          "evidence": "xhs-paid-1208/out-w6/build-manifest.json 与本地 ZIP 的 SHA-256 一致；平台版本及后续状态待核实。"
+        }
+      ],
+      "bytes": 8151464,
+      "local_archive": "xhs-paid-1208/out-w6/p4-xhs-full.zip"
+    },
+    {
+      "id": "xhs-p5-demo-1.0.4-portal-observation",
+      "platform": "xhs",
+      "part": "p5",
+      "variant": "demo",
+      "version": "1.0.4",
+      "source_commit": null,
+      "sha256": null,
+      "filename": null,
+      "history": [
+        {
+          "state": "live",
+          "at": "2026-12-08T06:52:00+00:00",
+          "evidence": "xhs-paid-1208/list.json 归档列表显示已发布；该应用与试玩建版记录的应用编号相同。源码及 ZIP 待核实。"
+        }
+      ]
+    },
+    {
+      "id": "xhs-p5-demo-777e14773632ed511a74a93b5fae2835ce17809bf7b54f3eafac642f79e51ad6",
+      "platform": "xhs",
+      "part": "p5",
+      "variant": "demo",
+      "version": null,
+      "source_commit": "9f9c3d28c792417605cd7df2c3c2f5b979639ec2",
+      "sha256": "777e14773632ed511a74a93b5fae2835ce17809bf7b54f3eafac642f79e51ad6",
+      "filename": "p5-xhs-demo.zip",
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-08T08:08:38+00:00",
+          "evidence": "xhs-paid-1208/out-w6/build-manifest.json 与本地 ZIP 的 SHA-256 一致；平台版本及后续状态待核实。"
+        }
+      ],
+      "bytes": 6953699,
+      "local_archive": "xhs-paid-1208/out-w6/p5-xhs-demo.zip"
+    },
+    {
+      "id": "xhs-p5-demo-86897a1a34b17d7280e3ff2adb757047eb9cbc5b8e350886388574184fdd0612",
+      "platform": "xhs",
+      "part": "p5",
+      "variant": "demo",
+      "version": "1.0.5",
+      "source_commit": "3d6a28b2aad8dc1be21bd95917225d643989482a",
+      "sha256": "86897a1a34b17d7280e3ff2adb757047eb9cbc5b8e350886388574184fdd0612",
+      "filename": "p5-xhs-demo.zip",
+      "history": [
+        {
+          "state": "unknown",
+          "at": "2026-12-08T08:38:28+00:00",
+          "evidence": "xhs-paid-1208/submit-p5-demo.json 的提交参数可按 MD5 对应本地 ZIP，平台审核及上线结果待核实。"
+        }
+      ],
+      "bytes": 6998967,
+      "local_archive": "xhs-paid-1208/out4/p5-xhs-demo.zip"
+    },
+    {
+      "id": "xhs-p5-demo-d5fced5a07f3bd01f613fc5b4bf3e7ba1ab3c5aa4cbd8b0092ca4ebfac22bd67",
+      "platform": "xhs",
+      "part": "p5",
+      "variant": "demo",
+      "version": "1.0.6",
+      "source_commit": "690e537ddd15de4fac1e17a713d028ce98bc8ea6",
+      "sha256": "d5fced5a07f3bd01f613fc5b4bf3e7ba1ab3c5aa4cbd8b0092ca4ebfac22bd67",
+      "filename": "p5-xhs-demo.zip",
+      "history": [
+        {
+          "state": "unknown",
+          "at": "2026-12-08T12:51:12+00:00",
+          "evidence": "xhs-paid-1208/submit5-p5-demo.json 的提交参数可按 MD5 对应本地 ZIP，平台审核及上线结果待核实。"
+        }
+      ],
+      "bytes": 7001724,
+      "local_archive": "xhs-paid-1208/out5/p5-xhs-demo.zip"
+    },
+    {
+      "id": "xhs-p5-full-65b28b4891da45333e6d9dea48a352a8dfa91cf056a9910328dc5fed3b3dec93",
+      "platform": "xhs",
+      "part": "p5",
+      "variant": "full",
+      "version": null,
+      "source_commit": "9f9c3d28c792417605cd7df2c3c2f5b979639ec2",
+      "sha256": "65b28b4891da45333e6d9dea48a352a8dfa91cf056a9910328dc5fed3b3dec93",
+      "filename": "p5-xhs-full.zip",
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-08T08:08:44+00:00",
+          "evidence": "xhs-paid-1208/out-w6/build-manifest.json 与本地 ZIP 的 SHA-256 一致；平台版本及后续状态待核实。"
+        }
+      ],
+      "bytes": 6952536,
+      "local_archive": "xhs-paid-1208/out-w6/p5-xhs-full.zip"
+    }
+  ]
+}

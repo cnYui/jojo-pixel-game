@@ -1,0 +1,41 @@
+{
+  "parts": [
+    "p3",
+    "p5"
+  ],
+  "variants": [
+    "standard"
+  ],
+  "packaging": {
+    "audio_kbps": 32,
+    "before_game": [
+      "iq_orient.js"
+    ],
+    "after_game": []
+  },
+  "ads": {
+    "provider": "爱奇艺 H5 SDK",
+    "mode": "rewarded_video",
+    "sdk_url": "https://static-d.iqiyi.com/webplatform/jssdk/iqiyi.js",
+    "sdk_async": false,
+    "adapter": "engine/ads.js",
+    "bridges": {
+      "p3": [
+        "iq_ad.js"
+      ],
+      "p5": [
+        "engine/iq_ad.js"
+      ]
+    },
+    "markers": {
+      "p3": {
+        "engine/ads.js": "IqRewardAd",
+        "iq_ad.js": "showRewardAdByH5Game"
+      },
+      "p5": {
+        "engine/ads.js": "IqRewardAd",
+        "engine/iq_ad.js": "showRewardAdByH5Game"
+      }
+    }
+  }
+}

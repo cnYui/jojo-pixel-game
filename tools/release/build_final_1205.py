@@ -18,7 +18,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 BASE = Path('D:/CodeWorkSpace/jojo-landscape-1205/in')
 DEST = ROOT / '发布/final1205'
-ESBUILD = next(Path('D:/CodeWorkSpace/233-ads-20261129/p5-training-20261204/build-tools').rglob('esbuild.exe'))
+ESBUILD_DIR = Path('D:/CodeWorkSpace/233-ads-20261129/p5-training-20261204/build-tools')
 SOURCES = {'p3': ROOT, 'p4': ROOT/'第四部/游戏', 'p5': ROOT/'第五部/游戏'}
 TEMPLATES = {f'{p}-{s}': BASE/(f'{p}-xhs-base.zip' if s=='xhs' else f'{p}-233-online-{v}.zip')
              for p,v in [('p3','1.0.11'),('p4','1.0.7'),('p5','1.0.4')] for s in ['233','xhs']}
@@ -28,10 +28,10 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def compile_js(data):
+def compile_js(data, esbuild):
     if isinstance(data,str):
         data=data.encode('utf-8')
-    return subprocess.check_output([str(ESBUILD),'--target=es2017','--legal-comments=none',
+    return subprocess.check_output([str(esbuild),'--target=es2017','--legal-comments=none',
                                     '--log-level=error'], input=data).decode('utf-8').replace('\r\n','\n')
 
 
@@ -39,15 +39,14 @@ def js_object(text, marker):
     return json.JSONDecoder().raw_decode(text.split(marker,1)[1].lstrip())[0]
 
 
-def load_recipe(name):
-    spec=importlib.util.spec_from_file_location(name,Path('D:/CodeWorkSpace/jojo4_release/tools')/(name+'.py'))
+def load_recipe(path):
+    spec=importlib.util.spec_from_file_location('jojo_release_audio', path)
     module=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-def compact_images(data, background=False):
-    cache=DEST/'cache/images'
+def compact_images(data, cache, background=False):
     cache.mkdir(parents=True,exist_ok=True)
     def convert(encoded):
         raw=base64.b64decode(encoded)
@@ -83,23 +82,45 @@ def compact_images(data, background=False):
     return re.sub(pattern,lambda m:converted[m[1]],text).encode('utf-8')
 
 
-def build(part, platform, final_out):
+def build(part, platform, final_out, *, source=None, template=None, work=None,
+          esbuild=None, audio_recipe=None, source_commit=None, profile=None, adapters=None, release_info=None):
     key = part+'-'+platform
-    source = SOURCES[part]
-    with zipfile.ZipFile(TEMPLATES[key]) as old:
-        legacy = {n:old.read(n) for n in old.namelist()}
-    extra = {n:v for n,v in legacy.items() if n.endswith('.js') and not n.startswith(('data/','engine/','story/','src/')) and n!='main.js'}
+    source = source or SOURCES[part]
+    template = template or TEMPLATES[key]
+    work = work or DEST
+    esbuild = esbuild or next(ESBUILD_DIR.rglob('esbuild.exe'))
+    audio_recipe = audio_recipe or Path('D:/CodeWorkSpace/jojo4_release/tools/audio_patch.py')
+    with zipfile.ZipFile(template) as old:
+        legacy = {entry.filename: old.read(entry) for entry in old.infolist() if not entry.is_dir()}
+    if profile:
+        packaging = profile['packaging']
+        ads = profile['ads']
+        prefix = packaging['before_game']
+        suffix = packaging['after_game']
+        bridge = ads['bridges'][part]
+        required = {'polyfill.js', *prefix, *suffix, ads['adapter'], *bridge}
+        if required - legacy.keys() - (adapters or {}).keys():
+            raise ValueError('平台模板缺少适配文件：' + ', '.join(sorted(required - legacy.keys() - (adapters or {}).keys())))
+        extra = {name: (adapters or {})[name] if name in (adapters or {}) else legacy[name]
+                 for name in sorted(required)}
+        for name, marker in ads['markers'][part].items():
+            if marker.encode('utf-8') not in extra[name]:
+                raise ValueError('广告适配与平台配置不符：' + name)
+    else:
+        extra = {n:v for n,v in legacy.items() if n.endswith('.js') and not n.startswith(('data/','engine/','story/','src/')) and n!='main.js'}
     # 分享模块引用现有平台海报，不能只复制脚本而漏掉它实际读取的图片。
     if platform=='xhs':
         extra.update({n:v for n,v in legacy.items() if n.startswith('assets/share_art/') and not n.endswith('/')})
-    extra.update({n:legacy[n] for n in ['engine/audio_xhs.js','engine/ads.js'] if n in legacy and
-                  (platform=='xhs' and n=='engine/audio_xhs.js' or platform=='233' and n=='engine/ads.js')})
+    if not profile:
+        extra.update({n:legacy[n] for n in ['engine/audio_xhs.js','engine/ads.js'] if n in legacy and
+                      (platform=='xhs' and n=='engine/audio_xhs.js' or platform=='233' and n=='engine/ads.js')})
     html = (source/'index.html').read_text('utf-8')
     meta=js_object((source/'data/data_meta.js').read_text('utf-8'),'=')
-    audio=load_recipe('audio_patch')
-    audio.CACHE=str(DEST/'cache/audio')
-    audio_dir=DEST/'audio'/part
-    audio_stats=audio.pack_data(str(audio_dir),meta,str(source),12,music_kbps=32,sfx_kbps=32,all_music=True)
+    audio=load_recipe(audio_recipe)
+    audio.CACHE=str(work/'cache/audio')
+    audio_dir=work/'audio'/part
+    audio_kbps = profile['packaging']['audio_kbps'] if profile else 32
+    audio_stats=audio.pack_data(str(audio_dir),meta,str(source),12,music_kbps=audio_kbps,sfx_kbps=audio_kbps,all_music=True)
     ordered = re.findall(r'<script\b[^>]*\bsrc="([^"]+)"[^>]*></script>',html)
     assert all(not n.startswith('http') for n in ordered)
     files = {}
@@ -115,7 +136,7 @@ def build(part, platform, final_out):
             continue
         raw = path.read_bytes()
         proof[name] = digest(raw)
-        files[name] = compile_js(raw).encode('utf-8')
+        files[name] = compile_js(raw, esbuild).encode('utf-8')
     for name in list(files):
         if name.startswith('data/music/') or re.fullmatch(r'data/sfx(?:_\d+)?\.js',name):
             del files[name]
@@ -124,7 +145,7 @@ def build(part, platform, final_out):
     files['data/data_meta.js']=('window.GAME_DATA='+json.dumps(meta,ensure_ascii=False,separators=(',',':'))+';\n').encode('utf-8')
     for name,value in list(files.items()):
         if b'data:image/png;base64,' in value:
-            files[name]=compact_images(value,name.startswith('data/img_scene_'))
+            files[name]=compact_images(value, work/'cache/images', name.startswith('data/img_scene_'))
     assert {'data/jp_words.js','engine/jp_battle_fx.js'} <= files.keys(), key
     # 复用原平台的广告、音频路由及分享/存档入口；不读取或输出配置值。
     files.update(extra)
@@ -158,11 +179,15 @@ def build(part, platform, final_out):
         assert 'G.screen.width = G.UW' in layout
         files['engine/core.js'] = (core[:start]+layout+core[end:]).encode('utf-8')
     if platform=='xhs':
-        files['engine/audio.js']=compile_js(audio.patch_engine((source/'engine/audio.js').read_text('utf-8'))).encode('utf-8')
+        files['engine/audio.js']=compile_js(audio.patch_engine((source/'engine/audio.js').read_text('utf-8')), esbuild).encode('utf-8')
         pos=ordered.index('engine/audio.js')
         ordered.insert(pos,'engine/audio_xhs.js')
     elif 'engine/ads.js' not in ordered:
         ordered.insert(ordered.index('engine/fight.js'),'engine/ads.js')
+    if profile:
+        # 平台广告桥接必须早于游戏广告模块执行。
+        index = ordered.index(ads['adapter'])
+        ordered[index:index] = [name for name in bridge if name not in ordered]
     assert 'title_song' not in meta.get('audio',{}).get('music',{})
     if platform=='xhs':
         extras=sorted(n for n in files if n.startswith('data/') and n not in ordered
@@ -195,15 +220,19 @@ def build(part, platform, final_out):
     html=re.sub(r'<script\b[^>]*>.*?</script>\s*','',html,flags=re.S)
     html=re.sub(r'<!--.*?-->','',html,flags=re.S)
     scripts=[]
-    if platform=='233':
-        scripts+=['ark_support_cfg.js','ark_support.js']
+    if profile:
+        sdk = ads['sdk_url']
+        tag = '<script' + (' async' if ads['sdk_async'] else '') + ' src="' + sdk + '"></script>\n'
+        html=html.replace('</head>', tag + '</head>', 1)
+        scripts=['polyfill.js', *prefix, *ordered, *suffix]
+    elif platform=='233':
+        scripts=['polyfill.js','ark_support_cfg.js','ark_support.js',*ordered,'ark_support_hook.js']
         html=html.replace('<meta charset=', '<script async src="https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js"></script>\n<meta charset=',1)
     else:
+        scripts=['polyfill.js']
         scripts += [n for n in re.findall(r'<script\b[^>]*\bsrc="([^"]+)"',old_html)
                     if n in extra and n!='engine/audio_xhs.js' and n!='polyfill.js']
-    scripts=['polyfill.js']+scripts+ordered
-    if platform=='233':
-        scripts+=['ark_support_hook.js']
+        scripts+=ordered
     # 平台适配脚本在各自既有顺序下装载；正式游戏脚本仍以源码的顺序运行。
     scripts=list(dict.fromkeys(scripts))
     assert all(n in files for n in scripts), [n for n in scripts if n not in files]
@@ -211,8 +240,10 @@ def build(part, platform, final_out):
     if 'rel="icon"' not in html:
         html=html.replace('</head>','<link rel="icon" href="data:,">\n</head>')
     files['index.html']=html.encode('utf-8')
+    if release_info:
+        files['release-info.json'] = json.dumps(release_info, ensure_ascii=False).encode('utf-8')
     assert not re.search(r'<script(?![^>]*\bsrc=)[^>]*>',html)
-    target=DEST/'in'/f'{key}.zip'
+    target=work/'in'/f'{key}.zip'
     target.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         for name,value in sorted(files.items()):
@@ -223,12 +254,13 @@ def build(part, platform, final_out):
     result=subprocess.check_output([sys.executable,'-B',str(ROOT/'tools/release/force_landscape.py'),
                                     str(target),str(final_target)],env=dict(os.environ,PYTHONUTF8='1'))
     record=json.loads(result)
-    record.update(source_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),
+    record.update(source_head=source_commit or subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),
                   source_files=proof, audio=audio_stats, image_conversion='人物头像界面逐像素一致的无损 WebP；场景沿用发布配方 WebP Q80，尺寸不变',
-                  template=str(TEMPLATES[key]),template_sha256=digest(TEMPLATES[key].read_bytes()))
-    (DEST/'audit/p345').mkdir(parents=True,exist_ok=True)
-    (DEST/'audit/p345'/f'{key}-build.json').write_text(json.dumps(record,ensure_ascii=False,indent=2),'utf-8')
+                  template=str(template),template_sha256=digest(template.read_bytes()))
+    (work/'audit/p345').mkdir(parents=True,exist_ok=True)
+    (work/'audit/p345'/f'{key}-build.json').write_text(json.dumps(record,ensure_ascii=False,indent=2),'utf-8')
     print(key,record['entries'],record['bytes'],record['sha256'],flush=True)
+    return record
 
 
 if __name__=='__main__':
