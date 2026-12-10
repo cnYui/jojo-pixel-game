@@ -15,6 +15,10 @@
     ],
     "after_game": [
       "ark_support_hook.js"
+    ],
+    "chapter_purchase_guards": [
+      "p3",
+      "p5"
     ]
   },
   "ads": {

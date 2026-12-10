@@ -11,7 +11,17 @@
     "before_game": [
       "iq_orient.js"
     ],
-    "after_game": []
+    "after_game": [],
+    "interactive_title_copy": [
+      "p3"
+    ],
+    "text_replacements": {
+      "继续游戏": "继续游玩",
+      "同人游戏": "同人作品",
+      "游戏": "互动",
+      "¥": "人民币",
+      "￥": "人民币"
+    }
   },
   "ads": {
     "provider": "爱奇艺 H5 SDK",

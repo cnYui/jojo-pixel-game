@@ -484,6 +484,760 @@
       ],
       "bytes": 6952536,
       "local_archive": "xhs-paid-1208/out-w6/p5-xhs-full.zip"
+    },
+    {
+      "platform": "233",
+      "part": "p4",
+      "variant": "standard",
+      "version": "1.0.10",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "2f443c0b389332f51ee1537b9f5bae56e46e9824db274f459e7dc0f36e402a8e",
+      "id": "233-p4-standard-1.0.10-bd8d45c90f401ae32484d4aafce640311fdeac8ec5fe71360be2155917826bfb",
+      "sha256": "bd8d45c90f401ae32484d4aafce640311fdeac8ec5fe71360be2155917826bfb",
+      "filename": "jojo-p4-233-standard-1.0.10.zip",
+      "bytes": 7774049,
+      "ads": {
+        "provider": "MetaH5Ad",
+        "mode": "rewarded_video",
+        "sdk_url": "https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js",
+        "sdk_async": true,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [],
+          "p4": [],
+          "p5": []
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p4": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p5": {
+            "engine/ads.js": "MetaH5Ad"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "ark_support_cfg.js",
+          "ark_support.js"
+        ],
+        "after_game": [
+          "ark_support_hook.js"
+        ]
+      },
+      "input_sha256": {
+        "template": "c97be67645150269ca9264fc51760de10ac80c9244cefe4b0a7a540097b251b1",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "ark_support.js": "2b8c2b2f35c48339cd8f41d296fa6a4b0fcf0650c59ed10963f84adc0f8bbd12",
+        "ark_support_cfg.js": "5713437295782818365558fb72eddd2f61d3b40ba99c10dc9d11704042049d1f",
+        "ark_support_hook.js": "0cb6ab5a239322d163ca97c6900b89fad912749c26e372811a457682597f7d13",
+        "engine/ads.js": "a52b51e52af32ea959ba6cfe01337b72d1dd928b1cb0449eea6d6e0e79f756a0",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:09:44+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "口袋方舟「不灭钻石像素剧场」显示 1.0.10 审核中，2026-12-10 23:14，平台弹窗确认游戏提审成功。"
+        }
+      ]
+    },
+    {
+      "platform": "iqiyi",
+      "part": "p5",
+      "variant": "standard",
+      "version": "v1.5.0",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "948ad9fdfff14e6714e725ece0820b3ca3ce477d2143b9fb86257f9af35dc925",
+      "id": "iqiyi-p5-standard-v1.5.0-e312aced45e44ff130fd1526f1c1e94fc4252151c5be864fdded711c9ae16f59",
+      "sha256": "e312aced45e44ff130fd1526f1c1e94fc4252151c5be864fdded711c9ae16f59",
+      "filename": "jojo-p5-iqiyi-standard-v1.5.0.zip",
+      "bytes": 6039367,
+      "ads": {
+        "provider": "爱奇艺 H5 SDK",
+        "mode": "rewarded_video",
+        "sdk_url": "https://static-d.iqiyi.com/webplatform/jssdk/iqiyi.js",
+        "sdk_async": false,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [
+            "iq_ad.js"
+          ],
+          "p5": [
+            "engine/iq_ad.js"
+          ]
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "IqRewardAd",
+            "iq_ad.js": "showRewardAdByH5Game"
+          },
+          "p5": {
+            "engine/ads.js": "IqRewardAd",
+            "engine/iq_ad.js": "showRewardAdByH5Game"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "iq_orient.js"
+        ],
+        "after_game": []
+      },
+      "input_sha256": {
+        "template": "dfbe27c918d36c4ec64c31710deef524b97399227b9f82ba5cde856d39637b9b",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "engine/ads.js": "42d89dd8e04a8f74e016293c8524e650f49f58d484f5d8b92542ee70ee666158",
+        "engine/iq_ad.js": "09b4a2b55da1b199861cad1fec49ecf7f67f5b828dc64416312bb4b243d7f5cd",
+        "iq_orient.js": "2b441c4571674c31bb8f81fc81c1ba18175684961f98f66c7532942e657b9318",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:09:21+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "rejected",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "爱奇艺上传校验退回，要求更正包内平台文案；此 SHA-256 未进入审核。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p3",
+      "variant": "demo",
+      "version": "1.0.26",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p3-demo-1.0.26-fbcf4e8e0ab8c98041686f289ddd2161db425e48c74a23e26a493d0b1535069f",
+      "sha256": "fbcf4e8e0ab8c98041686f289ddd2161db425e48c74a23e26a493d0b1535069f",
+      "filename": "jojo-p3-xhs-demo-1.0.26.zip",
+      "bytes": 9625551,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "44317a660856719436f0b9a3af7fc5e3c9b27e9f665a69092b8832b83c43f08c",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "7d3503d90e6dc4b5e970e5a3773515a218ba2e97102fcce340f0866ceb5aca93",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:08:33+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "小红书线上 redapp 校验 ZIP 的 MD5 及 SHA-256，上传代码包且创建手机预览；等待本次扫码验证后送审。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p3",
+      "variant": "full",
+      "version": "1.0.2",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p3-full-1.0.2-e49ff7c87b4a13ee779db8db7bafbc54f3f5c8ad94f741d84c72a417efa68088",
+      "sha256": "e49ff7c87b4a13ee779db8db7bafbc54f3f5c8ad94f741d84c72a417efa68088",
+      "filename": "jojo-p3-xhs-full-1.0.2.zip",
+      "bytes": 9624503,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "44317a660856719436f0b9a3af7fc5e3c9b27e9f665a69092b8832b83c43f08c",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "7d3503d90e6dc4b5e970e5a3773515a218ba2e97102fcce340f0866ceb5aca93",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:09:40+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "小红书线上 redapp 校验 ZIP 的 MD5 及 SHA-256，上传代码包且创建手机预览；等待本次扫码验证后送审。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p4",
+      "variant": "demo",
+      "version": "1.0.15",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p4-demo-1.0.15-e51c31a2115ba0698cc7bbf61ea19b8449c2c9cb249dd8a86c18fc2ab46370ce",
+      "sha256": "e51c31a2115ba0698cc7bbf61ea19b8449c2c9cb249dd8a86c18fc2ab46370ce",
+      "filename": "jojo-p4-xhs-demo-1.0.15.zip",
+      "bytes": 8327756,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "5491a4c98c59029e218fa94eb8ace5b6761a8790d912b7856c4b44759c9b9de7",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "d1903f3ed0fb6e6c5c165ec26cb6d2fd2f5111d5127c1a9b1f5b42e62d9202a1",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:08:38+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "小红书线上 redapp 校验 ZIP 的 MD5 及 SHA-256，上传代码包且创建手机预览；等待本次扫码验证后送审。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p4",
+      "variant": "full",
+      "version": "1.0.2",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p4-full-1.0.2-756558574bcb80202a05a67d304950297bad6ae2bdc8fd985b5aaea5b1f85cc3",
+      "sha256": "756558574bcb80202a05a67d304950297bad6ae2bdc8fd985b5aaea5b1f85cc3",
+      "filename": "jojo-p4-xhs-full-1.0.2.zip",
+      "bytes": 8326762,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "5491a4c98c59029e218fa94eb8ace5b6761a8790d912b7856c4b44759c9b9de7",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "d1903f3ed0fb6e6c5c165ec26cb6d2fd2f5111d5127c1a9b1f5b42e62d9202a1",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:09:48+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "小红书线上 redapp 校验 ZIP 的 MD5 及 SHA-256，上传代码包且创建手机预览；等待本次扫码验证后送审。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p5",
+      "variant": "demo",
+      "version": "1.0.8",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p5-demo-1.0.8-5abfa36a26afb4142e5b69931d25b9a8bb0986347849b6efe588e2040aece300",
+      "sha256": "5abfa36a26afb4142e5b69931d25b9a8bb0986347849b6efe588e2040aece300",
+      "filename": "jojo-p5-xhs-demo-1.0.8.zip",
+      "bytes": 7041487,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "777e14773632ed511a74a93b5fae2835ce17809bf7b54f3eafac642f79e51ad6",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "5a50952b708444a9d7f6f7e1217cd3bc7903c16aae60ee124b1edc3e6488c72b",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:08:14+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "小红书线上 redapp 校验 ZIP 的 MD5 及 SHA-256，上传代码包且创建手机预览；等待本次扫码验证后送审。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p5",
+      "variant": "full",
+      "version": "1.0.2",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p5-full-1.0.2-a8ef2b9fe9114a8042ab0038a781ee5db659de2419d71c0887c380710e869d9a",
+      "sha256": "a8ef2b9fe9114a8042ab0038a781ee5db659de2419d71c0887c380710e869d9a",
+      "filename": "jojo-p5-xhs-full-1.0.2.zip",
+      "bytes": 7040323,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "777e14773632ed511a74a93b5fae2835ce17809bf7b54f3eafac642f79e51ad6",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "5a50952b708444a9d7f6f7e1217cd3bc7903c16aae60ee124b1edc3e6488c72b",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:08:49+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "小红书线上 redapp 校验 ZIP 的 MD5 及 SHA-256，上传代码包且创建手机预览；等待本次扫码验证后送审。"
+        }
+      ]
+    },
+    {
+      "platform": "233",
+      "part": "p3",
+      "variant": "standard",
+      "version": "1.0.14",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "91b5040412738cf0bd7f43a606e57becc4b8764a6dbeacb382ca08463512b215",
+      "id": "233-p3-standard-1.0.14-236d9cb88a174d5f8635459fcae61f734c4ae07645dfbad3075b9c18ad380c44",
+      "sha256": "236d9cb88a174d5f8635459fcae61f734c4ae07645dfbad3075b9c18ad380c44",
+      "filename": "jojo-p3-233-standard-1.0.14.zip",
+      "bytes": 8878999,
+      "ads": {
+        "provider": "MetaH5Ad",
+        "mode": "rewarded_video",
+        "sdk_url": "https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js",
+        "sdk_async": true,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [],
+          "p4": [],
+          "p5": []
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p4": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p5": {
+            "engine/ads.js": "MetaH5Ad"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "ark_support_cfg.js",
+          "ark_support.js"
+        ],
+        "after_game": [
+          "ark_support_hook.js"
+        ],
+        "chapter_purchase_guards": [
+          "p3",
+          "p5"
+        ]
+      },
+      "input_sha256": {
+        "template": "fe182d4f3408668fca92f2e395e2686e3f1916ae042996ed593de3b98ae08884",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "ark_support.js": "2b8c2b2f35c48339cd8f41d296fa6a4b0fcf0650c59ed10963f84adc0f8bbd12",
+        "ark_support_cfg.js": "0f4ebbb212f70d6d9b69a703fe36c4004856f874e625b474d346573facac4b7b",
+        "ark_support_hook.js": "41099144a9268e0ea9e5a9f1e2ade76618f34a405b64d6fe0d83702aaed97ea2",
+        "engine/ads.js": "3c42a9e203b231fdaa1af47d4fec82ddabbafed608cb5876a5d4c3a2da736a86",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:11:24+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-10T14:19:35+00:00",
+          "evidence": "口袋方舟「星尘斗士像素剧场」1.0.14 提审成功，版本列表显示审核中，平台时间 2026-12-10 23:18。"
+        }
+      ]
+    },
+    {
+      "platform": "233",
+      "part": "p5",
+      "variant": "standard",
+      "version": "1.0.7",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "91b5040412738cf0bd7f43a606e57becc4b8764a6dbeacb382ca08463512b215",
+      "id": "233-p5-standard-1.0.7-7e3d02ed98d13fd795bee112ceb60f13cf014a353cd7a5288843505d51e64e53",
+      "sha256": "7e3d02ed98d13fd795bee112ceb60f13cf014a353cd7a5288843505d51e64e53",
+      "filename": "jojo-p5-233-standard-1.0.7.zip",
+      "bytes": 6049598,
+      "ads": {
+        "provider": "MetaH5Ad",
+        "mode": "rewarded_video",
+        "sdk_url": "https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js",
+        "sdk_async": true,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [],
+          "p4": [],
+          "p5": []
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p4": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p5": {
+            "engine/ads.js": "MetaH5Ad"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "ark_support_cfg.js",
+          "ark_support.js"
+        ],
+        "after_game": [
+          "ark_support_hook.js"
+        ],
+        "chapter_purchase_guards": [
+          "p3",
+          "p5"
+        ]
+      },
+      "input_sha256": {
+        "template": "64fba6fcc9fdd485cd78e8e1388eb115c33a6f3e7c24df0c87d70b87bc77838c",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "ark_support.js": "2b8c2b2f35c48339cd8f41d296fa6a4b0fcf0650c59ed10963f84adc0f8bbd12",
+        "ark_support_cfg.js": "56e104fd60ec192e716782922fe371d2b1d65252b996f7a66d1b6167f90f0a6d",
+        "ark_support_hook.js": "bf21d70d49da05992e3911763178a989fdfcfbc585e8c5a8947729778826d24f",
+        "engine/ads.js": "6a7306525ee5b94cfab46c2d4473ce84a460a16e20d74853c7dd5f7fb6389ca3",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:11:09+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-10T14:19:35+00:00",
+          "evidence": "口袋方舟「黄金之风像素剧场（粉丝自制）」1.0.7 提审成功，版本列表显示审核中，平台时间 2026-12-10 23:18。"
+        }
+      ]
+    },
+    {
+      "platform": "iqiyi",
+      "part": "p3",
+      "variant": "standard",
+      "version": "v1.3.0",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "b3fe77901a3c3795e28472078ad9355221ec0c8ec8835335cf3fcecf2af34e45",
+      "id": "iqiyi-p3-standard-v1.3.0-c39d604941773094e21638549720f5825a157f3753d507a5b3a0234cd8791969",
+      "sha256": "c39d604941773094e21638549720f5825a157f3753d507a5b3a0234cd8791969",
+      "filename": "jojo-p3-iqiyi-standard-v1.3.0.zip",
+      "bytes": 8870414,
+      "ads": {
+        "provider": "爱奇艺 H5 SDK",
+        "mode": "rewarded_video",
+        "sdk_url": "https://static-d.iqiyi.com/webplatform/jssdk/iqiyi.js",
+        "sdk_async": false,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [
+            "iq_ad.js"
+          ],
+          "p5": [
+            "engine/iq_ad.js"
+          ]
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "IqRewardAd",
+            "iq_ad.js": "showRewardAdByH5Game"
+          },
+          "p5": {
+            "engine/ads.js": "IqRewardAd",
+            "engine/iq_ad.js": "showRewardAdByH5Game"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "iq_orient.js"
+        ],
+        "after_game": [],
+        "interactive_title_copy": [
+          "p3"
+        ],
+        "text_replacements": {
+          "继续游戏": "继续游玩",
+          "同人游戏": "同人作品",
+          "游戏": "互动",
+          "¥": "人民币",
+          "￥": "人民币"
+        }
+      },
+      "input_sha256": {
+        "template": "bd465fc2c4b4ecea9a8fd8a7379f2d3b2e89251cfb9356d04f137a92e54af250",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "engine/ads.js": "a36afb1bd22d319ae4fe9add1879c05dcea686f441cab4547b4d43701d5fd769",
+        "iq_ad.js": "09b4a2b55da1b199861cad1fec49ecf7f67f5b828dc64416312bb4b243d7f5cd",
+        "iq_orient.js": "2b441c4571674c31bb8f81fc81c1ba18175684961f98f66c7532942e657b9318",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:14:21+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "爱奇艺互动小应用后台替换包并发布后，列表显示 v1.3.0 新版本审核中；旧版仍在运营。"
+        }
+      ]
+    },
+    {
+      "platform": "iqiyi",
+      "part": "p5",
+      "variant": "standard",
+      "version": "v1.5.0",
+      "source_commit": "1974e4bd17d901d9a241f20411e94206eb13cc53",
+      "source_ref": "refs/heads/main",
+      "profile_sha256": "b3fe77901a3c3795e28472078ad9355221ec0c8ec8835335cf3fcecf2af34e45",
+      "id": "iqiyi-p5-standard-v1.5.0-fb234098ef6555953b3fb25107651cf791f89e4fa0de27d313eda27810dcd533",
+      "sha256": "fb234098ef6555953b3fb25107651cf791f89e4fa0de27d313eda27810dcd533",
+      "filename": "jojo-p5-iqiyi-standard-v1.5.0.zip",
+      "bytes": 6039396,
+      "ads": {
+        "provider": "爱奇艺 H5 SDK",
+        "mode": "rewarded_video",
+        "sdk_url": "https://static-d.iqiyi.com/webplatform/jssdk/iqiyi.js",
+        "sdk_async": false,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [
+            "iq_ad.js"
+          ],
+          "p5": [
+            "engine/iq_ad.js"
+          ]
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "IqRewardAd",
+            "iq_ad.js": "showRewardAdByH5Game"
+          },
+          "p5": {
+            "engine/ads.js": "IqRewardAd",
+            "engine/iq_ad.js": "showRewardAdByH5Game"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "iq_orient.js"
+        ],
+        "after_game": [],
+        "interactive_title_copy": [
+          "p3"
+        ],
+        "text_replacements": {
+          "继续游戏": "继续游玩",
+          "同人游戏": "同人作品",
+          "游戏": "互动",
+          "¥": "人民币",
+          "￥": "人民币"
+        }
+      },
+      "input_sha256": {
+        "template": "dfbe27c918d36c4ec64c31710deef524b97399227b9f82ba5cde856d39637b9b",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "engine/ads.js": "42d89dd8e04a8f74e016293c8524e650f49f58d484f5d8b92542ee70ee666158",
+        "engine/iq_ad.js": "09b4a2b55da1b199861cad1fec49ecf7f67f5b828dc64416312bb4b243d7f5cd",
+        "iq_orient.js": "2b441c4571674c31bb8f81fc81c1ba18175684961f98f66c7532942e657b9318",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-10T14:14:09+00:00",
+          "evidence": "GitHub main 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-10T14:17:21+00:00",
+          "evidence": "爱奇艺互动小应用后台替换包并发布后，列表显示 v1.5.0 新版本审核中；旧版仍在运营。"
+        }
+      ]
     }
   ]
 }

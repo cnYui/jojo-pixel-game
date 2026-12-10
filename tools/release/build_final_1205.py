@@ -82,6 +82,40 @@ def compact_images(data, cache, background=False):
     return re.sub(pattern,lambda m:converted[m[1]],text).encode('utf-8')
 
 
+def platform_entry(source, part, profile, extra):
+    """保留线上版本已启用的章节解锁入口，及平台核对过的标题文案。"""
+    packaging = profile['packaging']
+
+    def once(text, old, new):
+        if text.count(old) != 1:
+            raise ValueError('平台入口与当前源码不匹配：' + old)
+        return text.replace(old, new, 1)
+
+    if part in packaging.get('chapter_purchase_guards', ()):
+        if b'G.arkRequireChapter' not in extra['ark_support_hook.js']:
+            raise ValueError('章节购买入口缺少 233 解锁桥接')
+        if part == 'p3':
+            for entry, guard in [
+                ('G.playChallenge = async def => {',
+                 'if (idx > 1 && (!G.arkRequireChapter || !await G.arkRequireChapter(idx))) return;'),
+                ('G.playTrial = async squad => {',
+                 'if (!G.arkRequireChapter || !await G.arkRequireChapter(2)) return;'),
+            ]:
+                first = source.index(entry)
+                loop = source.index('    for (;;) {', first)
+                source = source[:loop] + source[loop:].replace(
+                    '    for (;;) {', '    for (;;) {\n      ' + guard, 1)
+        elif part == 'p5':
+            checkpoint = '      G.P5.checkpoint.clear(); return start + i;'
+            guard = '      if (start + i > 1 && (!G.arkRequireChapter || !await G.arkRequireChapter(start + i))) return null;'
+            source = once(source, checkpoint, guard + '\n' + checkpoint)
+    if part in packaging.get('interactive_title_copy', ()):
+        source = once(source, '同人游戏，免费体验。角色版权归原作者。', '同人互动剧情，免费体验。角色版权归原作者。')
+        source = once(source, "'$1').replace(", "(_match, action) => action).replace(")
+        source = once(source, "'成就 $1/$2'", "(_match, done, total) => '成就 ' + done + '/' + total")
+    return source
+
+
 def build(part, platform, final_out, *, source=None, template=None, work=None,
           esbuild=None, audio_recipe=None, source_commit=None, profile=None, adapters=None, release_info=None):
     key = part+'-'+platform
@@ -136,6 +170,8 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
             continue
         raw = path.read_bytes()
         proof[name] = digest(raw)
+        if name == 'main.js' and profile:
+            raw = platform_entry(raw.decode('utf-8'), part, profile, extra)
         files[name] = compile_js(raw, esbuild).encode('utf-8')
     for name in list(files):
         if name.startswith('data/music/') or re.fullmatch(r'data/sfx(?:_\d+)?\.js',name):
@@ -242,6 +278,18 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     files['index.html']=html.encode('utf-8')
     if release_info:
         files['release-info.json'] = json.dumps(release_info, ensure_ascii=False).encode('utf-8')
+    if profile and profile['packaging'].get('text_replacements'):
+        # 平台的文字规范适用于包内各文本。替换实际措辞，包括 JS 中的 Unicode 字符串。
+        replacements = profile['packaging']['text_replacements']
+        for name, data in files.items():
+            if Path(name).suffix not in ('.js', '.html', '.json', '.css', '.txt'):
+                continue
+            content = data.decode('utf-8')
+            for original, revised in replacements.items():
+                escaped = ''.join('\\u%04x' % ord(char) for char in original)
+                content = content.replace(original, revised)
+                content = re.sub(re.escape(escaped), revised, content, flags=re.IGNORECASE)
+            files[name] = content.encode('utf-8')
     assert not re.search(r'<script(?![^>]*\bsrc=)[^>]*>',html)
     target=work/'in'/f'{key}.zip'
     target.parent.mkdir(parents=True,exist_ok=True)
