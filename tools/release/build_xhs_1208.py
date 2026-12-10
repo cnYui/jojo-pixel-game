@@ -467,7 +467,7 @@ def bundle_scripts(files, scripts, limit=BUNDLE_LIMIT):
                                max_bundle_bytes=max((len(files[name]) for name in bundles), default=0))
 
 
-def landscape_gate(files):
+def landscape_gate(files, *, prepared_layout=False):
     """运行原 force_landscape.patch_files 的显示／触控合同，不将旧适配哨兵写入包。"""
     # 原函数只识别旧适配文件名。新适配自行布局，不可再套旧平台的文本替换。
     # 哨兵只存在于内存；ZIP 条目数由最终审计按平台硬限 200 检查，不更改门禁源码。
@@ -475,7 +475,7 @@ def landscape_gate(files):
     original_patch = landscape.patch_xhs
     try:
         landscape.patch_xhs = lambda text, name: text
-        changes = landscape.patch_files(probe)
+        changes = landscape.patch_files(probe, prepared_layout=prepared_layout)
     finally:
         landscape.patch_xhs = original_patch
     if set(changes) - set(files):
@@ -499,7 +499,7 @@ def write_zip(files, target):
 
 
 def common_part(part, args, esbuild):
-    source = SOURCES[part]
+    source = args.source if getattr(args, 'source', None) else SOURCES[part]
     template, legacy = read_template(part, args.templates)
     selected = source_scripts(source)
     proof = {name: digest(path.read_bytes()) for name, path in selected.items()}
@@ -507,7 +507,8 @@ def common_part(part, args, esbuild):
     meta = json.JSONDecoder().raw_decode((source / 'data/data_meta.js').read_text('utf-8').split('=', 1)[1].lstrip())[0]
     audio = load_audio_recipe(args.audio_recipe, args.work_dir / 'cache/audio')
     audio_dir = args.work_dir / 'audio' / part
-    audio_stats = audio.pack_data(str(audio_dir), meta, str(source), 12, music_kbps=32, sfx_kbps=32, all_music=True)
+    audio_kbps = getattr(args, 'audio_kbps', 32)
+    audio_stats = audio.pack_data(str(audio_dir), meta, str(source), 12, music_kbps=audio_kbps, sfx_kbps=audio_kbps, all_music=True)
     title_script, title_proof = build_title_song(part, args, meta)
     if 'title_song' not in meta['audio']['music']:
         raise ValueError('小红书标题曲���须存在')
@@ -539,14 +540,15 @@ def common_part(part, args, esbuild):
     files['engine/audio_xhs.js'] = compile_js(legacy['engine/audio_xhs.js'], esbuild)
     files.update(collect_licenses(source))
     return files, legacy, dict(source_files=proof, audio=audio_stats, title_song=title_proof, template=str(template),
-                               template_sha256=digest(template.read_bytes()), source_head=git_head())
+                               template_sha256=digest(template.read_bytes()), source_head=getattr(args, 'source_commit', None) or git_head())
 
 
 def build_variant(part, variant, common, legacy, proof, platform, args, esbuild):
-    source = SOURCES[part]
+    source = args.source if getattr(args, 'source', None) else SOURCES[part]
     files = dict(common)
     core = variant_core(files['engine/core.js'].decode('utf-8'), part, variant)
     source_landscape = 'G.landscapeVersion' in core
+    prepared_layout = False
     if not source_landscape:
         old_core = legacy['engine/core.js'].decode('utf-8').replace('\r\n', '\n')
         start, end = core.index('  G.scale = 2;'), core.index('  G.cam =')
@@ -555,6 +557,7 @@ def build_variant(part, variant, common, legacy, proof, platform, args, esbuild)
         layout = layout.replace('G.H * s) G.screen.height = G.H * s;', 'G.UH) G.screen.height = G.UH;')
         if 'G.screen.width = G.UW' not in layout:
             raise ValueError('旧模板横屏位图合同缺失')
+        prepared_layout = landscape.CORE_NEW in layout
         core = core[:start] + layout + core[end:]
     files['engine/core.js'] = compile_js(core, esbuild)
     main, gate_source = variant_main((source / 'main.js').read_text('utf-8'), part, variant)
@@ -562,7 +565,8 @@ def build_variant(part, variant, common, legacy, proof, platform, args, esbuild)
     bundled_platform = platform_bundle(platform, legacy, part, variant)
     files.update({name: compile_js(data, esbuild) for name, data in bundled_platform.items()})
     # 唯一变体配置是离线文件，必须在平台适配与游戏启动前运行。
-    files['xhs_variant.js'] = ("window.XHS_VARIANT='%s';window.XHS_REWARD=true;\n" % variant).encode('utf-8')
+    reward = json.dumps(getattr(args, 'reward', True))
+    files['xhs_variant.js'] = ("window.XHS_VARIANT='%s';window.XHS_REWARD=%s;\n" % (variant, reward)).encode('utf-8')
     if variant == 'demo':
         files['xhs_first_chapter_end.js'] = compile_js(demo_notice(legacy, part), esbuild)
     html = (source / 'index.html').read_text('utf-8')
@@ -586,14 +590,16 @@ def build_variant(part, variant, common, legacy, proof, platform, args, esbuild)
         raise ValueError('入口引用未打包：' + '、'.join(missing))
     files, scripts, bundle_proof = bundle_scripts(files, scripts)
     files['index.html'] = build_html(html, legacy['index.html'].decode('utf-8').replace('\r\n', '\n'), source_landscape, scripts)
+    if getattr(args, 'release_info', None):
+        files['release-info.json'] = json.dumps(args.release_info, ensure_ascii=False).encode('utf-8')
     # 最后一个内容变更必须经过原 force_landscape.py；此后只压缩、回读、审计，不再修补文件。
-    files, changed = landscape_gate(files)
+    files, changed = landscape_gate(files, prepared_layout=prepared_layout)
     if args.preflight:
         return dict(variant=variant, entries=len(files), landscape_checked=True,
                     landscape_changed=changed, scripts=len(scripts), variant_gate=gate_source, **bundle_proof)
     target = args.out / ('%s-xhs-%s.zip' % (part, variant))
     write_zip(files, target)
-    record = audit_package(target, part, variant, esbuild)
+    record = audit_package(target, part, variant, esbuild, reward_enabled=getattr(args, 'reward', True))
     record.update(proof, **bundle_proof, variant_gate=gate_source, platform_dir=str(args.platform_dir),
                   platform_sources={name: digest(data) for name, data in platform.items()},
                   landscape_gate='force_landscape.py:patch_files（内存识别哨兵不入包）',

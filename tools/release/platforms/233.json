@@ -1,0 +1,43 @@
+{
+  "parts": [
+    "p3",
+    "p4",
+    "p5"
+  ],
+  "variants": [
+    "standard"
+  ],
+  "packaging": {
+    "audio_kbps": 32,
+    "before_game": [
+      "ark_support_cfg.js",
+      "ark_support.js"
+    ],
+    "after_game": [
+      "ark_support_hook.js"
+    ]
+  },
+  "ads": {
+    "provider": "MetaH5Ad",
+    "mode": "rewarded_video",
+    "sdk_url": "https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js",
+    "sdk_async": true,
+    "adapter": "engine/ads.js",
+    "bridges": {
+      "p3": [],
+      "p4": [],
+      "p5": []
+    },
+    "markers": {
+      "p3": {
+        "engine/ads.js": "MetaH5Ad"
+      },
+      "p4": {
+        "engine/ads.js": "MetaH5Ad"
+      },
+      "p5": {
+        "engine/ads.js": "MetaH5Ad"
+      }
+    }
+  }
+}

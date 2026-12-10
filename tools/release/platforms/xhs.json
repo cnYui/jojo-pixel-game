@@ -1,0 +1,21 @@
+{
+  "parts": [
+    "p3",
+    "p4",
+    "p5"
+  ],
+  "variants": [
+    "demo",
+    "full"
+  ],
+  "packaging": {
+    "platform_dir": "tools/xhs",
+    "title_kbps": 64,
+    "audio_kbps": 32
+  },
+  "ads": {
+    "provider": "小红书 miniTool",
+    "mode": "author_reward",
+    "reward_enabled": true
+  }
+}

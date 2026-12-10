@@ -318,7 +318,7 @@ def audit_title_song(files, scripts, errors):
     return dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
 
 
-def audit_package(archive, part, variant, esbuild):
+def audit_package(archive, part, variant, esbuild, *, reward_enabled=True):
     archive = Path(archive).resolve()
     errors, warnings = [], []
     record = dict(path=str(archive), part=part, variant=variant, source_head=None, audit_head=git_head(),
@@ -418,7 +418,7 @@ def audit_package(archive, part, variant, esbuild):
     if scripts[:3] != ['polyfill.js', 'xhs_variant.js', 'xhs_platform.js']:
         errors.append('入口前三个脚本顺序应为 polyfill.js → xhs_variant.js → xhs_platform.js')
     record['title_song'] = audit_title_song(files, scripts, errors)
-    expected = "window.XHS_VARIANT='%s';window.XHS_REWARD=true;" % variant
+    expected = "window.XHS_VARIANT='%s';window.XHS_REWARD=%s;" % (variant, json.dumps(reward_enabled))
     if files.get('xhs_variant.js', b'').decode('utf-8', 'replace').strip() != expected:
         errors.append('XHS_VARIANT / XHS_REWARD 配置不正确')
     if 'xhs_share_art.js' not in files or 'xhs_share_art.js' not in scripts:
