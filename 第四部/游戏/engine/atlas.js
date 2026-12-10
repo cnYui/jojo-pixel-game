@@ -119,6 +119,25 @@
   });
 
   // ------------------------------------------------------------------ Atlas
+  const remasteredAtlases = new WeakMap();
+  function visualAtlas(source) {
+    const art = G.D?.sideRemaster;
+    const image = art?.sources[source.key];
+    if (!image) return null;
+    let atlas = remasteredAtlases.get(source);
+    if (!atlas) {
+      const scale = art.scale;
+      const meta = { ...source.m, image,
+        cell: [source.cw * scale, source.ch * scale],
+        size: [source.cw * scale, source.ch * scale],
+        pivot: [source.px * scale, source.py * scale] };
+      // 独立编号避免航空史密斯等替身的原有显示倍率应用两次。
+      atlas = new Atlas('side-remaster:' + source.id, meta, source.type);
+      remasteredAtlases.set(source, atlas);
+    }
+    return atlas;
+  }
+
   class Atlas {
     // type：'char'（角色图集）| 'prop'（道具 / 场景专用的横向帧条）| 'missing'（占位）
     constructor(id, m, type) {
@@ -400,6 +419,17 @@
     // (x, y) = 脚点 pivot 在画布上的位置（调用方已减过镜头）；o 见技术约定 §4.8
     draw(g, logical, frame, x, y, o = EMPTY) {
       if (this.missing) { this._drawMissing(g, x, y); return; }
+      const visual = visualAtlas(this);
+      if (visual?.ready() && o.dither == null) {
+        // 高精度绘制仍使用原脚点和动作位移；逻辑像素采样继续读取同一新画的兼容帧。
+        const scale = o.scale || 1;
+        const density = G.D.sideRemaster.scale;
+        const visualScale = scale / density;
+        const { dy } = this.resolve(logical, o.skin || null);
+        const aura = o.aura && { ...o.aura, grow: (o.aura.grow ?? 1) * density };
+        visual.draw(g, logical, frame, x, y + dy * (scale - visualScale), { ...o, aura, scale: visualScale });
+        return;
+      }
       if (!this.ready()) return;
       let alpha = o.alpha == null ? 1 : o.alpha;
       if (alpha <= 0) return;

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import io
 import importlib.util
 import json
 from pathlib import Path
@@ -14,7 +16,7 @@ sys.dont_write_bytecode = True
 GAME = Path(__file__).resolve().parents[3]
 META = GAME / 'tools' / '_meta'
 sys.path.insert(0, str(GAME / 'tools'))
-from missing_art import read_meta, validate
+from missing_art import p3_npc_images, read_meta, validate
 STR = r'''(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)'''
 VALUE = rf'(?P<value>{STR})(?!\s*\+)'
 
@@ -354,9 +356,21 @@ process.stdout.write(JSON.stringify(G.STAGES));'''
         counts['像素立绘角色'] = len(pixel_cutins['characters'])
     except (OSError, ValueError) as error:
         issue('像素立绘合同', 'pixel_cutins', 'assets/ui/pixel_cutins/manifest.json', str(error))
+    npc_images = p3_npc_images(GAME)
+    npc_sizes = {}
+    for key, uri in npc_images.items():
+        try:
+            prefix, pixels = uri.split(',', 1)
+            if prefix != 'data:image/png;base64':
+                raise ValueError('路人图包必须登记 PNG')
+            with Image.open(io.BytesIO(base64.b64decode(pixels, validate=True))) as image:
+                image.load()
+                npc_sizes[key] = image.size
+        except (ValueError, OSError) as error:
+            issue('路人图包', key, 'data/p3-npc-art.js', str(error))
     for key, m in idx.items():
         fp = GAME / 'assets' / m['file']
-        if not fp.is_file() and key not in missing_art:
+        if not fp.is_file() and key not in missing_art and key not in npc_sizes:
             issue('图片文件', key, 'tools/_meta/img_index.json', str(fp))
     for group, obj in [('角色', chars), ('道具', props), ('场景', scene), ('背景', bg), ('界面', ui), ('字库', font)]:
         for image in image_refs(obj):
@@ -364,7 +378,9 @@ process.stdout.write(JSON.stringify(G.STAGES));'''
                 issue('图片登记', image, group)
     for cid, m in chars.items():
         im = idx.get(m['image'])
-        if m['image'] in missing_art:
+        if m['image'] in npc_sizes:
+            width, height = npc_sizes[m['image']]
+        elif m['image'] in missing_art:
             width, height = missing_art[m['image']]['oldSize']
         elif im and (GAME / 'assets' / im['file']).is_file():
             with Image.open(GAME / 'assets' / im['file']) as image:

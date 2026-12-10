@@ -50,6 +50,39 @@
     return '#555566';
   }
   // 头像：G.head 返回 [第 0 帧, 第 1 帧?]；尺寸优先 G.headSize（非 32×32 的场景头像按它排版）
+  // 按图中可见像素统一对白头像的留白，源图尺寸和原构图不再决定头像框大小。
+  const DIALOG_PORTRAIT = 64;
+  const portraitBounds = new WeakMap();
+  function drawDialoguePortrait(g, image, x, y, size) {
+    if (!G.ready(image)) return;
+    let bounds = portraitBounds.get(image);
+    if (!bounds) {
+      const w = image.naturalWidth, h = image.naturalHeight;
+      const canvas = G.mkCanvas(w, h, true);
+      const ctx = canvas.g;
+      ctx.drawImage(image, 0, 0);
+      let pixels;
+      try { pixels = ctx.getImageData(0, 0, w, h).data; }
+      catch (error) {
+        if (error.name !== 'SecurityError') throw error;
+        // 本地独立包禁读跨源像素时，头像仍绘制在固定尺寸的框中。
+      }
+      let left = w, top = h, right = -1, bottom = -1;
+      if (pixels) for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+        if (pixels[(yy * w + xx) * 4 + 3] < 48) continue;
+        left = Math.min(left, xx); top = Math.min(top, yy);
+        right = Math.max(right, xx); bottom = Math.max(bottom, yy);
+      }
+      bounds = right >= 0 ? [left, top, right - left + 1, bottom - top + 1] : [0, 0, w, h];
+      portraitBounds.set(image, bounds);
+    }
+    const [sx, sy, sw, sh] = bounds;
+    const inner = size - 6;
+    const ratio = Math.min(inner / sw, inner / sh);
+    const dw = Math.max(1, Math.round(sw * ratio)), dh = Math.max(1, Math.round(sh * ratio));
+    g.drawImage(image, sx, sy, sw, sh, x + Math.round((size - dw) / 2), y + size - 3 - dh, dw, dh);
+  }
+
   function headOf(cid, expr) {
     if (!cid || !G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
     const h = G.head(cid, expr || 'normal');
@@ -215,15 +248,14 @@
       const y0 = pos === 'top' ? BOX_Y_TOP : BOX_Y_BOTTOM;
       const pcid = dialoguePortraitId(who, o);
       const head = pcid ? G.p5Portraits?.dialogue(pcid, o.expr) || headOf(pcid, o.expr) : null;
-      const sc = head ? (head.h <= 34 ? 2 : 1) : 1;
       const px = BOX_X0 + 8, py = y0 + 8;
-      const tx = head ? px + head.w * sc + 14 : BOX_X0 + 16;
+      const tx = head ? px + DIALOG_PORTRAIT + 14 : BOX_X0 + 16;
       const lines = F.wrap(text, BOX_X1 - tx - 16);
       const pages = [];
       for (let i = 0; i < lines.length; i += 3) pages.push(lines.slice(i, i + 3));
       if (!pages.length) pages.push(['']);
       return {
-        who, text, name, color, expr: o.expr || 'normal', head, sc, px, py, tx, pos, y0, pages,
+        who, text, name, color, expr: o.expr || 'normal', head, px, py, tx, pos, y0, pages,
         pageLen: pages.map((p) => p.join('').length), page: 0, shown: 0, t: 0, pt: 0, actor: o.actor || null,
         voice: who && G.audio && G.audio.voice ? G.audio.voice(who) : 1,
       };
@@ -725,13 +757,13 @@
       const total = d.pageLen[d.page];
       const typing = d.shown < total;
       if (d.head) {
-        const { imgs, w, h } = d.head, sc = d.sc, px = d.px, py = d.py;
-        const fw = w * sc, fh = h * sc;
+        const { imgs } = d.head, { px, py } = d;
+        const fw = DIALOG_PORTRAIT, fh = DIALOG_PORTRAIT;
         g.fillStyle = '#fff'; g.fillRect(px - 2, py - 2, fw + 4, fh + 4);
         g.fillStyle = '#282446'; g.fillRect(px - 1, py - 1, fw + 2, fh + 2);
         const pf = typing && imgs.length > 1 ? Math.floor(G.clk.ui * 8) % 2 : 0;
-        const im = imgs[pf] || imgs[0];
-        if (G.ready(im)) g.drawImage(im, 0, 0, w, h, px, py, fw, fh);
+        const im = G.ready(imgs[pf]) ? imgs[pf] : imgs[0];
+        drawDialoguePortrait(g, im, px, py, DIALOG_PORTRAIT);
       }
       if (d.name) {
         const tw = F.width(d.name) + 14;
@@ -860,11 +892,7 @@
       let tx = x0 + 18;
       const hd = n.who ? headOf(n.who, n.expr) : null;
       if (hd) {
-        const s = hd.h <= 34 ? 2 : 1, cx0 = x0 + 8, cy0 = y0 + 4;
-        g.save(); g.beginPath(); g.rect(cx0, cy0, 56, 56); g.clip();
-        const im = hd.imgs[0];
-        if (G.ready(im)) g.drawImage(im, 0, 0, hd.w, hd.h, cx0 + Math.round((56 - hd.w * s) / 2), cy0 + 56 - hd.h * s + 4, hd.w * s, hd.h * s);
-        g.restore();
+        drawDialoguePortrait(g, hd.imgs[0], x0 + 8, y0 + 4, 56);
         tx = x0 + 74;
       }
       const tw = n.title ? F.draw(g, n.title, tx, y0 + 12, '#ffe26e', { outline: '#140c18' }) : 0;

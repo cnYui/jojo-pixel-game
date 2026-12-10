@@ -119,6 +119,26 @@
   });
 
   // ------------------------------------------------------------------ Atlas
+  const detailedAtlases = new WeakMap();
+
+  function detailedAtlas(original) {
+    const art = G.D?.p3NpcArt;
+    const key = art?.sources[original.key];
+    if (!key) return null;
+    if (detailedAtlases.has(original)) return detailedAtlases.get(original);
+    const scale = art.scale;
+    const meta = {
+      ...original.m,
+      image: key,
+      cell: [original.cw * scale, original.ch * scale],
+      size: [original.cw * scale, original.ch * scale],
+      pivot: [original.px * scale, original.py * scale],
+    };
+    const atlas = new Atlas(original.id, meta, original.type);
+    detailedAtlases.set(original, atlas);
+    return atlas;
+  }
+
   class Atlas {
     // type：'char'（角色图集）| 'prop'（道具 / 场景专用的横向帧条）| 'missing'（占位）
     constructor(id, m, type) {
@@ -384,6 +404,15 @@
     // (x, y) = 脚点 pivot 在画布上的位置（调用方已减过镜头）；o 见技术约定 §4.8
     draw(g, logical, frame, x, y, o = EMPTY) {
       if (this.missing) { this._drawMissing(g, x, y); return; }
+      const detailed = detailedAtlas(this);
+      if (detailed?.ready()) {
+        // 图像用双倍像素，脚点、碰撞和动作位移仍然按照原世界坐标计算。
+        const scale = o.scale || 1;
+        const visualScale = scale / G.D.p3NpcArt.scale;
+        const { dy } = this.resolve(logical, o.skin || null);
+        detailed.draw(g, logical, frame, x, y + dy * (scale - visualScale), { ...o, scale: visualScale });
+        return;
+      }
       if (!this.ready()) return;
       let alpha = o.alpha == null ? 1 : o.alpha;
       if (alpha <= 0) return;

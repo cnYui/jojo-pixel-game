@@ -33,6 +33,10 @@ def build():
     meta = parse(DATA / 'data_meta.js')
     text = (DATA / 'img_core.js').read_text('utf-8')
     original = json.JSONDecoder().raw_decode(text.split('Object.assign(D.img,', 1)[1])[0]
+    side_art = DATA / 'side-remaster.js'
+    if side_art.is_file():
+        text = side_art.read_text('utf-8')
+        original.update(json.JSONDecoder().raw_decode(text.split('Object.assign(D.img,', 1)[1])[0])
     images, actors = {}, {}
     flare = ROOT / 'assets/hud_front_flare'
     flare_ids = {p.stem for p in flare.glob('*.png')}
