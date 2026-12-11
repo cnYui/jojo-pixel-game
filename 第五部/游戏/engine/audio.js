@@ -246,6 +246,17 @@
   function streamFor(name) {
     if (streams[name]) return Promise.resolve(streams[name]);
     const m = musicMeta(name);
+    if (window.MobileAssets && window.MobileAssets.music[name]) {
+      const el = new Audio();
+      el.preload = 'none';
+      el.loop = true;
+      const st = { name, el, url: m.file, local: true, node: null, g: null };
+      el.addEventListener('error', () => {
+        if (cur && cur.st === st) fallbackStream(st, name, cur.o);
+      });
+      streams[name] = st;
+      return Promise.resolve(st);
+    }
     return (async () => {
       let s = JA().music[name];
       if (!s) { await G.res.loadScript(m.file, { again: true }); s = JA().music[name]; }
@@ -266,6 +277,7 @@
     })();
   }
   function playStream(st, name, o) {
+    if (st.local && !st.el.getAttribute('src')) st.el.src = st.url;
     const ctx = A.ctx;
     if (st.failed) { fallbackStream(st, name, o); return; }
     try {
@@ -301,6 +313,15 @@
   }
   // 流式失败（极少数浏览器）才退回解码成 AudioBuffer；淡出结束立刻释放
   function fallbackStream(st, name, o) {
+    if (st.local) {
+      st.el.pause();
+      st.el.removeAttribute('src');
+      if (st.g) st.g.disconnect();
+      if (cur && cur.st === st) cur = null;
+      delete streams[name];
+      G.dbg.ev('music_fail', { name });
+      return;
+    }
     st.failed = true;
     if (cur && cur.st === st) cur = null;
     try { st.el.pause(); } catch (e) { /* 无 */ }
@@ -367,13 +388,23 @@
       const total = names.length;
       let done = 0;
       if (!dctx || !total) { this.sfxReady = true; if (onProgress) onProgress(total, total); return Promise.resolve(); }
-      return Promise.all(names.map((n) => {
-        let u8;
-        try { u8 = b64ToU8(src[n]); } catch (e) { u8 = null; }
+      const decodeSound = (n) => {
+        const data = src[n];
         delete src[n];
-        const p = u8 ? decode(u8.buffer).then((b) => { bufs[n] = b; }, () => { G.dbg.ev('sfx_decode_fail', { name: n }); }) : Promise.resolve();
+        const bytes = window.MobileAssets && data.startsWith('assets/sfx/')
+          ? window.MobileAssets.soundBytes(data)
+          : Promise.resolve().then(() => b64ToU8(data).buffer);
+        const p = bytes.then(decode).then(b => { bufs[n] = b; }, () => { G.dbg.ev('sfx_decode_fail', { name: n }); });
         return p.then(() => { done++; if (onProgress) onProgress(done, total); });
-      })).then(() => { A.sfxReady = true; });
+      };
+      const run = async () => {
+        const batch = window.MobileAssets ? 4 : names.length;
+        for (let i = 0; i < names.length; i += batch) {
+          await Promise.all(names.slice(i, i + batch).map(decodeSound));
+        }
+        A.sfxReady = true;
+      };
+      return run();
     },
     has(name) { return !!resolve(name); },
 

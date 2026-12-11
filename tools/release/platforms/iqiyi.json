@@ -1,6 +1,7 @@
 {
   "parts": [
     "p3",
+    "p4",
     "p5"
   ],
   "variants": [
@@ -33,12 +34,19 @@
       "p3": [
         "iq_ad.js"
       ],
+      "p4": [
+        "iq_ad.js"
+      ],
       "p5": [
         "engine/iq_ad.js"
       ]
     },
     "markers": {
       "p3": {
+        "engine/ads.js": "IqRewardAd",
+        "iq_ad.js": "showRewardAdByH5Game"
+      },
+      "p4": {
         "engine/ads.js": "IqRewardAd",
         "iq_ad.js": "showRewardAdByH5Game"
       },

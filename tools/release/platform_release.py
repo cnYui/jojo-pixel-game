@@ -142,11 +142,14 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
 
-def export_main(output, part):
-    refs = git('ls-remote', '--exit-code', SOURCE_URL, SOURCE_REF).decode('ascii').split()
+def export_main(output, part, source_ref=SOURCE_REF):
+    if not source_ref.startswith('refs/heads/') or not source_ref.isascii():
+        raise ValueError('源码必须来自远程 Git 分支')
+    git('check-ref-format', source_ref)
+    refs = git('ls-remote', '--exit-code', SOURCE_URL, source_ref).decode('ascii').split()
     commit, ref = refs
-    if ref != SOURCE_REF or not COMMIT.fullmatch(commit):
-        raise ValueError('无法解析 GitHub main 的源码提交')
+    if ref != source_ref or not COMMIT.fullmatch(commit):
+        raise ValueError('无法解析 远程分支的源码提交')
     if subprocess.run(['git', 'cat-file', '-e', commit + '^{commit}'], cwd=ROOT).returncode:
         git('fetch', '--no-tags', SOURCE_URL, commit)
     game = GAMES[part]
@@ -155,7 +158,7 @@ def export_main(output, part):
     tracked = set(git('ls-tree', '--name-only', '-z', tree).decode('utf-8').split('\0'))
     paths = [(game / name).as_posix() for name in files if name in tracked]
     if not set(files[:4]) <= tracked:
-        raise ValueError('GitHub main 缺少游戏入口或引擎目录')
+        raise ValueError('远程分支缺少游戏入口或引擎目录')
     archive = output / 'source.zip'
     git('archive', '--format=zip', '--output=' + str(archive), commit, '--', *paths)
     source = output / 'source'
@@ -205,7 +208,7 @@ def build_zip(args, profile, source, provenance, work, destination, esbuild):
         with zipfile.ZipFile(output) as package:
             adapter_hashes = {name: hashlib.sha256(package.read(name)).hexdigest() for name in sorted(paths)}
     if report['source_head'] != commit or report['sha256'] != sha256(output):
-        raise ValueError('打包报告与 GitHub main 或输出 ZIP 不一致')
+        raise ValueError('打包报告与源码提交或输出 ZIP 不一致')
     check_embedded(output, provenance)
     return output, adapter_hashes
 
@@ -252,12 +255,13 @@ def build_package(args):
     final.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='build-', dir=final.parent) as temporary:
         work = Path(temporary)
-        commit, source = export_main(work, args.part)
+        source_ref = getattr(args, 'source_ref', SOURCE_REF)
+        commit, source = export_main(work, args.part, source_ref)
         destination = work / 'output'
         destination.mkdir()
-        print(f'{args.platform} {args.part} {args.variant} {args.version} ← GitHub main {commit}', flush=True)
+        print(f'{args.platform} {args.part} {args.variant} {args.version} ← {source_ref} {commit}', flush=True)
         provenance = dict(platform=args.platform, part=args.part, variant=args.variant,
-                          version=args.version, source_commit=commit, source_ref=SOURCE_REF,
+                          version=args.version, source_commit=commit, source_ref=source_ref,
                           profile_sha256=profile_digest)
         output, adapter_hashes = build_zip(args, profile, source, provenance, work, destination, esbuild)
         if profile_path.read_bytes() != profile_bytes:
@@ -271,7 +275,7 @@ def build_package(args):
             **provenance, id=f'{args.platform}-{args.part}-{args.variant}-{args.version}-{digest}',
             sha256=digest, filename=package, bytes=output.stat().st_size, ads=profile['ads'],
             packaging=profile['packaging'], input_sha256=input_hashes, adapter_sha256=adapter_hashes,
-            history=[{'state': 'built', 'at': now(), 'evidence': 'GitHub main 构建、横屏门禁和 ZIP 校验通过'}])
+            history=[{'state': 'built', 'at': now(), 'evidence': source_ref + ' 构建、横屏门禁和 ZIP 校验通过'}])
         artifact_dir = work / 'artifact'
         artifact_dir.mkdir()
         output.rename(artifact_dir / package)
@@ -356,6 +360,7 @@ def main():
     build.add_argument('--part', choices=GAMES, required=True)
     build.add_argument('--variant', choices=('standard', 'demo', 'full'), required=True)
     build.add_argument('--version', required=True)
+    build.add_argument('--source-ref', default=SOURCE_REF, help='用于本次构建的远程分支完整引用')
     build.add_argument('--template', type=Path, required=True)
     build.add_argument('--audio-recipe', type=Path, required=True)
     build.add_argument('--esbuild', type=Path)
