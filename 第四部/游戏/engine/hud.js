@@ -177,6 +177,7 @@
       this.drawEnemies(g);
       this.drawTimerGauge(g);
       this.drawCombo(g);
+      G.enemyUltimate?.banner(g);
     },
 
     // ------------------------------------------------------------ 队长面板
@@ -302,6 +303,7 @@
             g.fillStyle = '#fff'; g.fillRect(x + 42 + Math.round((width - 50) * phase.at), y + 22, 1, 8);
           }
           if (enemy.poiseMax > 0) bar(g, x + 42, y + 34, width - 50, 2, enemy.poise / enemy.poiseMax, '#c8b070');
+          G.enemyUltimate?.gauge(g,enemy,x+42,y+39,width-50);
           g.restore();
         }
       });
@@ -326,6 +328,7 @@
       g.fillRect(x, y, Math.round(w * k), h);
       g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(x, y, Math.round(w * k), 2);
       g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x, y + h - 2, Math.round(w * k), 2);
+      G.enemyUltimate?.gauge(g,b,x,y+h+7,w);
       const phases = b.phases || [];
       for (const ph of phases) {
         if (typeof ph.at !== 'number') continue;

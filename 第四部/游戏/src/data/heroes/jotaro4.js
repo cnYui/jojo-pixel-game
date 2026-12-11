@@ -12,7 +12,7 @@
   });
   async function spJotaroTs(p, C) {
     // 拟声字「チク…タク…」不画：第四部的字库里没有片假名大字，只留钟声
-    G.time.stop(p, { tint: 'blue', sfx: 'timestop_sp', burst: 0.4, dur: 1, resume: 0.36, words: false,
+    G.time.stop(p, { tint: 'blue', sfx: 'timestop_sp', burst: 0.4, dur: 1, resume: 0.36, prewarn: false, words: false,
       lines: { start: 'jotaro_ts', end: 'jotaro_resume' } });
     await C.wait(0.05);
   }

@@ -182,6 +182,7 @@
       else if (this.boss) this.drawBoss(g);
       this.drawTimerGauge(g);
       this.drawCombo(g);
+      G.enemyUltimate?.banner(g);
     },
 
     // ------------------------------------------------------------ 队长面板
@@ -309,6 +310,7 @@
       g.fillRect(x, y, Math.round(w * k), h);
       g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(x, y, Math.round(w * k), 2);
       g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x, y + h - 2, Math.round(w * k), 2);
+      G.enemyUltimate?.gauge(g,b,x,y+h+7,w);
       const phases = b.phases || [];
       for (const ph of phases) {
         if (typeof ph.at !== 'number') continue;

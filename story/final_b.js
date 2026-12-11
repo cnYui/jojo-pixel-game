@@ -95,7 +95,8 @@
   // ================================================================ F-08~F-10　DIO 三段
   function stopDio(c, phase) {
     const d = c.data, e = c.boss, p = c.player;
-    d.stops++; d.stop = { x: p.x, y: p.y, attacked: false, knives: [], knifeBuilt: false, launched: false };
+    if (!G.enemyUltimate.spend(e, c)) return;
+    d.stops++; d.stop = { x: p.x, y: p.y, target: null, attacked: false, knives: [], knifeBuilt: false, launched: false };
     d.growing = !c.spec.trial && phase === 1 && d.stops >= 2 && !G.flags.dioGrowth;
     d.growthStarted = false;
     e.mem.locked = true; e.atk = e.tele = null;
@@ -151,11 +152,23 @@
     if (!st) return;
     if (ts.active && ts.by === e && ts.phase === 'stopped') {
       if (d.growing) { if (!d.growthStarted) startGrowth(c); else growthTick(c); return; }
+      // 等冻结以后再取目标，读预警开始时的坐标会追丢走位中的玩家。
+      const victim = G.enemyUltimate.target(e);
+      if (!victim) return;
+      if (st.target !== victim || !st.attacked && phase !== 2) {
+        st.target = victim; st.x = victim.x; st.y = victim.y;
+      }
       if (phase !== 2) {
-        e.x += G.clamp(st.x - 22 - e.x, -160 * dt, 160 * dt); e.y += G.clamp(st.y - e.y, -70 * dt, 70 * dt);
-        if (!st.attacked && Math.abs(e.x - st.x) <= 38 && Math.abs(e.y - st.y) < 8 && Math.abs(p.y - st.y) < 9 && Math.abs(p.x - st.x) < 38) {
-          // 第三段的 +30% 由这一场的 dmgScale 1.3 统一乘（排队伤害结算时同样乘）；这里再写 39 就等于 ×1.69，一拳 51
-          st.attacked = true; e.stand.act('punch', { dur: .4 }); ts.queueHit(p, e, { dmg: 30, push: 24, slot: 'enemy', guard: 'normal', sfxHit: 'punch_heavy' });
+        const [lo, hi] = W.stage.bounds();
+        const side = Math.sign(e.x - st.x) || (st.x < (lo + hi) / 2 ? 1 : -1);
+        const x = G.clamp(st.x + side * 21, lo, hi);
+        e.x += G.clamp(x - e.x, -420 * dt, 420 * dt);
+        e.y += G.clamp(st.y - e.y, -110 * dt, 110 * dt);
+        e.facing = Math.sign(st.x - e.x) || -side;
+        if (!st.attacked && Math.abs(e.x - victim.x) <= 27 && Math.abs(e.y - victim.y) <= 8) {
+          // 第三段的伤害倍率由战斗配置统一处理，恢复后跟普通攻击同一条伤害链。
+          st.attacked = G.enemyUltimate.timeStrike(e, victim, 30);
+          if (st.attacked) G.dbg.ev('dio_stop_strike', { target: victim.cid, x: victim.x });
         }
       } else {
         if (!st.knifeBuilt) {
@@ -171,14 +184,15 @@
         }
       }
     }
-    if (phase === 2 && ts.phase === 'resume' && !st.launched) {
+    // 完全解冻后再出刀，杂志挡刀和闪避才能走正常的弹体命中判定。
+    if (phase === 2 && !ts.active && st.knives.length && !st.launched) {
       st.launched = true; S.sfx('knife_volley');
       for (const k of st.knives.filter(k => !k.dead)) {
         const angle = Math.atan2(st.y - k.y, st.x - k.x);
         c.shoot(e, { kind: 'knife', ang: angle, speed: 185, dmg: 12, life: 1, hitR: [2, 4, 20], colour: '#e2e3ec', tag: 'dio_ring' }, { x: k.x, y: k.y, z: 20 });
       }
     }
-    if (!ts.active) { e.mem.locked = false; d.stop = null; d.nextStop = c.t + (phase === 3 ? 7 : 8); }
+    if (!ts.active && !ts.settling) { e.mem.locked = false; d.stop = null; d.nextStop = c.t + (phase === 3 ? 7 : 8); }
   }
   // 装死的条件：玩家 HP 低于 35%，或 DIO 已经被打到 1 HP（他不会倒下，不装死这一段收不了尾）；时停中不行。
   function canPlayDead(c) {
@@ -299,9 +313,13 @@
       tick(c, dt) {
         const d = c.data, e = c.boss, p = c.player;
         stopTick(c, dt, phase);
+        if (!d.stop && !G.time.active && !G.time.settling && !d.busy && !d.holdLock) {
+          G.enemyUltimate.charge(e, dt * (phase === 3 ? 100 / 7 : 100 / 8));
+          if (c.t >= d.nextStop) G.enemyUltimate.charge(e, 100);
+        }
         if (o.trial) {
           // 试炼用任意编队挑战三段 DIO，跳过依赖承太郎的剧情收尾。
-          if (!G.time.active && c.t >= d.nextStop) stopDio(c, phase);
+          if (!d.stop && !G.time.active && !G.time.settling && c.t >= d.nextStop) stopDio(c, phase);
           return;
         }
         if (d.counterUntil && c.t >= d.counterUntil) { p.dmgOut = 1; d.counterUntil = 0; }
@@ -322,7 +340,7 @@
         }
         if (phase === 3 && !d.roller && (e.hp / e.maxHp <= .7 || c.t >= 12)) { L.task(c, () => roadroller(c)); return; }
         if (phase === 3 && d.roller && !d.final && e.hp / e.maxHp <= .15) { L.task(c, () => finalClash(c)); return; }
-        if (!G.time.active && c.t >= d.nextStop && !d.busy && !d.holdLock) stopDio(c, phase);
+        if (!d.stop && !G.time.active && !G.time.settling && c.t >= d.nextStop && !d.busy && !d.holdLock) stopDio(c, phase);
         if (phase === 1 && !G.time.active && c.t >= d.clashNext && e.atkId === 'TW_RUSH' && e.atk && p.rush && Math.abs(e.x - p.x) < 65) {
           d.clashNext = c.t + 6;
           L.task(c, async () => {

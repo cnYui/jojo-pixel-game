@@ -7,7 +7,7 @@
   const G = window.G;
 
   // 蓝色时停：参数照终章阶段 3 的 kitOverride（tint / sfx / burst / dur / resume / 两句大字）
-  const STOP = { tint: 'blue', sfx: 'timestop_sp', burst: .4, dur: 2, resume: .36,
+  const STOP = { tint: 'blue', sfx: 'timestop_sp', burst: .4, dur: 2, resume: .36, prewarn: false,
     lines: { start: 'jotaro_ts', end: 'jotaro_resume' } };
 
   // 剧情型 special：combat.special 认作“这一个 kitOverride 的 special”时，run 收到 (S, p, c, C)。

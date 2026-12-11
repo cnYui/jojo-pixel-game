@@ -232,6 +232,9 @@
           player.stand?.act('rush', { dx: 18, dur: .48, hold: true });
           await C.rush(.72, { dmg: 8, tick: .09, reach: [0, 64], depth: 12, accent: '#76cde4', word: 'オラオラオラ！', hitSfx: 'punch_heavy' });
           if (C.valid()) C.impact(['invert', 'blue'], .18);
+        } } : id === 'jotaro' ? { need: 100, title: 'jotaro_ts', pose: 'cmd', run(player) {
+          G.time.stop(player, { tint: 'blue', sfx: 'timestop_sp', dur: 2, burst: .4, resume: .36,
+            prewarn: false, words: false, lines: { start: 'jotaro_ts', end: 'jotaro_resume' } });
         } } : undefined,
       };
     }
