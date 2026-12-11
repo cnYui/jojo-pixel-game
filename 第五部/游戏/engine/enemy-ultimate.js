@@ -355,7 +355,7 @@
     const c = fight(), cue = c?.data.enemyUltimateNotice;
     if (!cue || c.t - cue.time >= .92 || !G.f12) return;
     const stamp = G.f12.bake(cue.name, '#fff4da', { outline: '#1d1329' });
-    const x = Math.round((G.UW - stamp.width) / 2), y = 67;
+    const x = Math.round((G.UW - stamp.width) / 2), y = G.hud?.steps ? 92 : 67;
     g.fillStyle = '#231c32';
     g.fillRect(x - 8, y - 3, stamp.width + 16, stamp.height + 6);
     g.fillStyle = cue.color;

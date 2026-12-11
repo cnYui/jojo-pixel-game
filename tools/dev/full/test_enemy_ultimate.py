@@ -70,6 +70,44 @@ def start_challenge(page, chapter, handler):
     raise AssertionError(page.evaluate("({id:G.world.fight?.id,scene:G.curChapter,fade:G.fadeA})"))
 
 
+def check_hud(page):
+    hud = page.evaluate("""() => {
+      const scene = G.world, boss = scene.fight.boss;
+      const canvas = document.createElement('canvas');
+      canvas.width = G.UW;
+      canvas.height = G.UH;
+      const g = canvas.getContext('2d');
+      const boxes = [], bars = [];
+      const box = G.ui.box, fill = g.fillRect;
+      G.ui.box = function(ctx, ...args) {
+        if (ctx === g) boxes.push(args.slice(0, 4));
+        return box.call(this, ctx, ...args);
+      };
+      g.fillRect = function(...args) {
+        if (['#2a1018','#ff5050'].includes(this.fillStyle)) bars.push([this.fillStyle, ...args]);
+        return fill.apply(this, args);
+      };
+      try {
+        G.hud.draw(g);
+        // 只统计实际敌人的头顶条；场景里仍可另外显示可破坏物的血量。
+        const mobBars = scene.enemies().filter(a => a !== boss && a.hp > 0 && a.maxHp && a.visible !== false)
+          .map(a => {
+            const p = G.cam.w2u(a.x, a.headY(), 0);
+            return [Math.round(p.x - 16), Math.round(p.y - 10)];
+          });
+        G.hud.drawMarks(g);
+        return { boxes, bars, mobBars };
+      } finally {
+        G.ui.box = box;
+      }
+    }""")
+    assert hud["boxes"][0] == [8, 8, 204, 38], hud
+    assert not any(x == 8 and right == 204 and y != 8 for x, y, right, _ in hud["boxes"]), hud
+    assert [bar for bar in hud["bars"] if bar[0] == "#2a1018"] == [["#2a1018", 218, 26, 204, 7]], hud
+    for x, y in hud["mobBars"]:
+        assert any(bar[0] == "#ff5050" and bar[1:3] == [x, y] and bar[4] == 3 for bar in hud["bars"]), hud
+
+
 def enya(browser, url, out):
     page, errors = open_game(browser, url)
     start_challenge(page, "ch5", "ch5Justice")
@@ -90,6 +128,7 @@ def enya(browser, url, out):
             break
     assert page.evaluate("G.world.fight.data.justiceGrab && G.world.player.z >= 12")
     assert page.evaluate("G.world.fight.boss.energy <= 5")
+    check_hud(page)
     page.screenshot(path=out / "enya-lift.png")
     page.evaluate("stepGame(44,'fog')")
     assert page.evaluate("fightEvents.some(e=>e.key==='justice_slam') && G.world.player.z===0")
@@ -196,6 +235,7 @@ def blue(browser, url, out):
     page.evaluate("stepGame(10)")
     assert page.evaluate("G.time.queue.has(G.world.fight.boss) && G.world.fight.boss.hp===500")
     assert page.evaluate("G.world.player.facing===1")
+    check_hud(page)
     page.screenshot(path=out / "jotaro-queued-hit.png")
     page.evaluate("stepGame(110)")
     assert page.evaluate("G.world.fight.boss.hp<500 && !G.time.active && !G.time.settling")
@@ -245,6 +285,7 @@ def ai(browser, url, out, part, enemy):
     assert page.evaluate("window.castBy && window.castBy === G.world.fight?.boss?.cid"), page.evaluate("({cast:window.castBy,boss:G.world.fight?.boss?.cid,hp:G.world.player?.hp,time:G.world.fight?.t,energy:G.world.fight?.boss?.energy,events:fightEvents})")
     assert page.evaluate("G.world.fight.boss.energy < 7")
     page.evaluate('G.world.player.hp = G.world.player.maxHp')
+    check_hud(page)
     page.screenshot(path=out / f"{enemy}-warning.png")
     page.evaluate("""() => {
       const c=G.world.fight, zone=c.data.enemyUltimateFx.zones[0];

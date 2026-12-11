@@ -592,7 +592,7 @@
     },
 
     drawTag(g) {
-      if (!this.tagKey) return;
+      if (!this.tagKey || (G.hud?.on && G.world?.combat)) return;
       const v = (UI().vs || {})[this.tagKey];
       const im = v && imgOf(v.tag);
       if (!im) return;
