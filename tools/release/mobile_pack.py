@@ -168,6 +168,10 @@ def prepare(files, scripts, source, part, variant, individual=False):
     manifest = {'part': part, 'music': music_paths, 'sounds': sound_files, 'openings': OPENINGS[part]}
     files['mobile-assets.js'] = (HERE/'mobile_assets.js').read_bytes() + (
         '\nObject.assign(MobileAssets,' + json.dumps(manifest, separators=(',', ':')) + ');\n').encode()
+    # 手机包沿用既有的视频选取规则；省略的视频入口直接跳过，避免浏览器等待 404。
+    videos = {key: spec for key, spec in meta.get('video', {}).items()
+              if spec.get('src') in files or spec.get('webm') in files}
+    pack_index += ('\nwindow.GAME_DATA.video=' + json.dumps(videos, ensure_ascii=False) + ';\n').encode()
     # 引擎按名字检查注册状态；首屏只登记引用，不读取图片文件。
     files['mobile-packs.js'] = pack_index + b'''
 ;(function(D){
