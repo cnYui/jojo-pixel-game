@@ -1268,6 +1268,229 @@
           "evidence": "爱奇艺互动小应用后台替换包并发布后，列表显示 v1.5.0 新版本审核中；旧版仍在运营。"
         }
       ]
+    },
+    {
+      "platform": "233",
+      "part": "p3",
+      "variant": "standard",
+      "version": "1.0.15",
+      "source_commit": "5b178fb046e1abb8c96e2c905c8f880fcebd50ef",
+      "source_ref": "refs/heads/release/mobile-233-1211",
+      "profile_sha256": "5a250f2cc5b9ddf675297cdae5a99634f4665ae78dfb9ec9f408b0eb31b783ee",
+      "id": "233-p3-standard-1.0.15-b2881fa6f61dce87542dd36439636c0620315a9ce7f74ea1028752d9232d36ff",
+      "sha256": "b2881fa6f61dce87542dd36439636c0620315a9ce7f74ea1028752d9232d36ff",
+      "filename": "jojo-p3-233-standard-1.0.15.zip",
+      "bytes": 8694630,
+      "ads": {
+        "provider": "MetaH5Ad",
+        "mode": "rewarded_video",
+        "sdk_url": "https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js",
+        "sdk_async": true,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [],
+          "p4": [],
+          "p5": []
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p4": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p5": {
+            "engine/ads.js": "MetaH5Ad"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "ark_support_cfg.js",
+          "ark_support.js"
+        ],
+        "after_game": [
+          "ark_support_hook.js"
+        ],
+        "chapter_purchase_guards": [
+          "p3",
+          "p5"
+        ]
+      },
+      "input_sha256": {
+        "template": "fe182d4f3408668fca92f2e395e2686e3f1916ae042996ed593de3b98ae08884",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "ark_support.js": "2b8c2b2f35c48339cd8f41d296fa6a4b0fcf0650c59ed10963f84adc0f8bbd12",
+        "ark_support_cfg.js": "0f4ebbb212f70d6d9b69a703fe36c4004856f874e625b474d346573facac4b7b",
+        "ark_support_hook.js": "41099144a9268e0ea9e5a9f1e2ade76618f34a405b64d6fe0d83702aaed97ea2",
+        "engine/ads.js": "3c42a9e203b231fdaa1af47d4fec82ddabbafed608cb5876a5d4c3a2da736a86",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:25:54+00:00",
+          "evidence": "refs/heads/release/mobile-233-1211 构建、横屏门禁和 ZIP 校验通过"
+        }
+      ]
+    },
+    {
+      "platform": "233",
+      "part": "p4",
+      "variant": "standard",
+      "version": "1.0.11",
+      "source_commit": "5b178fb046e1abb8c96e2c905c8f880fcebd50ef",
+      "source_ref": "refs/heads/release/mobile-233-1211",
+      "profile_sha256": "5a250f2cc5b9ddf675297cdae5a99634f4665ae78dfb9ec9f408b0eb31b783ee",
+      "id": "233-p4-standard-1.0.11-46ee116ee2a24fb40cced25397aec42275b71f0da31ed3db463fb53ca8f9f0a2",
+      "sha256": "46ee116ee2a24fb40cced25397aec42275b71f0da31ed3db463fb53ca8f9f0a2",
+      "filename": "jojo-p4-233-standard-1.0.11.zip",
+      "bytes": 7465169,
+      "ads": {
+        "provider": "MetaH5Ad",
+        "mode": "rewarded_video",
+        "sdk_url": "https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js",
+        "sdk_async": true,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [],
+          "p4": [],
+          "p5": []
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p4": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p5": {
+            "engine/ads.js": "MetaH5Ad"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "ark_support_cfg.js",
+          "ark_support.js"
+        ],
+        "after_game": [
+          "ark_support_hook.js"
+        ],
+        "chapter_purchase_guards": [
+          "p3",
+          "p5"
+        ]
+      },
+      "input_sha256": {
+        "template": "c97be67645150269ca9264fc51760de10ac80c9244cefe4b0a7a540097b251b1",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "ark_support.js": "2b8c2b2f35c48339cd8f41d296fa6a4b0fcf0650c59ed10963f84adc0f8bbd12",
+        "ark_support_cfg.js": "5713437295782818365558fb72eddd2f61d3b40ba99c10dc9d11704042049d1f",
+        "ark_support_hook.js": "0cb6ab5a239322d163ca97c6900b89fad912749c26e372811a457682597f7d13",
+        "engine/ads.js": "a52b51e52af32ea959ba6cfe01337b72d1dd928b1cb0449eea6d6e0e79f756a0",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:26:25+00:00",
+          "evidence": "refs/heads/release/mobile-233-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:46:39+00:00",
+          "evidence": "口袋方舟后台显示游戏提审成功和新版本 1.0.11，设备选择为 Android、iOS。"
+        }
+      ]
+    },
+    {
+      "platform": "233",
+      "part": "p5",
+      "variant": "standard",
+      "version": "1.0.8",
+      "source_commit": "5b178fb046e1abb8c96e2c905c8f880fcebd50ef",
+      "source_ref": "refs/heads/release/mobile-233-1211",
+      "profile_sha256": "5a250f2cc5b9ddf675297cdae5a99634f4665ae78dfb9ec9f408b0eb31b783ee",
+      "id": "233-p5-standard-1.0.8-fa90c964b0e42f71f43ba8933a568640ca4e45c3dfd883b0224fb4116bfed930",
+      "sha256": "fa90c964b0e42f71f43ba8933a568640ca4e45c3dfd883b0224fb4116bfed930",
+      "filename": "jojo-p5-233-standard-1.0.8.zip",
+      "bytes": 5964864,
+      "ads": {
+        "provider": "MetaH5Ad",
+        "mode": "rewarded_video",
+        "sdk_url": "https://cdn.233xyx.com/h5ad/metah5ad_v1.min.js",
+        "sdk_async": true,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [],
+          "p4": [],
+          "p5": []
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p4": {
+            "engine/ads.js": "MetaH5Ad"
+          },
+          "p5": {
+            "engine/ads.js": "MetaH5Ad"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "ark_support_cfg.js",
+          "ark_support.js"
+        ],
+        "after_game": [
+          "ark_support_hook.js"
+        ],
+        "chapter_purchase_guards": [
+          "p3",
+          "p5"
+        ]
+      },
+      "input_sha256": {
+        "template": "64fba6fcc9fdd485cd78e8e1388eb115c33a6f3e7c24df0c87d70b87bc77838c",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "ark_support.js": "2b8c2b2f35c48339cd8f41d296fa6a4b0fcf0650c59ed10963f84adc0f8bbd12",
+        "ark_support_cfg.js": "56e104fd60ec192e716782922fe371d2b1d65252b996f7a66d1b6167f90f0a6d",
+        "ark_support_hook.js": "bf21d70d49da05992e3911763178a989fdfcfbc585e8c5a8947729778826d24f",
+        "engine/ads.js": "6a7306525ee5b94cfab46c2d4473ce84a460a16e20d74853c7dd5f7fb6389ca3",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:26:12+00:00",
+          "evidence": "refs/heads/release/mobile-233-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:46:39+00:00",
+          "evidence": "口袋方舟后台显示游戏提审成功和新版本 1.0.8，设备选择为 Android、iOS。"
+        }
+      ]
     }
   ]
 }
