@@ -322,8 +322,8 @@
         legacyStand: move.stand, legacySeq: move.standSeq,
       }) };
     },
-    rushHit(stand, beat) {
-      if (stand?.pose === 'box_rush') stand.poseT = ((beat % 2 ? 4 : 1) + .01) / 24;
+    rushHit(stand, beat, pose = 'box_rush') {
+      if (stand?.pose === pose) stand.poseT = ((beat % 2 ? 4 : 1) + .01) / 24;
     },
   };
   G.Stand = Stand;

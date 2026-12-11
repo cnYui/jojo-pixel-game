@@ -48,6 +48,17 @@
     const sceneRegistration = sheet.sceneRegistration;
     const meta = G.D.chars[id] || (registration || sceneRegistration ? (G.D.chars[id] = { name: registration?.name || sceneRegistration.name, top: 57, kind: sceneRegistration ? 'stand-scene' : 'stand' }) : null);
     if (!meta) continue;
+    if (id === 'goldexp') {
+      // 重制图只有普通连拳。四段大招用该替身现有拳击图集里的专用起势、前冲和左右拳。
+      const originalId = id + '@ultimate';
+      const original = G.D.chars[originalId] = { ...JSON.parse(JSON.stringify(meta)), kind: 'stand-legacy' };
+      const a = original.animations;
+      a.u_punch_intro = { ...a.intro, fps: 6 };
+      a.u_punch_dash = { ...a.dash };
+      a.u_punch_rush = { ...a.box_rush, frames: 4, frameColumns: [1, 2, 4, 5] };
+      a.u_punch_fin = { ...a.box_finish, frames: 3 };
+      legacy.set(id, { id: originalId, prefixes: ['u_punch_'] });
+    }
     if (sheet.preserveLegacyPrefixes?.length) {
       const originalId = id + '@legacy';
       G.D.chars[originalId] = { ...JSON.parse(JSON.stringify(meta)), kind: 'stand-legacy' };
@@ -69,6 +80,12 @@
     const previousAnimations = meta.animations;
     ratios.set(id, sheet.fixedRatio ?? BODY_REF * (SIZE_SCALE[art] ?? 1) / 57);
     Object.assign(meta, { image: key, cell: sheet.cell.slice(), pivot: sheet.pivot.slice(), animations: JSON.parse(JSON.stringify(sheet.animations)), top });
+    if (id === 'goldexp') {
+      const { animations } = G.D.chars[id + '@ultimate'];
+      for (const action of Object.keys(animations).filter(key => key.startsWith('u_punch_'))) {
+        meta.animations[action] = { ...animations[action] };
+      }
+    }
     if (sceneRegistration && id === art) {
       sceneProps.set(sceneRegistration.prop, id);
       (G.D.props ||= {})[sceneRegistration.prop] = meta;
@@ -103,7 +120,9 @@
       await sourcePreloadKeys.call(this, list.slice(start, start + 16), done => progress?.(start + done, list.length));
     }
   };
-  G.preloadStandRemaster = () => G.res.preloadKeys(Object.keys(G.D.img).filter(key => key.startsWith('stand-remaster/')));
+  G.preloadStandRemaster = () => G.res.preloadKeys(
+    Object.keys(G.D.img).filter(key => key.startsWith('stand-remaster/') || key === G.D.chars['goldexp@ultimate']?.image)
+  );
   const sourcePropAtlas = G.propAtlas;
   G.propAtlas = (id) => {
     const key = typeof id === 'string' && id.startsWith('prop:') ? id.slice(5) : id;
