@@ -39,7 +39,8 @@
       rush:{tick:ranged ? .12 : 4/60,dmg:cid === 'requiem' ? 6 : cid === 'fugo' ? 5 : 4,
         push:0,reach:[0,cid === 'bucciarati' ? 60 : 52],depth:12,word,accent,
         hitSfx:'punch',finisher:fin,...(ranged ? {chase:false,shot:{kind:'bullet',speed:300,
-          dmg:cid === 'mista' ? 4 : 4,range:260,colour:accent,push:0,hitR:[4,7,18]}} : {pose:'box_rush'})},
+          dmg:cid === 'mista' ? 4 : 4,range:260,colour:accent,push:0,hitR:[4,7,18]}}
+          : {pose:'box_rush',...((cid === 'giorno' || cid === 'requiem') ? {fx:'fists',fist:standId} : {})})},
     };
   }
   P.heroKit = (lead,stand) => G.KITS[stand === 'requiem' ? 'requiem' : lead];

@@ -394,7 +394,7 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
     say:[['doppio','铃响了。老板，这里连电话亭都没有……先找出在响的东西。']],
     after:[['diavolo','别追着铁砂乱打。看预见的落点，飞机掠过时再靠近。']]});
   const wall=ch8.scenes.find(s=>s.id==='ch8_3');
-  wall.props=[['hand_mirror',160,158]];
+  wall.props=[['rub_wall',160,158]];
   ch8.scenes.splice(ch8.scenes.indexOf(wall)+1,0,{id:'ch8_g2',game:'rubbing',lead:'giorno',
     say:[['giorno','石头表面的细线还在。先稳住手拓出轮廓，再把散开的四片按位置拼齐。']],
     after:[['mista','四片接缝都合上了。这张脸足够清楚，我现在就把照片传出去。']]});
@@ -415,11 +415,11 @@ Object.assign(window.G.P5_EPISODES ||= {}, {
   for(const s of final.scenes)if(s.bg==='p5_colosseum')s.bg='p5_colosseum_inner';
   const shadow=final.scenes.find(s=>s.id==='final_4');
   final.scenes.splice(final.scenes.indexOf(shadow)+1,0,{id:'final_g2',bg:'p5_colosseum_inner',game:'light',lead:'bucciarati',
-    say:[['bucciarati','影子指向光的反面。我沿着自己的影子找，不能替别人做这一步。']]});
+    say:[['bucciarati','影子指向光的反面。避开镇魂曲的昏睡波动，沿着影子的反方向走过去击碎灵魂之光！']]});
   const last=final.scenes.find(s=>s.id==='final_5');
   last.eyeBeat='diavolo';
   final.scenes.splice(final.scenes.indexOf(last),0,{id:'final_g3',bg:'p5_colosseum_inner',game:'arrowChase',lead:'giorno',
-    say:[['trish','他开始朝箭移动了。乔鲁诺，看落点，我来拦住他！']]});
+    say:[['trish','他已经冲向箭了！乔鲁诺，上下变道闪开碎石与时删斩击，按 J 冲刺抢在迪亚波罗前面夺下箭！']]});
   // 四场新增战斗的教学与战后信息各占单页，避免把必要躲法埋在长段落里。
   const extra={
     ch8_2:{before:[['diavolo','红色轮廓是下一招的位置，提前一点换开。'],['doppio','喉咙又痛起来了……刀片得赶快吐出来。'],['diavolo','连按 J 挣脱。飞机一照到他，就抓住那几秒的空当。']],after:[['doppio','飞机扫过时，铁砂里的人影终于清楚了。'],['diavolo','收起刀片，往村子走。别让其他人认出你。'],['doppio','老板，我照你说的做。']]},

@@ -5,7 +5,7 @@
 
   Object.assign(G.KITS.giorno, {
     combo: ['P5_GE_J1', 'P5_GE_J2', 'P5_GE_J3'],
-    rush: { tick: 4 / 60, dmg: 4, push: 0, reach: [0, 52], depth: 12, word: 'MUDA', hitSfx: 'punch', finisher: 'P5_GE_FIN', pose: 'box_rush' },
+    rush: { tick: 4 / 60, dmg: 4, push: 0, reach: [0, 52], depth: 12, word: 'MUDA', fx: 'fists', fist: 'goldexp', accent: '#f6cf68', hitSfx: 'punch', finisher: 'P5_GE_FIN', pose: 'box_rush' },
     guard: { pose: 'block' }, dodge: {}, parry: {},
   });
 })();

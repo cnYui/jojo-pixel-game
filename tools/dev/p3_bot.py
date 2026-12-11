@@ -199,23 +199,36 @@ def main():
                     mem['checked'].append(box['id'])
 
             def petshop(self, s):
+                import time
                 e = (s.get('fx2') or {}).get('e') or {}
                 tele = e.get('tele') or {}
                 # 荷鲁斯已改用原路径三连爪，不再创建 mem.dash；须在预警结束前弹反第一爪。
-                # 仍按游戏的八帧窗口与真实 L 输入结算，不能等不存在的飞行对象。
+                # 实机录屏帧间隔较长，靠近预警末段时用高频短轮询卡进八帧窗口再新按 L。
                 if tele.get('move') == 'PS_DIVE':
-                    if not self.face(s, 1 if e['x'] >= s['px'] else -1):
+                    side = 1 if e['x'] >= s['px'] else -1
+                    if not self.face(s, side):
                         return
                     left = tele['dur'] - tele['t']
-                    if left <= .10:
-                        self.hold(['l'])
-                        self.page.wait_for_timeout((max(0, left) + .08) * 1000)
-                        self.note('petshop_claw_parry', fight=s.get('fightId'), warningLeft=left)
-                    else:
+                    if left <= .40:
                         self.hold()
+                        deadline = time.monotonic() + .65
+                        while left > .115 and time.monotonic() < deadline:
+                            self.page.wait_for_timeout(8)
+                            cur = self.page.evaluate('() => { const e = G.world.fight && G.world.fight.boss; return e && e.tele && e.tele.move === "PS_DIVE" ? (e.tele.dur - e.tele.t) : null; }')
+                            if cur is None:
+                                break
+                            left = cur
+                        self.hold(['l'])
+                        self.page.wait_for_timeout(180)
+                        self.hold()
+                        self.note('petshop_claw_parry', fight=s.get('fightId'), warningLeft=left)
+                        return
+                    self.hold()
                     return
                 if e.get('atkId') == 'PS_DIVE' and not e.get('dash'):
                     self.hold(['l'])
+                    self.page.wait_for_timeout(120)
+                    self.hold()
                     return
                 return super().petshop(s)
 

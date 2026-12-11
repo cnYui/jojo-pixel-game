@@ -144,6 +144,8 @@
     out.fightId = f && f.spec ? f.spec.id || null : null;
     out.fightSwap = f ? !!(f.swap != null ? f.swap : f.spec && f.spec.swap) : false;
     out.fightT = r1(W.fightT || 0);
+    out.fightWave = f ? f.wave || 0 : null;
+    out.fightAttempt = f ? f.attempt || 0 : null;
     out.fightLosable = f && f.spec ? (f.spec.losable != null ? !!f.spec.losable : !(f.spec.playerMinHp > 0)) : null;
     out.fightCoverage = f && f.spec ? f.spec.coverage !== false : null;
     out.assist = f ? !!f.assist : false;
