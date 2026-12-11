@@ -90,10 +90,6 @@ ASSIST_RESTACK_EVERY = 2
 # 这两场是限时 / 藏身处解谜，脚本没有普通战斗的失败菜单；引擎的通用 objectFight
 # 默认会把它们标成可失败，但真实游玩不存在“再来一次”的分支，失败路线应跳过。
 NO_STANDARD_LOSE = {'b15a_highpriestess', 'b20a_seth'}
-# 审判第一段是 45 秒坚持战，泥偶会按节拍重建，重试时公开 actor 数量不保证一致。
-# 第9章小学生承太郎（b20b）在每次尝试的 setup 回调里 c.spawn 阿莱西，旧的随上一次的 managed 清理，
-# 重试后公开 uid 必然变（实测 76 → 77），场上没有重复的 Boss。
-NO_RETRY_UID_CHECK = {'b14a_judgement', 'b20b_seth'}
 # 这些场次本来就不是近战连打（解谜、载具、无替身小孩、限时求生），不套用 dodge / guard / rush 覆盖要求
 NO_MELEE_COVER = {'b07_hangedman', 'b08_empress', 'b09a_wheelroad', 'b11_lovers', 'b12_sun', 'b13a_death13', 'b14a_judgement',
                   'b15a_highpriestess', 'b15b_highpriestess', 'b16a_geb', 'b16b_geb', 'b17_prophecy1', 'b17_prophecy2',
@@ -548,9 +544,6 @@ class MidTester(playtest.Tester):
         self.hold()
         self.loses[fid] = self.loses.get(fid, 0) + 1
         self.shot(fid + '_lost_' + str(self.loses[fid]))
-        uids = {e[0]: e[17] for e in self.fights[fid].get('enemies', []) if e[13]}
-        if fid not in self.retry_uids:
-            self.retry_uids[fid] = uids
         has_assist = any('放水再来' in x for x in items)
         self.assist_seen[fid] = self.assist_seen.get(fid, []) + [has_assist]
         if self.loses[fid] >= 2:
@@ -1561,7 +1554,6 @@ class MidTester(playtest.Tester):
             (e['kind'] in ('coverage_dodge', 'coverage_defense', 'coverage_rush') and e.get('fight') in NO_MELEE_COVER)
             or (c8_exempt and e['kind'] in ('coverage_special', 'coverage_investigate', 'coverage_swap', 'chapter_dodge_missing', 'chapter_defense_missing'))
             or (e['kind'] == 'lose_route_missing' and e.get('fight') in NO_STANDARD_LOSE)
-            or (e['kind'] == 'retry_boss_recreated' and e.get('fight') in NO_RETRY_UID_CHECK)
         )]
         tot = {}
         for c in self.coverage.values():

@@ -303,16 +303,13 @@ class Tester:
     def check_retry_bosses(self, fid, s):
         wave, attempt = s.get("fightWave", 0), s.get("fightAttempt", 0)
         bosses = self.retry_uids.setdefault((fid, wave), {})
-        for row in s.get("enemies", []):
-            if not row[13]:
-                continue
-            cid, uid = row[0], row[17]
-            old_attempt, old_uid = bosses.get(cid, (attempt, uid))
-            # 不同波次可出场不同敌人；重试时同一波的同一敌人才必须保留 UID。
+        for slot, enemy, uid in s.get("retryBosses", []):
+            old_attempt, old_uid = bosses.get(slot, (attempt, uid))
+            # 同一波次的同一配置条目必须保留角色实例。
             if attempt > old_attempt:
                 self.check(old_uid == uid, "retry_boss_recreated", fight=fid, wave=wave,
-                           boss=cid, before=old_uid, after=uid)
-            bosses[cid] = (attempt, uid)
+                           boss=enemy, before=old_uid, after=uid)
+            bosses[slot] = (attempt, uid)
 
     def loss_menu(self, s):
         fid = s.get("fightId") or self.last_fight
