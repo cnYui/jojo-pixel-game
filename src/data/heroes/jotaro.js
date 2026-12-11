@@ -16,26 +16,34 @@
     special: { name: '欧拉欧拉', title: 'jotaro', bg: 'radial', colours: ['#5a2aa0', '#34146a', '#46208a'], run: spJotaro, pose: 'cmd' },
     explore: { pose: 'punch' }, grunt: 'grunt_jotaro',
   };
-  // 欧拉欧拉：切入 0.92 s（combat 放）→ 起势 0.5 s → 冲刺 8f → 交替连打 60f（15 × 5）→ 终结拳 30（共约 105）
-  //   2026-12-06：替身按石之自由同款大招分四段动作：intro 起势、dash 前冲、rush 交替连拳、fin 终结直拳
-  async function spJotaro(p, C) {
+  // 三部的拳系大招工程独立打包，共用同一时序；角色只指定动作映射和配色。
+  G.runPunchUltimate = async function (C, {
+    intro = 'intro', dash = 'dash', rush = 'rush', fin = 'fin',
+    fist, word, hitMove, colour, impact,
+  }) {
     const t = C.target(180);
     C.aim(t);
-    C.stand('intro', { dx: 8, hold: true, seq: [[0, f(8)], [1, f(20)], [2, 99]] });
+    C.stand(intro, { dx: 8, hold: true, seq: [[0, f(8)], [1, f(20)], [2, 99]] });
     await C.wait(0.5);
-    C.stand('dash', { dx: 14, hold: true, seq: [[0, f(4)], [1, 99]] });
-    if (t) await C.dash(t.x - p.facing * 30, t.y, f(8));
-    C.stand('rush', { dx: 16, jitter: 1 });
-    await C.rush(f(60), { dmg: 15, tick: f(12), reach: [6, 56], depth: 12, word: 'ORA', wordEvery: f(14),
-      visual: { reach: 42, spread: 34, rate: 45, scale: 1.35, big: 0.3 } });
-    C.stand('fin', { dx: 20, seq: [[0, f(2)], [1, f(30)], [2, 99]] });
-    const hit = C.hitArea(C.front(0, 64, 14), 'SP_U_FIN');
+    C.stand(dash, { dx: 14, hold: true, seq: [[0, f(4)], [1, 99]] });
+    if (t) await C.dash(t.x - C.p.facing * 30, t.y, f(8));
+    C.stand(rush, { dx: 16, jitter: 1 });
+    await C.rush(1, { pose: rush, fx: 'fists', fist, dmg: 15, tick: f(12), push: 1,
+      reach: [6, 56], depth: 12, word, wordInterval: .32, sfxHit: 'punch', accent: colour,
+      visual: { reach: 42, spread: 34, rate: 45, scale: 1.35, big: .3 } });
+    C.stand(fin, { dx: 20, seq: [[0, f(2)], [1, f(30)], [2, 99]] });
+    const hit = C.hitArea(C.front(0, 64, 14), hitMove);
     if (hit.length) {
-      C.fx('shockwave', { x: hit[0].x, y: hit[0].y - 24, r_max: 64, dur: 0.4, colour: '#d8c8ff' });
-      C.impact(['invert', 'purple'], f(2), f(12));
-      C.stopAll(f(12) + 0.2);
+      C.fx('shockwave', { x: hit[0].x, y: hit[0].y - 24, r_max: 64, dur: .4, colour });
+      C.impact(['invert', impact], f(2), f(12));
+      C.stopAll(f(12) + .2);
       C.shake(6, f(30));
     }
-    await C.wait(0.45);
+    await C.wait(.45);
+  };
+  function spJotaro(p, C) {
+    return G.runPunchUltimate(C, {
+      fist: 'starplat', word: 'ORA', hitMove: 'SP_U_FIN', colour: '#d8c8ff', impact: 'purple',
+    });
   }
 })();

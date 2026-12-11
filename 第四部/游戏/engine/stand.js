@@ -323,8 +323,8 @@
       const frames = [[0, first], [1, last + 1 / 60], [2, Math.min(move.dur, last + .09)], [3, 99]];
       return { ...move, ...(body ? { body: pose, bodySeq: frames } : { stand: pose, standSeq: frames, standPre: undefined, standSeqs: undefined }) };
     },
-    rushHit(stand, beat) {
-      if (stand?.artPose === 'box_rush') stand.poseT = ((beat % 2 ? 4 : 1) + .01) / 24;
+    rushHit(stand, beat, pose = 'box_rush') {
+      if (stand?.artPose === pose) stand.poseT = ((beat % 2 ? 4 : 1) + .01) / 24;
     },
   };
   G.Stand = Stand;

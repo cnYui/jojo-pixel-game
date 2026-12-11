@@ -573,7 +573,7 @@
         const effect=rushFx(p,r,dur,o.visual);
         const tick=r.tick||f(4);
         try{for(let t=0,beat=0;t<dur-1e-8&&valid();t+=tick,beat++){
-          if(r.pose==='box_rush')G.boxing.rushHit(p.stand,beat);
+          if(r.pose==='box_rush'||r.pose==='u_punch_rush')G.boxing.rushHit(p.stand,beat,r.pose);
           if(r.dmg!==false){
             if(r.shot){
               const sh=Object.assign({},r.shot,{slot:'special',energy:0}),org=shotOrigin(p,{from:'stand',shotAhead:r.shotAhead,shotZ:r.shotZ});

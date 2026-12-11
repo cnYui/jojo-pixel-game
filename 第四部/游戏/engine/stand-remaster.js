@@ -121,24 +121,10 @@
     ['CD_J1','CD_J2','CD_J3','CD_FIN'].forEach((id, i) => {
       G.MOVES[id] = G.boxing.move(G.MOVES[id], ['box_jab','box_cross','box_upper','box_finish'][i]);
     });
-    // 大招按Skill动作顺序播放；复用第三部大招时序与抖动连打特效。
-    G.KITS.josuke.special.run = async (p, C) => {
-      const t=C.target(180); C.aim(t);
-      C.stand('u_intro',{dx:8,hold:true,dur:.5,seq:[[0,1/6],[1,1/3],[2,99]]});
-      await C.wait(.5);
-      C.stand('u_dash',{dx:14,hold:true,dur:8/60});
-      if(t) await C.dash(t.x-p.facing*30,t.y,8/60); else await C.wait(8/60);
-      C.stand('u_rush',{dx:16,jitter:1});
-      await C.rush(1,{pose:'u_rush',dmg:15,tick:12/60,reach:[6,56],depth:12,word:'DORA',wordEvery:14/60,
-        visual:{reach:42,spread:34,rate:45,scale:1.35,big:.3}});
-      C.stand('u_fin',{dx:20,dur:.45,seq:[[0,26/60],[1,99]]});
-      const hit=C.hitArea(C.front(0,64,14),'CD_U_FIN');
-      if(hit.length){
-        C.fx('shockwave',{x:hit[0].x,y:hit[0].y-24,r_max:64,dur:.4,colour:'#ffd0e8'});
-        C.impact(['invert','red'],2/60,12/60); C.stopAll(12/60+.2); C.shake(6,30/60);
-      }
-      await C.wait(.45);
-    };
+    const animations = G.D.chars.crazyd.animations;
+    // 与白金之星同样的四帧换手连拳：左右交替，每拳都保留伸拳和收拳帧。
+    animations.u_punch_rush = { ...animations.box_rush, frames: 4, frameColumns: [1, 2, 4, 5] };
+    animations.u_punch_fin = { ...animations.box_finish, frames: 3 };
   }
   window.JOJO_STAND_PREVIEW = { ids: Object.keys(spec.aliases), ratios: () => Object.fromEntries(ratios),
     sizes: SIZE_SCALE, actionAliases: ACTION_ALIASES,
