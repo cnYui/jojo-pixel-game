@@ -1268,6 +1268,306 @@
           "evidence": "爱奇艺互动小应用后台替换包并发布后，列表显示 v1.5.0 新版本审核中；旧版仍在运营。"
         }
       ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p3",
+      "variant": "demo",
+      "version": "1.0.27",
+      "source_commit": "5b178fb046e1abb8c96e2c905c8f880fcebd50ef",
+      "source_ref": "refs/heads/release/mobile-xhs-1211",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p3-demo-1.0.27-9bf45aa766a8a10a5776876aab47925fa0d18cce75b8bfe89cf2adbb0bd60939",
+      "sha256": "9bf45aa766a8a10a5776876aab47925fa0d18cce75b8bfe89cf2adbb0bd60939",
+      "filename": "jojo-p3-xhs-demo-1.0.27.zip",
+      "bytes": 6754453,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "44317a660856719436f0b9a3af7fc5e3c9b27e9f665a69092b8832b83c43f08c",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "7d3503d90e6dc4b5e970e5a3773515a218ba2e97102fcce340f0866ceb5aca93",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:24:51+00:00",
+          "evidence": "refs/heads/release/mobile-xhs-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-11T10:46:42+00:00",
+          "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p3",
+      "variant": "full",
+      "version": "1.0.3",
+      "source_commit": "5b178fb046e1abb8c96e2c905c8f880fcebd50ef",
+      "source_ref": "refs/heads/release/mobile-xhs-1211",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p3-full-1.0.3-608d69c3e50a2f70c11fabdbe0e95d4f71ce1935457d16be0f84022a4d78dae0",
+      "sha256": "608d69c3e50a2f70c11fabdbe0e95d4f71ce1935457d16be0f84022a4d78dae0",
+      "filename": "jojo-p3-xhs-full-1.0.3.zip",
+      "bytes": 9440663,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "44317a660856719436f0b9a3af7fc5e3c9b27e9f665a69092b8832b83c43f08c",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "7d3503d90e6dc4b5e970e5a3773515a218ba2e97102fcce340f0866ceb5aca93",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:25:36+00:00",
+          "evidence": "refs/heads/release/mobile-xhs-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-11T10:46:42+00:00",
+          "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p4",
+      "variant": "demo",
+      "version": "1.0.16",
+      "source_commit": "5b178fb046e1abb8c96e2c905c8f880fcebd50ef",
+      "source_ref": "refs/heads/release/mobile-xhs-1211",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p4-demo-1.0.16-1e86cc80be049bb5be4db89fd2df8e8f2841680e133b58b61d6203f17dd0bdf5",
+      "sha256": "1e86cc80be049bb5be4db89fd2df8e8f2841680e133b58b61d6203f17dd0bdf5",
+      "filename": "jojo-p4-xhs-demo-1.0.16.zip",
+      "bytes": 5187869,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "5491a4c98c59029e218fa94eb8ace5b6761a8790d912b7856c4b44759c9b9de7",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "d1903f3ed0fb6e6c5c165ec26cb6d2fd2f5111d5127c1a9b1f5b42e62d9202a1",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:24:56+00:00",
+          "evidence": "refs/heads/release/mobile-xhs-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-11T10:46:42+00:00",
+          "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p4",
+      "variant": "full",
+      "version": "1.0.3",
+      "source_commit": "5b178fb046e1abb8c96e2c905c8f880fcebd50ef",
+      "source_ref": "refs/heads/release/mobile-xhs-1211",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p4-full-1.0.3-873726125de7436ea05faf0656ed502ea39d272c25cc033dd39162f1298ec0c9",
+      "sha256": "873726125de7436ea05faf0656ed502ea39d272c25cc033dd39162f1298ec0c9",
+      "filename": "jojo-p4-xhs-full-1.0.3.zip",
+      "bytes": 8021434,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "5491a4c98c59029e218fa94eb8ace5b6761a8790d912b7856c4b44759c9b9de7",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "d1903f3ed0fb6e6c5c165ec26cb6d2fd2f5111d5127c1a9b1f5b42e62d9202a1",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:25:47+00:00",
+          "evidence": "refs/heads/release/mobile-xhs-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-11T10:46:42+00:00",
+          "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p5",
+      "variant": "demo",
+      "version": "1.0.9",
+      "source_commit": "5b178fb046e1abb8c96e2c905c8f880fcebd50ef",
+      "source_ref": "refs/heads/release/mobile-xhs-1211",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p5-demo-1.0.9-e1459067926e4100d2faffcde1044d5a752a94a7b765e2ea6d1981355db07d45",
+      "sha256": "e1459067926e4100d2faffcde1044d5a752a94a7b765e2ea6d1981355db07d45",
+      "filename": "jojo-p5-xhs-demo-1.0.9.zip",
+      "bytes": 6857119,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "777e14773632ed511a74a93b5fae2835ce17809bf7b54f3eafac642f79e51ad6",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "5a50952b708444a9d7f6f7e1217cd3bc7903c16aae60ee124b1edc3e6488c72b",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:24:36+00:00",
+          "evidence": "refs/heads/release/mobile-xhs-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-11T10:46:42+00:00",
+          "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        }
+      ]
+    },
+    {
+      "platform": "xhs",
+      "part": "p5",
+      "variant": "full",
+      "version": "1.0.3",
+      "source_commit": "5b178fb046e1abb8c96e2c905c8f880fcebd50ef",
+      "source_ref": "refs/heads/release/mobile-xhs-1211",
+      "profile_sha256": "2e37972592e2187602e6515f72a461a9ed0345b07d7e0ee8cc89d72a02b67f8f",
+      "id": "xhs-p5-full-1.0.3-04d2cd179d7ae537ac22f8287f979f8d7b7fc86c930c3c1b2d5b0c0e2294fea0",
+      "sha256": "04d2cd179d7ae537ac22f8287f979f8d7b7fc86c930c3c1b2d5b0c0e2294fea0",
+      "filename": "jojo-p5-xhs-full-1.0.3.zip",
+      "bytes": 6939758,
+      "ads": {
+        "provider": "小红书 miniTool",
+        "mode": "author_reward",
+        "reward_enabled": true
+      },
+      "packaging": {
+        "platform_dir": "tools/xhs",
+        "title_kbps": 64,
+        "audio_kbps": 32
+      },
+      "input_sha256": {
+        "template": "777e14773632ed511a74a93b5fae2835ce17809bf7b54f3eafac642f79e51ad6",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "title_source": "5a50952b708444a9d7f6f7e1217cd3bc7903c16aae60ee124b1edc3e6488c72b",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "xhs_platform.js": "4cbd6e3c64b6f3530a21fbf48d54345dbdfdd9034ddcab166d7d28c685c00321",
+        "xhs_share_art.js": "ee537f5744bd9413b666f39f2d2cfc8e604b2a4dd753e9f3da1c70116cc999f4",
+        "xhs_abil_cfg.js": "4888d43fc124adc5524b0c4df056b49af6f1f6d4ac4cc42411c513df6522b4a3",
+        "xhs_cloud.js": "808aadf6a28169c611ca6a0af0df2472bfc439103ca531f478a8b5d32201fa6f",
+        "xhs_abilities.js": "d15385aca66be850d5fcb5d6154b060b107e52fd21ee048fa720f72a10dbaa8c"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:25:14+00:00",
+          "evidence": "refs/heads/release/mobile-xhs-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "uploaded",
+          "at": "2026-12-11T10:46:42+00:00",
+          "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        }
+      ]
     }
   ]
 }
