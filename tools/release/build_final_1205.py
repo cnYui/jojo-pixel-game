@@ -299,6 +299,8 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
                 content = re.sub(re.escape(escaped), revised, content, flags=re.IGNORECASE)
             files[name] = content.encode('utf-8')
     assert not re.search(r'<script(?![^>]*\bsrc=)[^>]*>',html)
+    if platform == 'iqiyi' and len(files) > 500:
+        raise ValueError('爱奇艺 ZIP 文件数超过 500：' + str(len(files)))
     target=work/'in'/f'{key}.zip'
     target.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:

@@ -93,11 +93,11 @@ def distribute_images(files, part, meta, individual):
                 if uri not in images or group == 'title':
                     images[uri] = group
     # 大图独立参与平台分发；小图保持原压缩字节，按章节和用途合并索引。
-    separate = set(sorted(images, key=len, reverse=True)[:60])
+    separate = set(sorted(images, key=len, reverse=True)[:32 if individual else 60])
     replacements, banks = {}, defaultdict(list)
     for uri, group in images.items():
         match = URI.fullmatch(uri)
-        if individual or uri in separate or group == 'title':
+        if uri in separate or group == 'title':
             raw = base64.b64decode(match[2], validate=True)
             directory = 'critical' if group in ('title', 'opening') else 'assets/art'
             dest = '%s/%s.%s' % (directory, hashlib.sha256(raw).hexdigest()[:24], match[1].decode())
@@ -111,7 +111,7 @@ def distribute_images(files, part, meta, individual):
         for uri in values:
             if not bank or size + len(uri) > 192 * 1024:
                 if bank:
-                    files['chunks/' + name + '.js'] = bank_js(name, bank)
+                    write_bank(files, name, bank, individual)
                 count += 1
                 name = 'art-%03d' % count
                 bank, size = [], 0
@@ -119,14 +119,17 @@ def distribute_images(files, part, meta, individual):
             bank.append(uri)
             size += len(uri)
         if bank:
-            files['chunks/' + name + '.js'] = bank_js(name, bank)
+            write_bank(files, name, bank, individual)
     for name in list(files):
         if name.startswith(('data/', 'engine/')) and name.endswith('.js'):
             files[name] = URI.sub(lambda m: replacements[m[0]], files[name])
 
 
-def bank_js(name, values):
-    return b'MobileAssets.banks["' + name.encode() + b'"]=["' + b'","'.join(values) + b'"];\n'
+def write_bank(files, name, values, json_banks):
+    if json_banks:
+        files['chunks/' + name + '.json'] = b'["' + b'","'.join(values) + b'"]'
+        return
+    files['chunks/' + name + '.js'] = b'MobileAssets.banks["' + name.encode() + b'"]=["' + b'","'.join(values) + b'"];\n'
 
 
 def prepare(files, scripts, source, part, variant, individual=False):
@@ -165,7 +168,7 @@ def prepare(files, scripts, source, part, variant, individual=False):
             return json.dumps(dest).encode()
         for path in sound_files:
             files[path] = AUDIO_VALUE.sub(save_sound, files[path])
-    manifest = {'part': part, 'music': music_paths, 'sounds': sound_files, 'openings': OPENINGS[part]}
+    manifest = {'jsonBanks': individual, 'part': part, 'music': music_paths, 'sounds': sound_files, 'openings': OPENINGS[part]}
     files['mobile-assets.js'] = (HERE/'mobile_assets.js').read_bytes() + (
         '\nObject.assign(MobileAssets,' + json.dumps(manifest, separators=(',', ':')) + ');\n').encode()
     # 手机包沿用既有的视频选取规则；省略的视频入口直接跳过，避免浏览器等待 404。

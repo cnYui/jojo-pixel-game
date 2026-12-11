@@ -3,6 +3,27 @@
   'use strict';
   const banks = Object.create(null);
   const waiting = new WeakMap();
+  const bankRequests = Object.create(null);
+  function loadBank(bank) {
+    if (banks[bank]) return Promise.resolve();
+    if (!window.MobileAssets.jsonBanks) return window.G.res.loadScript('chunks/' + bank + '.js');
+    if (!bankRequests[bank]) {
+      bankRequests[bank] = new Promise((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open('GET', 'chunks/' + bank + '.json');
+        request.onload = () => {
+          try {
+            if (request.status && request.status !== 200) throw new Error('图片组读取失败 ' + bank);
+            banks[bank] = JSON.parse(request.responseText);
+            resolve();
+          } catch (error) { reject(error); }
+        };
+        request.onerror = () => reject(new Error('图片组读取失败 ' + bank));
+        request.send();
+      }).catch(error => { delete bankRequests[bank]; throw error; });
+    }
+    return bankRequests[bank];
+  }
   function assign(image, source) {
     if (source.charAt(0) !== '@') {
       let retryAt = 0;
@@ -23,7 +44,7 @@
     let task, retryAt = 0;
     function start() {
       if (task) return task;
-      const data = banks[bank] ? Promise.resolve() : window.G.res.loadScript('chunks/' + bank + '.js');
+      const data = loadBank(bank);
       task = data.then(() => new Promise((resolve, reject) => {
         const uri = banks[bank] && banks[bank][index];
         if (!uri) { reject(new Error('缺少图片 ' + source)); return; }
