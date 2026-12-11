@@ -74,7 +74,7 @@ CORE_NEW = '''  // force-landscape-v1：只根据视口尺寸决定显示和输�
     box.style.transform = G.rot ? "translateX(" + fw + "px) rotate(90deg)" : "translate(0px, 0px)";
   };
   G.pt = (x, y) => G.rot ? { x: y, y: G.fw - x } : { x: x, y: y };
-  // 页面禁止原生平移，因此游戏自有弹层使用虚拟纵轴滚动；平台 SDK 层不在此容器里。
+  // 页面禁止原生平移，因此应用自有弹层使用虚拟纵轴滚动；平台 SDK 层不在此容器里。
   (function() {
     const box = document.getElementById("rot");
     let drag = null;

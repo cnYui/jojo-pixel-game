@@ -312,6 +312,16 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     result=subprocess.check_output([sys.executable,'-B',str(ROOT/'tools/release/force_landscape.py'),
                                     str(target),str(final_target)],env=dict(os.environ,PYTHONUTF8='1'))
     record=json.loads(result)
+    if profile and platform == 'iqiyi':
+        forbidden = profile['packaging']['text_replacements']
+        with zipfile.ZipFile(final_target) as built:
+            for name in built.namelist():
+                if Path(name).suffix not in ('.js', '.html', '.json', '.css', '.txt'):
+                    continue
+                content = built.read(name).decode('utf-8')
+                content = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m[1], 16)), content)
+                if any(word in content for word in forbidden):
+                    raise ValueError('爱奇艺最终包文字预检未通过：' + name)
     record.update(source_head=source_commit or subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),
                   source_files=proof, audio=audio_stats, image_conversion='人物头像界面逐像素一致的无损 WebP；场景沿用发布配方 WebP Q80，尺寸不变',
                   template=str(template),template_sha256=digest(template.read_bytes()))
