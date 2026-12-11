@@ -1268,6 +1268,267 @@
           "evidence": "爱奇艺互动小应用后台替换包并发布后，列表显示 v1.5.0 新版本审核中；旧版仍在运营。"
         }
       ]
+    },
+    {
+      "platform": "iqiyi",
+      "part": "p3",
+      "variant": "standard",
+      "version": "v1.3.0",
+      "source_commit": "01f4fb275a40efe197147f7d7a7fd312011583ec",
+      "source_ref": "refs/heads/release/mobile-iqiyi-1211",
+      "profile_sha256": "552866984c66ceddc32cf7e976df4d470c054c09b1dcc612a6e9a9fc6dfd05da",
+      "id": "iqiyi-p3-standard-v1.3.0-5b7e8c986dbdd0820c5db024553899c0d4bc20c932691713b4f29cb2be8e3f8e",
+      "sha256": "5b7e8c986dbdd0820c5db024553899c0d4bc20c932691713b4f29cb2be8e3f8e",
+      "filename": "jojo-p3-iqiyi-standard-v1.3.0.zip",
+      "bytes": 8815394,
+      "ads": {
+        "provider": "爱奇艺 H5 SDK",
+        "mode": "rewarded_video",
+        "sdk_url": "https://static-d.iqiyi.com/webplatform/jssdk/iqiyi.js",
+        "sdk_async": false,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [
+            "iq_ad.js"
+          ],
+          "p4": [
+            "iq_ad.js"
+          ],
+          "p5": [
+            "engine/iq_ad.js"
+          ]
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "IqRewardAd",
+            "iq_ad.js": "showRewardAdByH5Game"
+          },
+          "p4": {
+            "engine/ads.js": "IqRewardAd",
+            "iq_ad.js": "showRewardAdByH5Game"
+          },
+          "p5": {
+            "engine/ads.js": "IqRewardAd",
+            "engine/iq_ad.js": "showRewardAdByH5Game"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "iq_orient.js"
+        ],
+        "after_game": [],
+        "interactive_title_copy": [
+          "p3"
+        ],
+        "text_replacements": {
+          "继续游戏": "继续游玩",
+          "同人游戏": "同人作品",
+          "游戏": "互动",
+          "¥": "人民币",
+          "￥": "人民币"
+        }
+      },
+      "input_sha256": {
+        "template": "bd465fc2c4b4ecea9a8fd8a7379f2d3b2e89251cfb9356d04f137a92e54af250",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "engine/ads.js": "a36afb1bd22d319ae4fe9add1879c05dcea686f441cab4547b4d43701d5fd769",
+        "iq_ad.js": "09b4a2b55da1b199861cad1fec49ecf7f67f5b828dc64416312bb4b243d7f5cd",
+        "iq_orient.js": "2b441c4571674c31bb8f81fc81c1ba18175684961f98f66c7532942e657b9318",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:32:38+00:00",
+          "evidence": "refs/heads/release/mobile-iqiyi-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:48:52+00:00",
+          "evidence": "爱奇艺号互动小应用列表显示本次版本审核中。"
+        }
+      ]
+    },
+    {
+      "platform": "iqiyi",
+      "part": "p4",
+      "variant": "standard",
+      "version": "v1.0.0",
+      "source_commit": "0a70a4de596564d243185149590ce71687f72f89",
+      "source_ref": "refs/heads/release/mobile-iqiyi-1211",
+      "profile_sha256": "552866984c66ceddc32cf7e976df4d470c054c09b1dcc612a6e9a9fc6dfd05da",
+      "id": "iqiyi-p4-standard-v1.0.0-0475935ee3889bea083d3711da5505ba43aeff4dd29dda5c5a9f51d7f18d2d1d",
+      "sha256": "0475935ee3889bea083d3711da5505ba43aeff4dd29dda5c5a9f51d7f18d2d1d",
+      "filename": "jojo-p4-iqiyi-standard-v1.0.0.zip",
+      "bytes": 7602235,
+      "ads": {
+        "provider": "爱奇艺 H5 SDK",
+        "mode": "rewarded_video",
+        "sdk_url": "https://static-d.iqiyi.com/webplatform/jssdk/iqiyi.js",
+        "sdk_async": false,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [
+            "iq_ad.js"
+          ],
+          "p4": [
+            "iq_ad.js"
+          ],
+          "p5": [
+            "engine/iq_ad.js"
+          ]
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "IqRewardAd",
+            "iq_ad.js": "showRewardAdByH5Game"
+          },
+          "p4": {
+            "engine/ads.js": "IqRewardAd",
+            "iq_ad.js": "showRewardAdByH5Game"
+          },
+          "p5": {
+            "engine/ads.js": "IqRewardAd",
+            "engine/iq_ad.js": "showRewardAdByH5Game"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "iq_orient.js"
+        ],
+        "after_game": [],
+        "interactive_title_copy": [
+          "p3"
+        ],
+        "text_replacements": {
+          "继续游戏": "继续游玩",
+          "同人游戏": "同人作品",
+          "游戏": "互动",
+          "¥": "人民币",
+          "￥": "人民币"
+        }
+      },
+      "input_sha256": {
+        "template": "c97be67645150269ca9264fc51760de10ac80c9244cefe4b0a7a540097b251b1",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "engine/ads.js": "a36afb1bd22d319ae4fe9add1879c05dcea686f441cab4547b4d43701d5fd769",
+        "iq_ad.js": "09b4a2b55da1b199861cad1fec49ecf7f67f5b828dc64416312bb4b243d7f5cd",
+        "iq_orient.js": "2b441c4571674c31bb8f81fc81c1ba18175684961f98f66c7532942e657b9318",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:44:36+00:00",
+          "evidence": "refs/heads/release/mobile-iqiyi-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:48:52+00:00",
+          "evidence": "爱奇艺号互动小应用列表显示本次版本审核中。"
+        }
+      ]
+    },
+    {
+      "platform": "iqiyi",
+      "part": "p5",
+      "variant": "standard",
+      "version": "v1.5.0",
+      "source_commit": "01f4fb275a40efe197147f7d7a7fd312011583ec",
+      "source_ref": "refs/heads/release/mobile-iqiyi-1211",
+      "profile_sha256": "552866984c66ceddc32cf7e976df4d470c054c09b1dcc612a6e9a9fc6dfd05da",
+      "id": "iqiyi-p5-standard-v1.5.0-75b2fbd0d982c42095181d74d7c34738a594e9733d4fa86c2627bb4c3e028e5a",
+      "sha256": "75b2fbd0d982c42095181d74d7c34738a594e9733d4fa86c2627bb4c3e028e5a",
+      "filename": "jojo-p5-iqiyi-standard-v1.5.0.zip",
+      "bytes": 6045588,
+      "ads": {
+        "provider": "爱奇艺 H5 SDK",
+        "mode": "rewarded_video",
+        "sdk_url": "https://static-d.iqiyi.com/webplatform/jssdk/iqiyi.js",
+        "sdk_async": false,
+        "adapter": "engine/ads.js",
+        "bridges": {
+          "p3": [
+            "iq_ad.js"
+          ],
+          "p4": [
+            "iq_ad.js"
+          ],
+          "p5": [
+            "engine/iq_ad.js"
+          ]
+        },
+        "markers": {
+          "p3": {
+            "engine/ads.js": "IqRewardAd",
+            "iq_ad.js": "showRewardAdByH5Game"
+          },
+          "p4": {
+            "engine/ads.js": "IqRewardAd",
+            "iq_ad.js": "showRewardAdByH5Game"
+          },
+          "p5": {
+            "engine/ads.js": "IqRewardAd",
+            "engine/iq_ad.js": "showRewardAdByH5Game"
+          }
+        }
+      },
+      "packaging": {
+        "audio_kbps": 32,
+        "before_game": [
+          "iq_orient.js"
+        ],
+        "after_game": [],
+        "interactive_title_copy": [
+          "p3"
+        ],
+        "text_replacements": {
+          "继续游戏": "继续游玩",
+          "同人游戏": "同人作品",
+          "游戏": "互动",
+          "¥": "人民币",
+          "￥": "人民币"
+        }
+      },
+      "input_sha256": {
+        "template": "dfbe27c918d36c4ec64c31710deef524b97399227b9f82ba5cde856d39637b9b",
+        "audio_recipe": "9c77ce614ae6dbecaf4b1e87181a428a46b4e6f259c991743e3aaab349788538",
+        "ffmpeg": "81b5832f6c548d64feba0ec7d643397e2351d9f3460a65c6c296956045eebaea",
+        "ffprobe": "421dbc81a3d758dfe114534ff48ef47a61ef91896eb4b9e819609a8752ab8272",
+        "esbuild": "cae1bbc86f4df800b01d99e28aea0a154b02243de6797e98f48a9b88a64a7be0"
+      },
+      "adapter_sha256": {
+        "engine/ads.js": "42d89dd8e04a8f74e016293c8524e650f49f58d484f5d8b92542ee70ee666158",
+        "engine/iq_ad.js": "09b4a2b55da1b199861cad1fec49ecf7f67f5b828dc64416312bb4b243d7f5cd",
+        "iq_orient.js": "2b441c4571674c31bb8f81fc81c1ba18175684961f98f66c7532942e657b9318",
+        "polyfill.js": "256c1493dfa7b8af2ff962109e28b3ff4520c7e96473b0adae8dd8d1c0048b18"
+      },
+      "history": [
+        {
+          "state": "built",
+          "at": "2026-12-11T10:34:38+00:00",
+          "evidence": "refs/heads/release/mobile-iqiyi-1211 构建、横屏门禁和 ZIP 校验通过"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:48:53+00:00",
+          "evidence": "爱奇艺号互动小应用列表显示本次版本审核中。"
+        }
+      ]
     }
   ]
 }
