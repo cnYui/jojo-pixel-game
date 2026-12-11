@@ -75,7 +75,35 @@ class P5Bot {
         return false;
       }
       if(h.type==='flame'){await this.keys(h.guard?['l']:['l','ArrowRight']);return false;}
-      if(['mirrorInspect','phone','fragment','lightInspect'].includes(h.type)){if(Math.abs(s.px-h.targetX)>10)await this.keys([s.px<h.targetX?'ArrowRight':'ArrowLeft']);else{await this.keys();await this.tap('e');}return false;}
+      if(['mirrorInspect','phone','fragment'].includes(h.type)){if(Math.abs(s.px-h.targetX)>10)await this.keys([s.px<h.targetX?'ArrowRight':'ArrowLeft']);else{await this.keys();await this.tap('e');}return false;}
+      if(h.type==='lightHunt'){
+        const dx=h.orbX-s.px,dy=h.orbY-s.py,keys=[];
+        if(Math.hypot(dx,dy*1.5)<25){await this.keys();await this.tap('e');return false;}
+        if(Math.abs(dx)>10)keys.push(dx>0?'ArrowRight':'ArrowLeft');
+        const targetY=h.auraR>8&&Math.abs(s.px-h.reqX)<h.auraR+18?(h.orbY<160?145:173):h.orbY;
+        if(Math.abs(targetY-s.py)>4)keys.push(s.py<targetY?'ArrowDown':'ArrowUp');
+        await this.keys(keys);
+        return false;
+      }
+      if(h.type==='arrowRace'){
+        const keys=['ArrowRight'];
+        const ob=h.hazards?.find(o=>!o.done&&o.dist>h.pDist-6&&o.dist<h.pDist+68);
+        const dangerLane=h.crimson?h.crimson.lane:ob?ob.lane:-1;
+        let targetLane=1;
+        if(dangerLane>=0){
+          const cand=[0,1,2].filter(l=>l!==dangerLane);
+          targetLane=cand.sort((a,b)=>Math.abs(h.laneY[a]-s.py)-Math.abs(h.laneY[b]-s.py))[0];
+        }else{
+          const bo=h.boosts?.find(b=>!b.done&&b.dist>h.pDist&&b.dist<h.pDist+75);
+          if(bo)targetLane=bo.lane;
+        }
+        const ty=h.laneY[targetLane];
+        if(Math.abs(s.py-ty)>3)keys.push(s.py<ty?'ArrowDown':'ArrowUp');
+        await this.keys(keys);
+        if(h.crimson&&Math.abs(s.py-h.laneY[h.crimson.lane])<9)await this.tap('k');
+        else if(h.boost>=24)await this.tap('j');
+        return false;
+      }
       if(h.type==='radar'){
         const keys=[];if(Math.abs(h.x-h.targetX)>3)keys.push(h.x<h.targetX?'ArrowRight':'ArrowLeft');
         if(Math.abs(h.y-h.targetY)>3)keys.push(h.y<h.targetY?'ArrowDown':'ArrowUp');

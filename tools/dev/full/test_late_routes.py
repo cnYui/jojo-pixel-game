@@ -560,8 +560,32 @@ class LateTester(playtest.Tester):
             self.hold()
             return
         if e.get('tele') and e['tele'].get('move') == 'PS_DIVE':
+            side = 1 if e['x'] >= px else -1
+            if not self.face(s, side):
+                return
+            tele = e['tele']
+            left = tele['dur'] - tele['t']
+            if left <= .40:
+                self.hold()
+                deadline = time.monotonic() + .65
+                while left > .115 and time.monotonic() < deadline:
+                    self.page.wait_for_timeout(8)
+                    cur = self.page.evaluate('() => { const e = G.world.fight && G.world.fight.boss; return e && e.tele && e.tele.move === "PS_DIVE" ? (e.tele.dur - e.tele.t) : null; }')
+                    if cur is None:
+                        break
+                    left = cur
+                self.hold(['l'])
+                self.page.wait_for_timeout(180)
+                self.hold()
+                mem['parries'] = mem.get('parries', 0) + 1
+                self.shot(f'{fid}_parry_{mem["parries"]}')
+                return
             self.hold()
-            self.face(s, 1 if e['x'] >= px else -1)
+            return
+        if e.get('atkId') == 'PS_DIVE' and not e.get('dash'):
+            self.hold(['l'])
+            self.page.wait_for_timeout(120)
+            self.hold()
             return
         if self.defend(s):
             return

@@ -47,6 +47,8 @@ jobs:
         run: python -B tools/dev/p6/test_load.py --both
       - name: 战斗行为
         run: python -B tools/dev/p5/test_combat.py
+      - name: 敌方必杀与时停实战
+        run: python -B tools/dev/full/test_enemy_ultimate.py --out tools/_playtest/ci-enemy-ultimate
       - name: 像素切入与异步安全
         run: python -B tools/dev/full/test_pixel_cutins.py
       - name: 像素立绘单文件与平台收集器

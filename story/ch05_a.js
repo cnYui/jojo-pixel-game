@@ -316,6 +316,59 @@
     }
   }
 
+  function justiceBanks(c) {
+    const [lo, hi] = c.spec.arena;
+    const span = hi - lo;
+    return [0, 1].map(i => ({
+      x: lo + span * (.33 + i * .34 + Math.sin(c.t * .65 + i * 2.5) * .17),
+      y: 160 + Math.sin(c.t * .48 + i * 3) * 8, rx: 48, ry: 18,
+    }));
+  }
+
+  function justiceGrab(c, dt) {
+    const d = c.data, p = c.player, b = c.boss;
+    const active = d.justiceGrab;
+    if (active) {
+      const victim = active.victim;
+      if (victim !== p || p.hp <= 0 || b.hp <= 0 || b.remove) {
+        victim.z = 0; d.justiceGrab = null;
+        return;
+      }
+      if (G.time.isFrozen(p) || G.time.isFrozen(b)) return;
+      p.stunT = Math.max(p.stunT || 0, .05);
+      active.t += dt;
+      const lift = active.t / .37;
+      const drop = G.clamp((active.t - .52) / .27, 0, 1);
+      p.z = Math.round(32 * Math.min(1, lift) * (1 - drop * drop));
+      if (drop < 1) return;
+      d.justiceGrab = null;
+      p.z = 0;
+      G.combat.hit(b, p, { dmg: 26, push: 0, energy: 0, slot: 'enemy', guard: 'none',
+        sfxHit: 'thud', fxHit: 'heavy', stopAll: J.f(6) }, { queued: true, guardHeld: false });
+      G.combat.fxAt('dust', { x: p.x, y: p.y, n: 15, size: 14 }, b, .42);
+      G.shake(4, .23);
+      d.justiceSlamAt = c.t;
+      G.dbg.ev('justice_slam', { target: p.cid, hp: p.hp });
+      return;
+    }
+    if (d.warning || d.inhaleUntil > c.t || G.time.active) return;
+    const inFog = justiceBanks(c).some(q => Math.hypot((p.x - q.x) / q.rx, (p.y - q.y) / q.ry) <= 1);
+    const before = d.justiceExposure;
+    d.justiceExposure = G.clamp(before + dt * (inFog ? 1 : -1.75), 0, 1.65);
+    if (inFog) G.enemyUltimate.charge(b, dt * 60);
+    if (before < 1 && d.justiceExposure >= 1) G.ui.hint('雾正在缠住你，离开地上的浓雾！', 1.8);
+    if (d.justiceExposure < 1.65 || !inFog || p.state === 'dodge' || p.state === 'down' ||
+      p.state === 'launched' || p.iframe > 0 || p.invuln > 0 || !G.enemyUltimate.spend(b, c)) return;
+    d.justiceExposure = 0;
+    d.justiceGrab = { victim: p, t: 0 };
+    G.combat.cancelRush(p);
+    p.atk = p.tele = null;
+    p.stunT = Math.max(p.stunT || 0, .81);
+    p.play('hurt', { restart: true });
+    G.audio.sfx('zombie_moan');
+    G.dbg.ev('justice_lift', { target: p.cid });
+  }
+
   // 试炼和剧情 / 挑战共用这一份配置：o.trial 时去掉保底 minHp 和反吸 U（试炼改成打光血条，U 由试炼统一注入）
   const justiceSpec = o => J.base('b10_justice', 'jotaro', [20, 300], {
     vs: 'justice', music: 'battle', bench: 'hide', par: 110,
@@ -333,7 +386,7 @@
     onWave: async (S, i, es, a, c) => {
       const d = c.data;
       Object.assign(d, { holes: 0, enyaOpen: 0, nextOpen: 5, nextSkull: 15, inhaleUntil: 0, inhaleHitAt: 0, zombies: [], spawnAt: 1, pullAt: 0, pullUntil: 0,
-        warning: false, revives: 0, laughAt: 0 });
+        warning: false, revives: 0, laughAt: 0, justiceExposure: 0, justiceGrab: null });
       // 前景柜台（key counter）会盖住从柜台前走过的人：战斗里一律关掉
       S.state('fog', 1); S.state('counter', 0);
       c.on('hit', e => { if (e.t === c.player && !e.guard && e.att && e.att.cid === 'zombie') d.holes++; if (e.t === c.boss) { d.enyaOpen = 0; c.boss.alpha = .12; } });
@@ -345,6 +398,7 @@
           px.ellipse(P, Math.round(x), y, Math.round(x + w), y + 10 + (k % 2) * 6, '#c4d1d5', null, 1, amount * (.2 + .05 * (k % 3)));
         }
         px.blitFrame(P, 'justice', 'skull', Math.floor(ctx.t * 2) % 2, sk[0] + 10, sk[1] + 14, { alpha: .7, scale: 1 });
+        G.justiceMist?.draw(P, ctx, justiceBanks(ctx), sk);
         justiceClaw(P, ctx, sk);
         if (d.inhaleUntil > ctx.t) px.ring(P, sk[0] + 10, sk[1] + 2, 22 + Math.sin(ctx.t * 30) * 5, 2, '#f6e8ff');
         // 恩雅现身：柜台后面一团暗影 + 两点眼光
@@ -363,6 +417,7 @@
       if (!b) return;
       if (c.t >= d.nextOpen) { d.nextOpen = c.t + 5; d.enyaOpen = c.t + J.f(40); G.audio.sfx('grunt_enemy'); if (c.t >= d.laughAt) { d.laughAt = c.t + 12; G.uifx.sfx('嘿嘿嘿……', b); } }
       b.alpha = d.enyaOpen > c.t ? 1 : .12; b.untargetable = d.enyaOpen <= c.t;
+      justiceGrab(c, dt);
       if (c.t >= d.spawnAt) {
         d.spawnAt = c.t + 4;
         if (d.zombies.filter(a => !a.dead && !a.remove).length < 4) {
@@ -378,12 +433,13 @@
         }
       }
       if (d.holes >= 3 && c.t >= d.pullAt) { d.pullAt = c.t + 6; d.pullUntil = c.t + 1.5; d.pullSide = p.x < 160 ? 20 : 300; G.ui.hint('雾拉住了伤口！K 挣脱。'); }
-      if (d.pullUntil > c.t) { p.x += Math.sign(d.pullSide - p.x) * 70 * dt; if (G.input.hit('dodge')) d.pullUntil = Math.min(d.pullUntil, c.t + .75); }
+      if (d.pullUntil > c.t && !d.justiceGrab) { p.x += Math.sign(d.pullSide - p.x) * 70 * dt; if (G.input.hit('dodge')) d.pullUntil = Math.min(d.pullUntil, c.t + .75); }
       // 骷髅张嘴只在反吸 U 存在时有意义：试炼去掉反吸，连这个切入和 20 点惩罚一起跳过
       if (!o.trial && c.t >= d.nextSkull && !d.warning) { d.nextSkull = c.t + 15; skullWarning(c).catch(G.cancelIgnore); }
       if (d.inhaleHitAt && c.t >= d.inhaleHitAt) { d.inhaleHitAt = 0; d.inhaleUntil = 0; J.harm(c, 20); }
     },
     after: async (S, es, a, c) => {
+      if (c.data.justiceGrab) c.data.justiceGrab.victim.z = 0;
       F().ch5ZombieRevives = c.data.revives;
       for (const z of c.data.zombies) z.remove = true;
       if (!o.trial) {

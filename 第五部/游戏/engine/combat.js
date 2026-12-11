@@ -114,7 +114,8 @@
   function normMove(m) {const o=normMove0(m);if(o._ck)return o;o._ck=true;if(o.melee!==false)o.reach=ckReach(o.reach);return o;}
   function normMove0(m) {return Object.assign({slot:'enemy',dur:.5,active:[0,.1],reach:[0,40],depth:8,zr:26,from:'body',dmg:0,push:0,guard:'normal',hits:1,every:0,parryBreak:true,sfxHit:'punch',fxHit:'light'},getMove(m) || {});}
   function gainEnergy(a,n,reason) {
-    if(!a || !n || enemySide(a))return;
+    if(!a || !n)return;
+    if(enemySide(a)){G.enemyUltimate?.onEnergy(a,n);return;}
     if(ctx()?.spec.singleActive && a!==W().player)return;
     const old=a.energy || 0; a.energy=clamp(old+n*(a===W().player ? 1 : CFG.ally.energyMul),0,CFG.energy.max);
     if(old<100 && a.energy>=100){if(a===W().player && G.hud)G.hud.flashEnergy(); else snd('meter_full');}
@@ -197,6 +198,8 @@
     const m=normMove(move),slot=m.slot,info={slot,shot:o.shot||null,rushHits:att && att.rush ? att.rush.n+1 : 0};
     if(!t || t.dead || t.remove)return {dmg:0};
     if(!o.queued && G.time && G.time.isFrozen(t)){
+      if(t.iframe>0)return evade(t,att,m,o);
+      if(t.invuln>0)return {invuln:true,dmg:0};
       G.time.queueHit(t,att,m);
       if(att===W().player && m.dmg>0)G.fx?.hit(t.x,midY(t),m.fxHit,{by:att,accent:m.accent});
       return {queued:true,dmg:0};
@@ -210,7 +213,7 @@
     if(mode==='parry'){if(t===W().player)haptic('parry');if(att){att.stunT=f(20);att._hurtDur=f(20);att.atk=null;att.tele=null;state(att,'hurt');play(att,'hurt');}word('キィン！',t);snd('parry');return {parry:true,dmg:0};}
     const sourceX=m.guardSourceX==null?att&&att.x:m.guardSourceX;
     const front=o.hazard&&!m.guardFromOwner&&m.guardSourceX==null || sourceX==null || (sourceX-t.x)*(t.facing||1)>=-1;
-    const queuedGuard=o.queued && t.tsGuard && m.guard!=='none';
+    const queuedGuard=o.queued && (o.guardHeld ?? t.tsGuard) && m.guard!=='none';
     if(!o.queued && front && m.guard!=='none' && now()<=t.parryUntil+1e-8 && (!o.hazard || o.parryAllowed))return parry(t,att,m,o);
     const guarded=!o.queued && front && (mode==='block' || t.state==='guard') && !['none','parryOnly'].includes(m.guard);
     let mul=typeof t.dmgMul==='function'?t.dmgMul(t,att,m,info):t.dmgMul==null?1:t.dmgMul;
@@ -398,7 +401,7 @@
     if(w.combat && can && chords(a,k,dt))return;
     const deferKey=key=>Object.keys(k.chords||{}).some(name=>name.split('+').includes(key))&&i.fresh(key);
     if((w.combat||a.runnerDodge) && can && !deferKey('dodge') && i.take('dodge',.12) && a.dodgeCd<=0){dodge(a);return;}
-    if(w.combat && can && i.take('technique',.15) && G.P5?.technique?.(ctx()))return;
+    if(w.combat && can && !G.enemyUltimate?.sealed(a) && i.take('technique',.15) && G.P5?.technique?.(ctx()))return;
     if(w.combat && can && i.take('special',.12)){if(G.P5?.copiedSpecial?.(ctx()))return;background(special(a));if(a.state==='special')return;}
     if(w.combat && can && !deferKey('guard') && !a.noGuard && i.isDown('guard')){
       if(a.state!=='guard'){a.atk=null;state(a,'guard');play(a,'guard');const gp=k.guard||{};if(a.stand)a.stand.act(gp.pose||'block',{hold:true,dx:gp.dx,z:gp.z,len:gp.vineLen});if(gp.fx)a._guardFx=fxAt(gp.fx.name,Object.assign({},gp.fx.kw),a,Infinity,{follow:a,dx:gp.fx.dx||10,dy:gp.fx.dy||0});}
@@ -430,17 +433,21 @@
   function startPlayerMove(a,id){
     if(!id)return;
     const time=G.time,m=getMove(id);
-    if(time?.by===a && time.flowScale()===0 && m && m.melee!==false && !m.shot && !m.hazard){
-      const facing=a.facing;
-      let best=Infinity,aim=facing;
-      for(const t of targets(a)){
-        if(t.team!=='enemy' || !time.isFrozen(t))continue;
-        const distance=Math.hypot(t.x-a.x,t.y-a.y);
-        if(distance>=best)continue;
-        a.facing=Math.sign(t.x-a.x)||facing;
-        if(hitCheck(a,m,t)){aim=a.facing;best=distance;}
+    if(time?.by===a && time.phase==='stopped' && m && m.melee!==false && !m.shot && !m.hazard){
+      const victim=G.enemyUltimate?.target(a);
+      if(victim && time.isFrozen(victim)){
+        a.facing=Math.sign(victim.x-a.x)||a.facing||1;
+        // 首拳可跨一步，但仍由原来的攻击帧、纵深和无敌判定结算。
+        if(!time.o.aimed && !hitCheck(a,m,victim)){
+          const dx=victim.x-a.x,dy=victim.y-a.y;
+          const reach=normMove(m).reach[1]*(a.scale||1);
+          if(Math.abs(dx)<=reach+43 && Math.abs(dy)<=14){
+            G.combat.ghostBurst(a,3);
+            W().move(a,dx-a.facing*Math.min(Math.abs(dx),reach*.66),dy);
+            time.o.aimed=true;
+          }
+        }
       }
-      a.facing=aim;
     }
     a._attackStart=now();a._rushRequest=false;startMove(a,id);
   }
@@ -448,11 +455,13 @@
   function updateEnemy(a,dt){
     const w=W(),c=ctx();if(a.dead || w.cine || !w.combat || !w.player || w.player.hp<=0)return;
     // brain 的缠住状态需要收到每帧，其他动作仍由同一个状态机结算。
+    G.enemyUltimate?.tick(a,dt,c);
     const blocked=motionTick(a,dt),brain=a.brain || kitOf(a).brain;
     if(a.rootT>0 && brain){brain(a,dt,c);return;}if(blocked)return;
     if(a.tele){a.tele.t+=dt;const k=kitOf(a);if(k.onWarnTick)k.onWarnTick(a,a.tele.t/a.tele.dur);if(a.tele.t>=a.tele.dur){const q=a.tele;startMove(a,q.move,{elapsed:q.elapsed});}return;}
     if(a.atk){moveTick(a,dt);if(brain)brain(a,0,c);return;}
     if(a._counter){if(c?.spec.p5Boss && (a.untargetable || G.P5.boss.liveWarnings()>=2))return;a._counter=false;a.chainT=0;G.AI.tele(a,CFG.rushCap.counter);return;}
+    if(G.enemyUltimate?.tryCast(a,c))return;
     if(brain && brain(a,dt,c))return;
     // 近战射程缩小时，停靠距离也要缩小，避免在静止玩家面前反复挥空。
     const t=targetOf(a);if(!alive(t))return;a.facing=t.x>a.x?1:-1;G.AI.approach(a,t,(a.range || 30)*ckv(),dt);
@@ -515,7 +524,7 @@
   }
   function hazard(o) {const h=Object.assign({shape:'rect',warn:.5,dur:.3,delay:0,dmg:10,push:8,side:'enemy',once:true,tick:0,guard:'normal',alpha:1,t:0,phase:'warn',dead:false},o,{hitSet:new Set(),firstT:new Map(),nextHit:new Map()});if(h.follow){h.x=h.follow.x;h.y=h.follow.y;}W().hazards.push(h);return h;}
   function inHazard(h,t){if(h.shape==='ellipse')return Math.pow((t.x-h.x)/(h.rx || 10),2)+Math.pow((t.y-h.y)/(h.ry || 8),2)<=1;return t.x>=h.x0 && t.x<=h.x1 && t.y>=h.y0 && t.y<=h.y1;}
-  function updateHazards(dt){const w=W();if(w.cine)return;for(const h of w.hazards){if(h.dead)continue;if(G.time && G.time.flowScale()===0 && !G.time.immune.has(h.owner))continue;h.t+=dt*(h.side==='enemy'?w.slow:1);if(h.t<h.delay)continue;const tt=h.t-h.delay;if(tt<h.warn){h.phase='warn';continue;}if(tt>=h.warn+h.dur){h.phase='done';h.dead=true;continue;}const just=h.phase!=='active';h.phase='active';if(just){snd(h.sfx,{rate:h.sfxRate});if(h.fxActive)fxAt(h.fxActive,Object.assign({x:h.x==null?(h.x0+h.x1)/2:h.x,y:h.y==null?(h.y0+h.y1)/2:h.y,w:h.x1-h.x0 || h.rx*2,h:36,dur:h.dur,colour:h.colour,alpha:h.alpha!==1?h.alpha:undefined,hz:h},h.fxKw),h.owner,h.dur);if(h.onActive)h.onActive(h);}
+  function updateHazards(dt){const w=W();if(w.cine)return;for(const h of w.hazards){if(h.dead)continue;if(h.tag==='enemy_ultimate'&&(h.owner.dead||h.owner.remove||h.owner.phaseI!==h.ownerPhase)){h.dead=true;continue;}if(G.time && G.time.flowScale()===0 && !G.time.immune.has(h.owner))continue;h.t+=dt*(h.side==='enemy'?w.slow:1);if(h.t<h.delay)continue;const tt=h.t-h.delay;if(tt<h.warn){h.phase='warn';continue;}if(tt>=h.warn+h.dur){h.phase='done';h.dead=true;continue;}const just=h.phase!=='active';h.phase='active';if(just){snd(h.sfx,{rate:h.sfxRate});if(h.fxActive)fxAt(h.fxActive,Object.assign({x:h.x==null?(h.x0+h.x1)/2:h.x,y:h.y==null?(h.y0+h.y1)/2:h.y,w:h.x1-h.x0 || h.rx*2,h:36,dur:h.dur,colour:h.colour,alpha:h.alpha!==1?h.alpha:undefined,hz:h},h.fxKw),h.owner,h.dur);if(h.onActive)h.onActive(h);}
       for(const t of targets(h.owner || {team:h.side==='enemy'?'enemy':'player'})){if(!inHazard(h,t) || h.once && h.hitSet.has(t.uid) || now()<(h.nextHit.get(t.uid) || 0))continue;const first=!h.firstT.has(t.uid);if(first)h.firstT.set(t.uid,now());const rr=hit(h.owner,t,Object.assign({slot:'enemy'},h),{src:h,hazard:true,first,parryAllowed:just && (h.parry || h.guard==='parryOnly')});if(rr.evade || rr.invuln)continue;h.hitSet.add(t.uid);h.nextHit.set(t.uid,now()+(h.tick || .2));if(rr.dmg || rr.parry){h.onHit&&h.onHit(h,t,rr);if(h.consume)h.dead=true;}}
     }w.hazards=w.hazards.filter(h=>!h.dead);}
   function point(pts,u){if(!pts || pts.length<2)return [0,0];if(pts.length===2)return [pts[0][0]+(pts[1][0]-pts[0][0])*u,pts[0][1]+(pts[1][1]-pts[0][1])*u];const v=1-u;return [v*v*pts[0][0]+2*v*u*pts[1][0]+u*u*pts[2][0],v*v*pts[0][1]+2*v*u*pts[1][1]+u*u*pts[2][1]];}
@@ -560,7 +569,8 @@
     };
   }
   async function special(p){
-    if(G.time?.active && G.time.by===p)return false;
+    if(G.enemyUltimate?.sealed(p))return false;
+    if(G.time?.settling || G.time?.active && (G.time.by===p || G.time.isFrozen(p)))return false;
     const c=ctx(),base=p.kit || G.KITS[p.cid] || {},k=kitOf(p),s=k.special,run=G.runId;if(!s || p._specialCd>0)return false;
     const story=s!==base.special,open=!s.window || s.window(c),use=story && open ? s : base.special;if(!use)return false;const need=use.need==null?100:use.need;
     if(p.energy<need)return false;
@@ -593,7 +603,8 @@
     e.z=0;e._hitFlight=null;play(e,'down',{hitLanded:true});if(G.fx)G.fx.dustAt(e.x,e.y,0,8);snd('thud');snd('ko_hit');if(!await guard(G.uifx && G.uifx.title?G.uifx.title(o.style==='draw'?'draw':'saiki',{x:320,y:230,pop:.12,dur:1.2}):G.wait(1.2,'ui')))return;snd('jingle_victory');if(G.S && G.S.zoom && !await guard(G.S.zoom(1,null,null,.2)))return;if(!valid())return;haptic('finish');w.zoom=null;w.cine=old || null;e.onKo&&e.onKo(e);
   }
   function drawPixel(P,layer){if(layer!=='mid' || W().insert)return;const w=W(),cx=G.cam.x || 0,cy=G.cam.y || 0,px=G.px;
-    for(const h of w.hazards)if(!h.hidden && h.phase==='warn'){const a=Math.floor(now()*16)%2?.7:.35;if(h.shape==='ellipse'){for(let i=0;i<24;i++){const t=i*Math.PI/12,t2=(i+1)*Math.PI/12;px.line(P,h.x-cx+Math.cos(t)*h.rx,h.y-cy+Math.sin(t)*h.ry,h.x-cx+Math.cos(t2)*h.rx,h.y-cy+Math.sin(t2)*h.ry,'#ff3030',a);}}else {px.line(P,h.x0-cx,h.y0-cy,h.x1-cx,h.y0-cy,'#ff3030',a);px.line(P,h.x0-cx,h.y1-cy,h.x1-cx,h.y1-cy,'#ff3030',a);}}
+    G.enemyUltimate?.draw(P,cx,cy);
+    for(const h of w.hazards)if(!h.hidden && !h.customWarn && h.phase==='warn'){const a=Math.floor(now()*16)%2?.7:.35;if(h.shape==='ellipse'){for(let i=0;i<24;i++){const t=i*Math.PI/12,t2=(i+1)*Math.PI/12;px.line(P,h.x-cx+Math.cos(t)*h.rx,h.y-cy+Math.sin(t)*h.ry,h.x-cx+Math.cos(t2)*h.rx,h.y-cy+Math.sin(t2)*h.ry,'#ff3030',a);}}else {px.line(P,h.x0-cx,h.y0-cy,h.x1-cx,h.y0-cy,'#ff3030',a);px.line(P,h.x0-cx,h.y1-cy,h.x1-cx,h.y1-cy,'#ff3030',a);}}
     for(const a of actors())if(a.tele && a.tele.tier==='W4' && a.tele.path){const p=a.tele.path;let last=point(p,0);for(let i=1;i<=24;i++){const next=point(p,i/24);if(i%2)px.line(P,last[0]-cx,last[1]-cy,next[0]-cx,next[1]-cy,'#ff4040',.8);last=next;}}
     for(const s of w.shots){
       if(s.kind==='img')continue;const x=s.x-cx,y=s.y-s.z-cy;

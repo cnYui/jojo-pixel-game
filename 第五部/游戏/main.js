@@ -79,7 +79,10 @@
   let menuTask = 0, transitioning = false;
   const text = (g, s, x, y, col = '#fff4d6', size = 16, align = 'left') => G['f' + size].draw(g, s, x, y, col, { align, outline: '#130b20' });
   async function controls() {
-    await G.ui.notice({ title: '操作说明', text: '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 黄金体验赋予生命。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；I 技能，能量满按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。' });
+    const body = part6
+      ? '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；I 替身技能，能量满按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。'
+      : '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 黄金体验赋予生命。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；I 技能，能量满按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。';
+    await G.ui.notice({ title: '操作说明', text: body });
   }
   async function settings() {
     let idx = 0;
@@ -136,9 +139,9 @@
       const cp=G.P5.checkpoint.read();
       if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
       else if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
-      add('从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
+      add(part6 ? '从第1章开始' : '从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
+      add('训练场', () => G.openPractice());
       if (!part6) {
-        add('训练场', () => G.openPractice());
         add('黄金试炼', async () => { const squad = await G.P5.trial.menu(); if (squad) await G.playTrial(squad); });
       }
       add('操作说明', controls); add('设置', settings);
@@ -296,7 +299,7 @@
     hasOver: () => G.world.hasOver(), drawOver: g => G.world.drawOver(g),
   };
   async function pause() {
-    if(G.world.fight?.spec.practice){await G.openPractice(Object.keys(G.P5.roster).indexOf(G.world.fight.spec.practice));return;}
+    if(G.world.fight?.spec.practice){const r=part6&&G.P6_ROSTER?G.P6_ROSTER:G.P5.roster;await G.openPractice(Object.keys(r).indexOf(G.world.fight.spec.practice));return;}
     // 暂停后世界不再更新，连打停在半空、拳声循环却照响（暂停菜单里一直是连打声）：先把主控的连打收掉
     if (G.world.player && G.combat && G.combat.stopRush) G.combat.stopRush(G.world.player);
     gameScene.frozen = true;
@@ -334,7 +337,8 @@
     menuTask++; reset(); G.curChapter=null; G.P5.selectPractice(index);
   };
   G.startPractice = async id => {
-    if (!G.P5.roster[id] || id==='requiem' && !G.P5.arrowFound()) return;
+    const roster = part6 && G.P6_ROSTER ? G.P6_ROSTER : G.P5.roster;
+    if (!roster[id] || (!part6 && id==='requiem' && !G.P5.arrowFound())) return;
     menuTask++; reset(); G.curChapter=null; G.setScene(gameScene);
     try { await G.P5.playPractice(id); } catch(e){showError(e);}
   };

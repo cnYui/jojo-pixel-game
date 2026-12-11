@@ -129,6 +129,8 @@ class Tester:
         fid = s.get("fightId")
         if fid and s.get("combat"):
             self.fights[fid] = s
+            if getattr(self.args, "lose", False):
+                self.check_retry_bosses(fid, s)
             if fid != self.last_fight:
                 self.last_fight = fid
                 self.marks.append([self.elapsed(), fid, "fight"])
@@ -298,6 +300,17 @@ class Tester:
             return True
         return False
 
+    def check_retry_bosses(self, fid, s):
+        wave, attempt = s.get("fightWave", 0), s.get("fightAttempt", 0)
+        bosses = self.retry_uids.setdefault((fid, wave), {})
+        for slot, enemy, uid in s.get("retryBosses", []):
+            old_attempt, old_uid = bosses.get(slot, (attempt, uid))
+            # 同一波次的同一配置条目必须保留角色实例。
+            if attempt > old_attempt:
+                self.check(old_uid == uid, "retry_boss_recreated", fight=fid, wave=wave,
+                           boss=enemy, before=old_uid, after=uid)
+            bosses[slot] = (attempt, uid)
+
     def loss_menu(self, s):
         fid = s.get("fightId") or self.last_fight
         if fid not in self.fights or "再来一次" not in (s.get("menuItems") or []):
@@ -305,11 +318,6 @@ class Tester:
         self.hold()
         self.loses[fid] = self.loses.get(fid, 0) + 1
         self.shot(fid + "_lost_" + str(self.loses[fid]))
-        uids = {e[0]: e[17] for e in self.fights[fid].get("enemies", []) if e[13]}
-        if fid not in self.retry_uids:
-            self.retry_uids[fid] = uids
-        else:
-            self.check(self.retry_uids[fid] == uids, "retry_boss_recreated", fight=fid, before=self.retry_uids[fid], after=uids)
         if fid == "b01_kakyoin" and self.loses[fid] == 2:
             self.check(any("放水再来" in x for x in s.get("menuItems") or []), "assist_menu_missing", fight=fid)
         # Boss 加强（bossHpMul / bossDmgMul = 1.5）以后，测试器的固定打法在个别战斗里一直输；真人靠放水过关，
@@ -844,12 +852,6 @@ class Tester:
             self.check(self.idle_completed, "idle_not_completed")
         elif any(t.get("stage") == "bedroom_pro" for t in self.trace):
             self.check(self.fly_input_at is not None and self.fly_found, "fly_not_investigated")
-        for fid, before in self.retry_uids.items():
-            after = {e[0]: e[17] for e in self.fights[fid].get("enemies", []) if e[13]}
-            # 最后一张战斗快照可能正好是 Boss 被打倒移除的那一帧（第2章暗蓝之月：after 是空的）——空的说明这场已经打完，
-            #   没东西可比；重来时有没有重建 Boss 已经在每次 loss_menu 里比过了
-            if after:
-                self.check(before == after, "retry_boss_recreated", fight=fid, before=before, after=after)
         if self.args.lose:
             expected = [f for f, st in self.fights.items() if st.get("fightLosable")]
             for fid in expected:

@@ -15,11 +15,11 @@ OBSERVE = '''() => {
   const actor = G.world.player;
   const expected = G.hud.portrait(actor.cid);
   const draw = low => {
-    const canvas = G.mkCanvas(275, 64), ctx = canvas.g;
+    const canvas = G.mkCanvas(215, 48), ctx = canvas.g;
     const original = ctx.drawImage;
     let approved = false;
     ctx.drawImage = function (image, ...args) {
-      if (image === expected && args.length === 8 && args[6] === 32 && args[7] === 32) approved = true;
+      if (image === expected && args.length === 8 && args[6] === 21 && args[7] === 21) approved = true;
       return original.call(this, image, ...args);
     };
     const copy = Object.assign(Object.create(Object.getPrototypeOf(actor)), actor,

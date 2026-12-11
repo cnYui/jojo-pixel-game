@@ -144,6 +144,8 @@
     out.fightId = f && f.spec ? f.spec.id || null : null;
     out.fightSwap = f ? !!(f.swap != null ? f.swap : f.spec && f.spec.swap) : false;
     out.fightT = r1(W.fightT || 0);
+    out.fightWave = f ? f.wave || 0 : null;
+    out.fightAttempt = f ? f.attempt || 0 : null;
     out.fightLosable = f && f.spec ? (f.spec.losable != null ? !!f.spec.losable : !(f.spec.playerMinHp > 0)) : null;
     out.fightCoverage = f && f.spec ? f.spec.coverage !== false : null;
     out.assist = f ? !!f.assist : false;
@@ -160,6 +162,12 @@
     out.lateGame = safe(() => primitive(G.lateGame)); out.midGame = safe(() => primitive(G.midGame));
     out.steps = safe(() => (G.hud && G.hud.steps ? { n: G.hud.steps.n, done: G.hud.steps.done, label: G.hud.steps.label } : null));
     out.enemies = safe(() => W.enemies().map(enemyRow), []);
+    // 波次配置复用 Boss，剧情临时召出的敌人可以在每次重试时重新生成。
+    const waveEntries = f?.spec?.waves?.[f.wave] || [];
+    out.retryBosses = safe(() => (f?.enemies?.() || []).flatMap(a => {
+      const slot = waveEntries.indexOf(a._enemySpec);
+      return a.boss && slot >= 0 ? [[slot, a.id, a.uid]] : [];
+    }), []);
     out.warns = safe(() => warnRows(W), []);
     out.shots = safe(() => (W.shots || []).map((s) => [ri(s.x - (p ? p.x : 0)), ri(s.y - (p ? p.y : 0)), r1(s.vx || 0), s.side || (s.owner && s.owner.side ? s.owner.side() : null),
       s.reflect !== false, !!s.cuttable]), []);

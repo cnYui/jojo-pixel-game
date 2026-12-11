@@ -10,7 +10,7 @@
   const BODY_REF = 32;
   const SIZE_SCALE = {
     starplat: 1.1, // 白金之星略高于承太郎，精确显示高度由图集 fixedRatio 固定。
-    crazyd: 1, cinderella: 1, thehand: 1, // 人形替身，采用标准身高。
+    crazyd: 1, cinderella: 1, thehand: 1, killerqueen: 1, highway: 1, // 人形替身，采用标准身高。
     aqua: .8, // 水状无定形，比人小一圈。
     enigma: .8, // 原作中体型较小。
     rhcp: 1.5, // 巨大的电线怪物。

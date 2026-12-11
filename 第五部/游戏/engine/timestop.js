@@ -11,17 +11,18 @@
       const p=G.world.player;if(p)p.tsGuard=G.input.isDown('guard');
       G.audio.timeStop(true,T.o);if(T.o.lines&&T.o.lines.start)title(T.o.lines.start);
     }
-    if(phase==='stopped'){tickAt=.4;if(forceResume){phaseLength=resumeLead;forceResume=false;}if(phaseLength<=resumeLead)resumeCue();}
+    if(phase==='stopped'){T.o.onStop?.();tickAt=.4;if(forceResume){phaseLength=resumeLead;forceResume=false;}if(phaseLength<=resumeLead)resumeCue();}
     if(phase==='resume'&&T.o.lines&&T.o.lines.end)title(T.o.lines.end);
   }
   function resumeCue(){if(cuePlayed)return;cuePlayed=true;cue('time_resume');resumeAt=T.t+resumeLead;}
   function flush(){
-    for(const [target,list] of T.queue){const push=list.reduce((sum,q)=>sum+(q.move.push||0),0);list.forEach((q,i)=>queued.push({target,att:q.att,move:Object.assign({},q.move,{push:i===list.length-1?push:0})}));}
+    for(const [target,list] of T.queue){const push=list.reduce((sum,q)=>sum+(q.move.push||0),0);list.forEach((q,i)=>queued.push({target,att:q.att,guardHeld:q.guardHeld,move:Object.assign({},q.move,{push:i===list.length-1?push:0})}));}
     T.queue.clear();queueT=0;T.active=false;T.phase=null;G.audio.timeStop(false);G.dbg.ev('timestop',{by:T.by&&T.by.cid,queued:queued.length});
     if(!queued.length)finish();
   }
   function finish(){T.immune.clear();T.by=null;T.o=null;if(G.world.player)G.world.player.tsGuard=false;const r=resolveStop;resolveStop=null;if(r)r();}
   const T=G.time={active:false,phase:null,by:null,t:0,o:null,immune:new Set(),queue:new Map(),
+    get settling(){return queued.length>0;},
     stop(by,o={}){
       this.clear();generation=G.runId;this.active=true;this.by=by;this.o=Object.assign({dur:2,burst:.6,resume:.36,tint:'yellow',prewarn:true,sfx:'timestop',music:'tape',ticks:true,words:true},o);
       this.o.dur=Math.max(resumeLead,this.o.dur);this.immune=new Set(o.immune||[by]);cuePlayed=false;forceResume=false;resumeAt=Infinity;
@@ -34,10 +35,10 @@
     flowScale(){return this.active&&this.phase!=='warn'?0:1;},
     overActive(){return this.active&&this.phase!=='warn'&&this.immune.size>0;},
     visual(){if(!this.active||this.phase==='warn')return null;const o=this.o,by=this.by||{x:160,y:100,z:0},p=G.cam.w2s(o.cx==null?by.x:o.cx,o.cy==null?by.y-(by.z||0)-24:o.cy);return {phase:this.phase,u:Math.min(1,this.t/Math.max(.001,phaseLength)),cx:p.x,cy:p.y,tint:o.tint,dur:o.burst,resumeDur:o.resume};},
-    queueHit(t,att,move){if(!this.queue.has(t))this.queue.set(t,[]);this.queue.get(t).push({att,move:Object.assign({},move)});},
+    queueHit(t,att,move){if(!this.queue.has(t))this.queue.set(t,[]);this.queue.get(t).push({att,guardHeld:t===G.world.player?!!t.tsGuard:t.state==='guard',move:Object.assign({},move)});},
     update(dt){
       if((this.active||queued.length)&&G.runId!==generation){this.clear();return;}
-      if(queued.length){queueT-=dt;while(queueT<=0&&queued.length){const q=queued.shift();if(!q.target.remove)G.combat.hit(q.att,q.target,q.move,{queued:true});queueT+=.03;}if(!queued.length)finish();}
+      if(queued.length){queueT-=dt;while(queueT<=0&&queued.length){const q=queued.shift();if(!q.target.remove)G.combat.hit(q.att,q.target,q.move,{queued:true,guardHeld:q.guardHeld});queueT+=.03;}if(!queued.length)finish();}
       if(!this.active)return;
       // 首次觉醒让玩家在静止画面完成输入，释放后才计算真正能行动的时停秒数。
       if(this.phase==='stopped'&&this.o.holdWhile&&this.o.holdWhile())return;

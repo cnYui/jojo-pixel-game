@@ -150,6 +150,8 @@ def main():
         atlas.save(buf, 'PNG', optimize=True)
         meta['image'] = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
         meta['sourceCell'], meta['sourceAnchor'], meta['sourceHeight'] = [96, 80], [38, 70], 57
+        if 'fixedRatio' in rig:
+            meta['fixedRatio'] = rig['fixedRatio']
         stands[cid] = meta
         for other in meta['ids']:
             aliases[other] = cid

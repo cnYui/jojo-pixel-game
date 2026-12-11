@@ -59,6 +59,15 @@ def build_emblem():
     image.save(OUT / "emblem.png", optimize=True)
 
 
+def build_stone_free_idle():
+    sheet = GAME / "assets" / "runtime-p6" / "characters" / "jolyne-motion" / "stand" / "stone-free-attack.png"
+    frame0 = Image.open(sheet).convert("RGBA").crop((0, 0, 96, 80))
+    bbox = frame0.getbbox()
+    if bbox:
+        frame0 = frame0.crop(bbox)
+    frame0.save(OUT / "stone_free_idle.png", optimize=True)
+
+
 def build_environment():
     source = GAME / "assets" / "p6" / "generated" / "backgrounds" / "ch01"
     layers = Image.new("RGBA", (480, 180))
@@ -111,6 +120,7 @@ def main():
     cold.putalpha(original.getchannel("A"))
     cold.save(OUT / "go.png", optimize=True)
     build_emblem()
+    build_stone_free_idle()
     build_environment()
     register_title_ui()
     print("石之海标题素材和独立数据包已生成：", OUT)
