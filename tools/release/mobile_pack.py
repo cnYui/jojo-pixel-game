@@ -26,7 +26,7 @@ DEMO_EXTRA = {
 
 def chapter_script(name):
     # 战斗和试炼从这些剧情模块读取敌人、招式及关卡配置。
-    if name.startswith('story/p4_') and 'fight' in name or name.startswith('story/p5_ep_'):
+    if name.startswith(('story/p4_', 'story/p5_ep_')):
         return 'shared'
     match = re.fullmatch(r'story/(?:p4_|p5_)?(?:ch0*(\d+)(?:_.*)?|(?:prologue|final|pro_fights)(?:_.*)?)\.js', name)
     if match:
@@ -37,7 +37,8 @@ def chapter_script(name):
 def demo_packs(part, meta, source):
     used = {'core', 'bg_common', 'bg_ch1', 'bg_title', 'card_ch1'}
     sources = '\n'.join(p.read_text('utf-8') for p in (source / 'story').glob('*.js')
-                        if chapter_script('story/' + p.name) == 'keep' or
+                        if chapter_script('story/' + p.name) == 'keep' or (part == 'p4' and p.name.startswith('p4_ch1.')) or
+                        (part == 'p4' and p.name.startswith('p4_ch1_')) or
                         any(word in p.name for word in ('practice', 'training', 'modes', 'common')))
     literals = set(re.findall(r'''['"]([\w-]+)['"]''', sources))
     if part == 'p5':
@@ -49,7 +50,7 @@ def demo_packs(part, meta, source):
                         literals.add(scene.get('bg') or episode['bg'])
     if part == 'p4':
         # 试炼的地图 ID 对应各章节地图表的背景。
-        for file in (source / 'src/data/stages').glob('*.js'):
+        for file in [*(source / 'src/data/stages').glob('*.js'), *(source / 'story').glob('p4_*.js')]:
             for stage, backdrop in re.findall(r'''(?:base|map)\(['"]([\w-]+)['"],\s*['"]([\w-]+)['"]''', file.read_text('utf-8')):
                 if stage in literals:
                     literals.add(backdrop)
