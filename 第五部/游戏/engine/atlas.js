@@ -274,7 +274,7 @@
       const r = this.resolve(logical);
       let f = frame == null ? (r.f == null ? 0 : r.f) : frame | 0;
       f = Math.max(0, Math.min(r.a.frames - 1, f));
-      return this._cellPix(r.a.row, f, !!flip !== r.flip);
+      return this._cellPix(r.a.row, r.a.frameColumns?.[f] ?? f, !!flip !== r.flip);
     }
 
     // ---------------- 整张图集的纯色剪影（染色 / 闪白 / 剪影用：source-in，不读像素）
@@ -427,6 +427,7 @@
       const sc = o.scale || 1;
       const X = Math.round(x), Y = Math.round(y + r.dy * sc);
       const row = a.row;
+      f = a.frameColumns?.[f] ?? f;
       if (g.captureHitSource) {
         g.captureHitSource(this.img(), { sx: f * this.cw, sy: row * this.ch, width: this.cw,
           height: this.ch, px: this.px, py: this.py, flip }, X, Y, sc);
