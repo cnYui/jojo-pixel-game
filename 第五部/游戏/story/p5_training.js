@@ -115,6 +115,8 @@
     txt(g,name,22,5,paper,true);txt(g,stand,22,23,color);
     print(g,en[ids.indexOf(id)],164,9,color,12);txt(g,'那不勒斯港 · 训练场',164,23,muted);
     txt(g,'Q 换人',372,13,muted);txt(g,c.data.moving?'T 对练中':'T 固定靶',439,13,muted);txt(g,'R 复位',559,13,muted);
+    G.hud.drawLeader(g,c.player,34);
+    if(e)G.hud.drawBoss(g,e,34);
     rect(g,0,321,640,39,dark);rect(g,0,321,640,1,color);
     txt(g,'J '+(id==='mista'?'手枪':id==='narancia'?'机枪':a.copy?'手枪':'普攻')+'   I '+(a.copy?P.roster.mista[2]:skill)+'   U '+(a.copy?P.roster.mista[3]:ult),15,328,paper);
     const status=a.trance?'幻境  '+Math.max(0,a.trance.end-c.t).toFixed(1)+' s':a.copy?'模仿  '+Math.max(0,a.copy.end-c.t).toFixed(1)+' s':a.labelUntil>c.t?a.label:'方向键移动   K 闪避   L 格挡';
@@ -122,8 +124,7 @@
     if(c.player.standId==='sexpistols'){
       P.pistolSlots(c,c.player).forEach((round,i)=>rect(g,308+i*8,346,5,8,round?'#564850':'#ffd786'));
     }
-    if(e){txt(g,e.name,443,328,muted);rect(g,486,331,94,5,'#594352');rect(g,486,331,Math.ceil(94*e.hp/e.maxHp),5,color);
-      print(g,Math.ceil(e.hp)+'',588,328,paper,12);txt(g,'命中 '+c.data.hits+'   伤害 '+Math.round(c.data.damage),443,345,color);}
+    if(e)txt(g,'命中 '+c.data.hits+'   伤害 '+Math.round(c.data.damage),443,345,color);
   };
   P.drawSkills=(g,c,cx,cy)=>{
     const a=c.data.tech;if(!a)return;

@@ -137,14 +137,11 @@
     text(g, 'R 复位', 550, 11, muted);
     // 训练有独立 HUD，仍复用正式血条和正面头像，避免只修剧情页。
     G.hud.drawLeader(g, fight.player || G.world.player, 34);
-    if (enemy) G.hud.drawEnemy(g, enemy, 100);
+    if (enemy) G.hud.drawBoss(g, enemy, 34);
     box(g, 0, 319, 640, 41, dark);
     const kit = practiceKit(id);
     text(g, 'J 普攻　 K 闪避　 L 格挡　 ' + (kit.technique ? 'I ' + kit.technique.name + '　 ' : '') + 'U ' + kit.special.name, 17, 328);
     if (!enemy) return;
-    box(g, 444, 335, 108, 6, '#564a67');
-    box(g, 444, 335, Math.ceil(108 * enemy.hp / enemy.maxHp), 6, accent);
-    text(g, Math.ceil(enemy.hp), 560, 330, paper);
     text(g, '命中 ' + fight.data.hits + '　伤害 ' + Math.round(fight.data.damage), 444, 345, accent);
   };
 })();

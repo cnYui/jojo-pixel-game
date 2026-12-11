@@ -293,11 +293,11 @@
       });
     },
     // ------------------------------------------------------------ Boss 条（阶段刻度）
-    drawBoss(g, b) {
+    drawBoss(g, b, offset = 0) {
       const F = f16(), dt = this._dt;
       const name = b.name || (G.D && G.D.chars && G.D.chars[b.cid] && G.D.chars[b.cid].name) || b.cid || '';
-      const w = 204, x = (UW - w) / 2, y = 26, h = 7;
-      F.draw(g, name, x + w / 2, 8, '#ffd0d0', { align: 'center', outline: '#200810' });
+      const w = 204, x = (UW - w) / 2, y = 26 + offset, h = 7;
+      F.draw(g, name, x + w / 2, 8 + offset, '#ffd0d0', { align: 'center', outline: '#200810' });
       const k = b.maxHp ? clamp01(b.hp / b.maxHp) : 0;
       const tr = trailOf(b, k, dt);
       g.fillStyle = '#0c0a14'; g.fillRect(x - 2, y - 2, w + 4, h + 4);
