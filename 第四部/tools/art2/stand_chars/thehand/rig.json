@@ -11,109 +11,110 @@
     38,
     70
   ],
+  "fixedRatio": 0.56,
   "humanoid": true,
   "rig_type": "melee",
-  "source_sha256": "401d16902d98c52d5ad8fd06dae29c590dbc6cb942bf027a0efd55b30229d25e",
-  "measurement_note": "逐像素核对重画稿；盔甲肩肘腕、骨盆膝踝按本图量取，不复用旧稿骨点。",
+  "measurement_note": "Pixelized directly from art/characters_gen/p4-fin_thehand/side-raw.png (64px tall, fixedRatio 0.56).",
   "torso": [
     [
-      37,
-      49
+      38,
+      38
     ],
     [
-      37,
-      34
+      38,
+      21
     ]
   ],
   "head": [
     [
-      38,
-      32
+      39,
+      19
     ],
     [
-      38,
-      22
+      39,
+      10
     ]
   ],
   "joints": {
     "near": [
       [
-        29,
-        34
+        31,
+        21
       ],
       [
-        25,
+        27,
+        30
+      ],
+      [
+        27,
+        39
+      ],
+      [
+        27,
         43
-      ],
-      [
-        25,
-        53
-      ],
-      [
-        25,
-        59
       ]
     ],
     "far": [
       [
-        44,
-        34
+        41,
+        22
       ],
       [
-        48,
-        43
-      ],
-      [
-        49,
-        53
+        47,
+        30
       ],
       [
         50,
-        59
+        39
+      ],
+      [
+        50,
+        43
       ]
     ],
     "nearLeg": [
       [
-        34,
-        49
-      ],
-      [
-        31,
-        58
-      ],
-      [
-        30,
-        66
-      ],
-      [
         35,
+        39
+      ],
+      [
+        33,
+        52
+      ],
+      [
+        33,
+        64
+      ],
+      [
+        36,
         68
       ]
     ],
     "farLeg": [
       [
+        41,
+        39
+      ],
+      [
         40,
-        49
+        52
       ],
       [
-        43,
-        58
+        41,
+        64
       ],
       [
-        43,
+        44,
         66
-      ],
-      [
-        48,
-        68
       ]
     ]
   },
   "radius": {
-    "torso": 7,
-    "head": 7,
-    "arm": 4,
-    "leg": 4
+    "torso": 5.5,
+    "head": 5.5,
+    "arm": 3.0,
+    "leg": 3.0
   },
-  "overlap": 0.35
+  "overlap": 0.35,
+  "source_sha256": "829ee75d50af8c4b2d5fb4968d73fb7d41ce26bd6df2dfeca10e25dca655d822"
 }

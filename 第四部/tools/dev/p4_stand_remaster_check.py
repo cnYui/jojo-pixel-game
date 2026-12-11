@@ -22,8 +22,8 @@ DRAW = """
   const spec = window.JOJO_STAND_REMASTER;
   for (const id of Object.keys(spec.aliases)) {
     const atlas = G.atlas(id), meta = G.D.chars[id], before = window.__standBase[id];
-    const modules = new Set(['crazyd', 'cinderella', 'thehand', 'aqua', 'enigma', 'rhcp', 'surface', 'boy2man']);
-    const expectedSizes = { crazyd: 1, cinderella: 1, thehand: 1, aqua: .8, enigma: .8, rhcp: 1.5,
+    const modules = new Set(['crazyd', 'cinderella', 'thehand', 'killerqueen', 'highway', 'heavensdoor', 'echoes3', 'starplat', 'aqua', 'enigma', 'rhcp', 'surface', 'boy2man']);
+    const expectedSizes = { crazyd: 1, cinderella: 1, thehand: 1, killerqueen: 1, highway: 1, aqua: .8, enigma: .8, rhcp: 1.5,
       surface: .8, boy2man: .8, harvest: .4, cheaptrick: .6, pearljam: .6,
       straycat: .6, badcompany: .4, echoes1: .6, echoes2: .8 };
     const art = spec.aliases[id];
@@ -166,7 +166,7 @@ def main():
         page.evaluate('(value) => { window.__standBase = value; }', baseline)
         if has:
             ids = page.evaluate('Object.keys(JOJO_STAND_REMASTER.stands).sort()')
-            assert ids == sorted('crazyd cinderella thehand aqua rhcp surface enigma boy2man harvest cheaptrick pearljam straycat badcompany echoes1 echoes2'.split()), ids
+            assert ids == sorted('crazyd cinderella thehand killerqueen highway heavensdoor echoes3 starplat aqua rhcp surface enigma boy2man harvest cheaptrick pearljam straycat badcompany echoes1 echoes2'.split()), ids
             rows = page.evaluate(DRAW)
             report['rows'] = rows
             bad = [r for r in rows if r['missing'] or r['empty'] or r['registrationErrors'] or not r['ready'] or r['nativeScale'] != r['ratio']]

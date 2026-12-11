@@ -290,7 +290,8 @@
           await C.wait(.1);
           if(!C.valid())return;
         }
-        await C.rush(1.35,{tick:.1,dmg:6,word:id==='giorno'?'ムダムダ':'アリアリ',wordInterval:.32,reach:[0,60],depth:17,push:0,hitSfx:'punch'});
+        const rushOpt = id === 'giorno' ? { fx: 'fists', fist: 'goldexp', visual: { reach: 42, spread: 34, rate: 45, scale: 1.35, big: .3 } } : {};
+        await C.rush(1.35,{tick:.1,dmg:6,word:id==='giorno'?'ムダムダ':'アリアリ',wordInterval:.32,reach:[0,60],depth:17,push:0,hitSfx:'punch',...rushOpt});
         if(!C.valid())return;
         const finishTime=.22;
         if(goldExperience) {

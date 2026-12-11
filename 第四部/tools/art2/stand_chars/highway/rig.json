@@ -1,0 +1,120 @@
+{
+  "ids": [
+    "highway",
+    "highway_tmp"
+  ],
+  "cell": [
+    96,
+    80
+  ],
+  "anchor": [
+    38,
+    70
+  ],
+  "fixedRatio": 0.56,
+  "humanoid": true,
+  "rig_type": "melee",
+  "measurement_note": "Pixelized directly from 26 噴上裕也/img_stand.png (64px tall, fixedRatio 0.56).",
+  "torso": [
+    [
+      38,
+      37
+    ],
+    [
+      38,
+      21
+    ]
+  ],
+  "head": [
+    [
+      38,
+      19
+    ],
+    [
+      38,
+      9
+    ]
+  ],
+  "joints": {
+    "near": [
+      [
+        31,
+        21
+      ],
+      [
+        28,
+        30
+      ],
+      [
+        31,
+        38
+      ],
+      [
+        31,
+        42
+      ]
+    ],
+    "far": [
+      [
+        42,
+        22
+      ],
+      [
+        42,
+        30
+      ],
+      [
+        45,
+        38
+      ],
+      [
+        45,
+        42
+      ]
+    ],
+    "nearLeg": [
+      [
+        36,
+        38
+      ],
+      [
+        37,
+        51
+      ],
+      [
+        37,
+        64
+      ],
+      [
+        36,
+        68
+      ]
+    ],
+    "farLeg": [
+      [
+        41,
+        38
+      ],
+      [
+        45,
+        51
+      ],
+      [
+        41,
+        64
+      ],
+      [
+        42,
+        65
+      ]
+    ]
+  },
+  "radius": {
+    "torso": 5.0,
+    "head": 5.0,
+    "arm": 2.8,
+    "leg": 2.8
+  },
+  "overlap": 0.35,
+  "source_sha256": "8ee936d695685d51b19dca450b5a913ddef6faff83555c0bf5e713051b83432f"
+}

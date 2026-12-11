@@ -10,7 +10,7 @@
   const BODY_REF = 32;
   const SIZE_SCALE = {
     starplat: 1.1, // 白金之星略高于承太郎，精确显示高度由图集 fixedRatio 固定。
-    crazyd: 1, cinderella: 1, thehand: 1, // 人形替身，采用标准身高。
+    crazyd: 1, cinderella: 1, thehand: 1, killerqueen: 1, highway: 1, // 人形替身，采用标准身高。
     aqua: .8, // 水状无定形，比人小一圈。
     enigma: .8, // 原作中体型较小。
     rhcp: 1.5, // 巨大的电线怪物。
@@ -121,13 +121,14 @@
     ['CD_J1','CD_J2','CD_J3','CD_FIN'].forEach((id, i) => {
       G.MOVES[id] = G.boxing.move(G.MOVES[id], ['box_jab','box_cross','box_upper','box_finish'][i]);
     });
-    // 大招按Skill动作顺序播放；伤害、范围和原有中断守卫沿用战斗上下文。
+    // 大招按Skill动作顺序播放；复用第三部大招时序与抖动连打特效。
     G.KITS.josuke.special.run = async (p, C) => {
       const t=C.target(180); C.aim(t);
-      C.stand('u_intro',{dx:10,dur:.5,seq:[[0,1/6],[1,1/3],[2,99]]});
+      C.stand('u_intro',{dx:8,hold:true,dur:.5,seq:[[0,1/6],[1,1/3],[2,99]]});
       await C.wait(.5);
-      C.stand('u_dash',{dx:16,dur:8/60});
+      C.stand('u_dash',{dx:14,hold:true,dur:8/60});
       if(t) await C.dash(t.x-p.facing*30,t.y,8/60); else await C.wait(8/60);
+      C.stand('u_rush',{dx:16,jitter:1});
       await C.rush(1,{pose:'u_rush',dmg:15,tick:12/60,reach:[6,56],depth:12,word:'DORA',wordEvery:14/60,
         visual:{reach:42,spread:34,rate:45,scale:1.35,big:.3}});
       C.stand('u_fin',{dx:20,dur:.45,seq:[[0,26/60],[1,99]]});
