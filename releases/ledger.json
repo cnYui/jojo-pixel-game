@@ -1316,6 +1316,11 @@
           "state": "uploaded",
           "at": "2026-12-11T10:46:42+00:00",
           "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:59:57+00:00",
+          "evidence": "手机预览已确认通过。redapp 返回 submitted，线上应用列表显示本版审核中。"
         }
       ]
     },
@@ -1366,6 +1371,11 @@
           "state": "uploaded",
           "at": "2026-12-11T10:46:42+00:00",
           "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:59:57+00:00",
+          "evidence": "手机预览已确认通过。redapp 返回 submitted，线上应用列表显示本版审核中。"
         }
       ]
     },
@@ -1471,6 +1481,11 @@
           "state": "uploaded",
           "at": "2026-12-11T10:46:42+00:00",
           "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:59:57+00:00",
+          "evidence": "手机预览已确认通过。redapp 返回 submitted，线上应用列表显示本版审核中。"
         }
       ]
     },
@@ -1521,6 +1536,11 @@
           "state": "uploaded",
           "at": "2026-12-11T10:46:42+00:00",
           "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:59:57+00:00",
+          "evidence": "手机预览已确认通过。redapp 返回 submitted，线上应用列表显示本版审核中。"
         }
       ]
     },
@@ -1571,6 +1591,11 @@
           "state": "uploaded",
           "at": "2026-12-11T10:46:42+00:00",
           "evidence": "redapp 返回 ZIP 上传和手机预览回执，预检通过。"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:59:57+00:00",
+          "evidence": "手机预览已确认通过。redapp 返回 submitted，线上应用列表显示本版审核中。"
         }
       ]
     },
@@ -1621,6 +1646,11 @@
           "state": "uploaded",
           "at": "2026-12-11T10:52:46+00:00",
           "evidence": "补齐试玩试炼依赖，触屏进入首章和训练场均通过，redapp 返回新上传及预览回执。"
+        },
+        {
+          "state": "in_review",
+          "at": "2026-12-11T10:59:57+00:00",
+          "evidence": "手机预览已确认通过。redapp 返回 submitted，线上应用列表显示本版审核中。"
         }
       ]
     }
