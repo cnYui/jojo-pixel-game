@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MIB = 1024 * 1024
 ZIP_BUDGET = 19 * MIB // 2
 ENTRY_BUDGET = 180
+SFX_SCRIPT = re.compile(r'data/sfx(?:_\d+)?\.js')
 TITLE_FILE = 'data/music/title_song.js'
 TARGET = 'chrome61,es2017'  # 同时取两个目标的兼容交集，ES2017 不是替代 Chrome 61 的运行期保证。
 TITLES = {'p3': '星尘斗士像素剧场', 'p4': '不灭钻石像素剧场', 'p5': '黄金之风像素剧场'}
@@ -273,6 +274,20 @@ class PageAudit(HTMLParser):
 
 def audit_title_song(files, scripts, errors):
     """标题曲须静态预载、base64 有效且采用 buffer 循环，避免有文件却仍播芯片曲。"""
+    if 'mobile-assets.js' in files:
+        title = 'assets/music/title_song.mp3'
+        raw = files.get(title, b'')
+        if not (raw.startswith(b'ID3') or len(raw) > 2 and raw[0] == 255 and raw[1] & 224 == 224):
+            errors.append('标题曲缺少独立 MP3 或文件头无效')
+        loader = files['mobile-assets.js'].decode('utf-8')
+        if title not in loader or TITLE_FILE in files or any(SFX_SCRIPT.fullmatch(n) for n in scripts):
+            errors.append('手机入口的标题曲或音效加载顺序不正确')
+        for name in re.findall(r'"((?:assets/music/|data/sfx)[^"]+)"', loader):
+            if name not in files:
+                errors.append('手机音频清单缺文件：' + name)
+        if 'mobile-assets.js' not in scripts or 'mobile-packs.js' not in scripts:
+            errors.append('缺少手机资源索引入口')
+        return dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
     if TITLE_FILE not in files:
         errors.append('缺少必需的官方标题曲：' + TITLE_FILE)
         return None

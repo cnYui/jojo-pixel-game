@@ -304,6 +304,7 @@ def variant_main(text, part, variant):
         # 试玩的旧规则强制芯片曲；只在小红书构建副本解除，不改源码或其他平台。
         text = re.sub(r'!DEMO\s*&&\s*(G\.D\.audio\.music\.title_song)', r'\1', text)
     if variant == 'demo':
+        text = text.replace('从序章开始', '从第一章开始')
         match = re.search(r'(\bconst names\s*=\s*(?:part6\s*\?\s*part6\.names\s*:\s*)?)(\[[\s\S]*?\n\s*\]);', text)
         if not match:
             raise ValueError('无法识别旧版章节表，拒绝生成未限章的试玩包')
@@ -392,7 +393,7 @@ def build_html(html, old_html, source_landscape, scripts):
         html = html[:pos] + '</div>\n' + html[pos:]
     html = re.sub(r'<script\b[^>]*>.*?</script>\s*', '', html, flags=re.S | re.I)
     html = re.sub(r'<!--.*?-->', '', html, flags=re.S)
-    html = html.replace('</body>', '\n'.join('<script src="' + name + '"></script>' for name in scripts) + '\n</body>')
+    html = html.replace('</body>', '\n'.join('<script defer src="' + name + '"></script>' for name in scripts) + '\n</body>')
     if 'rel="icon"' not in html:
         html = html.replace('</head>', '<link rel="icon" href="data:,">\n</head>')
     return html.encode('utf-8')
@@ -421,12 +422,12 @@ def script_is_strict(data):
     return bool(re.match(r'''(['"])use strict\1(?:[ \t]*(?:;|$)|[ \t]*[\r\n])''', text[trivia.end():]))
 
 
-def bundle_scripts(files, scripts, limit=BUNDLE_LIMIT):
+def bundle_scripts(files, scripts, limit=BUNDLE_LIMIT, preserve=()):
     """按最终入口次序拼接同模式脚本；不包闭包、不转译拼接结果，保留共享全局作用域。"""
     files = dict(files)
-    protected = dynamic_script_names(files)
+    protected = dynamic_script_names(files) | set(preserve)
     # 原横屏门禁在合并后仍须按原路径检查／修补这三个文件。
-    protected.update({'polyfill.js', 'engine/core.js', 'engine/touch.js', 'main.js'})
+    protected.update({'mobile-assets.js', 'mobile-packs.js', 'polyfill.js', 'engine/core.js', 'engine/touch.js', 'main.js'})
     protected.update(name for name in files if Path(name).name.startswith('xhs_'))
     ordered, bundles, pending = [], {}, []
     size, strict = 0, None
@@ -588,7 +589,12 @@ def build_variant(part, variant, common, legacy, proof, platform, args, esbuild)
     missing = [name for name in scripts if name not in files]
     if missing:
         raise ValueError('入口引用未打包：' + '、'.join(missing))
+    from mobile_pack import prepare
+    scripts = prepare(files, scripts, source, part, variant)
     files, scripts, bundle_proof = bundle_scripts(files, scripts)
+    for name in bundle_proof['bundles']:
+        files[name] = compile_js(files[name], esbuild, minify=True)
+    html = html.replace('<div id="loading">', '<div id="loading">' + TITLES[part] + ' · ')
     files['index.html'] = build_html(html, legacy['index.html'].decode('utf-8').replace('\r\n', '\n'), source_landscape, scripts)
     if getattr(args, 'release_info', None):
         files['release-info.json'] = json.dumps(args.release_info, ensure_ascii=False).encode('utf-8')

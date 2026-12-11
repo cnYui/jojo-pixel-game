@@ -486,12 +486,22 @@
   async function boot() {
     const el = document.getElementById('loading');
     if (!G.D) { el.textContent = '缺少 data/data_meta.js：先运行 tools\\build_assets.py'; return; }
-    await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
-    await G.preloadStandRemaster?.();
-    // 训练与恢复存档可能在第一句对白前显示队伍，先读入同一套正脸。
-    await Promise.allSettled(Object.keys(G.D.heroes || {}).map(cid => G.loadQPortrait(cid)));
-    G.initFonts(); G.audio.init(); await G.audio.loadSfx();
+    const mobile = window.MobileAssets;
+    if (mobile) {
+      await mobile.prepareTitle(G);
+    } else {
+      await G.res.preloadPack('core', (n, total) => { el.textContent = '载入角色与字库：' + n + ' / ' + total; });
+      await G.preloadStandRemaster?.();
+      // 训练与恢复存档可能在第一句对白前显示队伍，先读入同一套正脸。
+      await Promise.allSettled(Object.keys(G.D.heroes || {}).map(cid => G.loadQPortrait(cid)));
+    }
+    G.initFonts(); G.audio.init();
+    if (!mobile) await G.audio.loadSfx();
     G.start(); await G.goTitle(); el.remove(); G.booted = true;
+    if (mobile) {
+      mobile.warmOpening(G);
+      mobile.warmSounds(G).catch(error => G.dbg.ev('sfx_load_fail', { msg: String(error) }));
+    }
   }
   boot().catch(showError);
 })().catch(e => {

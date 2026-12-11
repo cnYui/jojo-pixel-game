@@ -34,7 +34,10 @@
   // 登记过的缺口生成一次占位；未知 key 保持 null，并记入 missingImg。
   G.image = function (key) {
     const hit = imgs[key];
-    if (hit) return hit;
+    if (hit) {
+      if (window.MobileAssets) window.MobileAssets.retry(hit);
+      return hit;
+    }
     const D = G.D, src = D && D.img ? D.img[key] : null;
     if (!src) {
       const entry = D && D.missingArt && D.missingArt[key];
@@ -46,7 +49,8 @@
     }
     const im = new Image();
     im.decoding = 'async';
-    im.src = src;
+    if (window.MobileAssets) window.MobileAssets.assign(im, src);
+    else im.src = src;
     imgs[key] = im;
     return im;
   };
