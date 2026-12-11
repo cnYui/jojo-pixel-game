@@ -31,7 +31,7 @@ def digest(data):
 def compile_js(data, esbuild):
     if isinstance(data,str):
         data=data.encode('utf-8')
-    return subprocess.check_output([str(esbuild),'--target=es2017','--legal-comments=none',
+    return subprocess.check_output([str(esbuild),'--target=es2017','--charset=utf8','--legal-comments=none',
                                     '--log-level=error'], input=data).decode('utf-8').replace('\r\n','\n')
 
 
@@ -272,7 +272,15 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     # 平台适配脚本在各自既有顺序下装载；正式游戏脚本仍以源码的顺序运行。
     scripts=list(dict.fromkeys(scripts))
     assert all(n in files for n in scripts), [n for n in scripts if n not in files]
-    html=html.replace('</body>','\n'.join('<script src="'+n+'"></script>' for n in scripts)+'\n</body>')
+    if platform in ('233', 'iqiyi'):
+        from mobile_pack import prepare
+        scripts = prepare(files, scripts, source, part, 'full', individual=platform == 'iqiyi')
+        if platform == '233':
+            from build_xhs_1208 import bundle_scripts
+            files, scripts, _ = bundle_scripts(files, scripts, preserve=extra)
+        html = html.replace('<div id="loading">', '<div id="loading">' +
+                            {'p3': '星尘斗士', 'p4': '不灭钻石', 'p5': '黄金之风'}[part] + ' · ')
+    html=html.replace('</body>','\n'.join('<script defer src="'+n+'"></script>' for n in scripts)+'\n</body>')
     if 'rel="icon"' not in html:
         html=html.replace('</head>','<link rel="icon" href="data:,">\n</head>')
     files['index.html']=html.encode('utf-8')
