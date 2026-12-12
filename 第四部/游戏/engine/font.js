@@ -68,11 +68,13 @@
         if (gl && atlas) g.drawImage(atlas, gl[0], gl[1], gl[2], this.lh, cx, cy, gl[2], this.lh);
         else if (!gl && this.extra?.has(ch)) this.extra.raw(g, ch, cx, cy, color);
         else if (!gl && WS.indexOf(ch) < 0) {
-          noteMissing(ch);
+          if (this.meta) noteMissing(ch);
           g.fillStyle = color;
           g.font = this.size + 'px SimSun, "NSimSun", serif';
           g.textBaseline = 'top';
-          g.fillText(ch, cx, cy);
+          // 无字图的平台采用系统字形，按既有中西文字宽排版。
+          if (this.meta) g.fillText(ch, cx, cy);
+          else g.fillText(ch, cx, cy, this.adv(ch));
         }
         cx += this.adv(ch);
       }

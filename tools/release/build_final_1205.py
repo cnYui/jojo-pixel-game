@@ -150,6 +150,10 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
                       (platform=='xhs' and n=='engine/audio_xhs.js' or platform=='233' and n=='engine/ads.js')})
     html = (source/'index.html').read_text('utf-8')
     meta=js_object((source/'data/data_meta.js').read_text('utf-8'),'=')
+    iq4 = platform == 'iqiyi' and part == 'p4'
+    if iq4:
+        from iqiyi_p4 import adapt_source
+        meta['font'] = {}
     audio=load_recipe(audio_recipe)
     audio.CACHE=str(work/'cache/audio')
     audio_dir=work/'audio'/part
@@ -175,6 +179,8 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
             continue
         raw = path.read_bytes()
         proof[name] = digest(raw)
+        if iq4:
+            raw = adapt_source(source, name, raw)
         if name == 'main.js' and profile:
             raw = platform_entry(raw.decode('utf-8'), part, profile, extra)
         files[name] = compile_js(raw, esbuild).encode('utf-8')
@@ -183,7 +189,9 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
             del files[name]
     for name in audio_stats['sfx_files']+audio_stats['music_files']:
         files[name]=(audio_dir/name).read_bytes()
-    files['data/data_meta.js']=('window.GAME_DATA='+json.dumps(meta,ensure_ascii=False,separators=(',',':'))+';\n').encode('utf-8')
+    # 第四部爱奇艺版保留数据缩进，便于核对字段及剧情资源的来源。
+    layout = {'indent': 2} if iq4 else {'separators': (',', ':')}
+    files['data/data_meta.js'] = ('window.GAME_DATA=' + json.dumps(meta, ensure_ascii=False, **layout) + ';\n').encode()
     for name,value in list(files.items()):
         if b'data:image/png;base64,' in value:
             files[name]=compact_images(value, work/'cache/images', name.startswith('data/img_scene_'))
@@ -285,10 +293,11 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     assert all(n in files for n in scripts), [n for n in scripts if n not in files]
     if platform in ('233', 'iqiyi'):
         from mobile_pack import prepare
-        # 爱奇艺限制单包 500 个文件，与 233 共用场景分组和脚本合并策略。
+        # 第四部爱奇艺版保留各模块原始路径，便于逐项复核。
         scripts = prepare(files, scripts, source, part, 'full', individual=False)
-        from build_xhs_1208 import bundle_scripts
-        files, scripts, _ = bundle_scripts(files, scripts, preserve=extra)
+        if not iq4:
+            from build_xhs_1208 import bundle_scripts
+            files, scripts, _ = bundle_scripts(files, scripts, preserve=extra)
         html = html.replace('<div id="loading">', '<div id="loading">' +
                             {'p3': '星尘斗士', 'p4': '不灭钻石', 'p5': '黄金之风'}[part] + ' · ')
     html=html.replace('</body>','\n'.join('<script defer src="'+n+'"></script>' for n in scripts)+'\n</body>')
@@ -301,7 +310,10 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
         if platform == 'iqiyi' and len(files) > 500:
             raise ValueError(f'爱奇艺包文件数 {len(files)} 超过 500')
         # 平台的文字规范适用于包内各文本。替换实际措辞，包括 JS 中的 Unicode 字符串。
-        replacements = profile['packaging']['text_replacements']
+        replacements = dict(profile['packaging']['text_replacements'])
+        if iq4:
+            from iqiyi_p4 import LABELS
+            replacements.update(LABELS)
         for name, data in files.items():
             if Path(name).suffix not in ('.js', '.html', '.json', '.css', '.txt'):
                 continue
@@ -322,6 +334,10 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     final_target=final_out/f'{key}.zip'
     result=subprocess.check_output([sys.executable,'-B',str(ROOT/'tools/release/force_landscape.py'),
                                     str(target),str(final_target)],env=dict(os.environ,PYTHONUTF8='1'))
+    if iq4:
+        from iqiyi_p4 import check_package
+        with zipfile.ZipFile(final_target) as package:
+            check_package(package)
     record=json.loads(result)
     record.update(source_head=source_commit or subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),
                   source_files=proof, audio=audio_stats, image_conversion='人物头像界面逐像素一致的无损 WebP；场景沿用发布配方 WebP Q80，尺寸不变',
