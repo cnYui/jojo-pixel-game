@@ -284,6 +284,10 @@ def variant_core(text, part, variant):
     name = next((key for key in ('PFX', 'PREFIX') if re.search(r'\b' + key + r'\s*=', text)), None)
     if name:
         text = replace_assignment(text, name, json.dumps(prefix))
+    elif 'const savePrefix =' in text:
+        # 新引擎在 G.store 之前就求值，发行包固定当前变体，避免暂时性死区。
+        text = replace_assignment(text, 'savePrefix', 'PFX')
+        text = text.replace('const savePrefix =', 'const PFX = ' + json.dumps(prefix) + ';\n  const savePrefix =', 1)
     else:
         # 第四／五部旧存储直接拼字面量，先在同一闭包内提取前缀再替换其读写位置。
         if not re.search(r'([\'"])jojo-\1', text) or 'G.store =' not in text:
