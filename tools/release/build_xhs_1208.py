@@ -305,13 +305,13 @@ def variant_main(text, part, variant):
         text = re.sub(r'!DEMO\s*&&\s*(G\.D\.audio\.music\.title_song)', r'\1', text)
     if variant == 'demo':
         text = text.replace('从序章开始', '从第一章开始')
-        match = re.search(r'(\bconst names\s*=\s*(?:part6\s*\?\s*part6\.names\s*:\s*)?)(\[[\s\S]*?\n\s*\]);', text)
+        match = re.search(r'(\bconst names\s*=\s*(?:episode\s*\?\s*episode\.names\s*:\s*)?(?:part6\s*\?\s*part6\.names\s*:\s*)?)(\[[\s\S]*?\n\s*\]);', text)
         if not match:
             raise ValueError('无法识别旧版章节表，拒绝生成未限章的试玩包')
         chapter = re.search(r'\[\s*([\'"])ch1\1\s*,[^\[\]]*\]', match[2])
         if not chapter:
             raise ValueError('旧版章节表缺少 ch1')
-        text = text[:match.start(2)] + '[' + chapter[0] + ']' + text[match.end(2):]
+        text = text[:match.start()] + 'const names = [' + chapter[0] + ']' + text[match.end(2):]
         # 与旧模板相同，在本章任务与取消编号确认完成后才显示非跳转提示。
         marker = 'if (id !== G.runId) return;'
         start = text.index('G.playFrom =')
@@ -515,6 +515,12 @@ def common_part(part, args, esbuild):
         raise ValueError('小红书标题曲���须存在')
     files = {}
     for index, (name, path) in enumerate(selected.items()):
+        # 角色长曲是桌面可选包。移动端沿用关卡配乐，不能把数十兆原始音频带进离线包。
+        if name.startswith('data/themes/'):
+            continue
+        if name == 'engine/battle-score.js':
+            files[name] = b"'use strict';\n"
+            continue
         if name.startswith('data/music/') or re.fullmatch(r'data/sfx(?:_\d+)?\.js', name):
             continue
         data = path.read_bytes()
