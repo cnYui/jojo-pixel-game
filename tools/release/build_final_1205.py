@@ -285,10 +285,10 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     assert all(n in files for n in scripts), [n for n in scripts if n not in files]
     if platform in ('233', 'iqiyi'):
         from mobile_pack import prepare
-        scripts = prepare(files, scripts, source, part, 'full', individual=platform == 'iqiyi')
-        if platform == '233':
-            from build_xhs_1208 import bundle_scripts
-            files, scripts, _ = bundle_scripts(files, scripts, preserve=extra)
+        # 爱奇艺限制单包 500 个文件，与 233 共用场景分组和脚本合并策略。
+        scripts = prepare(files, scripts, source, part, 'full', individual=False)
+        from build_xhs_1208 import bundle_scripts
+        files, scripts, _ = bundle_scripts(files, scripts, preserve=extra)
         html = html.replace('<div id="loading">', '<div id="loading">' +
                             {'p3': '星尘斗士', 'p4': '不灭钻石', 'p5': '黄金之风'}[part] + ' · ')
     html=html.replace('</body>','\n'.join('<script defer src="'+n+'"></script>' for n in scripts)+'\n</body>')
@@ -298,6 +298,8 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     if release_info:
         files['release-info.json'] = json.dumps(release_info, ensure_ascii=False).encode('utf-8')
     if profile and profile['packaging'].get('text_replacements'):
+        if platform == 'iqiyi' and len(files) > 500:
+            raise ValueError(f'爱奇艺包文件数 {len(files)} 超过 500')
         # 平台的文字规范适用于包内各文本。替换实际措辞，包括 JS 中的 Unicode 字符串。
         replacements = profile['packaging']['text_replacements']
         for name, data in files.items():
