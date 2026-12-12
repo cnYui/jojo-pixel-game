@@ -1,6 +1,6 @@
-"""按角色名打包本地 MP3 选段。用户音频仅保留在本地，章节在缺少音源时回退。"""
+"""按角色名打包 MP3 选段，也可从仓库的离线数据中提取原始音频。"""
 from argparse import ArgumentParser
-from base64 import b64encode
+from base64 import b64encode, b64decode
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -18,7 +18,6 @@ CAST = {
 def pack(src):
     for part, ids in CAST.items():
         game = ROOT / part / '游戏' if part else ROOT
-        ready = []
         for key in [*ids.split(), 'continued']:
             clip = src / (key + '.mp3')
             if not clip.is_file():
@@ -31,17 +30,35 @@ def pack(src):
             path.parent.mkdir(parents=True, exist_ok=True)
             if not path.exists() or path.read_text(encoding='utf8').strip() != js.strip():
                 path.write_bytes(js.encode('ascii'))
-            ready.append(key)
             print(part or '第三部', key, len(data))
-        # 复用原入口和存档。列出已打包的角色，部分音源缺失时也不会请求不存在的文件。
-        target = 'index.html?themes=' + ','.join(ready)
-        (game / '本地配乐版.html').write_text(
-            '<!doctype html><meta charset="utf-8"><title>本地配乐版</title>'
-            f'<script>location.replace("{target}")</script>\n', encoding='utf-8')
 
+def extract(dest):
+    """各部共用曲子应逐字节相等。避免静默覆盖已有的剪辑。"""
+    dest.mkdir(parents=True, exist_ok=True)
+    for part, ids in CAST.items():
+        game = ROOT / part / '游戏' if part else ROOT
+        for key in [*ids.split(), 'continued']:
+            source = game / 'data/themes' / (key + '.js')
+            prefix = f'JOJO_AUDIO.music["theme_{key}"]="'
+            js = source.read_text(encoding='ascii').strip()
+            if prefix not in js or not js.endswith('";'):
+                raise ValueError(f'配乐键或格式错误 {source}')
+            clip = b64decode(js.split(prefix, 1)[1][:-2], validate=True)
+            path = dest / (key + '.mp3')
+            if path.exists():
+                if path.read_bytes() != clip:
+                    raise ValueError(f'同名音源内容不一致 {path}')
+            else:
+                path.write_bytes(clip)
+                print(path, len(clip))
 
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--clips', type=Path, default=ROOT/'assets/audio/user/themes')
-    pack(parser.parse_args().clips)
+    parser.add_argument('--extract', type=Path, metavar='DIR', help='提取仓库内的 MP3 至指定目录')
+    args = parser.parse_args()
+    if args.extract:
+        extract(args.extract)
+    else:
+        pack(args.clips)

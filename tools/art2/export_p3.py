@@ -1,4 +1,4 @@
-"""把第三部重画人物接入指定副本；所有旧帧和布局合同只读冻结快照。"""
+"""把第三部重画人物接入指定副本，已退役的快照改用当前运行包。"""
 import sys
 
 sys.dont_write_bytecode = True
@@ -92,6 +92,15 @@ def plan_chars():
     plans, missing, details = [], [], []
     for cid, mod in sorted(reg.items()):
         old = chars[cid]
+        # 已迁移的本体整表复用，不能按旧格高裁切，也不能再运行早期人偶生成器。
+        if cid in sheets.CURRENT:
+            entry, png = sheets.current_atlas(cid)
+            plans.append((cid, png, entry))
+            details.append(dict(cid=cid, oldCell=old['cell'], cell=entry['cell'],
+                                oldPivot=old['pivot'], pivot=entry['pivot'], oldTop=old['top'],
+                                top=entry['top'], fallback=[], kept=list(entry['animations']),
+                                dropped=[], source='data/img_core.js'))
+            continue
         sh = mod.build(cid)
         new = {r[0]: r[1] for r in sh.rows}
         if len(new) != len(sh.rows):
@@ -235,7 +244,10 @@ def main():
             rel = f'chars/{key}.png' if category == 'chars' else f'props/scene/{key}.png'
             path = game / 'assets' / rel
             path.parent.mkdir(parents=True, exist_ok=True)
-            image.save(path, optimize=False, compress_level=9)
+            if isinstance(image, bytes):
+                path.write_bytes(image)
+            else:
+                image.save(path, optimize=False, compress_level=9)
             target[key] = entry
             index[entry['image']] = dict(file=rel, pack='core', step=category)
         write(meta_path, meta)

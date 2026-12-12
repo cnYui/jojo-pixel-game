@@ -42,13 +42,10 @@ def check(browser, out):
     def shot(name):
         page.screenshot(path=out/(name+'.png'))
 
-    local_music = all((ROOT / '第七部/游戏/data/themes' / f'{key}.js').is_file()
-                      for key in ('johnny', 'continued'))
-
     def load():
         nonlocal navigating
         navigating=True
-        page.goto((ROOT/'第七部/游戏/index.html').as_uri()+'?autotest=1'+('&themes=johnny,continued' if local_music else ''))
+        page.goto((ROOT/'第七部/游戏/index.html').as_uri()+'?autotest=1')
         navigating=False
         page.wait_for_function('window.G?.booted', timeout=18000)
         ev(BOOT)
@@ -107,7 +104,7 @@ def check(browser, out):
             page.wait_for_timeout(10)
         healthy()
         assert ev('G.world.combat && !!G.world.fight?.boss')
-        assert ev('G.audio.name') == ('theme_johnny' if local_music else 'battle'), ev('G.audio.name')
+        assert ev('G.audio.name') == 'theme_johnny', ev('G.audio.name')
 
     def fight(leg):
         wait_battle()
@@ -150,8 +147,7 @@ def check(browser, out):
         for _ in range(130):
             step(12)
             if not ending and ev("G.uifx.misc.some(m=>m.kind==='tbc' && m.frozen)"):
-                if local_music:
-                    assert ev("G.audio.name==='theme_continued'")
+                assert ev("G.audio.name==='theme_continued'")
                 ending=True
                 shot(f'tbc-{leg}')
             if ev("!!document.getElementById('sbr-tour')"):

@@ -7,6 +7,8 @@
 > 完整版的标题曲是《STAND PROUD》，商业歌曲，**本仓库不包含**（`assets/audio/user/title_song.mp3`、`data/music/title_song.js` 已被 `.gitignore` 排除）。
 > 公开版和体验版标题都使用本项目合成的芯片音乐 `title`。本地使用用户音频时，请先确认相应权利，再通过 `build_audio.py --include-user-audio` 显式构建。
 
+七部游戏从各自的 `index.html` 启动时会自动播放角色战斗曲和章末曲。每部的 `data/themes/` 含实际音频，按需加载。要取出 28 首角色曲及 1 首章末曲，在仓库根目录运行 `python -B tools/dev/full/pack_battle_themes.py --extract tools/_playtest/themes`。
+
 ## 公开仓库说明
 
 - 公开仓库不包含用户提供的《STAND PROUD》及其内嵌数据；标题页会使用仓库内的芯片音乐。

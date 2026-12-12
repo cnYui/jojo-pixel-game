@@ -2,7 +2,7 @@
 'use strict';
 (() => {
   const G = window.G;
-  const part = Number(document.currentScript.dataset.part);
+  const part = Number(document.documentElement.dataset.part);
   const lead = {1:'jonathan',2:'joseph',7:'johnny',3:'jotaro',4:'josuke',5:'giorno',6:'jolyne'}[part];
   const jojos = new Set(['jonathan','johnny','jotaro','joseph','josuke','giorno','jolyne']);
   const aliases = {
@@ -18,10 +18,7 @@
     6: ['jolyne','ermes','ff','weather','anasui','emporio','jotaro']
   }[part];
   const themes = Object.create(null);
-  // 本地打包器只把已存在的曲目写入入口。公开版没有清单，沿用关卡原配乐。
-  const enabled=new Set((new URLSearchParams(location.search).get('themes')||'').split(','));
   for (const id of [...ids,'continued']) {
-    if(!enabled.has(id))continue;
     const ending=id==='continued';
     themes['theme_'+id]={file:'data/themes/'+id+'.js',stream:!ending,loop:!ending};
   }
@@ -42,7 +39,6 @@
   }
 
   function update(c) {
-    if(!Object.keys(themes).length)return;
     const key=select(c.player,G.world.stage.actors);
     if(c.theme===key)return;
     c.theme=key;
@@ -60,17 +56,15 @@
     if(G.audio.name==='theme_continued')G.audio.stopMusic(.14);
   }
 
-  const endingKey=themes.theme_continued?'theme_continued':null;
   G.battleScore={themes,select,update,finish,stopEnding,
     prepareEnding() {
       this.endingRun=G.runId;
-      if(!endingKey)return;
       G.audio.stopMusic(.35);
-      G.audio.prefetch(endingKey);
+      G.audio.prefetch('theme_continued');
     },
     playEnding() {
       // 定格帧只触发一次。仍允许按原节奏进入选章菜单，没切场时让尾奏自然放完。
-      if(endingKey)G.audio.music(endingKey,{fade:.02});
+      G.audio.music('theme_continued',{fade:.02});
     },
   };
 })();

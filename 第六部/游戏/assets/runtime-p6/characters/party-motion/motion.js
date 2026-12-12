@@ -2286,10 +2286,10 @@ window.P6_PARTY_MOTION = {
           ]
         }
       ],
-      "atlas": "jolyne-atlas.png",
-      "effects": "jolyne-effects.png",
-      "idle": "jolyne-idle.png",
-      "source": "chibi/raw/jolyne.png"
+      "atlas": "../jolyne-motion/atlas.png",
+      "effects": "../jolyne-motion/effects.png",
+      "combat": "../jolyne-motion/jolyne-combat.png",
+      "idleFrame": 0
     }
   }
 };

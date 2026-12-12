@@ -1,9 +1,12 @@
 # 对照图：python sheets.py compare 输出.png 标题 id…   （每格：左旧右新，脚底对齐）
 #         python sheets.py lineup  输出.png 标题 id…   （只排新版，带身高参考线，换行）
+import base64
 import importlib
+import io
 import json
 import os
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -13,6 +16,23 @@ GAME = r'D:\CodeWorkSpace\jojo-pixel-game\游戏'
 OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 MODS = ['cast3_heroes', 'cast3_villains', 'cast3_npcs', 'cast3_animals', 'cast3_stands']
 BG, BG2, LINE = '#474b63', '#50546c', '#8a8ea8'
+CURRENT = {'jotaro', 'starplat'}
+
+
+def current_atlas(cid):
+    """从同一份已打包资源取帧表与 PNG，避免 chars 步中间产物覆盖新版。"""
+    data = Path(__file__).resolve().parents[2] / 'data'
+    meta = (data / 'data_meta.js').read_text(encoding='utf-8')
+    entry = json.JSONDecoder().raw_decode(meta.split('=', 1)[1].lstrip())[0]['chars'][cid]
+    pack = (data / 'img_core.js').read_text(encoding='utf-8')
+    images = json.JSONDecoder().raw_decode(pack.split('Object.assign(D.img,', 1)[1].lstrip())[0]
+    png = base64.b64decode(images[entry['image']].split(',', 1)[1], validate=True)
+    cw, ch = entry['cell']
+    rows = entry['animations'].values()
+    with Image.open(io.BytesIO(png)) as image:
+        if image.width != cw * max(a['frames'] for a in rows) or image.height != ch * (1 + max(a['row'] for a in rows)):
+            raise ValueError(f'{cid} 图集尺寸与当前帧表不符')
+    return entry, png
 
 
 def font(sz):
@@ -35,6 +55,13 @@ def registry():
 
 def new_frame(reg, cid, anim='idle'):
     """返回 (图, 脚底中点)：新版待机第 0 帧"""
+    if cid in CURRENT:
+        entry, png = current_atlas(cid)
+        w, h = entry['cell']
+        row = entry['animations'].get(anim, entry['animations']['idle'])['row']
+        with Image.open(io.BytesIO(png)) as image:
+            tile = image.crop((0, row * h, w, (row + 1) * h)).convert('RGBA')
+        return tile, tuple(entry['pivot']), entry['name']
     sh = reg[cid].build(cid)
     row = next((r for r in sh.rows if r[0] == anim), sh.rows[0])
     return row[1][0].img(), (OX, OY + 2), sh.name   # 第三部的脚底锚点在最后一行描边的下一格
@@ -45,6 +72,8 @@ _old = None
 
 def old_frame(cid, anim='idle'):
     global _old
+    if cid in CURRENT:
+        return None
     if _old is None:
         meta = json.load(open(os.path.join(OUT, 'old_meta.json'), encoding='utf-8'))
         idx = json.load(open(os.path.join(GAME, 'tools', '_meta', 'img_index.json'), encoding='utf-8'))
@@ -96,7 +125,7 @@ def compare(out, title, ids, per=4, k=6, half=(-17, 44, 19)):
             f, foot, nm = new_frame(reg, cid)
             paste(im, f, foot, x + hw + 10, y, k, half)
         d.text((x + 6, y + hh + 3), '%s  %s' % (name, cid), fill='#ffffff', font=font(15))
-        d.text((x + 6, y + 4), '旧', fill='#a0a4c0', font=font(13))
+        d.text((x + 6, y + 4), '旧图已清理' if cid in CURRENT else '旧', fill='#a0a4c0', font=font(13))
         d.text((x + hw + 16, y + 4), '新', fill='#ffe070', font=font(13))
     im.save(out)
     print(out, im.size)

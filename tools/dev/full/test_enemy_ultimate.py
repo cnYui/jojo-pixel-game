@@ -46,11 +46,11 @@ BOOT = """() => {
 }"""
 
 
-def open_game(browser, url, part="", *, themes=""):
+def open_game(browser, url, part=""):
     page = browser.new_page(viewport={"width": 960, "height": 540})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(url + (quote(part + "/游戏/") if part else "") + "index.html?autotest=1" + ("&themes="+quote(themes) if themes else ""), wait_until="load")
+    page.goto(url + (quote(part + "/游戏/") if part else "") + "index.html?autotest=1", wait_until="load")
     page.wait_for_function("() => Boolean(window.G?.booted && G?.enemyUltimate && G?.S?.fight && G?.dbg?.tick)", timeout=35000)
     page.evaluate(BOOT)
     page.evaluate("G.dbg.hold = true")

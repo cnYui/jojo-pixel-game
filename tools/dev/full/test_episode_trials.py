@@ -19,7 +19,7 @@ def check(browser, title, part, music, out, touch, video, check_music):
     page.on('console',lambda e: errors.append(e.text[:240]) if e.type=='error' else None)
     page.on('requestfailed',lambda r: errors.append(r.url[:180]))
     url = (ROOT/title/'游戏/index.html').as_uri()
-    page.goto(url+'?autotest=1'+('&themes='+music+',continued' if check_music else ''))
+    page.goto(url+'?autotest=1')
     page.wait_for_function('window.G?.booted',timeout=15000)
     ev = page.evaluate
     ev(BOOT)
@@ -155,7 +155,7 @@ def check(browser, title, part, music, out, touch, video, check_music):
     assert won['bhp']==0 and won['hp']>0 and ev('supers')==1,(won,errors)
     for _ in range(55):
         step(12)
-        if ev("G.battleScore.endingRun===G.runId && (!G.battleScore.themes.theme_continued || G.audio.name==='theme_continued')"):
+        if ev("G.battleScore.endingRun===G.runId && G.audio.name==='theme_continued'"):
             break
     step(24)
     shot('ending')

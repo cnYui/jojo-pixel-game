@@ -9,8 +9,9 @@ from test_enemy_ultimate import ROOT, QuietHandler, open_game
 def verify(browser, url, part):
     game = ROOT / part / '游戏' if part else ROOT
     keys = sorted(p.stem for p in (game / 'data/themes').glob('*.js'))
-    assert 'continued' in keys, '请先打包本地配乐'
-    page,errors=open_game(browser,url,part,themes=','.join(keys))
+    assert 'continued' in keys, '缺少章末曲'
+    page,errors=open_game(browser,url,part)
+    assert sorted(page.evaluate('Object.keys(G.battleScore.themes)')) == ['theme_'+k for k in keys]
     page.on("response",lambda r:errors.append(str(r.status)+" "+r.url) if r.status>=400 else None)
     page.keyboard.press('ArrowDown')
     page.evaluate("""async ()=>{
