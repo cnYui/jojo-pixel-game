@@ -166,6 +166,11 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
                 for p in (source/folder).rglob('*.js')}
     selected['main.js'] = source/'main.js'
     for name,path in selected.items():
+        if name.startswith('data/themes/'):
+            continue  # 角色长曲仅供桌面端按需加载，移动端沿用关卡音乐。
+        if name == 'engine/battle-score.js':
+            files[name] = b"'use strict';\n"
+            continue
         if name=='data/music/title_song.js' or name.startswith('data/_'):
             continue
         raw = path.read_bytes()
@@ -271,6 +276,12 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
         scripts+=ordered
     # 平台适配脚本在各自既有顺序下装载；正式游戏脚本仍以源码的顺序运行。
     scripts=list(dict.fromkeys(scripts))
+    scripts = [n for n in scripts if not n.startswith('data/themes/')]
+    if platform == 'iqiyi':
+        for n, content in list(files.items()):
+            if n.endswith('.js'):
+                # 对话使用剧情内的单位，避免出现现实货币提示。
+                files[n] = content.decode('utf-8').replace('日元', '枚硬币').replace('游戏', '作品').encode('utf-8')
     assert all(n in files for n in scripts), [n for n in scripts if n not in files]
     if platform in ('233', 'iqiyi'):
         from mobile_pack import prepare
