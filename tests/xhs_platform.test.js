@@ -52,7 +52,7 @@ function fixture(options = {}) {
   });
   class FakeDate extends Date { static now() { return now; } }
   const notices = [], window = {
-    name: options.windowName || '', localStorage, XHS_REWARD: options.reward,
+    name: options.windowName || '', localStorage, XHS_REWARD: options.reward, XHS_VARIANT: options.variant,
     __XHS_ABIL: Object.assign({ id: 'test', prefix: 'jojo-test-', keyRe: '^jojo-test-', bundleKey: bundle,
       onNotice: message => notices.push(message) }, options.config || {}),
     xhs: options.noXhs ? undefined : { miniTool: options.noMini ? undefined : miniTool,
@@ -147,6 +147,30 @@ test('未确认的写入不能判成功，失败保留内存并允许显式重�
     f.handlers.setStorage = ({ key: k, data }) => { f.disk.set(k, data); return { errMsg: 'setStorage:ok' }; };
     assert.strictEqual(await f.store.retry(), true); assert.strictEqual(await f.store.flush(), true);
   }
+});
+
+test('完整版首次启动不探测浏览器缓存，退出再进恢复进度', async () => {
+  const disk = new Map();
+  const f = fixture({ variant: 'full', disk });
+  await f.ready;
+  assert.strictEqual(f.legacyCalls.length, 0);
+  assert.strictEqual(f.count('setStorage'), 0);
+  await f.store.setItem(key, '{"max":4}');
+  assert(await f.store.flush());
+  const g = fixture({ variant: 'full', disk });
+  await g.ready;
+  assert.strictEqual(g.store.getItem(key), '{"max":4}');
+});
+
+test('购买返回后首次读取异常，重读原存档，不能覆盖旧进度', async () => {
+  let attempts = 0;
+  const f = fixture({ variant: 'full', methods: { getStorage() {
+    if (++attempts === 1) throw new Error('桥接未就绪');
+    return { errMsg: 'getStorage:ok', data: pack({ [key]: '{"max":6}' }) };
+  } } });
+  await f.ready;
+  assert.strictEqual(f.store.getItem(key), '{"max":6}');
+  assert.strictEqual(f.count('setStorage'), 0);
 });
 
 test('旧浏览器存档只迁移一次，迁移完成及后续修改都不双写', async () => {
@@ -341,7 +365,7 @@ test('云删除 UNKNOWN 与更新缺项只查询对账，失败查询不能冒�
   await update.api.cloud.update(updateParams); assert.strictEqual(update.count('updateCloudStorage'), 1);
 });
 
-test('界面重复挂载不重复赞赏，保留分享与评论入口', async () => {
+test('界面挂载不弹赞赏与挽留，手动点击才唤起赞赏，保留分享与评论入口', async () => {
   function node(tag) {
     return { tagName: tag, children: [], style: {}, listeners: {}, textContent: '',
       appendChild(child) { this.children.push(child); child.parentNode = this; return child; },
@@ -360,7 +384,9 @@ test('界面重复挂载不重复赞赏，保留分享与评论入口', async ()
     preview: () => node('img'), present: () => Promise.resolve(), reveal() {} };
   f.api.cloudSave.start = async () => false;
   f.load('xhs_abilities.js'); await settle(); f.api.ui.mount(); await settle();
-  assert.strictEqual(f.count('rewardAuthor'), 1); assert.strictEqual(f.count('setCloseRetentionEnabled'), 1);
+  assert.strictEqual(f.count('rewardAuthor'), 0); assert.strictEqual(f.count('setCloseRetentionEnabled'), 0);
+  document.getElementById('xhs-reward-btn').click(); await settle();
+  assert.strictEqual(f.count('rewardAuthor'), 1);
   assert(document.getElementById('xhs-reward-btn')); assert(document.getElementById('xhs-rank-btn'));
   f.api.ui.menu(); all(body).find(el => el.textContent === '分享给好友').click(); await settle();
   assert.strictEqual(f.count('share'), 1);

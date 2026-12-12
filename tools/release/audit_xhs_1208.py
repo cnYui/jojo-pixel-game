@@ -64,7 +64,7 @@ def git_head():
 
 
 def completion_text(part):
-    return '第一章试玩结束，完整版（含全部章节）请在小红书搜索「' + TITLES[part] + '完整版」'
+    return '第一章试玩结束。已购买请用原账号在小红书打开「' + TITLES[part] + '完整版」，无需重复付款。试玩和完整版存档独立。'
 
 
 def js_tokens(text):

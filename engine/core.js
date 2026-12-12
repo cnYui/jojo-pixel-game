@@ -176,7 +176,7 @@
       } catch (e) { st[window.XHSStore ? 'xhs' : 'local'] = false; }
     },
     hydrate() { return ready; },
-    flush() {}, // 同步镜像落盘与重试由平台适配层接管，保留已有调用契约。
+    flush() { return window.XHSStore?.flush?.(); },
     onLoad(fn) { loadHooks.push(fn); },
     reload: notify,
     status() { return { local: st.local, xhs: st.xhs, hasXhs: !!window.XHSStore, stamp }; },

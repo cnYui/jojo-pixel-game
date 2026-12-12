@@ -81,7 +81,7 @@
   .tc-sys.on { background: rgba(255, 211, 74, .6); }
   #tc-pause { top: calc(var(--b) * .2); right: calc(var(--b) * .35); }
   #tc-full  { top: calc(var(--b) * .2); right: calc(var(--b) * 1.25); }
-  #tc-swap  { right: calc(var(--b) * .5); bottom: calc(var(--b) * 3.9); }
+  #tc-swap  { right: calc(var(--b) * .5); bottom: calc(var(--b) * 3.9); min-width:44px; min-height:44px; }
   #tc-swap svg { width: 62%; height: 62%; stroke-width: 2.4; }
 
   #tc-toast { position: fixed; left: 50%; top: 4%; z-index: 30; max-width: 52%; transform: translateX(-50%); padding: 7px 14px; border-radius: 8px;
@@ -129,7 +129,7 @@
     <div class="tc-part tc-btn tc-j" data-key="attack"><b>J</b><i>出拳</i></div>
     <div class="tc-part tc-btn tc-u" data-key="special"><b>U</b><i>必杀</i></div>
   </div>
-  <div id="tc-swap" class="tc-part tc-sys" data-key="swap">
+  <div id="tc-swap" class="tc-part tc-sys" data-key="swap" aria-label="换队长">
     <!-- 两个人 + 循环箭头 -->
     <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.6"/><path d="M3.6 17c.4-3 2.2-4.6 4.4-4.6s4 1.6 4.4 4.6"/><circle cx="16.4" cy="9.6" r="2.2"/><path d="M13.6 13.6c.8-.7 1.7-1 2.8-1 2 0 3.5 1.4 3.9 4"/><path d="M5 20.6c3.4 2 10.6 2 14-.6M19 20l.2 2.4-2.4-.2"/></svg>
   </div>

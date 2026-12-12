@@ -89,7 +89,12 @@
         }
       }
     }
-    await G.res.preloadKeys(keys);
+    // 低内存手机上避免一帧内并行解码整套字库、标题和角色图集。
+    const unique = Array.from(new Set(keys));
+    for (let i = 0; i < unique.length; i += 4) {
+      if (i) await new Promise(resolve => setTimeout(resolve, 0));
+      await G.res.preloadKeys(unique.slice(i, i + 4));
+    }
     if (keys.some(key => !G.ready(G.image(key)))) throw new Error('标题素材读取失败，请重新打开');
   }
   let warming;

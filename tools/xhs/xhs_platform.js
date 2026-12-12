@@ -23,7 +23,7 @@
   var client = versionFrom(w.xhs && w.xhs.launchOptions);
   function bounded(fn) {
     return new Promise(function (resolve, reject) {
-      var timer = setTimeout(function () { reject(new Error('平台调用超时，结果未确认')); }, 5000);
+      var timer = setTimeout(function () { reject(Object.assign(new Error('平台调用超时，结果未确认'), { timedOut: true })); }, 5000);
       try {
         Promise.resolve(fn()).then(function (result) { clearTimeout(timer); resolve(result); },
           function (error) { clearTimeout(timer); reject(error); });
@@ -139,7 +139,14 @@
     mode = 'container';
     if (!available('getStorage') || !available('setStorage')) { failRead('unavailable'); return; }
     var result;
-    try { result = await invoke('getStorage', { key: bundleKey }); }
+    try {
+      // 支付返回时桥接可能还没恢复。只重读，不在结果未知时写默认进度。
+      try { result = await invoke('getStorage', { key: bundleKey }); }
+      catch (first) {
+        if (w.XHS_VARIANT !== 'full' || (first && (first.errCode || first.timedOut))) throw first;
+        result = await invoke('getStorage', { key: bundleKey });
+      }
+    }
     catch (error) { failRead('read-error'); return; }
     var loaded;
     rawData = result.data;
@@ -154,6 +161,11 @@
       try { loaded = decode(result.data, true); }
       catch (error) { rawData = result.data; failRead('corrupt'); return; }
       if (loaded !== null) break;
+    }
+    // 完整版从首版起就用独立容器存档。首次进入时不能依赖 WebView 开放浏览器存储。
+    if (loaded === null && w.XHS_VARIANT === 'full') {
+      memory = Object.create(null); readState = 'empty'; writable = true;
+      return;
     }
     if (loaded === null) {
       try { loaded = legacyCopy(); }
@@ -212,7 +224,12 @@
     watch: function (fn) {
       listeners.push(fn); return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); };
     },
-    flush: async function () { await writes; return writable && durableRevision === revision && writeState !== 'failed'; },
+    flush: async function () {
+      // 等待期间若又有结算写入，必须等到最新一笔返回才报告已保存。
+      var batch;
+      do { batch = writes; await batch; } while (batch !== writes);
+      return writable && durableRevision === revision && writeState !== 'failed';
+    },
     retry: function () { assertReady(); return persist(); },
     replace: function (items) {
       assertReady(); var next = validateItems(items);

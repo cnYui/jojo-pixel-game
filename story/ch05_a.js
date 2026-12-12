@@ -237,11 +237,8 @@
   //   900 HP、打车身 ×0.5；WF_DIVE（从岩壁冲下）、WF_CHARGE、WF_RAIN 汽油雨（背景 key oil）→ WF_SPARK 车头打火 90f：
   //   这个窗口里 U「挖地」→ 白金之星钻进地底、从车底一记上勾拳掀翻（之后 5 s 伤害 ×1.5）；第二次掀翻且 HP ≤ 30% 时挖地成功即胜。
   //   没挖 → 起火伤 40（背景 key scorch）。场地两边各收 24 px：车身半宽约 29，贴墙时整辆车出画（地图 320 宽、镜头不动）。
-  // 试炼和剧情 / 挑战共用这一份配置：o.trial 时去掉保底 minHp 和关卡自带的挖地 U（试炼的 U 由试炼统一注入）
-  const wheelSpec = o => J.base('b09b_wheeloffortune', 'jotaro', [44, 276], {
-    vs: 'wheeloffortune', music: 'battle', bench: 'hide', par: 75,
-    waves: [[{ actor: 'wheel', kit: 'e_wheel', boss: true, hp: 900, ...(o.trial ? {} : { minHp: 1 }), poiseMax: 0, bodyW: 24, x: G.clamp(MR('wheel')[0], 70, 250), y: 160 }]],
-    ...(o.trial ? {} : { kitOverride: { jotaro: { special: J.special(0, '汽油打火！U 挖地', c => c.data.sparkUntil > c.t, async (S, p, c, C) => {
+  // 试炼仅在车头打火的反击窗口替换当前队长的 U，其余时间保留角色原有必杀。
+  const digCounter = J.special(0, '汽油打火！U 挖地', c => c.data.sparkUntil > c.t, async (S, p, c, C) => {
       const d = c.data, b = c.boss;
       d.dug = true; d.flips++; d.flippedUntil = c.t + 5; d.sparkUntil = 0;
       d.holes.push({ x: p.x, y: p.y + 2 });
@@ -251,8 +248,12 @@
       C.fx('dust', { x: p.x, y: p.y, n: 14 }); C.fx('hit_spark', { x: b.x, y: b.y - 20, size: 18 });
       J.fire(p, 70, 90); S.sfx('punch_heavy'); S.shake(4, .3);
       await C.rush(.5, { dmg: 3 });
-      if (d.flips >= 2 && b.hp <= b.maxHp * .3) c.end();
-    }, 2) } } }),
+      if (!c.spec.trial && d.flips >= 2 && b.hp <= b.maxHp * .3) c.end();
+    }, 2);
+  const wheelSpec = o => J.base('b09b_wheeloffortune', 'jotaro', [44, 276], {
+    vs: 'wheeloffortune', music: 'battle', bench: 'hide', par: 75,
+    waves: [[{ actor: 'wheel', kit: 'e_wheel', boss: true, hp: 900, ...(o.trial ? {} : { minHp: 1 }), poiseMax: 0, bodyW: 24, x: G.clamp(MR('wheel')[0], 70, 250), y: 160 }]],
+    kitOverride: o.trial ? {} : { jotaro: { special: digCounter } },
     onWave: async (S, i, es, a, c) => {
       Object.assign(c.data, { flips: 0, dug: false, flippedUntil: 0, sparkUntil: 0, sparkAt: null, oil: false, holes: [], scorched: false });
       es[0].skin = 'car'; S.state('oil', 0); S.state('scorch', 0); S.state('hole', 0);
@@ -264,9 +265,24 @@
         // 车头打火：火星在车头一闪一闪（90f 窗口里一直有）
         if (c.data.sparkUntil > ctx.t && ctx.boss && Math.floor(ctx.t * 14) % 2 === 0) { const b = ctx.boss, x = Math.round(b.x - cx + b.facing * 20); px.rect(P, x, b.y - 14, 2, 2, '#ffe070'); px.rect(P, x + 2, b.y - 17, 1, 1, '#ff9040'); }
       };
-      if (!o.trial) S.hint('汽油雨后车头打火时按 U 挖地，从车底掀翻它', 10);   // 挖地 U 试炼里没有，这句提示不能留
+      S.hint('汽油雨后车头打火时按 U 挖地，从车底掀翻它', 10);
     },
     tick(c, dt) {
+      if (o.trial) {
+        const d = c.data, kits = c.spec.kitOverride;
+        const next = d.sparkUntil > c.t && c.player ? c.player.cid : null;
+        if (d.counterLead !== next) {
+          if (d.counterLead) {
+            if (d.oldKit) kits[d.counterLead] = d.oldKit;
+            else delete kits[d.counterLead];
+          }
+          d.counterLead = next;
+          if (next) {
+            d.oldKit = kits[next];
+            kits[next] = Object.assign({}, d.oldKit, { special: digCounter });
+          }
+        }
+      }
       if (c.data.oil) { if (!G.world.stage.state.oil) G.S.state('oil', 1); if (c.boss) G.combat.fxAt('glint', { x: c.player.x, y: c.player.y - 26, size: 3, dur: .12 }, c.player, .12); }
     },
     after: async (S, es) => { const b = es[0]; b.rot = Math.PI; if (!o.trial) await S.title('saiki'); },

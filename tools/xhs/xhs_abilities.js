@@ -130,7 +130,7 @@
     if (api.ranking && api.ranking.available()) { var rankButton = button('排行榜', ranking, true); rankButton.id = 'xhs-rank-btn'; group.appendChild(rankButton); }
     host().appendChild(group);
     if (group.children.length) reserveTopSpace(group);
-    api.enableRetention(); api.reward.autoPromptOnce();
+    // 从购买页进入时不再叠加赞赏或关闭挽留面板，赞赏只响应用户点击。
     if (api.cloudSave) api.cloudSave.start().then(function () {
       var snapshot = api.cloudSave.state().conflict;
       if (snapshot) conflict(snapshot);
