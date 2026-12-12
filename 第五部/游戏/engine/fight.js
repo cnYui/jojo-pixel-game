@@ -46,7 +46,6 @@
     if(spec.lead)c.setLead(spec.lead);
     if(!saved.some(s=>s.a===W.player))saved.push(capture(W.player));
     const initialPlayer=W.player;
-    if(spec.music!==null)G.audio.music(spec.music||'battle',.5);
     G.dbg.resetCounts();
     function prepareParty(){
       // 重试从同一位置和属性开始，机关设置的停步、缩小和磁化不能跨尝试遗留。
@@ -60,7 +59,7 @@
     }
     function setupHud(){G.hud.reset();G.hud.on=true;if(spec.steps)G.hud.steps=Object.assign({done:0},spec.steps);if(spec.timer||spec.survive){const timer=spec.timer||{};G.hud.timer={label:timer.label||'坚持',until:timer.until||spec.survive,t:0,left:timer.until||spec.survive};}if(spec.gauge){const q=Object.assign({max:100},spec.gauge);q.value=q.value==null?q.max:q.value;q.add=n=>{q.value=G.clamp(q.value+n,0,q.max);};c.gauge=q;G.hud.gauge=q;}}
     function resetAttempt(){
-      attemptStart=G.clk.ui;listeners.clear();outcome=null;c.attempt=attempt;c.assist=assist;c.storyU=false;storyWas=false;eventDone=new Set();hazardTicks=(spec.hazards||[]).map(()=>0);reinforceT=0;reinforceN=0;phaseBusy=false;G.P5?.finishSkills?.(c);c.data={};
+      attemptStart=G.clk.ui;listeners.clear();outcome=null;c.attempt=attempt;c.assist=assist;c.storyU=false;storyWas=false;eventDone=new Set();hazardTicks=(spec.hazards||[]).map(()=>0);reinforceT=0;reinforceN=0;phaseBusy=false;(spec.skills || G.P5)?.finishSkills?.(c);c.data={};
       // 只记本次尝试中的真实受伤与弹反，失败重试从头计算。
       hurt=false;parry=0;
       if(G.ach && G.ach.enabled){
@@ -82,7 +81,8 @@
     }
     const tick=dt=>{
       if(!active())return true;if(!W.combat||W.cine||phaseBusy||outcome)return false;
-      const held = G.P5?.skillTick?.(c,dt);
+      G.battleScore?.update(c);
+      const held = (spec.skills || G.P5)?.skillTick?.(c,dt);
       if(spec.tick && (!held || spec.practice || spec.trial))spec.tick(c,dt,held);
       if(W.player.hp<=0&&spec.losable||spec.vip&&actor(spec.vip)&&actor(spec.vip).hp<=0||spec.failWhen&&spec.failWhen(c)){c.fail();return false;}
       if(spec.endWhen&&spec.endWhen(c)||spec.survive&&c.t>=spec.survive){c.end();return false;}
@@ -116,24 +116,24 @@
         for(let wi=checkpoint?checkpoint.wave:0;wi<spec.waves.length&&active();wi++){
           c.wave=wi;W.combat=false;const spawned=spec.waves[wi].map(e=>c.spawn(e));
           if(checkpoint&&wi===checkpoint.wave){const e=checkpoint.boss;e.hp=checkpoint.hp;e.phaseI=checkpoint.i+1;for(let i=0;i<=checkpoint.i;i++){e._phaseDone.add(i);Object.assign(e,e.phases[i].set||{});} }
-          if(spec.onWave)await paused(()=>spec.onWave(S,wi,spawned,attempt,c));if(!active())break;W.combat=true;G.hud.boss=c.boss;
+          if(spec.onWave)await paused(()=>spec.onWave(S,wi,spawned,attempt,c));if(!active())break;W.combat=true;G.hud.boss=c.boss;G.battleScore?.update(c);
           await guard(G.until(()=>outcome||(!phaseBusy&&!W.cine&&!c.enemies().some(alive))));if(!active())break;
           if(outcome==='lose'){lost=true;break;}if(outcome==='win')break;
         }
         if(!active())break;
-        if(!spec.waves.length){W.combat=true;await guard(G.until(()=>outcome));if(!active())break;lost=outcome==='lose';}
+        if(!spec.waves.length){W.combat=true;G.battleScore?.update(c);await guard(G.until(()=>outcome));if(!active())break;lost=outcome==='lose';}
         if(lost){if(spec.trial){result='failed';break;}if(await failed())continue;break;}
         const finishes=c.enemies().map(e=>e._finishing).filter(Boolean);if(finishes.length)await guard(Promise.all(finishes));if(!active())break;
         result='win';if(typeof spec.after==='function')await guard(spec.after(S,c.enemies(),attempt,c));else if(spec.after)G.audio.music(spec.after,.5);break;
       }
     }finally{
       if(active()){
-        G.P5?.finishSkills?.(c);
+        (spec.skills || G.P5)?.finishSkills?.(c);
         W.combat=false;W.free=previous.free;W.cine=null;W.stage.x0=previous.x0;W.stage.x1=previous.x1;W.shots=[];W.hazards=[];W.slow=1;G.time.clear();
         for(const a of managed){if(a.stand)a.stand.recall({instant:true});if(a.mem&&a.mem.buzz&&a.mem.buzz.stop)a.mem.buzz.stop(.05);}
         for(const a of managed)if(a.team==='object'||a.team==='npc')a.remove=true;
         for(const s of saved){for(const k of stateKeys)if(k!=='x'&&k!=='y')s.a[k]=s.values[k];s.a.team=s.a===W.player?'player':s.values.team;if(s.a.stand)s.a.stand.recall();}
-        G.party.locked=previous.locked;if(G.party.rebuildFollow)G.party.rebuildFollow();G.uifx.vsTag(null);G.input.lockOk(.8);G.hud.reset();G.ui.hints=[];W.fight=null;G.post.filter('sepia',null);
+        G.party.locked=previous.locked;if(G.party.rebuildFollow)G.party.rebuildFollow();G.uifx.vsTag(null);G.input.lockOk(.8);G.hud.reset();G.ui.hints=[];G.battleScore?.finish(c);W.fight=null;G.post.filter('sepia',null);
       }
       listeners.clear();const i=W.ticks.indexOf(tick);if(i>=0)W.ticks.splice(i,1);
     }

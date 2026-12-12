@@ -304,6 +304,11 @@
       G.audio.stopMusic(.8);
       G.audio.releaseExcept(c.music); G.audio.prefetch(c.music.slice(0, 2)); transitioning = false;
       await c.run(G.S);
+      // 一部分终章只有尾声，补齐章末定格。已有箭头的章节不重播。
+      if (id === G.runId && G.battleScore.endingRun !== id) {
+        G.fadeA = 0;
+        await G.S.tbc();
+      }
       if (id !== G.runId) return;
       if (idx === LAST) G.progress.finish(); else G.progress.complete(idx + 1);
       G.p4Ach.chapterDone(c.key);

@@ -1,0 +1,11 @@
+{
+  "main": "46bb702f3d02baef17e0f48b90eb4904d6919149",
+  "files": [
+    "data/body-remaster.js",
+    "第四部/游戏/data/body-remaster.js",
+    "第五部/游戏/engine/body-remaster-data.js",
+    "第六部/游戏/assets/runtime-p6/characters/jolyne-motion/atlas.png",
+    "data/stand-remaster.js",
+    "第六部/游戏/assets/runtime-p6/characters/jolyne-motion/stand/stone-free-attack.png"
+  ]
+}

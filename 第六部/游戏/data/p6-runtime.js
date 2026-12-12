@@ -1,4 +1,4 @@
-// 第六部（石之海）1:1 共用引擎接入层：体型、替身图集、像素切入（Cut-in）、四段浮空多拳墙大招、VS 卡与训练场全部与第三、四、五部保持 1:1。
+// 石之海的图集、章节和训练场接入共用引擎。具体招式见 p6-combat.js。
 'use strict';
 (() => {
   const G = window.G;
@@ -30,7 +30,6 @@
     'pucci-heaven': '普奇·天堂制造', 'pucci-heaven-sea': '普奇·天堂制造',
     'green-baby': '绿色婴儿', 'miu-miu': '缪缪',
   };
-  const moveIds = new Map();
   const scaled = value => Math.max(1, Math.round(value / 2));
   const bodyRows = {
     idle: { row: 0, frames: 4, fps: 5, kind: 'loop' },
@@ -75,11 +74,16 @@
   }
 
   function registerBody(id, name) {
-    const image = ROOT + 'characters/party-motion/' + id + '.png';
+    const jolyne = id === 'jolyne';
+    const image = ROOT + (jolyne ? 'characters/jolyne-motion/body.png' : 'characters/party-motion/' + id + '.png');
     G.D.img['p6/body/' + id] = image;
     G.D.chars[id] = {
       name, image: 'p6/body/' + id, cell: [40, 32], pivot: [19, 29], top: 29, bodyW: 6,
-      animations: bodyRows, aliases: {
+      // 徐伦专用图集把受击和倒地分别保留成三帧，其他队员仍用各自的原始帧表。
+      animations: jolyne ? { ...bodyRows,
+        hurt: {row: 5, frames: 3, fps: 16, kind: 'oneshot'},
+        down: {row: 6, frames: 3, fps: 11, kind: 'oneshot'},
+      } : bodyRows, aliases: {
         pose: 'idle', run: 'walk', cmd: 'attack', cmd2: 'attack', cmd_hold: 'attack',
         guard: 'idle', block: 'idle', special: 'skill', punch: 'attack', punch2: 'attack',
         punch_heavy: 'attack', upper: 'attack', rush: 'attack', shock: 'hurt', getup: 'hurt',
@@ -144,15 +148,12 @@
   }
 
   function registerBackgrounds() {
-    for (const chapter of source) {
-      const suffix = String(chapter.id).padStart(2, '0');
-      const layers = ['sky', 'far', 'mid', 'ground', 'foreground'].map((layer, index) => {
-        const key = 'p6/background/' + suffix + '/' + layer;
-        G.D.img[key] = ROOT + 'backgrounds/ch' + suffix + '/' + layer + '.png';
-        return { type: 'pano', image: key, k: [0, .2, .55, 1, 1.15][index] };
-      });
-      const id = 'p6_bg_' + suffix;
-      G.D.bg[id] = { w: 480, h: 180, ground: 134, walk: [122, 146], layers, placeholder: false };
+    // 全景图与角色共用 480×180 世界坐标，镜头卷动时地面和落点不会错位。
+    for (const suffix of [...source.map(ch=>String(ch.id).padStart(2,'0')), '15b']) {
+      const key='p6/background/'+suffix;
+      G.D.img[key]='assets/p6/stages/ch'+suffix+'.png';
+      G.D.bg['p6_bg_'+suffix]={w:480,h:180,ground:134,walk:[122,146],
+        layers:[{type:'pano',image:key,k:1}],placeholder:false};
     }
   }
 
@@ -223,69 +224,13 @@
     }
   }
 
-  function bossMoveId(boss, index, move) {
-    const id = 'P6_' + boss.id.replace(/[^a-z0-9]+/gi, '_').toUpperCase() + '_' + index + '_' + move.name.replace(/[^a-z0-9]+/gi, '_').toUpperCase();
-    if (moveIds.has(move)) return moveIds.get(move);
-    const warn = Math.max(.18, move.windup || .65);
-    const range = scaled(move.range || 72);
-    const base = {
-      slot: 'enemy', body: 'attack', warn: { tier: warn > .8 ? 'W4' : warn > .55 ? 'W2' : 'W1', dur: warn },
-      dur: warn + .42, active: [warn, warn + .08], depth: 12, dmg: move.damage || 8,
-      push: 8, sfx: 'whoosh', sfxHit: 'punch', cd: move.cooldown || 1.4,
-    };
-    if (move.kind === 'rush') Object.assign(base, { melee: false, dash: { dist: range, time: .42, w: 8, line: true }, guard: 'pierce' });
-    else if (['trap', 'ring', 'mine'].includes(move.kind)) {
-      Object.assign(base, { melee: false, hazardAt: 0, hazard: (enemy, c) => ({ shape: 'ellipse', x: c.player.x,
-        y: c.player.y, rx: Math.max(13, range * .55), ry: move.kind === 'ring' ? 18 : 10,
-        warn: G.combat.warnDur(base, c), dur: .22, dmg: base.dmg, push: 8, tag: id }) });
-    } else if (['aim', 'swarm'].includes(move.kind)) {
-      Object.assign(base, { melee: false, fireAt: [warn], shot: { kind: 'bullet', n: move.kind === 'swarm' ? 3 : 1,
-        spread: move.kind === 'swarm' ? 26 : 0, speed: move.kind === 'swarm' ? 120 : 170,
-        dmg: base.dmg, range: Math.max(100, range * 3), colour: '#72bde0', hitR: [5, 6, 18], reflect: true } });
-    } else if (move.kind === 'wave') {
-      Object.assign(base, { melee: false, hazardAt: 0, hazard: (enemy, c) => ({ shape: 'rect',
-        x0: c.player.x - range, x1: c.player.x + range, y0: c.player.y - 5, y1: c.player.y + 5,
-        warn: G.combat.warnDur(base, c), dur: .18, dmg: base.dmg, push: 10, tag: id }) });
-    } else if (move.kind === 'pull') Object.assign(base, { reach: [0, range], guard: 'none' });
-    else Object.assign(base, { reach: [0, range], depth: 12 });
-    G.MOVES[id] = base;
-    moveIds.set(move, id);
-    return id;
-  }
-
-  function listMoves(boss) {
-    return [...(boss.moves || []), ...(boss.phases || []).flatMap(phase => phase.moves || [])];
-  }
-
   function registerBoss(boss) {
     const actorId = 'p6_' + boss.id;
-    const moves = listMoves(boss).map((move, index) => bossMoveId(boss, index, move));
-    const phaseRows = (boss.phases || []).map(phase => ({
-      at: phase.below, moves: phase.moves.map(move => bossMoveId(boss, boss.moves.length + phase.moves.indexOf(move), move)),
-      name: phase.name,
-    }));
-    const kit = {
-      hp: boss.hp, speed: 48, moves, phases: phaseRows,
-      brain(enemy, dt, context) {
-        if (!dt || !context?.player) return true;
-        const player = context.player;
-        enemy.facing = player.x >= enemy.x ? 1 : -1;
-        const currentPhase = phaseRows.findIndex(phase => enemy.hp / enemy.maxHp <= phase.at);
-        const phaseMoves = currentPhase < 0 ? moves.slice(0, boss.moves.length) : phaseRows[currentPhase].moves;
-        enemy.moves = phaseMoves;
-        G.AI.approach(enemy, player, 30, dt);
-        enemy.cool = Math.max(0, (enemy.cool || 0) - dt);
-        if (enemy.cool <= 0 && G.combat.tokens() < 2) {
-          const id = G.AI.pickMove(enemy, context) || phaseMoves[enemy.patternI++ % phaseMoves.length];
-          if (id) { G.AI.tele(enemy, id); enemy.cool = .7; }
-        }
-        return true;
-      },
-    };
+    const kit = G.P6Combat.bossKit(boss);
     G.KITS[actorId] = kit;
     const name = enemyNames[boss.id] || boss.name;
     registerEnemy(boss.id, name);
-    return { ...boss, actorId, name, kit, moves, phases: phaseRows };
+    return { ...boss, actorId, name, kit, moves:kit.moves, phases:kit.phases };
   }
 
   // 1:1 复用第三部四段替身大招（切入 → 起势 0.5s → 前冲 8f → 浮空多拳连打墙 1.0s → 终结重拳 + 冲击波 + 反色顿帧震屏）
@@ -295,7 +240,8 @@
       async run(p, C) {
         const t = C.target(180);
         C.aim(t);
-        C.stand('u_intro', { dx: 8, hold: true, dur: .5, seq: [[0, f(8)], [1, f(20)], [2, 99]] });
+        const pose = part => timeStop ? part : 'u_' + part;
+        C.stand(pose('intro'), { dx: 8, hold: true, dur: .5, seq: [[0, f(8)], [1, f(20)], [2, 99]] });
         await C.wait(0.5);
         if (!C.valid()) return;
         if (timeStop) {
@@ -307,16 +253,16 @@
           await C.wait(.37);
           if (!C.valid()) return;
         }
-        C.stand('u_dash', { dx: 14, hold: true, dur: f(8), seq: [[0, f(4)], [1, 99]] });
+        C.stand(pose('dash'), { dx: 14, hold: true, dur: f(8), seq: [[0, f(4)], [1, 99]] });
         if (t) await C.dash(t.x - p.facing * 30, t.y, f(8));
         else await C.wait(f(8));
-        C.stand('u_rush', { dx: 16, jitter: 1 });
+        C.stand(pose('rush'), { dx: 16, jitter: 1 });
         await C.rush(1, {
-          pose: 'u_rush', dmg: 15, tick: f(12), reach: [6, 56], depth: 12,
+          pose: pose('rush'), dmg: 15, tick: f(12), reach: [6, 56], depth: 12,
           word, wordEvery: f(14), fx: 'fists', fist,
           visual: { reach: 42, spread: 34, rate: 45, scale: 1.35, big: 0.3 },
         });
-        C.stand('u_fin', { dx: 20, dur: .45, seq: [[0, f(26)], [1, 99]] });
+        C.stand(pose('fin'), { dx: 20, dur: .45, seq: [[0, f(26)], [1, 99]] });
         const queuedBefore = t ? (G.time.queue.get(t)?.length ?? 0) : 0;
         const hit = C.hitArea(C.front(0, 64, 14), uFinMove);
         const queuedHit = timeStop && t && (G.time.queue.get(t)?.length ?? 0) > queuedBefore;
@@ -391,23 +337,14 @@
       });
 
       const specialSkillId = 'P6_' + id.toUpperCase() + '_SKILL';
-      G.MOVES[specialSkillId] = Object.assign({}, G.starplatLegacy.SP_J2, {
-        body: 'skill',
-        stand: id === 'jolyne' ? 'thread' : 'pose',
-        standDx: 18,
-        accent: spec.accent,
-        dmg: 16,
-        reach: [0, id === 'jolyne' || id === 'ff' ? 72 : 60],
-        dur: .46,
-        active: [.14, .26],
-        sfxHit: 'punch_heavy',
-        fxHit: 'heavy',
-        word: null,
-      });
+      G.MOVES[specialSkillId] = G.P6Combat.techniqueMove(id, spec.accent);
 
       G.KITS[id] = {
         hp: spec.hp, speed: 66, standId: spec.standId,
         combo, technique: specialSkillId,
+        onHitBy(a,att,m) {
+          if (m.standFx==='pull' && a.mem.mobius>G.world.fight.t) return 'evade';
+        },
         guard: { pose: 'block' }, dodge: {}, parry: { effect: 'reflect' },
         rush: {
           tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10,
@@ -423,21 +360,7 @@
       };
     }
 
-    const oldPrimary = G.P5?.primary;
-    const oldTechnique = G.P5?.technique;
-    if (G.P5) {
-      G.P5.primary = (player, context) => window.JOJO_PART6?.active ? false : oldPrimary?.(player, context) || false;
-      G.P5.technique = context => {
-        if (!window.JOJO_PART6?.active || !context) return oldTechnique?.(context) || false;
-        const player = context.player;
-        const id = G.KITS[player.cid]?.technique;
-        if (!id || player._p6SkillCd > context.t) return true;
-        player._p6SkillCd = context.t + 1.8;
-        G.combat.startMove(player, id);
-        return true;
-      };
-      installP6Training();
-    }
+    installP6Training();
   }
 
   function installP6Training() {
@@ -510,7 +433,7 @@
       if (run !== G.runId) return;
       S.player.setStand(kit.standId); S.player.visible = true; G.fadeA = 0;
       await S.fight({
-        id: 'p6_training_' + id, practice: id, p5Boss: true, arena: [12, 308],
+        id: 'p6_training_' + id, practice: id, skills: G.P6Combat, p5Boss: true, arena: [12, 308],
         lead: id, playerMinHp: 1, energy: { start: 100 }, losable: false,
         waves: [[{
           id: 'practice_gwess', cid: 'p6_gwess', name: '奎丝', boss: true, hp: 450, minHp: 1, armor: true, x: 178, y: 134,
@@ -535,12 +458,19 @@
         tick(c) {
           const I = G.input, tap = I.tap;
           if (I.hit('practiceReset') || (tap && tap.y < 36 && tap.x > 535)) { Promise.resolve().then(() => G.startPractice(id)); return; }
-          if (I.hit('practiceTarget') || (tap && tap.y < 36 && tap.x > 424 && tap.x <= 535)) { c.data.moving = !c.data.moving; }
+          if (I.hit('practiceTarget') || (tap && tap.y < 36 && tap.x > 424 && tap.x <= 535)) {
+            c.data.moving = !c.data.moving;
+            if (!c.data.moving) {
+              c.boss.energy=0;
+              for(const h of G.world.hazards)if(h.owner===c.boss)h.dead=true;
+              delete c.data.enemyUltimateNotice;
+            }
+          }
           if (I.hit('swap') || (tap && tap.y < 36 && tap.x >= 365 && tap.x <= 424)) { Promise.resolve().then(() => G.openPractice(ids.indexOf(id))); return; }
           c.player.energy = 100; c.player.hp = Math.max(1, c.player.hp);
           if (c.boss.hp <= 1 && !c.data.refill) c.data.refill = c.t + 1;
           if (c.data.refill && c.t >= c.data.refill) { c.boss.hp = c.boss.maxHp; c.data.refill = 0; }
-          if (c.player.stand?.mode === 'hidden') c.player.stand?.summon({ instant: true, sfx: false });
+          if (!G.enemyUltimate.sealed(c.player) && c.player.stand?.mode === 'hidden') c.player.stand?.summon({ instant: true, sfx: false });
         },
       });
     };
@@ -557,6 +487,7 @@
       txt(g, 'J 普攻   I ' + skill + '   U ' + ult, 15, 328, paper);
       txt(g, '方向键移动   K 闪避   L 格挡', 15, 345, color);
       G.hud.drawLeader(g, c.player, 34);
+      G.P6Combat.drawHud(g,c);
       if (e) {
         G.hud.drawBoss(g, e, 34);
         txt(g, '命中 ' + c.data.hits + '   伤害 ' + Math.round(c.data.damage), 443, 345, color);
@@ -576,7 +507,7 @@
 
   function sayScene(S, scene) {
     return (async () => {
-      for (const line of scene?.lines || []) await S.say(line.actor, line.text);
+      for (const line of scene?.lines || []) await S.say(G.D.chars['p6_'+line.actor] && !fighters[line.actor] ? 'p6_'+line.actor : line.actor, line.text);
     })();
   }
 
@@ -596,13 +527,18 @@
       await sayScene(S, chapter.intro);
       await S.fight({
         id: 'p6_boss_' + String(chapter.id).padStart(2, '0'), lead, arena: [12, 468],
-        vsPortrait: mainBoss.actorId, p5Boss: true, p5MaxHp: mainBoss.hp,
+        skills: G.P6Combat,
+        onWave(_s, wi, [enemy], _attempt, c) {
+          enemy.moves=enemy.kit.moves;
+          G.P6Combat.wave(c,chapter,encounters[wi].data,wi);
+        },
+        vsPortrait: encounters[0].battle.actorId, p5Boss: true, p5MaxHp: mainBoss.hp,
         allies: roster.filter(id => id !== lead), swap: roster.length > 1,
         losable: true, finish: 'ko', bench: 'stay', energy: { start: 36 },
         waves: encounters.map(({ data, battle }) => [{
           cid: battle.actorId, actor: battle.actorId, name: battle.name, boss: true, hp: data.hp,
           x: scaled(data.x || 427), y: scaled(data.y || 268), kit: battle.kit,
-          moves: battle.moves, phases: battle.phases, speed: battle.kit.speed,
+          minHp: chapter.objective?.kind==='catch'?1:0, moves: battle.moves, phases: battle.phases, speed: battle.kit.speed,
         }]),
       });
       await sayScene(S, chapter.outro);

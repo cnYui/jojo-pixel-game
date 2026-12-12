@@ -225,7 +225,10 @@
       if (!uReady) show.u = 0.4;
       if (!(W && W.fight && W.fight.swap)) show.swap = 0;
     }
-    show.i = c === 'combat' && G.P5?.roster?.[W?.player?.cid] ? 1 : 0;
+    const ball = c === 'combat' && W?.fight?.data?.catch;
+    if (ball) show.e = 1;
+    const skills = W?.fight?.spec.skills || G.P5;
+    show.i = c === 'combat' && skills?.roster?.[W?.player?.cid] ? 1 : 0;
     T.ctx = c;
     for (const n in show) apply(n, show[n]);
     if (c !== lastCtx || c === 'late') {
@@ -240,7 +243,13 @@
     }
     el.u.classList.toggle('ready', uReady && show.u > 0);
     el.u.classList.toggle('gold', uGold);
-    el.e.classList.toggle('pulse', c === 'explore' && !!(W && W.near));       // 附近有人 / 东西可以调查：E 钮跳动
+    if (c === 'combat') {
+      const caption = ball ? '接球' : capDefault.e;
+      if (caps.e.textContent !== caption) caps.e.textContent = caption;
+    }
+    // 球落入可接范围再点亮，和键盘的时机、距离判定一致。
+    const catchable = ball && ball.time >= .85 && Math.abs(W.player.x - ball.x) <= 17;
+    el.e.classList.toggle('pulse', !!catchable || (c === 'explore' && !!W?.near));
   }
 
   // 选菜单时按住上 / 下：过一会儿开始连着走
@@ -379,7 +388,7 @@
       timer = setInterval(loop, 50);
       keepAwake();
       whenBooted(() => {        // 等标题出来了再弹，载入时弹的提示没人看得见
-        if (once('touch-tip')) toast('左手方向盘；右手 J 出拳（连点＝连打）/ K 闪避 / L 格挡 / U 必杀（走动时 U＝替身调查）；右边的“换”换队长', 6500);
+        if (!window.JOJO_TRIAL_PART && once('touch-tip')) toast('左手方向盘；右手 J 出拳（连点＝连打）/ K 闪避 / L 格挡 / U 必杀（走动时 U＝替身调查）；右边的“换”换队长', 6500);
         if (!inXhs && T.ios && !navigator.standalone && once('touch-ios-tip')) toast('iPhone 想全屏玩：点浏览器的“分享”→“添加到主屏幕”，再从桌面图标打开', 7000);
       });
     } else {

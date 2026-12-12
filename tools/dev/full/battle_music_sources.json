@@ -1,0 +1,236 @@
+{
+  "description": "玩家提供的合辑与角色配乐选段，时间范围以秒计。合辑中的角色对应关系来自投稿者，未核实发行许可。",
+  "ending": "https://www.bilibili.com/video/BV1eV411o7PX/",
+  "protagonists": {
+    "url": "https://www.bilibili.com/video/BV1mpFDzzE97/",
+    "seconds": {
+      "joseph": [
+        183.14,
+        405.35
+      ],
+      "jotaro": [
+        408.09,
+        710.32
+      ],
+      "josuke": [
+        712.22,
+        953.02
+      ],
+      "giorno": [
+        955.79,
+        1246.33
+      ],
+      "jolyne": [
+        1246.93,
+        1524.23
+      ],
+      "jonathan": [
+        0.72,
+        180.94
+      ],
+      "johnny": [
+        1526.29,
+        1810.66
+      ]
+    }
+  },
+  "companions": {
+    "kakyoin": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=17",
+      "seconds": [
+        0,
+        170.05
+      ]
+    },
+    "polnareff": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=18",
+      "seconds": [
+        0,
+        117.42
+      ]
+    },
+    "avdol": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=19",
+      "seconds": [
+        0,
+        125.96
+      ]
+    },
+    "iggy": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=21",
+      "seconds": [
+        0,
+        110.28
+      ]
+    },
+    "okuyasu": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=36",
+      "seconds": [
+        0,
+        150.88
+      ]
+    },
+    "koichi": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=37",
+      "seconds": [
+        0,
+        168.95
+      ]
+    },
+    "rohan": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=38",
+      "seconds": [
+        0,
+        180.4
+      ]
+    },
+    "hayato": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=41",
+      "seconds": [
+        0,
+        159.33
+      ]
+    },
+    "yuya": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=45",
+      "seconds": [
+        0,
+        169.63
+      ]
+    },
+    "mikitaka": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=46",
+      "seconds": [
+        0,
+        138.12
+      ]
+    },
+    "bucciarati": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=52",
+      "seconds": [
+        0,
+        120.64
+      ]
+    },
+    "abbacchio": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=53",
+      "seconds": [
+        0,
+        124.03
+      ]
+    },
+    "mista": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=54",
+      "seconds": [
+        0,
+        134.91
+      ]
+    },
+    "narancia": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=55",
+      "seconds": [
+        0,
+        122.98
+      ]
+    },
+    "fugo": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=56",
+      "seconds": [
+        0,
+        118.46
+      ]
+    },
+    "trish": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=57",
+      "seconds": [
+        0,
+        171.25
+      ]
+    },
+    "ermes": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=73",
+      "seconds": [
+        0,
+        181.02
+      ]
+    },
+    "ff": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=74",
+      "seconds": [
+        0,
+        195.19
+      ]
+    },
+    "weather": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=75",
+      "seconds": [
+        0,
+        145.73
+      ]
+    },
+    "anasui": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=76",
+      "seconds": [
+        0,
+        126.12
+      ]
+    },
+    "emporio": {
+      "url": "https://www.bilibili.com/video/BV1NZ4y1G7yc/?p=77",
+      "seconds": [
+        0,
+        141.49
+      ]
+    }
+  },
+  "rosters": {
+    "3": [
+      "jotaro",
+      "joseph",
+      "kakyoin",
+      "avdol",
+      "polnareff",
+      "iggy"
+    ],
+    "4": [
+      "josuke",
+      "jotaro",
+      "joseph",
+      "koichi",
+      "rohan",
+      "okuyasu",
+      "hayato",
+      "yuya",
+      "mikitaka"
+    ],
+    "5": [
+      "giorno",
+      "bucciarati",
+      "abbacchio",
+      "mista",
+      "narancia",
+      "fugo",
+      "trish",
+      "koichi",
+      "jotaro"
+    ],
+    "6": [
+      "jolyne",
+      "ermes",
+      "ff",
+      "weather",
+      "anasui",
+      "emporio",
+      "jotaro"
+    ],
+    "1": [
+      "jonathan"
+    ],
+    "2": [
+      "joseph"
+    ],
+    "7": [
+      "johnny"
+    ]
+  }
+}

@@ -240,6 +240,7 @@
 
     blocking() { return !!this.chapter; },
     clear() {
+      G.battleScore?.stopEnding();
       presentationEpoch++;
       if (this.vsCur) clearInsert(this.vsCur.ins);
       if (this.cut) clearInsert(this.cut.ins);
@@ -458,14 +459,13 @@
     // ------------------------------------------------------------ To Be Continued（褐色 + 徽章，终音 hit 时正好定格）
     tbc(o = {}) {
       return task((res) => {
-        let hit = 1.607;
-        if (G.audio && G.audio.cue) { const c = G.audio.cue('tbc'); if (c && c.hitIn != null) hit = c.hitIn; }
-        else snd('tbc');
+        const hit = 1.607;
+        G.battleScore?.prepareEnding();
         this.misc = this.misc.filter((m) => m.kind !== 'tbc');
         this.misc.push({ kind: 'tbc', t: 0, hit: Math.max(0.6, hit), hold: o.hold != null ? o.hold : 2.0, res, resolved: false, sepia: -1 });
       });
     },
-    tbcOff() { this.misc = this.misc.filter((m) => m.kind !== 'tbc'); },
+    tbcOff() { G.battleScore?.stopEnding(); this.misc = this.misc.filter((m) => m.kind !== 'tbc'); },
 
     // ================================================================ 每帧（ui 时钟）
     update(dt) {
@@ -539,7 +539,7 @@
         const s0 = m.hit - 0.6;
         const a = clamp01((m.t - s0) / 0.2);
         if (G.post && G.post.filter && a > 0 && a !== m.sepia) { m.sepia = a; G.post.filter('sepia', a); }
-        if (!m.frozen && m.t >= m.hit) { m.frozen = true; if (G.shake) G.shake(1.5, 0.12); }
+        if (!m.frozen && m.t >= m.hit) { m.frozen = true; G.battleScore?.playEnding(); if (G.shake) G.shake(1.5, 0.12); }
         if (!m.resolved && m.t >= m.hit + m.hold) { m.resolved = true; m.res(); }
       }
     },

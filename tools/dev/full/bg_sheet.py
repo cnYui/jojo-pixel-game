@@ -39,7 +39,7 @@ JS = r"""async ([keys]) => {
     for (const cx of cams) {
       const c = document.createElement('canvas'); c.width = 320; c.height = 180;
       const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-      try { bg.draw(g, cx, 0, { state: {} }); if (bg.fg && bg.fg.length) bg.drawFg(g, cx, 0, { state: {} }); }
+      try { bg.draw(g, cx, 0, { state: {} }); bg.drawFg(g, cx, 0, { state: {} }); }
       catch (e) { out[k] = { err: String(e) }; }
       imgs.push(c.toDataURL('image/png'));
     }

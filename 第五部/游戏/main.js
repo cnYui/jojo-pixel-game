@@ -2,9 +2,10 @@
 'use strict';
 (async function () {
   const G = window.G;
+  const episode = window.JOJO_EPISODE;
   const part6 = window.JOJO_PART6 || null;
   if (part6) part6.activate();
-  const names = part6 ? part6.names : [
+  const names = episode ? episode.names : part6 ? part6.names : [
     [
         "prologue",
         "序章　那不勒斯",
@@ -79,7 +80,7 @@
   let menuTask = 0, transitioning = false;
   const text = (g, s, x, y, col = '#fff4d6', size = 16, align = 'left') => G['f' + size].draw(g, s, x, y, col, { align, outline: '#130b20' });
   async function controls() {
-    const body = part6
+    const body = episode ? episode.controls : part6
       ? '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；I 替身技能，能量满按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。'
       : '方向键 / WASD 移动；Q 换队长。\n自由：E 调查、说话；U 黄金体验赋予生命。\n战斗：J 三连与连打；K 闪避；L 格挡，\n看准命中前按 L 弹反；I 技能，能量满按 U 必杀。\nEnter / 空格 / 点击确认；Esc 暂停。';
     await G.ui.notice({ title: '操作说明', text: body });
@@ -139,13 +140,14 @@
       const cp=G.P5.checkpoint.read();
       if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
       else if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
-      add(part6 ? '从第1章开始' : '从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
-      add('训练场', () => G.openPractice());
-      if (!part6) {
+      if (episode?.tour) add(episode.tour.label(), () => G.playFrom(0,'tour'));
+      add(episode?.tour ? '海岸对决' : episode ? '开始试玩' : part6 ? '从第1章开始' : '从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
+      if (!episode) add('训练场', () => G.openPractice());
+      if (!part6 && !episode) {
         add('黄金试炼', async () => { const squad = await G.P5.trial.menu(); if (squad) await G.playTrial(squad); });
       }
       add('操作说明', controls); add('设置', settings);
-      add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
+      if (!episode) add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
       const i = await G.ui.openMenu('', opts, { horizontal: true, hit: titleMenuHit });
       if (token !== menuTask) return;
       await actions[i]();
@@ -201,13 +203,22 @@
     }
     const b = titleRays;
     // 光带转得慢，每秒重画 10 次就够；其余帧直接贴缓存（含半透明的罗马远景），低端机才跟得上。
-    const step = Math.floor(t * 10), rome = G.ready(G.image(part6 ? 'ui/title6/env' : 'ui/title5/rome'));
+    const step = Math.floor(t * 10), rome = G.ready(G.image(part6 ? 'p6/background/01' : 'ui/title5/rome'));
     if (step !== b.step || rome !== b.rome) {
       b.step = step; b.rome = rome;
       const off = step / 10 * .12 / (Math.PI / 10), { angle, lit, dim, colors } = b;
       for (let i = 0; i < colors.length; i++) colors[i] = ((angle[i] + off) | 0) & 1 ? dim[i] : lit[i];
       b.c.g.putImageData(b.pixels, 0, 0);
-      titleImage(b.c.g, part6 ? 'env' : 'rome', 0, 0, 1, .45);
+      if (part6 && rome) {
+        // 标题沿用监狱第一章的分层原画，慢速移镜保留原有标题光带。
+        const scene = b.prison ||= new G.Background(G.D.bg.p6_bg_01);
+        const camera = 80 + Math.round(68 * Math.sin(step / 94));
+        b.c.g.save();
+        b.c.g.globalAlpha = .37;
+        scene.draw(b.c.g, camera, t);
+        scene.drawFg(b.c.g, camera, t);
+        b.c.g.restore();
+      } else titleImage(b.c.g, part6 ? 'env' : 'rome', 0, 0, 1, .45);
     }
     g.drawImage(b.c, 0, 0);
   }
@@ -232,6 +243,7 @@
     update(dt) { G.ui.update(dt); },
     drawWorld(g) {
       const t = G.clk.ui;
+      if (episode) return episode.drawWorld(g, t);
       drawTitleRays(g, t);
       for (let i = 0; i < 46; i++) {
         const x = (i * 53 + Math.floor(Math.sin(i * 7.3 + t) * 3)) % 320;
@@ -258,6 +270,12 @@
       }
     },
     drawUI(g) {
+      if (episode) {
+        episode.drawTitle(g);
+        if (G.ui.menu?.horizontal) drawTitleMenu(g, G.ui.menu);
+        G.ui.draw(g);
+        return;
+      }
       const t = G.clk.ui;
       for (const [x, y, k] of [[70, 150, 0], [96, 196, 1], [60, 236, 2], [548, 150, 1], [574, 196, 2], [540, 236, 0]]) {
         titleImage(g, 'go', x, y + Math.round(Math.sin(t * 3 + k) * 3), 1, .55 + .45 * Math.abs(Math.sin(t * 2 + k)));
@@ -344,7 +362,7 @@
   };
   G.goTitle = async route => {
     reset(); G.curChapter = null; G.setScene(titleScene);
-    G.audio.music(!part6 && G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
+    G.audio.music(!episode && !part6 && G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
     const token = ++menuTask; titleMenu(token, route).catch(showError);
   };
   G.playTrial = async squad => {
@@ -376,7 +394,7 @@
     want.delete('bg_common'); want.delete('bg_' + c.key);
     return [...want];
   }
-  G.playFrom = async idx => {
+  G.playFrom = async (idx,mode) => {
     const c = G.CHAPTERS[idx];
     if (transitioning || !c || !c.run) return;
     transitioning = true; menuTask++; reset(); G.curChapter = idx; G.progress.start(idx);
@@ -386,7 +404,13 @@
       G.audio.stopMusic(.8); await G.res.loadPack('bg_common'); await G.res.loadPack('bg_' + c.key);
       for (const p of chapterPacks(c)) await G.res.loadPack(p);
       G.audio.releaseExcept(c.music); G.audio.prefetch(c.music.slice(0, 2)); transitioning = false;
+      if(mode==='tour' && episode?.tour){await episode.tour.run(G.S,episode.duel);return;}
       await c.run(G.S);
+      // 一部分终章只有尾声，补齐章末定格。已有箭头的章节不重播。
+      if (id === G.runId && G.battleScore.endingRun !== id) {
+        G.fadeA = 0;
+        await G.S.tbc();
+      }
       if (id !== G.runId) return;
       G.ach.chapterDone(c.key); G.P5.checkpoint.clear();
       if (idx === LAST) G.progress.finish(); else G.progress.reach(idx + 1);

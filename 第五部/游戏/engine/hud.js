@@ -60,7 +60,8 @@
     g.fillStyle = colour; g.fillRect(x-1,y-1,size+2,size+2);
     g.fillStyle = '#282446'; g.fillRect(x,y,size,size);
     const im = headImg(cid);
-    if (im) g.drawImage(im,0,0,32,32,x,y,size,size);
+    // 头像是独立图片。第六部原画宽 64，固定截取 32 会只剩左上角。
+    if (im) g.drawImage(im,x,y,size,size);
   }
   function auraOf(a) {
     const D = G.D || {};
@@ -191,6 +192,7 @@
       this.drawTimerGauge(g);
       this.drawCombo(g);
       G.enemyUltimate?.banner(g);
+      if (Wd?.combat) Wd.fight?.spec.skills?.drawHud?.(g,Wd.fight);
     },
 
     // ------------------------------------------------------------ 队长面板
@@ -385,7 +387,7 @@
         const look = a.look || (a.leadable === false ? 'gray' : null);
         if (im) {
           const src = look === 'gray' ? variant(im, 'gray') : look === 'unknown' ? variant(im, 'sil') : im;
-          g.drawImage(src, 2, 2, 28, 28, x, y, 28, 28);
+          g.drawImage(src, x, y, 28, 28);
         }
         if (look === 'unknown') f16().draw(g, '？', x + 14, y + 6, '#fff', { align: 'center', outline: '#000' });
         if (a.mem && a.mem.bandage && a.mem.away) {

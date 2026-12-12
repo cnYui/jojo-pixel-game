@@ -1,0 +1,388 @@
+{
+  "cell": {
+    "width": 80,
+    "height": 64
+  },
+  "anchor": {
+    "x": 38,
+    "y": 59
+  },
+  "height": 53,
+  "alphaThreshold": 128,
+  "paletteSize": 18,
+  "mode": "adaptive",
+  "figures": [
+    {
+      "name": "giorno",
+      "file": "giorno.png",
+      "sourceSize": [
+        887,
+        887
+      ],
+      "sourceBounds": {
+        "x0": 122,
+        "y0": 113,
+        "x1": 426,
+        "y1": 782,
+        "width": 305,
+        "height": 670,
+        "opaque": 128100
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 26,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 26,
+        "y0": 6,
+        "x1": 49,
+        "y1": 58,
+        "width": 24,
+        "height": 53,
+        "opaque": 794
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "e6579e",
+        "f5c95a",
+        "9a683b",
+        "050303",
+        "fac39c",
+        "762352",
+        "b03679",
+        "c59071",
+        "6c5524",
+        "d09e47",
+        "ce468c",
+        "e9926a",
+        "b67c3e",
+        "3a191d",
+        "e9aa86"
+      ],
+      "sha256": "8d63deced7f3e325569e70cbe4cbede7baba4b6c1700e4b36c9d3c5f5e368e37"
+    },
+    {
+      "name": "gyro",
+      "file": "gyro.png",
+      "sourceSize": [
+        543,
+        724
+      ],
+      "sourceBounds": {
+        "x0": 4,
+        "y0": 79,
+        "x1": 415,
+        "y1": 664,
+        "width": 412,
+        "height": 586,
+        "opaque": 160937
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 19,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 19,
+        "y0": 6,
+        "x1": 55,
+        "y1": 58,
+        "width": 37,
+        "height": 53,
+        "opaque": 1309
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "c86d06",
+        "142bab",
+        "040302",
+        "9798ab",
+        "fccd73",
+        "5a6c22",
+        "949a4c",
+        "e9a709",
+        "944904",
+        "421652",
+        "e79046",
+        "babccb",
+        "666676",
+        "0b1461",
+        "3b350f"
+      ],
+      "sha256": "bdc4f7105f8340c1766d9de84cba3d7d6236013d626bc1e5958359efd050ead9"
+    },
+    {
+      "name": "johnny",
+      "file": "johnny.png",
+      "sourceSize": [
+        543,
+        724
+      ],
+      "sourceBounds": {
+        "x0": 66,
+        "y0": 63,
+        "x1": 404,
+        "y1": 664,
+        "width": 339,
+        "height": 602,
+        "opaque": 141188
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 22,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 22,
+        "y0": 6,
+        "x1": 51,
+        "y1": 58,
+        "width": 30,
+        "height": 53,
+        "opaque": 1106
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "e5a206",
+        "0859cd",
+        "9189a3",
+        "d0091a",
+        "fac487",
+        "050303",
+        "fafafb",
+        "1e1e90",
+        "e28644",
+        "7c5119",
+        "68a2e7",
+        "fbd136",
+        "b8b8cc",
+        "625e70",
+        "4a2308"
+      ],
+      "sha256": "30c8c018f77a6477278069bfcdc63d4eb9353897b54dbdd8667a19d2e7ab46ea"
+    },
+    {
+      "name": "jonathan",
+      "file": "jonathan.png",
+      "sourceSize": [
+        543,
+        724
+      ],
+      "sourceBounds": {
+        "x0": 144,
+        "y0": 69,
+        "x1": 464,
+        "y1": 664,
+        "width": 321,
+        "height": 596,
+        "opaque": 133407
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 25,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 25,
+        "y0": 6,
+        "x1": 53,
+        "y1": 58,
+        "width": 29,
+        "height": 53,
+        "opaque": 1068
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "999aac",
+        "e3920a",
+        "1029a3",
+        "fbc586",
+        "b4100b",
+        "040203",
+        "773a1a",
+        "6c6e7f",
+        "c97a3c",
+        "06104f",
+        "fbcf2d",
+        "eb984e",
+        "944f26",
+        "472210",
+        "4e4e5c"
+      ],
+      "sha256": "3395d9f12b7cc1f945149f5dab094f2316111b6775d7c130faceeba4bd21c022"
+    },
+    {
+      "name": "joseph",
+      "file": "joseph.png",
+      "sourceSize": [
+        543,
+        724
+      ],
+      "sourceBounds": {
+        "x0": 75,
+        "y0": 70,
+        "x1": 440,
+        "y1": 664,
+        "width": 366,
+        "height": 595,
+        "opaque": 150370
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 19,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 19,
+        "y0": 6,
+        "x1": 51,
+        "y1": 58,
+        "width": 33,
+        "height": 53,
+        "opaque": 1204
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "f7be04",
+        "fbc88b",
+        "894a26",
+        "040302",
+        "9bb19a",
+        "4d2914",
+        "df8d49",
+        "1b8128",
+        "6a6973",
+        "cf9103",
+        "576523",
+        "1f2e43",
+        "5b3e38",
+        "819121",
+        "f4b16d"
+      ],
+      "sha256": "0fa06f749ab9cb356e6fd2d104d9c63c0427f0880ec44d87c52fbcaae3487e7e"
+    },
+    {
+      "name": "josuke",
+      "file": "josuke.png",
+      "sourceSize": [
+        887,
+        887
+      ],
+      "sourceBounds": {
+        "x0": 458,
+        "y0": 97,
+        "x1": 757,
+        "y1": 782,
+        "width": 300,
+        "height": 686,
+        "opaque": 135104
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 27,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 27,
+        "y0": 6,
+        "x1": 49,
+        "y1": 58,
+        "width": 23,
+        "height": 53,
+        "opaque": 796
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "c18e2e",
+        "613e8d",
+        "f7d35e",
+        "050404",
+        "fac69f",
+        "62422d",
+        "cd8f71",
+        "34213f",
+        "8b7463",
+        "ebbf49",
+        "76544f",
+        "dca677",
+        "492c62",
+        "ebb18e",
+        "fbfbfb"
+      ],
+      "sha256": "21f636e078210e1345ab475ef384b5dbb656db6d8645c05623736279d7a138e8"
+    }
+  ]
+}

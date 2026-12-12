@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 
 import numpy as np
 from PIL import Image
@@ -35,6 +36,10 @@ def build_backgrounds() -> None:
 
 
 def build_body_atlas(actor: str) -> None:
+    if actor == "jolyne":
+        # 徐伦使用独立侧视稿，原图按动作连续排列，不能按整行从队伍旧图集截取。
+        subprocess.run(["node", str(ROOT / "tools" / "build_jolyne_atlas.mjs")], check=True)
+        return
     source = ASSETS / "characters" / "party-motion"
     output = GENERATED / "characters" / "party-motion"
     output.mkdir(parents=True, exist_ok=True)

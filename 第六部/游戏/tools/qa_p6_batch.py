@@ -60,7 +60,7 @@ def main() -> int:
         page = browser.new_page(viewport={"width": 1280, "height": 800}, device_scale_factor=1)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
-        page.on("requestfailed", lambda request: failed_requests.append(request.url))
+        page.on("requestfailed", lambda request: failed_requests.append(f"{request.failure} {request.url}"))
         page.on("response", lambda response: failed_requests.append(f"HTTP {response.status} {response.url}") if response.status >= 400 else None)
         try:
             page.goto(f"http://127.0.0.1:{server.server_port}/第六部/游戏/index.html", wait_until="networkidle", timeout=60000)
@@ -82,8 +82,9 @@ def main() -> int:
             page.screenshot(path=str(args.out / "title.png"), full_page=True)
             battles = []
             for chapter in chapters:
-                page.goto(f"http://127.0.0.1:{server.server_port}/第六部/游戏/index.html", wait_until="networkidle", timeout=60000)
-                page.wait_for_function("window.G?.booted === true", timeout=60000)
+                # 走游戏内的清场和选章流程，整页刷新会销毁正在播放的音频和上一场的状态。
+                page.evaluate("G.goTitle()")
+                page.wait_for_function("G.curChapter===null && !G.world.stage && !G.world.fight && !!G.ui.menu")
                 suffix = f"{chapter:02d}"
                 stage_id = f"p6_ch{suffix}"
                 fight_id = f"p6_boss_{suffix}"
@@ -96,7 +97,9 @@ def main() -> int:
                     page.keyboard.press("Enter")
                     page.wait_for_timeout(140)
                 page.wait_for_function(f"G.world.fight?.spec?.id === '{fight_id}'", timeout=30000)
-                page.wait_for_timeout(450)
+                # 共用引擎会先显示对阵卡。等双方实际上场、退出过场后再读图集和测试按键。
+                page.wait_for_function("G.world.combat && !!G.world.fight?.boss && !G.world.cine && !G.ui.blocking()", timeout=30000)
+                page.wait_for_function("G.world.fight.boss.atlas.ready() && G.ready(G.image(G.D.hudFaces[G.world.player.cid]?.image))", timeout=15000)
                 page.evaluate("""() => {
                   const fight = G.world.fight;
                   G.world.hazards = [];
@@ -118,7 +121,9 @@ def main() -> int:
                   player.hp = player.maxHp;
                   Object.assign(player, {state: 'idle', stateT: 0, atk: null, atkT: 0, stunT: 0, iframe: 0, invuln: 0, stopT: 0, guardRelT: 0, dodgeCd: 0});
                 }""")
+                page.wait_for_function("G.world.fight.theme && G.audio.name===G.world.fight.theme", timeout=5000)
                 before = page.evaluate("""() => ({
+                  theme: G.world.fight.theme,
                   playerX: G.world.player.x,
                   playerHp: G.world.player.hp,
                   bossHp: G.world.fight.boss?.hp,
@@ -127,7 +132,8 @@ def main() -> int:
                   roster: G.party.members.map(actor => actor.cid),
                   waveCount: G.world.fight.spec.waves.length,
                   sharedCombat: ['hit', 'updatePlayer', 'updateAlly', 'updateEnemy'].every(key => typeof G.combat[key] === 'function'),
-                  hudPortraitReady: G.ready(G.image(G.D.hudFaces?.[G.world.fight.boss?.cid]?.image)),
+                  hudPortraitReady: G.ready(G.image(G.D.hudFaces?.[G.world.player.cid]?.image)),
+                  enemyPortraitReady: G.ready(G.image(G.D.hudFaces?.[G.world.fight.boss?.cid]?.image)),
                   p6ArtReady: G.world.fight.boss?.atlas.ready(),
                   p6Assets: G.D.packKeys.core.filter(key => key.startsWith('p6/')).length,
                   expectedWaveCount: 1 + (P6_CHAPTERS.find(row => row.id === G.world.fight.spec.id.match(/(\\d+)$/)?.[1] * 1)?.encounters?.length || 0),
@@ -197,6 +203,8 @@ def main() -> int:
                     "sharedCombat": before["sharedCombat"],
                     "p6Assets": before["p6Assets"],
                     "hudPortraitReady": before["hudPortraitReady"],
+                    "enemyPortraitReady": before["enemyPortraitReady"],
+                    "theme": before["theme"],
                     "p6ArtReady": before["p6ArtReady"],
                     "movement": movement,
                     "guard": guarded,
@@ -214,7 +222,7 @@ def main() -> int:
                 page.screenshot(path=str(args.out / image_name), full_page=True)
                 if snapshot["stage"] != stage_id or snapshot["mode"] != "battle":
                     raise RuntimeError(f"Chapter {chapter} did not remain in the shared battle: {snapshot}")
-                if not snapshot["sharedCombat"] or not snapshot["p6ArtReady"] or not snapshot["hudPortraitReady"]:
+                if not snapshot["sharedCombat"] or not snapshot["p6ArtReady"] or not snapshot["hudPortraitReady"] or not snapshot["enemyPortraitReady"]:
                     raise RuntimeError(f"Shared engine or Part 6 assets were not ready in Chapter {chapter}: {snapshot}")
                 if snapshot["waveCount"] != snapshot["expectedWaveCount"]:
                     raise RuntimeError(f"Chapter {chapter} did not preserve its additional encounter waves: {snapshot}")
@@ -259,6 +267,8 @@ def main() -> int:
                 snapshot["finalBossId"] = snapshot["boss"]["id"] if len(wave_rows) == 1 else wave_rows[-1]["id"]
                 if len(wave_rows) > 1:
                     page.wait_for_function(f"G.world.fight?.boss?.cid === '{wave_rows[-1]['id']}'", timeout=15000)
+                if chapter == 15:
+                    page.wait_for_function("G.world.player.cid==='emporio' && G.world.stage.bg.depth.key==='p6_bg_15b' && G.audio.name==='theme_emporio'")
                 final_boss_hp = page.evaluate("G.world.fight.boss.hp")
                 final_phase_count = page.evaluate("G.world.fight.boss.phases?.length || 0")
                 page.evaluate("""() => {
@@ -290,7 +300,7 @@ def main() -> int:
                 page.wait_for_timeout(250)
                 page.screenshot(path=str(args.out / f"chapter-{suffix}-combat.png"), full_page=True)
                 battles.append(snapshot)
-            report = {"batch": {"chapters": chapters, "result": "pass"}, "title": title, "battles": battles, "consoleErrors": errors, "failedRequests": failed_requests}
+            report = {"batch": {"chapters": chapters, "result": "fail" if errors or failed_requests else "pass"}, "title": title, "battles": battles, "consoleErrors": errors, "failedRequests": failed_requests}
             (args.out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
             if errors or failed_requests:
                 return 1

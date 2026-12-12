@@ -145,11 +145,13 @@
   const ready = storeReady ? Promise.resolve() : platformReady.then(() => { storeReady = true; });
   ready.catch(() => {}); // 启动入口显示恢复失败，不能偷偷改用另一份存档。
   const storage = () => window.XHSStore || localStorage;
+  // 新篇章沿用第五部的存档接口，各自保存进度和检查点。
+  const savePrefix = window.JOJO_TRIAL_PART ? 'jojo-p'+window.JOJO_TRIAL_PART+'-' : 'jojo-';
   G.store = {
     get(key, def) {
       if (!storeReady) return def;
       try {
-        const store = storage(), v = typeof store.getItem === 'function' ? store.getItem('jojo-' + key) : null;
+        const store = storage(), v = typeof store.getItem === 'function' ? store.getItem(savePrefix + key) : null;
         return v == null ? def : JSON.parse(v);
       } catch (e) { return def; }
     },
@@ -157,7 +159,7 @@
       if (!storeReady) return;
       try {
         const store = storage(), json = JSON.stringify(val);
-        if (typeof store.setItem === 'function' && json !== undefined) store.setItem('jojo-' + key, json);
+        if (typeof store.setItem === 'function' && json !== undefined) store.setItem(savePrefix + key, json);
       } catch (e) { /* 存储失败不改写其它通道，防止串档 */ }
     },
     hydrate() { return ready; },

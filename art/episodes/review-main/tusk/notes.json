@@ -1,0 +1,78 @@
+{
+  "cell": {
+    "width": 80,
+    "height": 64
+  },
+  "anchor": {
+    "x": 38,
+    "y": 47
+  },
+  "height": 34,
+  "alphaThreshold": 128,
+  "paletteSize": 18,
+  "mode": "adaptive",
+  "figures": [
+    {
+      "name": "tusk",
+      "file": "tusk.png",
+      "sourceSize": [
+        1070,
+        1470
+      ],
+      "sourceBounds": {
+        "x0": 69,
+        "y0": 20,
+        "x1": 900,
+        "y1": 1442,
+        "width": 832,
+        "height": 1423,
+        "opaque": 572749
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 27,
+        "y": 13
+      },
+      "bounds": {
+        "x0": 27,
+        "y0": 13,
+        "x1": 46,
+        "y1": 46,
+        "width": 20,
+        "height": 34,
+        "opaque": 333
+      },
+      "floorY": 46,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "000000",
+        "8239b2",
+        "752ba9",
+        "fc8bcb",
+        "959d2b",
+        "f42e75",
+        "fac22e",
+        "3e0863",
+        "b965b3",
+        "ab039b",
+        "530937",
+        "ee55b3",
+        "dc7cc3",
+        "2f0831",
+        "f74a87",
+        "100210",
+        "481479"
+      ],
+      "sha256": "f08334892858f911dd233a23ef933c9d90991fe880d1405f4723725b2f8a6ff2"
+    }
+  ]
+}

@@ -138,6 +138,12 @@ def run():
             exists = value in sfx_names
         elif kind == '配乐':
             exists = value in audio['music']
+            # 角色配乐由战斗选曲表按需加载，核对离线包实际写入的键。
+            if not exists and value.startswith('theme_'):
+                source = GAME / 'data' / 'themes' / (value[6:] + '.js')
+                if source.is_file():
+                    with source.open('rb') as stream:
+                        exists = f'JOJO_AUDIO.music["{value}"]="'.encode() in stream.read(180)
         elif kind == '地图':
             exists = value in stage_names
         elif kind.startswith('界面:'):

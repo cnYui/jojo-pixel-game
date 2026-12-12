@@ -7,6 +7,9 @@ from p5_paths import ASSETS, META, BACKGROUNDS, load_json, save_json
 
 def crop_source(image, width, offset=0, sharpen=False):
     """等比居中裁切；offset为源图像素，正数往下，边界自动夹紧。"""
+    # 按原生逻辑像素导入的场景已完成调色，二次量化会丢掉暗部和高光。
+    if image.size == (width, 180):
+        return image.copy()
     image = image.convert('RGB')
     w, h = image.size
     ratio = width / 180

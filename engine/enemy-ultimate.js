@@ -98,11 +98,14 @@
   }
   function announce(a, row, c) {
     a.energy = 0;
-    c.data.enemyUltimateNotice = { name: row.name, color: row.color, time: c.t };
+    c.data.enemyUltimateNotice = { who: a, phase: a.phaseI, name: row.name, color: row.color, time: c.t };
     c.emit('enemyUltimate', { who: a, name: row.name });
   }
+  function fixedTarget(c) {
+    return c?.spec.practice && !c.data.moving;
+  }
   function onEnergy(a, n) {
-    if (profile(a)) charge(a, n);
+    if (!fixedTarget(fight()) && profile(a)) charge(a, n);
   }
   function spend(a, c = fight()) {
     const row = profile(a, c);
@@ -154,7 +157,7 @@
         zone(x, y, 10, 23, .28, 'rect');
         break;
       case 'rain':
-        [-44, 0, 44].forEach((dx, i) => zone(x + dx, y, 15, 13, (i + (i === 0 ? 1 : 0)) * .13));
+        [-44, 0, 44].forEach((dx, i) => zone(x + dx, y, 15, 13, i * .13));
         break;
       case 'walls':
         [-42, 0, 42].forEach((dx, i) => zone(x + dx, y, 17, 27, i === 1 ? .32 : 0, 'rect'));
@@ -205,7 +208,7 @@
         dmg: row.damage, energy: 0, guard: 'normal', push: row.form === 'pull' ? -18 : 12,
         sfx: row.form === 'disc' ? 'glint' : 'whoosh', sfxHit: 'punch_heavy',
         launch: row.form === 'lift' ? { z: 22, t: .39 } : null,
-        fxHit: 'heavy', accent: row.color,
+        fxHit: 'heavy', accent: row.color, standFx: row.form,
         onActive(h) {
           if (signal.moved || row.form !== 'erase') return;
           signal.moved = true;
@@ -215,7 +218,7 @@
           a.facing = -angle;
         },
         onHit(h, victim, hit) {
-          if (!hit.dmg || !hittable(victim)) return;
+          if (!hit.dmg || hit.guard || !hittable(victim)) return;
           if (row.form === 'pool' || row.form === 'mold') {
             victim.rootT = Math.max(victim.rootT || 0, .46);
           }
@@ -244,14 +247,14 @@
 
   function tick(a, dt, c) {
     const row = profile(a, c);
-    if (!c || !row || isScripted(row, c) || a.untargetable || a.hold || a.mem?.locked ||
+    if (!c || !row || fixedTarget(c) || isScripted(row, c) || a.untargetable || a.hold || a.mem?.locked ||
       G.time.active || c.data.busy) return;
     charge(a, dt * 8);
   }
   function tryCast(a, c) {
     const row = profile(a, c);
     const w = G.world;
-    if (!c || !row || isScripted(row, c) || !charge(a, 0) || a.rootT > 0 ||
+    if (!c || !row || fixedTarget(c) || isScripted(row, c) || !charge(a, 0) || a.rootT > 0 ||
       a.untargetable || a.hold || a.mem?.locked || a.mem?.dash || G.time.active || G.time.settling ||
       c.data.busy || c.data.grab || w.hazards.some(h => !h.dead && h.tag === 'enemy_ultimate')) return false;
     const b = target(a);
@@ -269,76 +272,247 @@
     return true;
   }
 
-  function draw(P, cx, cy) {
-    const c = fight();
-    const fx = c?.data.enemyUltimateFx;
-    if (!fx || fx.who.dead || fx.who.remove || fx.phase !== fx.who.phaseI) return;
-    const px = G.px;
-    for (const z of fx.zones) {
-      const t = c.t - fx.start - z.delay;
-      const persistent = fx.row.form === 'pool' || fx.row.form === 'mold';
-      if (t < 0 || t > (persistent ? 1.68 : 1.11)) continue;
-      const x = z.x - cx, y = z.y - cy;
-      const warn = z.warning ?? .76;
-      const hot = t >= warn;
-      const color = fx.row.color;
-      const age = hot ? t - warn : t / warn;
-      const fade = hot ? Math.max(.1, .9 - age * 2.7) : .32 + .24 * (Math.floor(t * 13) % 2);
-      if (z.shape === 'rect') {
-        px.rect(P, x - z.rx, y - z.ry, z.rx * 2, z.ry * 2, color, hot ? fade * .42 : .13);
-        px.line(P, x - z.rx, y, x + z.rx, y, color, fade, hot ? 3 : 1);
-      } else {
-        px.ellipse(P, x - z.rx, y - z.ry, x + z.rx, y + z.ry, hot ? color : null, color, hot ? 2 : 1, fade);
+  // 预警、攻击和退场都读判定体的时钟。时停、慢速、分段延迟不会让图形提前引爆。
+  const TAU = Math.PI * 2, paper = '#fff8d8', ink = '#21182f';
+  const live = h => !h.dead && !h.owner?.dead && !h.owner?.remove &&
+    (h.ownerPhase == null || h.ownerPhase === h.owner?.phaseI);
+
+  function footprint(P, x, y, w, d, rect, color, hot, progress) {
+    const px = G.px, edge = hot ? paper : color;
+    const alpha = hot ? .42 - progress * .25 : .10 + progress * .13;
+    // 外轮廓始终落在真实作用范围上，亮边向中心收拢表示还能躲多久。
+    if (rect) {
+      px.rect(P, x - w, y - d, w * 2, d * 2, color, alpha);
+      for (const s of [-1, 1]) {
+        const yy = y + s*d;
+        px.line(P,x-w,yy,x+w,yy,ink,.65,3);
+        px.line(P,x-w,yy,x+w,yy,edge,.96);
+        px.line(P,x+w*s,y-d,x+w*s,y+d,edge,.9);
+        if (!hot) px.line(P,x-w*progress,yy,x+w*progress,yy,paper,.92);
       }
-      for (let i = 0; i < 6; i++) {
-        const phase = (age * .82 + i / 6) % 1;
-        const dx = (i - 2.5) * z.rx / 3;
-        const py = fx.row.form === 'rain' ? y - 58 * (1 - phase) : y - phase * 25;
-        const d = hot ? 3 : 1 + i % 2;
-        px.rect(P, x + dx, py, d, d + (fx.row.form === 'rain' ? 4 : 0), i % 3 ? color : '#fff4da', fade);
-      }
-      const spread = Math.round(age * 22);
-      switch (fx.row.form) {
-        case 'bubbles':
-          px.ellipse(P, x - 9 - spread, y - 22 - spread, x + 9 + spread, y - 5,
-            null, color, 2, fade);
-          px.rect(P, x - 6 - spread, y - 18 - spread, 3, 2, '#fff7f0', fade);
-          if (hot) px.line(P, x - 15 - spread, y - 10, x + 15 + spread, y - 10, '#ffe6d0', fade, 2);
-          break;
-        case 'disc': {
-          const cy = y - 13 - Math.round(age * 18);
-          for (const dx of [-12, 13]) {
-            px.ellipse(P, x + dx - 9, cy - 5, x + dx + 9, cy + 5, color, '#e9e8fa', 1, fade);
-            px.rect(P, x + dx - 2, cy - 1, 4, 2, '#322d47', fade);
-            px.line(P, x + dx + 3, cy, x + dx + 7, cy - 2, '#ffffff', fade);
-          }
-          break;
-        }
-        case 'lift':
-          for (let i = -2; i <= 2; i++) {
-            const dx = i * 8;
-            const height = Math.round(age * (24 + Math.abs(dx)));
-            px.rect(P, x + dx, y - height, 3 + Math.abs(i), 3, color, fade);
-            if (hot) px.line(P, x + dx * 2, y + 1, x + dx, y - 29, '#d9f4cb', fade, 1);
-          }
-          break;
-        case 'accelerate':
-          for (let i = 0; i < 4; i++) {
-            const offset = ((i * 43 + Math.round(t * 240)) % (z.rx * 2)) - z.rx;
-            px.line(P, x + offset - 17, y - 11 + 3 * i, x + offset, y - 12 + 3 * i,
-              i % 2 ? color : '#fff7de', fade, hot ? 2 : 1);
-          }
-          break;
-        case 'erase':
-          for (let i = 0; i < 5; i++) {
-            const dx = Math.round((i - 2) * (9 + 4 * age)), yy = y - 8 - i * 6;
-            px.line(P, x - 23 + dx, yy, x + 23 - dx, yy - 7, i % 2 ? '#fff0e9' : color, fade, 2);
-          }
-          break;
-        default:
-          break;
+    } else {
+      px.ellipse(P,x-w,y-d,x+w,y+d,color,null,1,alpha);
+      px.ellipse(P,x-w,y-d,x+w,y+d,null,ink,3,.64);
+      px.ellipse(P,x-w,y-d,x+w,y+d,null,edge,1,1);
+      for (let i=0; i<4; i++) {
+        const a = TAU * (i + progress) / 4;
+        const r = hot ? 1 : 1.02 + (1-progress)*.25;
+        px.rect(P,x+Math.cos(a)*w*r-1,y+Math.sin(a)*d*r-1,3,2,paper,.95);
       }
     }
+  }
+
+  function drawZone(P, h, cx, cy) {
+    if (!live(h) || h.hidden || h.t < h.delay) return;
+    const px=G.px, form=h.standFx, color=h.accent, id=h.owner?.cid;
+    const x=(h.x ?? (h.x0+h.x1)/2)-cx, y=(h.y ?? (h.y0+h.y1)/2)-cy;
+    const w=h.rx ?? (h.x1-h.x0)/2, d=h.ry ?? (h.y1-h.y0)/2;
+    const hot=h.phase==='active', elapsed=h.t-h.delay;
+    const p=clamp(hot ? (elapsed-h.warn)/h.dur : elapsed/Math.max(.001,h.warn),0,1);
+    const power=hot ? 1 : p, a=hot ? 1-.7*p : .58+.37*p;
+    const angle=elapsed*6, dir=h.owner?.facing || 1;
+    const line=(u,v,r,s,c=color,k=1,b=1)=>px.line(P,x+u,y+v,x+r,y+s,c,k*a,b);
+    const dot=(u,v,b=2,c=paper,k=1)=>px.rect(P,x+u,y+v,b,b,c,k*a);
+    const ring=(u,v,r,s,c=color,k=1,b=1)=>px.ellipse(P,x+u-r,y+v-s,x+u+r,y+v+s,null,c,b,k*a);
+    const spark=(u,v,r)=>{line(u-r,v,u+r,v,paper);line(u,v-r,u,v+r,paper);dot(u-1,v-1,3);};
+    footprint(P,x,y,w,d,h.shape==='rect',color,hot,p);
+    switch (form) {
+      case 'cross':
+      case 'lanes':
+      case 'accelerate': {
+        const speed=form==='accelerate', across=w>=d, len=Math.max(w,d);
+        const stroke=(u,v,r,s,c,k,b)=>across ? line(u,v,r,s,c,k,b) : line(v,u,s,r,c,k,b);
+        if (id==='rhcp') {
+          let last=0;
+          for (let i=1;i<=16;i++) {
+            const z=Math.sin(i*31+Math.floor(elapsed*20))*6;
+            stroke((i-9)*len/8,last,(i-8)*len/8,z,color,.95,hot?4:2);
+            stroke((i-9)*len/8,last,(i-8)*len/8,z,paper,1,1);
+            last=z;
+          }
+        } else {
+          for (let i=0;i<(speed?9:5);i++) {
+            const u=dir*len*(((i*.381+elapsed*(speed?1.6:.9))%1)*2-1);
+            const v=-2-(i*7%17)*(speed?1:.48);
+            stroke(u,v,u-dir*(speed?22:10),v+2,i%3?color:paper,.88,hot?2:1);
+          }
+          for (const s of [-1,1]) {
+            const u=s*len*(1-power);
+            stroke(u+5*s,-4,u,0,paper,1,2);
+            stroke(u+5*s,4,u,0,paper,1,2);
+          }
+          if (hot) {
+            stroke(-len,2,len,-2,color,1,6);
+            stroke(-len,2,len,-2,paper,1,2);
+            spark((across?dir*(2*p-1)*len:0),across?-3:(2*p-1)*len,7);
+          }
+        }
+        if (speed && !h.delay) {
+          ring(0,-25,10,10,color,1,2);
+          for(let i=0;i<12;i++)dot(9*Math.cos(i*TAU/12),-25+9*Math.sin(i*TAU/12),1);
+          line(0,-25,7*Math.cos(angle*4),-25+7*Math.sin(angle*4),paper,1,2);
+          line(0,-25,5*Math.cos(angle),-25+5*Math.sin(angle));
+        }
+        break;
+      }
+      case 'walls': {
+        const height=hot ? 35*(1-p*.5) : 7+21*p*p;
+        for(let i=-2;i<=2;i++) {
+          const u=i*(w-1)/2;
+          line(u,d,u,-height,ink,.72,3);
+          line(u,d,u,-height,color,1,hot?2:1);
+          line(u,-height,u,-height+4,paper);
+          if (id==='p6_bohemian-shadow'||id==='terunosuke') {
+            px.tri(P,x+u,y-height,x+u+6,y-height-3,x+u+5,y-height+6,paper,.85*a);
+          }
+        }
+        for(const v of [-height+3,d-4])line(-w,v,w,v,hot?paper:color,.98,2);
+        if (hot) spark(0,-height+3,6);
+        break;
+      }
+      case 'rain': {
+        const meteor=id==='p6_westwood'||id==='p6_versus';
+        if (!hot) {
+          const v=-8-65*(1-p*p), u=dir*v*.32;
+          for(let j=-2;j<=2;j++)line(u+j*2,v,u+j*3-dir*6,v-17+Math.abs(j)*5,color,.85,2);
+          if(meteor) {
+            px.disc(P,x+u,y+v,7,color,a);
+            px.disc(P,x+u+1,y+v,5,ink,a);
+            line(u-4,v+2,u+2,v+4,paper,1,2);
+          } else if(id==='babyface') {
+            px.rect(P,x+u-5,y+v-5,10,10,color,a);
+            line(u-4,v-4,u+3,v-4,paper);
+          } else {
+            px.tri(P,x+u-5,y+v-6,x+u+3,y+v-7,x+u+dir*3,y+v+7,color,a);
+            line(u+2,v-6,u+dir*3,v+6,paper);
+          }
+        } else {
+          for(let i=-3;i<=3;i++)line(i*3,0,i*7*p,-(24-Math.abs(i)*4)*p,i%2?color:paper,1,2);
+          spark(0,-3,9);
+        }
+        break;
+      }
+      case 'lift':
+        for (let i=-2;i<=2;i++) {
+          const u=i*w*.37, v=-((i*7+elapsed*25+16)%15)-power*7-(hot?p*23:0);
+          const b=3+(i&1);
+          dot(u,v,b+1,ink);dot(u,v,b,color);dot(u,v,1);
+          line(u+1,v+b,u+1,v+b+9,color,.5);
+        }
+        for(const s of [-1,1]){
+          const u=s*w*.7,v=-11-power*16-(hot?p*12:0);
+          line(u,v+12,u,v,color,1,3);
+          line(u-4,v+5,u,v,paper,1,2);line(u+4,v+5,u,v,paper,1,2);
+        }
+        ring(0,hot?-26*p:-power*10,w*.86,d*.8,hot?paper:color,.82,hot?2:1);
+        break;
+      case 'disc':
+        for(const s of [-1,1]){
+          const u=s*(hot?11+p*15:9+(1-p)*20),v=hot?-22-p*15:-14+s*5*Math.sin(angle);
+          const r=3+3*Math.abs(Math.sin(angle));
+          px.ellipse(P,x+u-10,y+v-r,x+u+10,y+v+r,color,ink,1,a);
+          ring(u,v,8,r-1,paper);ring(u,v,3,2,ink);
+          line(u+3*s,v,u+8*s,v-r*.62,s===1?'#89f8eb':'#f79ed1',1,2);
+          spark(u+7*s,v-2,2);
+        }
+        break;
+      case 'pull':
+      case 'drain':
+      case 'rings':
+        for(let i=0;i<8;i++){
+          const theta=i*TAU/8+(form==='rings'?angle*.5:angle);
+          const r=hot ? 1-p : 1-power*.55;
+          const u=w*Math.cos(theta),v=d*Math.sin(theta);
+          line(u,v,u*r,v*r,i%2?paper:color,.86,2);
+          dot(u*r-1,v*r-1,2);
+        }
+        if (form==='drain' || id==='pesci') {
+          const dx=h.owner.x-cx-x, dy=h.owner.y-cy-y-17;
+          line(0,-9,dx,dy,color,.8,2);
+          for(let i=0;i<4;i++){const q=(elapsed*2+i/4)%1;dot(dx*q,dy*q-9*(1-q),3);}
+        } else ring(0,0,w*(1-power*.64),d*(1-power*.64),paper,.84,hot?2:1);
+        break;
+      case 'pool':
+      case 'mold':
+      case 'oxygen':
+      case 'squall':
+      case 'bubbles':
+        for (let i=0;i<9;i++) {
+          const q=(i*.37+elapsed*(hot?1.7:1))%1, u=w*(i-4)*.21;
+          const v=-q*(hot?29:14)+Math.sin(i*4)*4;
+          const r=1+(i%3);
+          if(form==='squall')line(u+4,-34-v,u,-21-v,paper,.83);
+          else if(id==='ghiaccio'){
+            px.tri(P,x+u-3,y,x+u,y-8-power*(12+i%4*3),x+u+3,y,color,a);
+            line(u,0,u,-6-power*11,paper);
+          } else if(form==='mold') {
+            dot(u,v,r+1,color);dot(u+2,v,r,'#e1ff96');
+          } else ring(u,v,r,r,i%2?color:paper,.89);
+        }
+        if (form==='bubbles') {
+          const r=hot ? 10+p*11 : 4+p*7;
+          ring(0,-13,r,r,color,1,2);ring(0,-13,r-2,r-2,paper,.65);
+          spark(-r*.55,-13-r*.58,3);
+          if (hot) {line(-w,-13,w,-13,paper,1,2);line(0,-29,0,-2,paper,1,2);}
+        } else ring(0,-3,w*.82,d*.65,color,.9,2);
+        break;
+      case 'age':
+        for (const s of [-1,1]) {
+          const u=s*19;
+          for(const m of [-1,1]) {
+            const v=-20+10*m;
+            line(u-7,v,u+7,v,paper,1,2);
+            line(u-6,v,u,-20,color,1,2);line(u+6,v,u,-20,color,1,2);
+            const sand=6*(m===1?power:1-power);
+            px.tri(P,x+u-sand,y+v-m*2,x+u+sand,y+v-m*2,x+u,y+v-m*(2+sand),paper,a);
+          }
+          dot(u,-20+(elapsed*24)%7,1);
+        }
+        break;
+      case 'chase':
+        for(let i=0;i<5;i++) {
+          const u=dir*(i-4)*7,v=(i%2?3:-4);
+          if (power*6<i) continue;
+          px.disc(P,x+u,y+v,3,color,a,.6);
+          dot(u+dir*4,v-2,2);
+        }
+        ring(0,-14,10,10,color,.94,2);spark(0,-14,hot?14:4);
+        break;
+      case 'counter':
+        for(const s of [-1,1]) {
+          const u=s*(10+(1-power)*16);
+          for(let j=-1;j<=1;j++) {
+            const v=-17+11*j;
+            px.poly(P,[[x+u-5,y+v],[x+u,y+v-8],[x+u+5,y+v],[x+u,y+v+7]],color,.8*a);
+            line(u-4,v,u,v-7,paper);
+            line(u-2,v+3,u+3,v-2,paper);
+          }
+          line(u,-14,-u,-14,color,.9);
+        }
+        if(hot)spark(0,-14,10);
+        break;
+      case 'erase':
+        for(let i=0;i<7;i++) {
+          const dx=(i%2?1:-1)*(hot?p*20:(1-power)*9),v=-4-i*5;
+          line(-w+dx,v,w+dx,v-5,ink,.85,4);
+          line(-w+dx,v,w+dx,v-5,i%3?color:paper,.97,2);
+        }
+        line(-w*power,0,w*power,-39,paper,1,2);
+        break;
+      case 'charge':
+        for (const s of [-1,1]) {
+          line(s*w,0,s*(1-power)*w,-6,color,1,3);
+          line(s*w,-5,s*(1-power)*w,-10,paper);
+          if (hot) line(s*7,2,s*3,-30*p,color,1,5);
+        }
+        spark(0,-3,hot?7:3);
+        break;
+    }
+  }
+
+  function draw(P, cx, cy) {
+    if (!fight()) return;
+    for (const h of G.world.hazards) if (h.standFx) drawZone(P,h,cx,cy);
   }
 
   function gauge(g, a, x, y, width, height = 3) {
@@ -353,9 +527,9 @@
 
   function banner(g) {
     const c = fight(), cue = c?.data.enemyUltimateNotice;
-    if (!cue || c.t - cue.time >= .92 || !G.f12) return;
+    if (!cue || !hittable(cue.who) || cue.phase !== cue.who.phaseI || c.t - cue.time >= .92 || !G.f12) return;
     const stamp = G.f12.bake(cue.name, '#fff4da', { outline: '#1d1329' });
-    const x = Math.round((G.UW - stamp.width) / 2), y = G.hud?.steps ? 92 : 67;
+    const x = Math.round((G.UW - stamp.width) / 2), y = G.hud?.steps ? 92 : c.spec.p5Boss && !c.spec.skills ? 54 : 67;
     g.fillStyle = '#231c32';
     g.fillRect(x - 8, y - 3, stamp.width + 16, stamp.height + 6);
     g.fillStyle = cue.color;

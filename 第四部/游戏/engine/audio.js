@@ -10,7 +10,7 @@
   const JA = () => (window.JOJO_AUDIO = window.JOJO_AUDIO || { music: {}, sfx: {} });
   const meta = () => (G.D && G.D.audio) || null;
   const sfxMeta = (n) => { const m = meta(); return m && m.sfx ? m.sfx[n] : null; };
-  const musicMeta = (n) => { const m = meta(); return m && m.music ? m.music[n] : null; };
+  const musicMeta = n => G.battleScore?.themes[n] || meta()?.music?.[n] || null;
 
   let dctx = null;                 // 解码用的上下文（用户手势前是 OfflineAudioContext，之后是真的 AudioContext）
   const bufs = Object.create(null);         // 音效 → AudioBuffer
@@ -226,7 +226,7 @@
     const m = musicMeta(name) || {};
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.loop = true;
+    src.loop = m.loop !== false;
     const lp = loopPts(buf, m);
     src.loopStart = lp.s;
     src.loopEnd = lp.e;
@@ -434,7 +434,14 @@
           if (tk !== token) return;
           if (!A.ctx || !A.unlocked) { pending = { name, o: oo, token: tk, stream: true }; return; }
           playStream(st, name, oo);
-        }, (e) => { G.dbg.ev('music_fail', { name, msg: String(e && e.message) }); });
+        }, (e) => {
+          G.dbg.ev('music_fail', { name, msg: String(e && e.message) });
+          // 公开包不附个人配乐。旧请求失败时，不能把已经切走的章节切回战斗音乐。
+          if (tk === token && G.battleScore?.themes[name] && G.world?.combat) {
+            const fallback = G.world.fight?.spec.music;
+            if (fallback !== null) return this.music(fallback || 'battle', {fade: .2});
+          }
+        });
       }
       return loadTrack(name).then((buf) => {
         if (tk !== token) return;

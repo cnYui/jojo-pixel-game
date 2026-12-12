@@ -400,6 +400,11 @@
       G.audio.stopMusic(.8); await G.res.loadPack('bg_common'); await G.res.loadPack('bg_' + c.key);
       G.audio.releaseExcept(c.music); G.audio.prefetch(c.music.slice(0, 2)); transitioning = false;
       await c.run(G.S);
+      // 一部分终章只有尾声，补齐章末定格。已有箭头的章节不重播。
+      if (id === G.runId && G.battleScore.endingRun !== id) {
+        G.fadeA = 0;
+        await G.S.tbc();
+      }
       if (id !== G.runId) return;
       G.progress.complete(idx);
       G.ui.hints = []; G.post.clear(); G.cam.zoom = null; G.world.zoom = null;

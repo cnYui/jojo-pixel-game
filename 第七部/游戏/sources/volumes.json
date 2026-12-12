@@ -1,0 +1,145 @@
+{
+  "description": "日文单行本书目与纸本 ISBN 索引。非漫画文件，集英社链接由 ISBN 生成，维护期间可能不可用。",
+  "records": "https://opentomedb.com/w/w_8346f382a23e/",
+  "series": "https://jojo-portal.com/anime/sbr/story/",
+  "volumes": [
+    {
+      "volume": 1,
+      "isbn": "9784088736013",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-873601-3",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475437",
+      "preview": "https://shonenjumpplus.com/volume/9253191257952264682",
+      "previewUntil": "2026-12-31"
+    },
+    {
+      "volume": 2,
+      "isbn": "9784088736136",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-873613-6",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475458"
+    },
+    {
+      "volume": 3,
+      "isbn": "9784088736730",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-873673-0",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475489"
+    },
+    {
+      "volume": 4,
+      "isbn": "9784088736891",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-873689-1",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475523"
+    },
+    {
+      "volume": 5,
+      "isbn": "9784088738451",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-873845-1",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475544"
+    },
+    {
+      "volume": 6,
+      "isbn": "9784088738901",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-873890-1"
+    },
+    {
+      "volume": 7,
+      "isbn": "9784088741178",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874117-8"
+    },
+    {
+      "volume": 8,
+      "isbn": "9784088741192",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874119-2",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475618"
+    },
+    {
+      "volume": 9,
+      "isbn": "9784088741475",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874147-5",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475642"
+    },
+    {
+      "volume": 10,
+      "isbn": "9784088742854",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874285-4"
+    },
+    {
+      "volume": 11,
+      "isbn": "9784088743363",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874336-3",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475718"
+    },
+    {
+      "volume": 12,
+      "isbn": "9784088743622",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874362-2",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475746"
+    },
+    {
+      "volume": 13,
+      "isbn": "9784088744209",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874420-9",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475782"
+    },
+    {
+      "volume": 14,
+      "isbn": "9784088744384",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874438-4"
+    },
+    {
+      "volume": 15,
+      "isbn": "9784088745183",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874518-3",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475866"
+    },
+    {
+      "volume": 16,
+      "isbn": "9784088745749",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874574-9",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475899"
+    },
+    {
+      "volume": 17,
+      "isbn": "9784088746487",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874648-7",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475939"
+    },
+    {
+      "volume": 18,
+      "isbn": "9784088747255",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874725-5",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007475969"
+    },
+    {
+      "volume": 19,
+      "isbn": "9784088747699",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-874769-9"
+    },
+    {
+      "volume": 20,
+      "isbn": "9784088700601",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-870060-1"
+    },
+    {
+      "volume": 21,
+      "isbn": "9784088700991",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-870099-1",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007476082"
+    },
+    {
+      "volume": 22,
+      "isbn": "9784088701608",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-870160-8"
+    },
+    {
+      "volume": 23,
+      "isbn": "9784088702063",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-870206-3"
+    },
+    {
+      "volume": 24,
+      "isbn": "9784088702537",
+      "link": "https://www.shueisha.co.jp/books/items/contents.html?isbn=978-4-08-870253-7",
+      "digital": "https://shonenjumpplus.com/volume/4856001361007476191"
+    }
+  ]
+}

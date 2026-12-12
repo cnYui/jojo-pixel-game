@@ -258,10 +258,17 @@
       this.spec = spec || {};
       this.layers = this.spec.layers || [];
       this.fg = this.spec.fg || [];
+      this.depth = G.stageDepth?.plan(this.spec);
     }
-    draw(g, camX, t, st) { for (const L of this.layers) this.layer(g, L, camX, t, st); }
+    draw(g, camX, t, st) {
+      if (this.depth) return G.stageDepth.draw(g, this, camX, t, st);
+      for (const L of this.layers) this.layer(g, L, camX, t, st);
+    }
     // 前景（角色前面）：默认 alpha 1（和银魂不同）
-    drawFg(g, camX, t, st) { for (const L of this.fg) this.layer(g, L, camX, t, st); }
+    drawFg(g, camX, t, st) {
+      for (const L of this.fg) this.layer(g, L, camX, t, st);
+      if (this.depth) G.stageDepth.render(g, this, camX, t, st, true);
+    }
     layer(g, L, camX, t, st) {
       if (!L) return;
       // 公共 key：stage.state[key] 为真才画（pick / tint 的 key 另有意思，它们自己处理）

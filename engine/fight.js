@@ -48,7 +48,6 @@
     if(spec.lead)c.setLead(spec.lead);
     if(!saved.some(s=>s.a===W.player))saved.push(capture(W.player));
     const initialPlayer=W.player;
-    if(spec.music!==null)G.audio.music(spec.music||'battle',.5);
     G.dbg.resetCounts();
     function prepareParty(){
       // 重试从同一位置和属性开始，机关设置的停步、缩小和磁化不能跨尝试遗留。
@@ -80,6 +79,7 @@
     }
     const tick=dt=>{
       if(!active())return true;if(!W.combat||W.cine||phaseBusy||outcome)return false;
+      G.battleScore?.update(c);
       if(spec.tick)spec.tick(c,dt);
       if(W.player.hp<=0&&spec.losable||spec.vip&&actor(spec.vip)&&actor(spec.vip).hp<=0||spec.failWhen&&spec.failWhen(c)){c.fail();return false;}
       if(spec.endWhen&&spec.endWhen(c)||spec.survive&&c.t>=spec.survive){c.end();return false;}
@@ -142,7 +142,7 @@
         for(let wi=checkpoint?checkpoint.wave:0;wi<spec.waves.length&&active();wi++){
           c.wave=wi;W.combat=false;const spawned=spec.waves[wi].map(e=>c.spawn(e));
           if(checkpoint&&wi===checkpoint.wave){const e=checkpoint.boss;e.hp=checkpoint.hp;e.phaseI=checkpoint.i+1;for(let i=0;i<=checkpoint.i;i++){e._phaseDone.add(i);Object.assign(e,e.phases[i].set||{});} }
-          if(spec.onWave)await paused(()=>spec.onWave(S,wi,spawned,attempt,c));if(!active())break;W.combat=true;G.hud.boss=c.boss;
+          if(spec.onWave)await paused(()=>spec.onWave(S,wi,spawned,attempt,c));if(!active())break;W.combat=true;G.hud.boss=c.boss;G.battleScore?.update(c);
           // 仅 ?autotest=1 的调试开关，不是通关证据：指定战斗开场 1 秒后判胜，让测试跳过战斗直达后面的剧情。
           // 放在第一波生成并开打之后，c.end() 会走本场战斗真正的 after 收尾；每次尝试只挂一次，多波战斗不会重复排计时。
           if(!autowinArmed && G.dbg && G.dbg.autowin && G.dbg.autowin.has(spec.id)){
@@ -155,7 +155,7 @@
           if(outcome==='lose'){lost=true;break;}if(outcome==='win')break;
         }
         if(!active())break;
-        if(!spec.waves.length){W.combat=true;await guard(G.until(()=>outcome));if(!active())break;lost=outcome==='lose';}
+        if(!spec.waves.length){W.combat=true;G.battleScore?.update(c);await guard(G.until(()=>outcome));if(!active())break;lost=outcome==='lose';}
         if(lost){if(await failed())continue;break;}
         const finishes=c.enemies().map(e=>e._finishing).filter(Boolean);if(finishes.length)await guard(Promise.all(finishes));if(!active())break;
         result='win';if(G.EXTRA&&G.EXTRA.won)G.EXTRA.won(c,attempt,assist);if(typeof spec.after==='function')await guard(spec.after(S,c.enemies(),attempt,c));else if(spec.after)G.audio.music(spec.after,.5);break;
@@ -167,7 +167,7 @@
         for(const a of managed){if(a.stand)a.stand.recall({instant:true});if(a.mem&&a.mem.buzz&&a.mem.buzz.stop)a.mem.buzz.stop(.05);}
         for(const a of managed)if(a.team==='object'||a.team==='npc')a.remove=true;
         for(const s of saved){for(const k of stateKeys)if(k!=='x'&&k!=='y')s.a[k]=s.values[k];s.a.team=s.a===W.player?'player':s.values.team;if(s.a.stand)s.a.stand.recall();}
-        G.party.locked=previous.locked;if(G.party.rebuildFollow)G.party.rebuildFollow();G.uifx.vsTag(null);G.input.lockOk(.8);G.hud.reset();G.ui.hints=[];W.fight=null;G.post.filter('sepia',null);
+        G.party.locked=previous.locked;if(G.party.rebuildFollow)G.party.rebuildFollow();G.uifx.vsTag(null);G.input.lockOk(.8);G.hud.reset();G.ui.hints=[];G.battleScore?.finish(c);W.fight=null;G.post.filter('sepia',null);
       }
       listeners.clear();const i=W.ticks.indexOf(tick);if(i>=0)W.ticks.splice(i,1);
     }
