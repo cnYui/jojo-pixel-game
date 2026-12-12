@@ -3,7 +3,8 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, copyFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('../../../',import.meta.url)));
-const dir='art/episodes/review-main', out=dir+'/motion';
+const full=process.argv.includes('--campaign');
+const dir=full?'art/episodes/campaign':'art/episodes/review-main', out=dir+'/motion';
 mkdirSync(out,{recursive:true});
 const magick=(args,input)=>execFileSync('magick',args,{input,maxBuffer:16<<20});
 const round=Math.round, clamp=n=>Math.min(1,Math.max(0,n));
@@ -27,6 +28,29 @@ const parts={
   johnny:   [31,43,24,32,44,46,44,23],
   gyro:     [32,46,26,33,44,46,44,22]
 };
+// 原画袖口和近眼的坐标按每张站姿标定，配色从各自服装取样。
+const campaign={
+  dio:[30,43,28,35,45,46,43,21,'791329 f8dfbd 572033 f5cc4b'],
+  will:[31,44,28,35,45,45,44,22,'acb3cb f3efff 2f2941 fde35c'],
+  speed:[30,43,27,35,44,46,42,20,'201633 452c5d 1b1326 f8c786'],
+  caesar:[30,43,27,34,45,45,43,21,'265299 78acf5 124184 68b6fa'],
+  lisa:[29,44,26,35,44,45,43,18,'bb755e ffe2b9 291333 625587'],
+  knight:[30,44,25,34,45,44,44,22,'311830 60375a 33132b f99813'],
+  brute:[28,43,21,35,46,45,44,16,'803622 c8733b 732e24 b65d2f'],
+  stone:[30,43,25,35,45,46,44,22,'428963 8fce96 007073 f3b331'],
+  fire:[30,43,26,35,45,45,45,22,'a53218 fd5325 650c21 ed4314'],
+  wind:[30,43,26,35,45,45,44,21,'58618f cdceec 1e2053 81bafd'],
+  emperor:[29,43,26,36,46,45,44,22,'b8784b ffbd83 481460 f7b032'],
+  diego:[30,44,27,34,44,45,44,22,'0573a1 32b3d0 f8c051 f7e697'],
+  sand:[30,43,27,35,45,46,43,22,'994530 e69350 8f5125 f8c091'],
+  hot:[31,44,27,34,44,46,43,23,'9e0345 fa3384 3c1e34 ffe72c'],
+  valentine:[30,43,27,35,44,45,43,18,'b51260 ff4088 a71663 fd628f'],
+  ringo:[30,43,26,34,44,45,42,18,'756087 ae98bf 6c4c88 d6b7de'],
+  scarf:[29,43,27,35,45,44,45,18,'12332b 075950 193734 f8a838'],
+  magnet:[29,43,26,35,46,45,45,18,'b86541 fbc497 8e492b c7804b'],
+  eleven:[30,42,26,35,45,45,44,18,'c1804f f9d999 732d16 fbd593']
+};
+Object.assign(parts,campaign);
 function readBody(id){
   const src=buffer(80,64);
   magick([dir+'/idle/'+id+'.png','-depth','8','rgba:-']).copy(src.pix);
@@ -36,7 +60,7 @@ function readBody(id){
     const c=src.get(x,y);
     if(!(c&255))continue;
     let layer=4;
-    if(y>=neck&&x<outer&&['gyro','joseph'].includes(id))layer=0;
+    if(y>=neck&&x<outer&&(['gyro','joseph'].includes(id)||full))layer=0;
     else if(y>=neck && y<=cuff && x<inner+(y<neck+4?1:0))layer=5;
     else if(y>=neck+2 && y<=cuff && x>=far)layer=3;
     else if(y>=hip)layer=x<38?2:1;
@@ -84,7 +108,7 @@ function readBody(id){
     }
     const active=guard||brace||strike;
     for(let j=0;j<6;j++)if(!active||j!==3&&j!==5)drawLimb(j);
-    if(idle&&i===6){
+    if(idle&&i===6&&!full){
       for(let y=0;y<2;y++)for(let x=-1;x<=1;x++)
         put(eyeX+x,eyeY+sink+y,y?0x30162bff:0xffcc91ff);
     }
@@ -105,7 +129,7 @@ function motion(id,draw){
   }
   img.save(out+'/'+id+'.png');
 }
-for(const id of ['josuke','giorno'])motion(id,readBody(id));
+if(!full)for(const id of ['josuke','giorno'])motion(id,readBody(id));
 
 // 上臂、前臂和手腕分开画。曲肘方向随格挡、蓄力和出手变化。
 const ink=0x120e22ff;
@@ -115,7 +139,7 @@ function arms(dst,id,action,i,force,dx,sink,neck){
     joseph:[0xc87636ff,0xffcd8cff,0x17223cff,0xf4b336ff],
     gyro:[0x581d77ff,0xae57a9ff,0x172467ff,0x557affff],
     johnny:[0x9892b9ff,0xfbf8ffff,0xb71721ff,0xfff9deff]
-  }[id];
+  }[id]||campaign[id][8].split(' ').map(v=>parseInt(v+'ff',16));
   function dot(x,y,r,c){
     for(let j=-r;j<=r;j++)for(let k=-r;k<=r;k++)
       if(j*j+k*k<=(r+.35)**2)dst.put(x+k,y+j,c);
@@ -168,7 +192,7 @@ function fall(frame,i){
 }
 const moves=['idle','walk','dodge','jab','cross','rise','guard','hurt','down','skill','rush','windup'];
 function trial(part,id){
-  const root=part+'/游戏/assets',draw=readBody(id);
+  const root=full?out:part+'/游戏/assets',draw=readBody(id);
   const sheet=buffer(320,36*moves.length);
   for(const [row,action] of moves.entries())for(let i=0;i<8;i++){
     const cel=draw(action,i);
@@ -181,7 +205,7 @@ function trial(part,id){
       small.put(x,y,c);
     }
     // 微缩后补回被采样掉的眉眼暗线和眼白。
-    if(cel.face){
+    if(cel.face&&!full){
       const [x,y]=cel.face;
       const iris=id==='joseph'?0x27705aff:0x2455a1ff;
       small.put(x-1,y-1,ink); small.put(x,y-1,ink);
@@ -200,8 +224,10 @@ function trial(part,id){
     }
     blit(small,sheet,i,row);
   }
+  if(full)return sheet.save(root+'/'+id+'.png');
   sheet.save(root+'/trial-'+id+'.png');
   copyFileSync(dir+'/idle/'+id+'.png',root+'/'+id+'.png');
 }
-for(const [part,name] of [['第一部','jonathan'],['第二部','joseph'],['第七部','johnny'],['第七部','gyro']])trial(part,name);
-copyFileSync(dir+'/tusk/tusk.png','第七部/游戏/assets/trial-tusk.png');
+if(full)for(const id of Object.keys(campaign))trial(null,id);
+else for(const [part,name] of [['第一部','jonathan'],['第二部','joseph'],['第七部','johnny'],['第七部','gyro']])trial(part,name);
+if(!full)copyFileSync(dir+'/tusk/tusk.png','第七部/游戏/assets/trial-tusk.png');

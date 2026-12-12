@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JoJo 的奇妙冒险 · 像素故事选集</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff6dc;background:#110f21;font-family:"Microsoft YaHei",sans-serif}
+main{margin:auto;width:min(94vw,1250px);padding:4vh 0}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:2px solid #f7c670;padding-bottom:1.5vh}
+header span,footer,b{color:#f7c670;font-size:clamp(12px,1.15vw,17px)}
+h1,h2{margin:0;font-weight:900;letter-spacing:.03em}h1{font-size:clamp(19px,2.25vw,36px)}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;padding:2vh 0}
+a{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
+  height:min(75vh,60vw,760px);min-height:270px;text-decoration:none;color:inherit;padding:1.8vw;
+  background:center/cover var(--bg);outline:1px solid #faf1ce36}
+a:after,a:before{content:"";position:absolute;inset:0;z-index:-1}
+a:before{background:linear-gradient(140deg,#140e2ad9,transparent 50%),repeating-linear-gradient(0deg,#100a290f 0px 1px,transparent 1px 3px)}
+a:after{background:linear-gradient(transparent 35%,#0d0b20ee 80%,#0d0b20)}
+a:focus-visible,a:hover{outline:3px solid var(--ink)}
+img{position:absolute;top:3%;left:50%;transform:translateX(-50%);height:115%;z-index:-1;transition:transform .32s;filter:drop-shadow(2px 4px 0 #100c2440)}
+a:hover img,a:focus-visible img{transform:translateX(-50%) scale(1.04)}
+a:last-child img{height:89%;top:7%;left:56%}
+i{position:absolute;top:2%;left:5%;font:italic 900 clamp(36px,6vw,88px) Georgia,serif;color:var(--ink);text-shadow:3px 3px #130e25}
+b{color:var(--ink);letter-spacing:.12em;font-family:Georgia,serif}
+h2{font-size:clamp(25px,3.45vw,53px);margin:.3vw 0 .8vw}
+small{font-size:clamp(12px,1.22vw,17px);color:#ffedcd}strong{margin-top:2.5vh;color:var(--ink);display:flex;justify-content:space-between;border-top:1px solid;padding-top:1.2vh;font-size:clamp(14px,1.4vw,21px)}
+footer{color:#b3a7c8}
+@media(max-aspect-ratio:4/5){
+main{padding:2vh 0}section{grid-template-columns:1fr;gap:1.5vh}a{padding:4vw;height:26vh;min-height:169px}
+img{left:77%;height:167%}a:last-child img{left:78%;height:123%}
+a:after{background:linear-gradient(90deg,#0d0b20 0%,#0d0b20d0 36%,transparent 70%)}
+i{left:auto;right:4%}strong{width:51%;margin-top:1.4vh}header span{letter-spacing:0}h2{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){img{transition:none}}
+</style>
+<main>
+<header><h1>JoJo 的奇妙冒险</h1><span>像素故事选集　／　选择篇章</span></header>
+<section>
+<a style="--ink:#ffce65;--bg:url('第一部/游戏/assets/campaign/3.png')" href="第一部/游戏/index.html?themes=jonathan,continued">
+<img src="第一部/游戏/assets/hero.png" alt=""><i>01</i><b>PHANTOM BLOOD</b>
+<h2>幻影之血</h2><small>乔纳森　／　调息与波纹 · 十章</small><strong>进入庄园<span>▶</span></strong></a>
+<a style="--ink:#aff0a1;--bg:url('第二部/游戏/assets/campaign/9.png')" href="第二部/游戏/index.html?themes=joseph,continued">
+<img src="第二部/游戏/assets/hero.png" alt=""><i>02</i><b>BATTLE TENDENCY</b>
+<h2>战斗潮流</h2><small>乔瑟夫与西撒　／　佯攻与换人 · 十章</small><strong>走上街头<span>▶</span></strong></a>
+<a style="--ink:#82f4fa;--bg:url('第七部/游戏/assets/continental/mesa.png')" href="第七部/游戏/index.html?themes=johnny,continued">
+<img src="第七部/游戏/assets/hero.png" alt=""><i>07</i><b>STEEL BALL RUN</b>
+<h2>飙马野郎</h2><small>乔尼与杰洛　／　九站赛季 · 五种结局</small><strong>前往起点<span>▶</span></strong></a>
+</section>
+<footer><span>方向键选择　回车进入　或点选封面</span><span>进度保存在当前浏览器</span></footer>
+</main>
+<script>
+const games=[...document.links];
+document.addEventListener('keydown',e=>{
+  const i=games.indexOf(document.activeElement);
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+    e.preventDefault();const step=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;
+    games[i<0?0:(i+step+3)%3].focus();
+  }else if(i<0&&e.key==='Enter')games[0].click();
+});
+</script>
+</html>

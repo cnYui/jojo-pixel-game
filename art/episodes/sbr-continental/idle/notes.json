@@ -1,0 +1,326 @@
+{
+  "cell": {
+    "width": 80,
+    "height": 64
+  },
+  "anchor": {
+    "x": 38,
+    "y": 59
+  },
+  "height": 53,
+  "alphaThreshold": 128,
+  "paletteSize": 18,
+  "mode": "adaptive",
+  "figures": [
+    {
+      "name": "diego",
+      "file": "diego.png",
+      "sourceSize": [
+        724,
+        724
+      ],
+      "sourceBounds": {
+        "x0": 243,
+        "y0": 65,
+        "x1": 582,
+        "y1": 683,
+        "width": 340,
+        "height": 619,
+        "opaque": 136259
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 24,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 24,
+        "y0": 6,
+        "x1": 52,
+        "y1": 58,
+        "width": 29,
+        "height": 53,
+        "opaque": 975
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "02a1be",
+        "f7b906",
+        "997b5a",
+        "040403",
+        "83530a",
+        "f8c58c",
+        "014755",
+        "52aa79",
+        "dbc2bc",
+        "d0a919",
+        "513b31",
+        "c67f03",
+        "d6af7e",
+        "027c94",
+        "4d3002"
+      ],
+      "sha256": "de56700923f254bcb0ece29a2c8f0f67efab698d7b544ec135f2cf00d90194ba"
+    },
+    {
+      "name": "hot",
+      "file": "hot.png",
+      "sourceSize": [
+        724,
+        724
+      ],
+      "sourceBounds": {
+        "x0": 165,
+        "y0": 43,
+        "x1": 496,
+        "y1": 683,
+        "width": 332,
+        "height": 641,
+        "opaque": 134496
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 25,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 25,
+        "y0": 6,
+        "x1": 51,
+        "y1": 58,
+        "width": 27,
+        "height": 53,
+        "opaque": 913
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "f63474",
+        "fbc60c",
+        "43c1d3",
+        "666061",
+        "8a5601",
+        "ac9a88",
+        "a71142",
+        "74e8f6",
+        "060303",
+        "0a7a8c",
+        "f4cb9e",
+        "5a1418",
+        "a07964",
+        "d98d02",
+        "48454b"
+      ],
+      "sha256": "fc7071059f3cad1808f9f9f33a7bd2fc7803e079656e36a1b797b59815d7ec28"
+    },
+    {
+      "name": "poco",
+      "file": "poco.png",
+      "sourceSize": [
+        724,
+        724
+      ],
+      "sourceBounds": {
+        "x0": 196,
+        "y0": 67,
+        "x1": 511,
+        "y1": 683,
+        "width": 316,
+        "height": 617,
+        "opaque": 136277
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 23,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 23,
+        "y0": 6,
+        "x1": 49,
+        "y1": 58,
+        "width": 27,
+        "height": 53,
+        "opaque": 1002
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "f8bb03",
+        "ad5f38",
+        "060301",
+        "4f4a4f",
+        "683a0c",
+        "ec5407",
+        "e7262d",
+        "9e2710",
+        "fcdc42",
+        "cd8b03",
+        "401d09",
+        "965d02",
+        "6d696e",
+        "d1cfd0",
+        "804023"
+      ],
+      "sha256": "a036bb3153508f8550ba3a4cda936eaf17f3f3f81f03165355a1160415c3ad3c"
+    },
+    {
+      "name": "sand",
+      "file": "sand.png",
+      "sourceSize": [
+        510,
+        1024
+      ],
+      "sourceBounds": {
+        "x0": 92,
+        "y0": 113,
+        "x1": 478,
+        "y1": 951,
+        "width": 387,
+        "height": 839,
+        "opaque": 203116
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 23,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 23,
+        "y0": 6,
+        "x1": 46,
+        "y1": 58,
+        "width": 24,
+        "height": 53,
+        "opaque": 792
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "756653",
+        "f7edda",
+        "d48146",
+        "cd0f04",
+        "8cab7f",
+        "fbd704",
+        "62342c",
+        "dac19e",
+        "f4271d",
+        "6c0905",
+        "885c30",
+        "44200f",
+        "434a30",
+        "cdc8c9",
+        "a98d65",
+        "190703",
+        "788f6a"
+      ],
+      "sha256": "baa6fd3cf03743972e9065b3ba99172585e5d3ff1fb52d6907732abc2e8a80c4"
+    },
+    {
+      "name": "valentine",
+      "file": "valentine.png",
+      "sourceSize": [
+        556,
+        1024
+      ],
+      "sourceBounds": {
+        "x0": 19,
+        "y0": 162,
+        "x1": 393,
+        "y1": 951,
+        "width": 375,
+        "height": 790,
+        "opaque": 201021
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 23,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 23,
+        "y0": 6,
+        "x1": 47,
+        "y1": 58,
+        "width": 25,
+        "height": 53,
+        "opaque": 895
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "fc4981",
+        "fcd042",
+        "7e5303",
+        "fcc99f",
+        "d892dc",
+        "967c5b",
+        "673b34",
+        "c6305b",
+        "e4b01f",
+        "4d0618",
+        "a8710a",
+        "fcd60f",
+        "673760",
+        "d69f79",
+        "871638"
+      ],
+      "sha256": "b2f9dc71e50c2240de9040abeedcd906fc6fb2244347aeed8be07411b7a24841"
+    }
+  ]
+}

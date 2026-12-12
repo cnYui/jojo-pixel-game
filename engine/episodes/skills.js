@@ -58,6 +58,7 @@
         if(C.valid())await C.wait(.26);
       }};
   }
+  G.episodeUltimate=ultimate;
   G.trialSkills=(m,hero,foe)=>{
     const first=m.part===1, ranged=m.part===7, color=m.color;
     const reach=ranged?57:32;

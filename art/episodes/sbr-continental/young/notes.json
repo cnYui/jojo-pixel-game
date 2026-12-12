@@ -1,0 +1,78 @@
+{
+  "cell": {
+    "width": 80,
+    "height": 64
+  },
+  "anchor": {
+    "x": 38,
+    "y": 59
+  },
+  "height": 44,
+  "alphaThreshold": 128,
+  "paletteSize": 18,
+  "mode": "adaptive",
+  "figures": [
+    {
+      "name": "lucy",
+      "file": "lucy.png",
+      "sourceSize": [
+        455,
+        1024
+      ],
+      "sourceBounds": {
+        "x0": 56,
+        "y0": 263,
+        "x1": 378,
+        "y1": 953,
+        "width": 323,
+        "height": 691,
+        "opaque": 156008
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 27,
+        "y": 15
+      },
+      "bounds": {
+        "x0": 27,
+        "y0": 15,
+        "x1": 47,
+        "y1": 58,
+        "width": 21,
+        "height": 44,
+        "opaque": 640
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "fb4a81",
+        "fdd042",
+        "845702",
+        "ad9478",
+        "fcc79d",
+        "9b1f43",
+        "5b031f",
+        "6c3d37",
+        "d3a72e",
+        "fed702",
+        "704802",
+        "a3784a",
+        "4a0916",
+        "e4ac85",
+        "db3e6c"
+      ],
+      "sha256": "e76ac1fd68dacb3a4de6fd819d4f0dd77309051dbf032d3db08bd232733d25f0"
+    }
+  ]
+}

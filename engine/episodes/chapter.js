@@ -64,9 +64,11 @@
   async function duel(S,leg=0,route){
     if(!route)await S.chapterCard(key);
     S.party([hero],{leader:hero});
-    const stage=[key,'sbr_desert','sbr_coast'][leg];
-    await S.setStage(stage,{x:139,y:ground,facing:1,music:'battle'});
-    await S.say(hero,[m.intro,'流沙越来越深了。撑过这十八秒，等风停！','已经能看见终点了。这次要躲开杰洛的双重回转！'][leg]);
+    const stage=route?.continental||[key,'sbr_desert','sbr_coast'][leg],floor=route?.floor??ground;
+    await S.setStage(stage,{x:139,y:floor,facing:1,music:'battle'});
+    const lines=route?.continental?['杰洛，趁风还没起来，陪我试试刚才的回转。','这棵树已经看过三次了。守住十八秒，别让铁球碰到我！','火车就要开了。最后一次，教我怎么躲开双重回转！']:
+      [m.intro,'流沙越来越深了。撑过这十八秒，等风停！','已经能看见终点了。这次要躲开杰洛的双重回转！'];
+    await S.say(hero,lines[leg]);
     const result=await S.fight({id:stage+'_duel',lead:hero,arena:[18,462],skills,
       allies:[],swap:false,vsPortrait:rival,losable:true,finish:'ko',survive:leg===1?18:undefined,
       energy:{start:36},onWave(_,wi,[enemy],attempt,c){
@@ -74,13 +76,13 @@
         if(leg===1)G.ui.hint('守住 18 秒，前后移动避开铁球',3);
         if(leg===2)enemy.energy=72;
       },
-      waves:[[{cid:rival,name:m.foe,hp:leg===1?999:leg===2?245:hp,boss:true,kit:boss,x:tour?275:243,y:ground,
+      waves:[[{cid:rival,name:m.foe,hp:leg===1?999:leg===2?245:hp,boss:true,kit:boss,x:tour?275:243,y:floor,
         speed:boss.speed,facing:-1}]]});
     return {hp:G.world.player.hp,maxHp:G.world.player.maxHp,retries:result.attempts-1};
   }
   G.STORY[key]=async S=>{await duel(S);await S.tbc();};
   window.JOJO_EPISODE={
-    tour:window.SBRCampaign,duel,
+    tour:window.SBRCampaign,duel,skills,hero,rival,
     names:[[key,'第1章　'+m.level,m.title]],
     controls:'方向键 / WASD 左右移动、前后错身。\n'+m.op+'\n看准对方命中前一刻按 L 弹反。\n'+m.hint+'。\n回车或点击确认，Esc 暂停。',
     drawWorld(g,t){
@@ -104,8 +106,8 @@
       label('JOJO    /    PART  '+m.tag,94,61,15,'#fff4dd');
       label(m.title,37,116,51,'#fff4cf');
       label(m.sub,42,162,16,m.color);
-      label('试玩   ·   '+m.level,42,211,17,'#ffefff');
-      label(m.name+'    VS    '+m.foe,42,244,15,m.color);
+      label(tour?'横贯大陆    /    九站竞逐':'全十章    /    '+(first?'从庄园到远洋':'从纽约到火山'),42,211,17,'#ffefff');
+      label(tour?'赛道抉择  ·  伙伴羁绊  ·  五种结局':first?'乔纳森  ·  波纹的传承':'乔瑟夫与西撒  ·  柱之男的挑战',42,244,15,m.color);
       g.fillStyle='#0b091bee';g.fillRect(0,342,640,18);
       label(m.hint,20,351,12,'#fff7cf');
       g.restore();

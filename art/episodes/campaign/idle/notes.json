@@ -1,0 +1,946 @@
+{
+  "cell": {
+    "width": 80,
+    "height": 64
+  },
+  "anchor": {
+    "x": 38,
+    "y": 59
+  },
+  "height": 53,
+  "alphaThreshold": 128,
+  "paletteSize": 18,
+  "mode": "adaptive",
+  "figures": [
+    {
+      "name": "brute",
+      "file": "brute.png",
+      "sourceSize": [
+        239,
+        408
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 238,
+        "y1": 407,
+        "width": 239,
+        "height": 408,
+        "opaque": 76498
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 21,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 21,
+        "y0": 6,
+        "x1": 51,
+        "y1": 58,
+        "width": 31,
+        "height": 53,
+        "opaque": 1292
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "830f1b",
+        "bd5020",
+        "06c8e4",
+        "dfa173",
+        "9deaf7",
+        "692413",
+        "983919",
+        "080206",
+        "946046",
+        "cb1e1d",
+        "2ddaee",
+        "cd8c5d",
+        "d3682c",
+        "774d39",
+        "2f0f0b",
+        "ac151d"
+      ],
+      "sha256": "31344db4e54945c85dacca1fd4bd8e630dc931694c65392d142fe90a554c2aba"
+    },
+    {
+      "name": "caesar",
+      "file": "caesar.png",
+      "sourceSize": [
+        278,
+        533
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 277,
+        "y1": 532,
+        "width": 278,
+        "height": 533,
+        "opaque": 106190
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 23,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 23,
+        "y0": 6,
+        "x1": 50,
+        "y1": 58,
+        "width": 28,
+        "height": 53,
+        "opaque": 1061
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "4c8eca",
+        "e5ad17",
+        "a65089",
+        "040303",
+        "fa99d1",
+        "facb50",
+        "916d22",
+        "5f5262",
+        "bab7c2",
+        "285a8f",
+        "fac296",
+        "da9368",
+        "4b2c1d",
+        "c48d0e",
+        "cb68a4"
+      ],
+      "sha256": "b0d3b4f80722a2119a1e9ea7d0ebe87fbb7a1903db0d393c0fdfb12da4f0be21"
+    },
+    {
+      "name": "dio",
+      "file": "dio.png",
+      "sourceSize": [
+        253,
+        532
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 252,
+        "y1": 531,
+        "width": 253,
+        "height": 532,
+        "opaque": 102036
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 24,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 24,
+        "y0": 6,
+        "x1": 48,
+        "y1": 58,
+        "width": 25,
+        "height": 53,
+        "opaque": 1004
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "8342f5",
+        "d1980c",
+        "8c122a",
+        "8f8a92",
+        "facb4d",
+        "060202",
+        "562e9c",
+        "f9c195",
+        "4d211e",
+        "b78637",
+        "c7c2cc",
+        "875d16",
+        "13366a",
+        "d9976d",
+        "3c1163"
+      ],
+      "sha256": "f2139d3689afb417d94314a6d29615c66444a212eb32ab99bf319e1201d7b9d6"
+    },
+    {
+      "name": "eleven",
+      "file": "eleven.png",
+      "sourceSize": [
+        268,
+        549
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 267,
+        "y1": 548,
+        "width": 268,
+        "height": 549,
+        "opaque": 113034
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 24,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 24,
+        "y0": 6,
+        "x1": 49,
+        "y1": 58,
+        "width": 26,
+        "height": 53,
+        "opaque": 1073
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "dd980f",
+        "f8be85",
+        "050403",
+        "635d5a",
+        "7c5729",
+        "cc9056",
+        "c3c2c3",
+        "4f4741",
+        "f6d09f",
+        "a2743c",
+        "efaf1e",
+        "322d2c",
+        "e6b174",
+        "a0825e",
+        "513a20"
+      ],
+      "sha256": "1b8840877ae9c51bc31377fc943d07df625d74d7e25dd42b3ec38c06eb424b43"
+    },
+    {
+      "name": "emperor",
+      "file": "emperor.png",
+      "sourceSize": [
+        254,
+        445
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 253,
+        "y1": 444,
+        "width": 254,
+        "height": 445,
+        "opaque": 88478
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 23,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 23,
+        "y0": 6,
+        "x1": 52,
+        "y1": 58,
+        "width": 30,
+        "height": 53,
+        "opaque": 1249
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "eb9e07",
+        "877788",
+        "621c79",
+        "94590d",
+        "fbbe93",
+        "080308",
+        "f9b413",
+        "904a50",
+        "532814",
+        "cf800b",
+        "401957",
+        "ab9ba6",
+        "eda36d",
+        "ba7570",
+        "efe3ec"
+      ],
+      "sha256": "2ddc43f377ade9bd111f66b239007f73e8727c11bc6e762e4f452584773198bf"
+    },
+    {
+      "name": "fire",
+      "file": "fire.png",
+      "sourceSize": [
+        248,
+        435
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 247,
+        "y1": 434,
+        "width": 248,
+        "height": 435,
+        "opaque": 79740
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 22,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 22,
+        "y0": 6,
+        "x1": 51,
+        "y1": 58,
+        "width": 30,
+        "height": 53,
+        "opaque": 1181
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f87306",
+        "f64202",
+        "8a768e",
+        "961014",
+        "f5e404",
+        "d0bbd2",
+        "090206",
+        "6d5f71",
+        "c8433c",
+        "c61910",
+        "561915",
+        "a48cac",
+        "30202a",
+        "9c2e0d",
+        "f5b100",
+        "efe3ee"
+      ],
+      "sha256": "fe7413abb26e88a8deb0f3917c4ccf89ce25eb5bfb21a8d49a101e3b45555de1"
+    },
+    {
+      "name": "knight",
+      "file": "knight.png",
+      "sourceSize": [
+        252,
+        433
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 251,
+        "y1": 432,
+        "width": 252,
+        "height": 433,
+        "opaque": 79969
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 20,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 20,
+        "y0": 6,
+        "x1": 50,
+        "y1": 58,
+        "width": 31,
+        "height": 53,
+        "opaque": 1198
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "e75d03",
+        "d21918",
+        "f8ac05",
+        "865617",
+        "8e0f1a",
+        "da7f03",
+        "4f3421",
+        "080207",
+        "312531",
+        "eb9c04",
+        "370f0c",
+        "a1610c",
+        "7e4009",
+        "6b0b13",
+        "c3760b",
+        "b01318"
+      ],
+      "sha256": "93a66f9eb9ab9a12e5b3cd9be96c905d99f8a04f0ca4aaad5848ab1bba6afe99"
+    },
+    {
+      "name": "lisa",
+      "file": "lisa.png",
+      "sourceSize": [
+        262,
+        514
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 261,
+        "y1": 513,
+        "width": 262,
+        "height": 514,
+        "opaque": 102073
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 22,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 22,
+        "y0": 6,
+        "x1": 48,
+        "y1": 58,
+        "width": 27,
+        "height": 53,
+        "opaque": 1090
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "f2ba09",
+        "5c3d3d",
+        "040202",
+        "d6a583",
+        "7d1528",
+        "fac398",
+        "7a5b13",
+        "a67356",
+        "2d244b",
+        "560e1a",
+        "ebab39",
+        "795c43",
+        "4e2f31",
+        "7f3720",
+        "2a1618"
+      ],
+      "sha256": "2538632cb42081e9dd4943ac1a47acc8d2504ad42387580b247c664af866c961"
+    },
+    {
+      "name": "magnet",
+      "file": "magnet.png",
+      "sourceSize": [
+        338,
+        544
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 337,
+        "y1": 543,
+        "width": 338,
+        "height": 544,
+        "opaque": 135911
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 21,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 21,
+        "y0": 6,
+        "x1": 53,
+        "y1": 58,
+        "width": 33,
+        "height": 53,
+        "opaque": 1296
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "e78203",
+        "f9b280",
+        "b3b3b5",
+        "1259b5",
+        "81401a",
+        "070402",
+        "ab8c76",
+        "de7d48",
+        "625f5e",
+        "5a2d15",
+        "b25803",
+        "033285",
+        "ec9a66",
+        "f9e8bf",
+        "a55f38"
+      ],
+      "sha256": "06e72a6b7ed48951d72f14d7c2ae1fffbc5be780769826b91905934b8a948cda"
+    },
+    {
+      "name": "ringo",
+      "file": "ringo.png",
+      "sourceSize": [
+        265,
+        547
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 264,
+        "y1": 546,
+        "width": 265,
+        "height": 547,
+        "opaque": 107031
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 24,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 24,
+        "y0": 6,
+        "x1": 49,
+        "y1": 58,
+        "width": 26,
+        "height": 53,
+        "opaque": 1016
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "e59653",
+        "a995bd",
+        "756089",
+        "040303",
+        "90532e",
+        "0e3a89",
+        "4e3f56",
+        "f3dca3",
+        "e4a61b",
+        "673c1b",
+        "bfa370",
+        "c8723b",
+        "8f7ba2",
+        "776056",
+        "bbabcc"
+      ],
+      "sha256": "4e7b8cb0ec61b34727ad208f171072d1a2bb8bbb2b78e15382b772a80e858f7c"
+    },
+    {
+      "name": "scarf",
+      "file": "scarf.png",
+      "sourceSize": [
+        318,
+        547
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 317,
+        "y1": 546,
+        "width": 318,
+        "height": 547,
+        "opaque": 132711
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 22,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 22,
+        "y0": 6,
+        "x1": 52,
+        "y1": 58,
+        "width": 31,
+        "height": 53,
+        "opaque": 1258
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "ae1731",
+        "f1b531",
+        "978b85",
+        "060303",
+        "fac594",
+        "1d5693",
+        "bc802c",
+        "2f4849",
+        "503a15",
+        "eb4264",
+        "65071c",
+        "e8955f",
+        "d1cbc7",
+        "8b6120",
+        "021e59"
+      ],
+      "sha256": "a0d67bfd5f4b55b6b36a1fe0614b5fc74754dbba01c8f6b926d18f0fe0ab3649"
+    },
+    {
+      "name": "speed",
+      "file": "speed.png",
+      "sourceSize": [
+        261,
+        533
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 260,
+        "y1": 532,
+        "width": 261,
+        "height": 533,
+        "opaque": 102332
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 23,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 23,
+        "y0": 6,
+        "x1": 48,
+        "y1": 58,
+        "width": 26,
+        "height": 53,
+        "opaque": 1011
+      },
+      "floorY": 58,
+      "footX": 38,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "facb50",
+        "f41c9e",
+        "5b3297",
+        "a67614",
+        "040302",
+        "b4a3a0",
+        "9d0959",
+        "fbc294",
+        "281e39",
+        "d49b10",
+        "625968",
+        "4e3912",
+        "e6996d",
+        "e0aaca",
+        "52353a"
+      ],
+      "sha256": "80f2f77f2fa1779754818541d399be585f10122f4bb1f7323fef43ef46358834"
+    },
+    {
+      "name": "stone",
+      "file": "stone.png",
+      "sourceSize": [
+        222,
+        441
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 221,
+        "y1": 440,
+        "width": 222,
+        "height": 441,
+        "opaque": 76481
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 24,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 24,
+        "y0": 6,
+        "x1": 50,
+        "y1": 58,
+        "width": 27,
+        "height": 53,
+        "opaque": 1141
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "f5b408",
+        "629a76",
+        "a06b0e",
+        "05595b",
+        "050504",
+        "f0d0a7",
+        "8ec89d",
+        "487157",
+        "ba9b1c",
+        "56320b",
+        "d88d05",
+        "75762d",
+        "8b7e7a",
+        "053f40",
+        "485131"
+      ],
+      "sha256": "dc0fa103726489433044fbece44a05cdb3d7dc2e96ef5e5b05b4f0bbf2b8ddaa"
+    },
+    {
+      "name": "will",
+      "file": "will.png",
+      "sourceSize": [
+        238,
+        546
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 237,
+        "y1": 545,
+        "width": 238,
+        "height": 546,
+        "opaque": 95110
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 26,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 26,
+        "y0": 6,
+        "x1": 48,
+        "y1": 58,
+        "width": 23,
+        "height": 53,
+        "opaque": 902
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "fbc508",
+        "d1050b",
+        "86869d",
+        "040303",
+        "464561",
+        "fabe90",
+        "a8a9c2",
+        "058350",
+        "d89167",
+        "6b4230",
+        "cac6d5",
+        "242a42",
+        "a4765c",
+        "015a35",
+        "ee2f06"
+      ],
+      "sha256": "179e4f807d08779bc4ceaa8e8193460cea96577529d6b489f688b33856b800af"
+    },
+    {
+      "name": "wind",
+      "file": "wind.png",
+      "sourceSize": [
+        251,
+        435
+      ],
+      "sourceBounds": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 250,
+        "y1": 434,
+        "width": 251,
+        "height": 435,
+        "opaque": 77928
+      },
+      "samplePhase": [
+        0.5,
+        0.5
+      ],
+      "placement": {
+        "x": 19,
+        "y": 6
+      },
+      "bounds": {
+        "x0": 19,
+        "y0": 6,
+        "x1": 49,
+        "y1": 58,
+        "width": 31,
+        "height": 53,
+        "opaque": 1170
+      },
+      "floorY": 58,
+      "footX": 38.5,
+      "alpha": [
+        0,
+        255
+      ],
+      "colorsUsed": 18,
+      "palette": [
+        "111512",
+        "1b2522",
+        "f7edda",
+        "71bef2",
+        "313d94",
+        "bbadc3",
+        "05040a",
+        "4886c3",
+        "d7ccdc",
+        "a1e8f8",
+        "21265e",
+        "716484",
+        "483f4f",
+        "4f5ca9",
+        "9989a4",
+        "9dc0e1",
+        "539ed8",
+        "306695"
+      ],
+      "sha256": "09ed9010ead49eb693b2df697acc30471d820db6f72beb19433d131b3b0bfca2"
+    }
+  ]
+}

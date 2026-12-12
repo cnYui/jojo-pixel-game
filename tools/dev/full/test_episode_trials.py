@@ -69,9 +69,8 @@ def check(browser, title, part, music, out, touch, video, check_music):
     step(12)
     if not touch:
         shot('title')
-    if part==7:
-        # 第七部首项是多段赛季，旧的海岸对决仍可直接从标题进入。
-        assert ev("G.ui.menu.options[1]")== '海岸对决'
+    target='海岸对决' if part==7 else '练习战'
+    for _ in range(ev("G.ui.menu.options").index(target)):
         key('ArrowRight')
     key('Enter')
     for _ in range(90):
@@ -166,7 +165,7 @@ def check(browser, title, part, music, out, touch, video, check_music):
     assert not errors and not ev('fightEvents.length'),errors
 
     # 第二次进场保留正常对手和伤害，不注入血量或强制触发大招。
-    ev("void G.playFrom(0)")
+    ev("void G.playFrom(0,'spar')")
     for _ in range(95):
         step(10)
         if ev('G.world.combat && !!G.world.fight?.boss && !G.world.cine && !G.ui.blocking()'):

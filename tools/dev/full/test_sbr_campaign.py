@@ -51,7 +51,7 @@ def check(browser, out):
         ev(BOOT)
         step(15)
         healthy()
-        assert ev('G.ui.menu.options[1]')=='海岸对决'
+        assert ev('G.ui.menu.options[2]')=='海岸对决'
 
     def view(mode):
         page.wait_for_function("v=>document.querySelector('#sbr-tour')?.dataset.view===v",arg=mode,timeout=4500)
@@ -60,6 +60,7 @@ def check(browser, out):
         assert ev("getComputedStyle(document.getElementById('tc')).display==='none'")
 
     def enter(mode):
+        key("ArrowRight")
         key('Enter')
         for _ in range(50):
             step(5)
@@ -165,7 +166,7 @@ def check(browser, out):
         return saved
 
     load()
-    assert ev('G.ui.menu.options[0]')=='赛马赛季'
+    assert ev('G.ui.menu.options[1]')=='赛马赛季'
     enter('board')
     shot('board-0')
     tap(500,103)
@@ -184,7 +185,8 @@ def check(browser, out):
     assert checkpoint['pending']['id']=='reef' and checkpoint['money']==20
     # 刷新后直接进入对应战斗，不能再扣票钱，也不能丢失已经完成的节奏奖励。
     load()
-    assert ev('G.ui.menu.options[0]')=='继续赛马'
+    assert ev('G.ui.menu.options[1]')=='继续赛马'
+    key("ArrowRight")
     key('Enter')
     first=fight(0)
     assert first['money']==20+first['history'][0]['reward']
@@ -218,7 +220,7 @@ def check(browser, out):
     tap(130,322)
     step(20)
     load()
-    assert ev('G.ui.menu.options[0]')=='赛季结局'
+    assert ev('G.ui.menu.options[1]')=='赛季结局'
     enter('end')
     assert state()==final
     tap(490,320)

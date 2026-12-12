@@ -64,7 +64,7 @@
   G.curChapter = null;
   // 设置及附属状态先由 core 恢复，再读取进度与成就。
   if (window.XHSStore && window.XHSStore.ready && typeof window.XHSStore.ready.then === 'function') await G.store.hydrate();
-  const KEY = 'p5-progress';
+  const KEY = episode ? 'campaign-progress-v1' : 'p5-progress';
   const saved = G.store.get(KEY, null);
   const valid = saved && saved.v === 1 && Number.isInteger(saved.max) && saved.max >= 0 && saved.max <= LAST;
   const progress = valid ? { v: 1, max: saved.max, last: Number.isInteger(saved.last) ? G.clamp(saved.last, 0, LAST) : 0, clear: !!saved.clear } : { v: 1, max: 0, last: 0, clear: false };
@@ -115,7 +115,7 @@
     const pages = Math.ceil(G.CHAPTERS.length / 5);
     for (;;) {
       const start = page * 5, cs = G.CHAPTERS.slice(start, start + 5);
-      const allowed = window.XHS_VARIANT === 'full' || G.dbg.autotest ? LAST : Math.max(1, G.progress.max);
+      const allowed = window.XHS_VARIANT === 'full' || G.dbg.autotest ? LAST : episode ? G.progress.max : Math.max(1, G.progress.max);
       const disabled = cs.map((c, i) => !c.run || start + i > allowed ? i : -1).filter(i => i >= 0);
       const opts = cs.map((c, i) => c.title + (!c.run ? '（制作中）' : disabled.includes(i) ? '（未解锁）' : ''));
       const prev = opts.length; opts.push('上一页'); const next = opts.length; opts.push('下一页'); const back = opts.length; opts.push('返回');
@@ -138,10 +138,14 @@
       const opts = [], actions = [];
       const add = (s, f) => { opts.push(s); actions.push(f); };
       const cp=G.P5.checkpoint.read();
-      if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
+      if(episode?.tour) add(window.SBRRoad.storyLabel(),()=>G.playFrom(0,'journey'));
+      else if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
       else if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
       if (episode?.tour) add(episode.tour.label(), () => G.playFrom(0,'tour'));
-      add(episode?.tour ? '海岸对决' : episode ? '开始试玩' : part6 ? '从第1章开始' : '从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);}); add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
+      if (!episode?.tour) add(episode ? '开始冒险' : part6 ? '从第1章开始' : '从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);});
+      if(episode) add(episode.tour?'海岸对决':'练习战',()=>G.playFrom(0,'spar'));
+      if (episode?.tour && window.SBRRoad) add('横贯大陆', () => G.playFrom(0,'continental'));
+      add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
       if (!episode) add('训练场', () => G.openPractice());
       if (!part6 && !episode) {
         add('黄金试炼', async () => { const squad = await G.P5.trial.menu(); if (squad) await G.playTrial(squad); });
@@ -404,7 +408,10 @@
       G.audio.stopMusic(.8); await G.res.loadPack('bg_common'); await G.res.loadPack('bg_' + c.key);
       for (const p of chapterPacks(c)) await G.res.loadPack(p);
       G.audio.releaseExcept(c.music); G.audio.prefetch(c.music.slice(0, 2)); transitioning = false;
+      if(mode==='spar' && episode){await episode.duel(G.S); if(id===G.runId)await G.S.tbc(); if(id===G.runId)await G.goTitle();return;}
+      if(mode==='journey' && episode?.tour){await window.SBRRoad.run(G.S,episode.duel,true);return;}
       if(mode==='tour' && episode?.tour){await episode.tour.run(G.S,episode.duel);return;}
+      if(mode==='continental' && episode?.tour && window.SBRRoad){await window.SBRRoad.run(G.S,episode.duel);return;}
       await c.run(G.S);
       // 一部分终章只有尾声，补齐章末定格。已有箭头的章节不重播。
       if (id === G.runId && G.battleScore.endingRun !== id) {
@@ -413,9 +420,9 @@
       }
       if (id !== G.runId) return;
       G.ach.chapterDone(c.key); G.P5.checkpoint.clear();
-      if (idx === LAST) G.progress.finish(); else G.progress.reach(idx + 1);
+      if (!episode?.tour) { if (idx === LAST) G.progress.finish(); else G.progress.reach(idx + 1); }
       G.ui.hints = []; G.post.clear(); G.cam.zoom = null; G.world.zoom = null;
-      const next = G.CHAPTERS[idx + 1];
+      const next = episode?.tour && idx >= G.progress.max ? null : G.CHAPTERS[idx + 1];
       if (next && !next.run) {
         G.fadeA = 0;   // 黑幕画在 UI 层上面，会把提示框整个盖住
         await G.ui.notice({ title: c.title + '　完', text: '感谢游玩！\n' + next.title + '「' + next.sub + '」还在制作中，敬请期待。' });
