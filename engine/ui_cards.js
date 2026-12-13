@@ -475,6 +475,8 @@
     tbc(o = {}) {
       return task((res) => {
         const hit = 1.607;
+        // 移动包不带角色配乐，章末定格是否已播放由画面自己记录。
+        this.endingRun = G.runId;
         G.battleScore?.prepareEnding();
         this.misc = this.misc.filter((m) => m.kind !== 'tbc');
         this.misc.push({ kind: 'tbc', t: 0, hit: Math.max(0.6, hit), hold: o.hold != null ? o.hold : 2.0, res, resolved: false, sepia: -1 });

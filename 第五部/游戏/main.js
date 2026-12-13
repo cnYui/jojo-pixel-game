@@ -407,7 +407,7 @@
       if(mode==='tour' && episode?.tour){await episode.tour.run(G.S,episode.duel);return;}
       await c.run(G.S);
       // 一部分终章只有尾声，补齐章末定格。已有箭头的章节不重播。
-      if (id === G.runId && G.battleScore.endingRun !== id) {
+      if (id === G.runId && G.uifx.endingRun !== id) {
         G.fadeA = 0;
         await G.S.tbc();
       }
