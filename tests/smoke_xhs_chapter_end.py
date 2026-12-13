@@ -10,6 +10,15 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
 
+class LocalServer(ThreadingHTTPServer):
+    # Windows 删除临时包前必须等所有分包读取线程关闭文件。
+    daemon_threads = False
+
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
+
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -84,7 +93,7 @@ def check(page, url):
 def run(browser, archive):
     with TemporaryDirectory() as directory, ZipFile(archive) as bundle:
         bundle.extractall(directory)
-        with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=directory)) as server:
+        with LocalServer(("127.0.0.1", 0), partial(Handler, directory=directory)) as server:
             Thread(target=server.serve_forever, daemon=True).start()
             page = browser.new_page(viewport={"width":844, "height":390}, is_mobile=True, has_touch=True)
             errors = []
