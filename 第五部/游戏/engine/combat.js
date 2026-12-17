@@ -247,7 +247,7 @@
     snd(m.sfxHit,{rate: m.sfxRate || 1,vol:m.sfxVol==null?1:m.sfxVol,x:t.x});
     if(m.hitSfx2)snd(m.hitSfx2.name,m.hitSfx2);
     if(m.hitFx)for(const e of m.hitFx)fxAt(e.name,Object.assign({x:t.x,y:midY(t)+4},e.kw),att,e.life);
-    if(m.shake)G.shake(...m.shake);if(m.bump && G.cam.bump)G.cam.bump(m.bump);if(!m.wordInterval)word(m.word,t);
+    if(m.shake)G.shake(...m.shake);if(m.bump && G.cam.bump)G.cam.bump(m.bump);if(!m.wordInterval && slot!=='rush')word(m.word,t);
     if(att && !enemySide(att) && G.hud)G.hud.comboHit(att.rush ? kitOf(att).rush.word : m.word);
     if(!guarded && t.team!=='object'){poiseHit(t,m.poiseDmg==null ? slot==='special'?999:slot==='rush'?3:slot==='shot'?2:slot==='J3'||slot==='fin'?25:10 : m.poiseDmg);}
     const armor=t.armor || t.tele && CFG.armorTiers.includes(t.tele.tier) || t.atk && t.atkT<t.atk.active[1] && (t.atk.armor || t.atk.warn && CFG.armorTiers.includes(t.atk.warn.tier));
@@ -331,7 +331,7 @@
     if(a.rush)cancelRush(a);
     // 本体在连打期间摆 kit.rush.body（乔瑟夫 = cmd_hold 伸臂拽藤的循环帧）；不写还是 cmd。以前写死 cmd：二乔的甩藤 vine_atk 是一次性动作，
     //   放完停在“收势”那一帧，整段连打都定在往回拽的姿势上
-    a.atk=null;state(a,'rush');play(a,r.body||'cmd');a.rush={t:0,tick:0,n:0,end:CFG.rushSustain,wordT:0,loop:r.loop && G.audio.loop?G.audio.loop(r.loop):null};if(a.stand)a.stand.act(r.pose||'rush',{dx:r.standDx==null?16:r.standDx,z:r.standZ,depth:r.standDepth,hold:true,jitter:r.jitter==null?1:r.jitter,len:r.vineLen});
+    G.jpFx?.beginRush();a.atk=null;state(a,'rush');play(a,r.body||'cmd');a.rush={t:0,tick:0,n:0,end:CFG.rushSustain,wordT:0,loop:r.loop && G.audio.loop?G.audio.loop(r.loop):null};if(a.stand)a.stand.act(r.pose||'rush',{dx:r.standDx==null?16:r.standDx,z:r.standZ,depth:r.standDepth,hold:true,jitter:r.jitter==null?1:r.jitter,len:r.vineLen});
     emit('rushStart',{who:a,n:0});if(G.dbg&&G.dbg.ev)G.dbg.ev('rush',{who:a});a.rush.fx=rushFx(a,r);
     // 进连打先一步冲到跟前（最多 32 px，带残影）：J3 打退的人硬直还剩 4f，第一拳必须当场够得着，否则人倒地无敌、整段连打落空
     {const need=chaseNeed(a,r),st=Math.min(need,32);if(st>0){ghostBurst(a,2);a.ghostOn=false;W().move(a,(a.facing||1)*st,0);if(a.stand)a.stand.x+=(a.facing||1)*st;}a.rush.chase=need-st;}
@@ -362,7 +362,8 @@
       // 打中了才在替身拳头前面冒对拳火花（clash_sparks 认 cx / cy，以前传 x / y 一直画不出来）
       if(n){const sp=standFront(a,30);fxAt('clash_sparks',{cx:sp.x,cy:sp.y-sp.z,accent:k.accent},a,.16);}G.shake(1,.05);
     }
-    if(r.wordT<=0){r.wordT=k.wordEvery || f(12);word(k.word,a,{size:42,jitter:2.5});}
+    // 复用日文战斗字接替参数，避免连打中后期日文特效叠加过多导致卡顿
+    if(r.wordT<=0){r.wordT=.32;word(k.word,a,{scale:.8,rot:-8,dur:.42});}
     if(!auto && (r.t>=r.end-1e-9 || r.t>=CFG.rushMax-1e-9))endRush(a);
   }
   function dodge(a) {
@@ -552,7 +553,7 @@
       hand:(ahead,z)=>shotOrigin(p,{from:'stand',shotAhead:ahead,shotZ:z}),zoom:(...a)=>valid()?G.S.zoom(...a):Promise.resolve(),
       impact:(a,s,h)=>{if(valid())Array.isArray(a)?G.post.impactSeq(a,s,h,{force:true}):G.post.impact(a,s,{force:true});},
       stopAll:s=>valid()&&G.hitStopAll(s),shake:(a,d)=>valid()&&G.shake(a,d),word:(s,a)=>valid()&&word(s,a||p),stand:(s,o)=>valid()&&p.stand&&p.stand.act(s,o),sfx:(...a)=>valid()&&snd(...a),flash:(...a)=>valid()&&G.flash(...a),
-      async rush(dur,o={}){if(!valid())return;const r=Object.assign({},kitOf(p).rush,o);if(p.stand)p.stand.act(r.pose||'rush',{z:r.standZ,depth:r.standDepth,hold:true,len:r.vineLen});
+      async rush(dur,o={}){if(!valid())return;const r=G.jpFx ? G.jpFx.rush(Object.assign({},kitOf(p).rush,o),p) : Object.assign({},kitOf(p).rush,o);if(p.stand)p.stand.act(r.pose||'rush',{z:r.standZ,depth:r.standDepth,hold:true,len:r.vineLen});
         const effect=rushFx(p,r,dur,o.visual);
         const tick=r.tick||f(4);
         try{for(let t=0,beat=0;t<dur-1e-8&&valid();t+=tick,beat++){
