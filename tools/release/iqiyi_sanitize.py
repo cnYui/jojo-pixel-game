@@ -397,8 +397,15 @@ def sanitize_meta(meta: dict) -> dict:
     return meta
 
 
-def make_menace_wei_png(width: int = 26, height: int = 29) -> str:
-    """Render a 26x29 purple-outlined pixel '威' badge matching ui/title_a/go & ui/title5/go."""
+def make_menace_wei_png(
+    width: int = 26,
+    height: int = 29,
+    *,
+    top_col: tuple[int, int, int] = (196, 78, 248),
+    bot_col: tuple[int, int, int] = (154, 46, 212),
+    outline_col: tuple[int, int, int, int] = (24, 4, 38, 255),
+) -> str:
+    """Render a 26x29 pixel '威' badge matching ui/title_a/go, ui/title5/go, or ui/title6/go."""
     im = Image.new('RGBA', (width, height), (0, 0, 0, 0))
     mask_im = Image.new('L', (width, height), 0)
     md = ImageDraw.Draw(mask_im)
@@ -411,7 +418,6 @@ def make_menace_wei_png(width: int = 26, height: int = 29) -> str:
     md.text((ox, oy), '威', font=font, fill=255)
     mpx = mask_im.load()
     px = im.load()
-    # 1px dark purple outline
     for y in range(height):
         for x in range(width):
             if mpx[x, y]:
@@ -419,18 +425,29 @@ def make_menace_wei_png(width: int = 26, height: int = 29) -> str:
             for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1)):
                 nx, ny = x + dx, y + dy
                 if 0 <= nx < width and 0 <= ny < height and mpx[nx, ny]:
-                    px[x, y] = (24, 4, 38, 255)
+                    px[x, y] = outline_col
                     break
-    # Inner bright purple gradient matching ui/title_a/go
     for y in range(height):
         t = y / max(1, height - 1)
-        col = (int(196 - 42 * t), int(78 - 32 * t), int(248 - 36 * t), 255)
+        col = tuple(int(top_col[i] + (bot_col[i] - top_col[i]) * t) for i in range(3)) + (255,)
         for x in range(width):
             if mpx[x, y]:
                 px[x, y] = col
     buf = io.BytesIO()
     im.save(buf, 'PNG')
     return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+
+
+def patch_title6_go_js(text: str) -> str:
+    """Replace P6 title6.js teal katakana 'go' sprite with a matching teal pixel '威'."""
+    wei_uri = make_menace_wei_png(
+        26, 29, top_col=(110, 212, 232), bot_col=(44, 134, 162), outline_col=(10, 32, 42, 255)
+    )
+    return re.sub(
+        r'''(["']ui/title6/go["']\s*:\s*["'])data:image/(?:png|webp);base64,[A-Za-z0-9+/=]+(["'])''',
+        lambda m: m.group(1) + wei_uri + m.group(2),
+        text,
+    )
 
 
 def sanitize_img_core_js(text: str) -> str:
@@ -488,6 +505,8 @@ def sanitize_source_file(name: str, text: str, part: str) -> str:
         return JP_WORDS_STUB
     if name == 'data/img_core.js' or name == '_shared_p5/data/img_core.js':
         return sanitize_img_core_js(text)
+    if name == 'data/title6.js':
+        return patch_menace_calls_js(patch_title6_go_js(text))
     if name == 'engine/font.js' or name == '_shared_p5/engine/font.js':
         return patch_font_engine_js(text)
     if name == 'engine/ui_cards.js' or name == '_shared_p5/engine/ui_cards.js':
