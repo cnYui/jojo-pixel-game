@@ -64,7 +64,7 @@ P6_VFS_SHIM = r'''"use strict";
 
 
 def esbuild_minify(text: str, name: str = 'input.js', minify: bool = True) -> str:
-    args = [str(ESBUILD), '--loader=js', '--target=chrome61,es2017']
+    args = [str(ESBUILD), '--loader=js', '--target=chrome61,es2017', '--charset=utf8']
     if minify:
         args += ['--minify', '--format=iife']
     args.append(f'--sourcefile={name}')

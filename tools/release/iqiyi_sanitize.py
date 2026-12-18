@@ -237,6 +237,16 @@ def patch_font_engine_js(code: str) -> str:
     return code
 
 
+def patch_ui_cards_js(code: str) -> str:
+    """Prevent G.image(undefined) when iQIYI localized sfx entries intentionally omit .image."""
+    code = code.replace('\r\n', '\n')
+    old = 'function imgOf(meta) {\n    if (!meta) return null;'
+    new = 'function imgOf(meta) {\n    if (!meta || !meta.image) return null;'
+    if old not in code:
+        raise RuntimeError('Unexpected engine/ui_cards.js: missing imgOf check')
+    return code.replace(old, new, 1)
+
+
 def patch_menace_calls_js(code: str) -> str:
     """Normalize menacing default char & literal 'ゴ'/'ド' calls before bundle compilation."""
     code = code.replace("char: 'ゴ'", "char: '威'")
@@ -397,12 +407,23 @@ def sanitize_img_core_js(text: str) -> str:
     obj, end_idx = json.JSONDecoder().raw_decode(rest_stripped)
     after = rest_stripped[end_idx:]
     cleaned = {}
+    removed = set()
     for k, v in obj.items():
         if k.startswith('font/'):
+            removed.add(k)
             continue
         if k.startswith(('ui/sfx/', 'ui/menace/')) and KANA_RE.search(k):
+            removed.add(k)
             continue
         cleaned[k] = v
+
+    # Filter the exact same removed keys out of D.packKeys[...] in trailing statements.
+    def _clean_packkeys(m):
+        arr, end_pos = json.JSONDecoder().raw_decode(m.group(2))
+        filtered = [item for item in arr if item not in removed]
+        return m.group(1) + json.dumps(filtered, ensure_ascii=False, separators=(',', ':')) + m.group(2)[end_pos:]
+
+    after = re.sub(r'(D\.packKeys\[["\'][^"\']+["\']\]\s*=\s*)(\[.*?\])', _clean_packkeys, after, flags=re.S)
     return head + marker + json.dumps(cleaned, ensure_ascii=False, separators=(',', ':')) + after
 
 
@@ -430,6 +451,8 @@ def sanitize_source_file(name: str, text: str, part: str) -> str:
         return sanitize_img_core_js(text)
     if name == 'engine/font.js' or name == '_shared_p5/engine/font.js':
         return patch_font_engine_js(text)
+    if name == 'engine/ui_cards.js' or name == '_shared_p5/engine/ui_cards.js':
+        return patch_menace_calls_js(patch_ui_cards_js(text))
     if part == 'p4' and name.startswith('data/img_scene_'):
         text = sanitize_p4_scene_js(text)
     return patch_menace_calls_js(text)
@@ -444,6 +467,11 @@ def audit_iqiyi_zip_clean(files: dict[str, bytes]) -> list[str]:
             km = KANA_RE.findall(txt)
             if km:
                 failures.append(f'{name}: kana x{len(km)} ({"".join(dict.fromkeys(km))[:20]})')
+            for um in UESC_KANA_RE.finditer(txt):
+                # Allow the character-range predicate in jp_battle_fx.js only if no literal kana escapes exist.
+                ctx = txt[max(0, um.start() - 12):um.end() + 12]
+                if '[\\u30a0-\\u30ff]' not in ctx and '[\\u3040-' not in ctx:
+                    failures.append(f'{name}: escaped kana {um.group(0)} in {ctx!r}')
             if '游戏' in txt:
                 failures.append(f'{name}: 游戏 x{txt.count("游戏")}')
             for bad in ('越狱', '监狱', '抽烟', '吸烟'):
