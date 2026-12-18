@@ -321,7 +321,7 @@
     hasOver: () => G.world.hasOver(), drawOver: g => G.world.drawOver(g),
   };
   async function pause() {
-    if(G.world.fight?.spec.practice){const r=part6&&G.P6_ROSTER?G.P6_ROSTER:G.P5.roster;await G.openPractice(Object.keys(r).indexOf(G.world.fight.spec.practice));return;}
+    if(G.world.fight?.spec.practice){const r=part6&&G.P6_ROSTER?G.P6_ROSTER:G.P5.roster;const ks=Object.keys(r).filter(k=>!(part6&&k==='emporio'));await G.openPractice(ks.indexOf(G.world.fight.spec.practice));return;}
     // 暂停后世界不再更新，连打停在半空、拳声循环却照响（暂停菜单里一直是连打声）：先把主控的连打收掉
     if (G.world.player && G.combat && G.combat.stopRush) G.combat.stopRush(G.world.player);
     gameScene.frozen = true;

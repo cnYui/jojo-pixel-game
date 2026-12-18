@@ -409,10 +409,12 @@
     const tile = i => ({ x: 18 + (i % 4) * 153, y: 54 + Math.floor(i / 4) * 122, w: 145, h: 114 });
 
     const hwUnlocked = () => !!(G.store?.get?.('p6-heavy-weather', false) || G.progress?.clear || (G.progress?.max >= 13));
+    const rosterKeys = Object.keys(G.P6_ROSTER);
+    const trainingIds = () => rosterKeys.filter(id => id !== 'emporio');
 
     P.selectPractice = initial => {
       if (!window.JOJO_PART6?.active) return oldSelect(initial);
-      const ids = Object.keys(G.P6_ROSTER);
+      const ids = trainingIds();
       let cursor = Math.max(0, initial ?? 0), lockedHint = false;
       G.audio.music('title', { fade: .35 });
       G.setScene({
@@ -449,7 +451,7 @@
             rect(g, b.x, b.y, b.w, b.h, on ? accent : '#2b4a5a');
             rect(g, b.x + 1, b.y + 1, b.w - 2, b.h - 2, locked ? '#0b151e' : on ? '#142c3a' : '#0e202c');
             if (on) rect(g, b.x + 1, b.y + 1, 4, b.h - 2, accent);
-            print(g, G.P6_STAND_EN[i], b.x + 10, b.y + 8, locked ? '#5e7a8a' : accent, id === 'heavy_weather' ? 9 : 10);
+            print(g, G.P6_STAND_EN[rosterKeys.indexOf(id)], b.x + 10, b.y + 8, locked ? '#5e7a8a' : accent, id === 'heavy_weather' ? 9 : 10);
             const stAt = G.atlas(G.KITS[id].standId), hAt = G.atlas(id === 'heavy_weather' ? 'weather' : id);
             if (!locked) {
               if (stAt?.ready()) stAt.draw(g, 'idle', 0, b.x + 86, b.y + 78, { scale: 1.35 });
@@ -472,8 +474,8 @@
 
     P.playPractice = async id => {
       if (!window.JOJO_PART6?.active) return oldPlay(id);
-      if (id === 'heavy_weather' && !hwUnlocked()) return;
-      const run = G.runId, kit = G.KITS[id], S = G.S, ids = Object.keys(G.P6_ROSTER);
+      if (id === 'emporio' || (id === 'heavy_weather' && !hwUnlocked())) return;
+      const run = G.runId, kit = G.KITS[id], S = G.S, ids = trainingIds();
       S.party([id], { leader: id });
       const stage = G.p5Stage.base('p6_practice', 'p6_bg_01', 320, {
         x0: 0, x1: 320, yMin: 122, yMax: 146, ground: 134, music: 'battle',
@@ -534,11 +536,11 @@
 
     P.practiceHUD = (g, c) => {
       if (!window.JOJO_PART6?.active) return oldHUD(g, c);
-      const ids = Object.keys(G.P6_ROSTER), id = c.spec.practice;
+      const id = c.spec.practice;
       const [name, stand, skill, ult, color] = G.P6_ROSTER[id], e = c.boss;
       rect(g, 0, 0, 640, 38, dark); rect(g, 0, 37, 640, 1, color); rect(g, 14, 8, 3, 22, color);
       txt(g, name, 22, 5, paper, true); txt(g, stand, 22, 23, color);
-      print(g, G.P6_STAND_EN[ids.indexOf(id)], 164, 9, color, 11); txt(g, '绿海豚街监狱 · 训练场', 164, 23, muted);
+      print(g, G.P6_STAND_EN[rosterKeys.indexOf(id)], 164, 9, color, 11); txt(g, '绿海豚街监狱 · 训练场', 164, 23, muted);
       txt(g, 'Q 换人', 372, 13, muted); txt(g, c.data.moving ? 'T 对练中' : 'T 固定靶', 439, 13, muted); txt(g, 'R 复位', 559, 13, muted);
       rect(g, 0, 321, 640, 39, dark); rect(g, 0, 321, 640, 1, color);
       txt(g, 'J 普攻   I ' + skill + '   U ' + ult, 15, 328, paper);

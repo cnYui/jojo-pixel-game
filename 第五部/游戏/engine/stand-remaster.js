@@ -116,12 +116,14 @@
   G.res.preloadKeys = async function (keys, progress) {
     const list = keys || [];
     if (!list.length) return sourcePreloadKeys.call(this, list, progress);
-    for (let start = 0; start < list.length; start += 16) {
-      await sourcePreloadKeys.call(this, list.slice(start, start + 16), done => progress?.(start + done, list.length));
+    for (let start = 0; start < list.length; start += 4) {
+      await sourcePreloadKeys.call(this, list.slice(start, start + 4), done => progress?.(start + done, list.length));
     }
   };
   G.preloadStandRemaster = () => G.res.preloadKeys(
-    Object.keys(G.D.img).filter(key => key.startsWith('stand-remaster/') || key === G.D.chars['goldexp@ultimate']?.image)
+    window.JOJO_PART6?.active
+      ? (G.D.img['stand-remaster/starplat'] ? ['stand-remaster/starplat'] : [])
+      : Object.keys(G.D.img).filter(key => key.startsWith('stand-remaster/') || key === G.D.chars['goldexp@ultimate']?.image)
   );
   const sourcePropAtlas = G.propAtlas;
   G.propAtlas = (id) => {

@@ -9,7 +9,7 @@
   x: 405,
   moves: [
     { name: '连带牵引', kind: 'pull', windup: 0.76, cooldown: 1.4, damage: 8, range: 150 },
-    { name: '撞壁自残', kind: 'rush', windup: 0.7, cooldown: 1.45, damage: 10, range: 148 },
+    { name: '撞壁反震', kind: 'rush', windup: 0.7, cooldown: 1.45, damage: 10, range: 148 },
     { name: '牵连落点', kind: 'aim', windup: 0.72, cooldown: 1.42, damage: 9, range: 58 },
   ],
   iSkill: {
@@ -55,7 +55,7 @@
     standCN: '通往地狱的公路',
     standEN: 'HIGHWAY TO HELL',
     normal: [
-      { name: '自残撞击', dmg: 8 },
+      { name: '反噬撞击', dmg: 8 },
       { name: '铁链抽甩', dmg: 9 },
       { name: '陪葬重摔', dmg: 13 },
     ],

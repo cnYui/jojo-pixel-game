@@ -16,17 +16,17 @@ from PIL import Image
 ROOT = pathlib.Path(r'd:\GameWorkSpace\jojo\projects\jojo-pixel-game')
 P6_SRC = ROOT / '第六部' / '游戏'
 P5_SHARED = ROOT / '第五部' / '游戏'
-OUT = ROOT / '发布/release-20261217'
-WORK = OUT / '.work/p6'
+OUT = ROOT / '发布/release-20261218/p6'
+WORK = OUT / '.work'
 ESBUILD = pathlib.Path(r'd:\GameWorkSpace\rusty-lake\rusty-lake-promo\233-listing\_ark\bin\esbuild.exe')
 
 sys.path.insert(0, str(ROOT / 'tools/release'))
 import force_landscape
 import audit_xhs_1208
 
-TPL_XHS = OUT / 'xhs/p5-xhs-full.zip'
-TPL_233 = ROOT / '发布/ultimate-1211/builds/233/p5/standard/1.0.9/jojo-p5-233-standard-1.0.9.zip'
-TPL_IQIYI = ROOT / '发布/ultimate-1211/builds/iqiyi/p5/standard/v1.6.0/jojo-p5-iqiyi-standard-v1.6.0.zip'
+TPL_XHS = ROOT / '发布/release-20261218/builds/xhs/p5/full/1.0.8/jojo-p5-xhs-full-1.0.8.zip'
+TPL_233 = ROOT / '发布/release-20261218/builds/233/p5/standard/1.0.12/jojo-p5-233-standard-1.0.12.zip'
+TPL_IQIYI = ROOT / '发布/release-20261218/builds/iqiyi/p5/standard/v1.8.0/jojo-p5-iqiyi-standard-v1.8.0.zip'
 
 DATA_URI_RE = re.compile(r'data:image/png;base64,([A-Za-z0-9+/=]+)')
 
@@ -264,6 +264,13 @@ def compile_p6_scripts(cache_dir: pathlib.Path, *, strip_inline_sfx: bool = True
                 "6: ['jolyne','ermes','ff','weather','anasui','emporio','jotaro']",
                 "6: []"
             )
+        if src == '_shared_p5/engine/audio.js':
+            txt = txt.replace('st.blob.arrayBuffer()', '''new Promise(function(resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function() { resolve(reader.result); };
+      reader.onerror = function() { reject(reader.error); };
+      reader.readAsArrayBuffer(st.blob);
+    })''')
         if 'data:image/png;base64,' in txt:
             h = hashlib.sha256(txt.encode('utf-8')).hexdigest()[:16]
             cp = img_cache_dir / f'{h}.js'
@@ -374,16 +381,11 @@ def build_platform(platform: str, cache_dir: pathlib.Path, manifest: dict, base_
         zx = zipfile.ZipFile(TPL_XHS)
         file_map['polyfill.js'] = zx.read('polyfill.js')
         file_map['xhs_variant.js'] = b"window.XHS_VARIANT='full';window.XHS_REWARD=true;\n"
-        file_map['xhs_abil_cfg.js'] = (
-            b"window.__XHS_ABIL={prefix:'jojo6-',bundleKey:'jojo6-storage-v1'};\n"
-            b"window.__XHS_ILLUSTRATION_DATA={subtitle:'\xe7\x9f\xb3\xe4\xb9\x8b\xe6\xb5\xb7\xe5\x83\x8f\xe7\xb4\xa0\xe5\x89\xa7\xe5\x9c\xba',"
-            b"image:'assets/share_art/stone.jpg',chapters:{}};\n"
-        )
         file_map['xhs_platform.js'] = zx.read('xhs_platform.js')
         file_map['xhs_share_art.js'] = zx.read('xhs_share_art.js')
         file_map['engine/audio_xhs.js'] = zx.read('engine/audio_xhs.js')
         file_map['assets/share_art/stone.jpg'] = (cache_dir / 'share_stone.jpg').read_bytes()
-        pre_scripts = ['polyfill.js', 'xhs_variant.js', 'xhs_abil_cfg.js', 'xhs_platform.js', 'xhs_share_art.js']
+        pre_scripts = ['polyfill.js', 'xhs_variant.js', 'xhs_platform.js', 'xhs_share_art.js']
         # Insert audio_xhs right after engine/core.js
         idx_core = ordered_scripts.index('engine/core.js')
         ordered_scripts.insert(idx_core + 1, 'engine/audio_xhs.js')
@@ -439,7 +441,7 @@ def build_platform(platform: str, cache_dir: pathlib.Path, manifest: dict, base_
     file_map['index.html'] = new_html.encode('utf-8')
     file_map['release-info.json'] = json.dumps({
         'part': 'p6', 'platform': platform, 'variant': 'full' if platform == 'xhs' else 'standard',
-        'version': '1.0.0', 'date': '2026-12-17'
+        'version': '1.0.1', 'date': '2026-12-18'
     }, ensure_ascii=False, indent=2).encode('utf-8')
 
     # Apply force_landscape verification/patching
