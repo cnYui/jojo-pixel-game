@@ -706,6 +706,8 @@
   };
   registerStages();
   registerHeroes();
+  if (G.D.packs) G.D.packs = {};
+  if (G.D.packKeys) delete G.D.packKeys.bg_common;
   G.D.packKeys.core = [...new Set([
     ...(G.D.packKeys.core || []),
     ...Object.keys(G.D.img).filter(key => key.startsWith('p6/')),

@@ -405,7 +405,7 @@
     G.setScene(gameScene); G.fadeA = 1;
     const id = G.runId;
     try {
-      G.audio.stopMusic(.8); await G.res.loadPack('bg_common'); await G.res.loadPack('bg_' + c.key);
+      G.audio.stopMusic(.8); if (!part6) { await G.res.loadPack('bg_common'); await G.res.loadPack('bg_' + c.key); }
       for (const p of chapterPacks(c)) await G.res.loadPack(p);
       G.audio.releaseExcept(c.music); G.audio.prefetch(c.music.slice(0, 2)); transitioning = false;
       if(mode==='spar' && episode){await episode.duel(G.S); if(id===G.runId)await G.S.tbc(); if(id===G.runId)await G.goTitle();return;}
