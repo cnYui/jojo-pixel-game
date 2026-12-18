@@ -97,7 +97,7 @@
 
   function registerPixelCutins() {
     const cutinBases = [
-      'jolyne', 'ermes', 'ff', 'weather', 'anasui', 'jotaro', 'emporio',
+      'jolyne', 'ermes', 'ff', 'weather', 'anasui', 'jotaro', 'emporio', 'emporio-weather',
       'gwess', 'johngalli', 'mcqueen', 'miraschon', 'lang', 'westwood', 'kenzo',
       'dg-yo-yo-ma', 'sports-maxx', 'rikiel', 'versus', 'ungalo', 'green-baby',
       'miu-miu', 'pucci', 'pucci-cmoon', 'pucci-heaven-sea',
@@ -115,7 +115,7 @@
       weather: 'weather', weather_report: 'weather', heavy_weather: 'weather',
       anasui: 'anasui', diver_down: 'anasui',
       jotaro: 'jotaro', starplat: 'jotaro',
-      emporio: 'emporio',
+      emporio: 'emporio-weather',
       p6_gwess: 'gwess', p6_johngalli: 'johngalli', p6_mcqueen: 'mcqueen',
       p6_ff: 'ff', 'p6_ff-wetland': 'ff', p6_miraschon: 'miraschon',
       p6_lang: 'lang', p6_whitesnake: 'pucci', p6_westwood: 'westwood',
@@ -316,6 +316,7 @@
       anasui:        { cn: '安娜苏',            standCN: '怒海潜将', standEN: 'DIVER DOWN',     standId: 'diver_down',     accent: '#e492e2', shock: '#f6ccf8', impact: 'purple', word: 'ORA', skillCN: '潜地突袭', ultJP: 'ダイバー・ダウン',     colours: ['#541a5e', '#2a0c32', '#8e329c'], hp: 130, speed: 70, dmg: [9, 9, 18] },
       jotaro:        { cn: '空条承太郎',        standCN: '白金之星', standEN: 'STAR PLATINUM',  standId: 'starplat',       accent: '#c8a8ff', shock: '#d8c8ff', impact: 'purple', word: 'ORA', skillCN: '流星指刺', ultJP: 'ザ・ワールド',         colours: ['#1e3f8a', '#0a1a3c', '#3a6ac8'], hp: 135, speed: 64, dmg: [10, 10, 18] },
       heavy_weather: { cn: '天气预报·狂风暴雨', standCN: '狂风暴雨', standEN: 'HEAVY WEATHER',  standId: 'weather_report', accent: '#ffe478', shock: '#fff4b8', impact: 'blue',   word: 'ORA', skillCN: '随机天气', ultJP: 'ヘビー・ウェザー',     colours: ['#2c1658', '#140a2c', '#7440b8'], hp: 130, speed: 62, dmg: [9, 9, 17], bodyId: 'weather' },
+      emporio:       { cn: '安波里欧',          standCN: '天气预报', standEN: 'WEATHER REPORT', standId: 'weather_report', accent: '#aeeeff', shock: '#e0faff', impact: 'blue',   word: 'ORA', skillCN: '纯氧风暴', ultJP: 'ウェザー・リポート',   colours: ['#1a4e72', '#0c263a', '#328ac4'], hp: 115, speed: 64, dmg: [9, 9, 17] },
     };
 
     G.P6_ROSTER = {};
@@ -333,7 +334,7 @@
       G.P6_ROSTER[id] = [spec.cn, spec.standCN, spec.skillCN, spec.ultJP, spec.accent];
       G.P6_STAND_EN.push(spec.standEN);
 
-      const humanoidP6 = ['jolyne', 'ermes', 'ff', 'weather', 'heavy_weather', 'anasui'].includes(id);
+      const humanoidP6 = ['jolyne', 'ermes', 'ff', 'weather', 'heavy_weather', 'anasui', 'emporio'].includes(id);
       const standPoses = humanoidP6
         ? ['box_jab', 'box_cross', 'box_upper', 'box_finish']
         : ['punch', 'punch2', 'upper', 'fin'];

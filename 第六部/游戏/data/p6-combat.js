@@ -202,6 +202,13 @@
       case 'jotaro':
         Object.assign(m, { stand: 'finger', reach: [0, 90], depth: 10, active: [.09, .22], push: 21, dmg: 21 });
         break;
+      case 'emporio':
+        Object.assign(m, {
+          melee: false,
+          hazard: (a, c) => field(a, c, 'oxygen', tune.reach.airSkill / 4, 19, .14, 1.32,
+            tune.damage.airSkill / 4, { once: false, tick: .35, push: 0, energy: 1 }),
+        });
+        break;
     }
     return m;
   }
@@ -443,7 +450,7 @@
     } else if (a.cid === 'ff' && c.boss?.cid === 'p6_kenzo') {
       move = { ...m, hazard: charge };
     }
-    a.mem.skillUntil = c.t + (a.cid === 'jotaro' ? 1.8 : tune.cooldown.skill);
+    a.mem.skillUntil = c.t + (a.cid === 'jotaro' ? 1.8 : a.cid === 'emporio' ? 1.65 : tune.cooldown.skill);
     if (c.boss?.cid === 'p6_rikiel') c.data.cold = 0;
     G.combat.startMove(a, move);
     return true;
@@ -880,8 +887,15 @@
     if (chapter.id === 15) {
       const stage = w.stage, spec = G.D.bg[last ? 'p6_bg_15b' : 'p6_bg_15'];
       stage.bgSpec = spec; stage.bg = new G.Background(spec);
+      if (!last && G.party.members.some(m => m.cid === 'emporio') && !(chapter.party || []).includes('emporio')) {
+        G.party.remove('emporio', { drop: true });
+      }
     }
     const lead = b.lead || chapter.lead;
+    if (lead && !G.party.members.some(m => m.cid === lead) && G.KITS[lead]) {
+      // 第 15 章首波不带安波里欧参战，到第 2 波幽灵房间再临时入队切为主控。
+      G.party.add(lead);
+    }
     if (lead && lead !== c.player.cid && G.party.members.some(m => m.cid === lead)) {
       const prev = c.player;
       c.setLead(lead);
@@ -891,6 +905,9 @@
       delete a.mem.skillUntil; delete a.mem.discSealUntil; delete a.mem.mobius;
       a.alpha = 1; a.untargetable = false;
       if (a.mem.baseSpeed) a.speed = a.mem.baseSpeed;
+      if (last && a !== c.player) {
+        a.team = 'npc'; a.visible = false; a.follow = null; a.stand?.hide();
+      }
     }
     for (const e of c.enemies()) {
       if (e.mem) {
@@ -901,7 +918,16 @@
     }
     if (wi) {
       const a = c.player;
+      if (last) {
+        c.swap = false;
+        G.combat.resetActor(a);
+        a.energy = c.spec.energy.start;
+        a.team = 'player';
+        a.visible = true;
+        a.follow = null;
+      }
       a.x = 140; a.y = 134; a.facing = 1; a.stand?.summon({ instant: true, sfx: false });
+      if (last) G.battleScore?.update(c);
     }
     if (chapter.objective?.kind === 'catch') {
       c.data.catch = { goal: chapter.objective.goal, count: 0, time: 0, x: 185 };

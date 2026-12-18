@@ -237,7 +237,8 @@ def blue(browser, url, out):
     assert page.evaluate("G.world.player.facing===1")
     check_hud(page)
     page.screenshot(path=out / "jotaro-queued-hit.png")
-    page.evaluate("stepGame(110)")
+    # 第四部承太郎时停已调至 2s（含 0.36s 恢复共 2.36s ≈ 142 帧），步进覆盖完整解冻结算。
+    page.evaluate("stepGame(145)")
     assert page.evaluate("G.world.fight.boss.hp<500 && !G.time.active && !G.time.settling")
     assert not errors, errors
     assert page.evaluate("!fightEvents.some(event=>event.key.endsWith('_error'))"), page.evaluate("fightEvents")
