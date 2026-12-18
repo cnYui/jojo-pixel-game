@@ -397,6 +397,42 @@ def sanitize_meta(meta: dict) -> dict:
     return meta
 
 
+def make_menace_wei_png(width: int = 26, height: int = 29) -> str:
+    """Render a 26x29 purple-outlined pixel '威' badge matching ui/title_a/go & ui/title5/go."""
+    im = Image.new('RGBA', (width, height), (0, 0, 0, 0))
+    mask_im = Image.new('L', (width, height), 0)
+    md = ImageDraw.Draw(mask_im)
+    md.fontmode = '1'
+    font = _load_cjk_font(22)
+    bbox = md.textbbox((0, 0), '威', font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    ox = (width - tw) // 2 - bbox[0]
+    oy = (height - th) // 2 - bbox[1]
+    md.text((ox, oy), '威', font=font, fill=255)
+    mpx = mask_im.load()
+    px = im.load()
+    # 1px dark purple outline
+    for y in range(height):
+        for x in range(width):
+            if mpx[x, y]:
+                continue
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < width and 0 <= ny < height and mpx[nx, ny]:
+                    px[x, y] = (24, 4, 38, 255)
+                    break
+    # Inner bright purple gradient matching ui/title_a/go
+    for y in range(height):
+        t = y / max(1, height - 1)
+        col = (int(196 - 42 * t), int(78 - 32 * t), int(248 - 36 * t), 255)
+        for x in range(width):
+            if mpx[x, y]:
+                px[x, y] = col
+    buf = io.BytesIO()
+    im.save(buf, 'PNG')
+    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+
+
 def sanitize_img_core_js(text: str) -> str:
     """Remove bitmap font sheets and Japanese sfx/menace PNG data URIs from data/img_core.js."""
     marker = 'Object.assign(D.img,'
@@ -414,6 +450,9 @@ def sanitize_img_core_js(text: str) -> str:
             continue
         if k.startswith(('ui/sfx/', 'ui/menace/')) and KANA_RE.search(k):
             removed.add(k)
+            continue
+        if k in ('ui/title_a/go', 'ui/title5/go'):
+            cleaned[k] = make_menace_wei_png(26, 29)
             continue
         cleaned[k] = v
 
