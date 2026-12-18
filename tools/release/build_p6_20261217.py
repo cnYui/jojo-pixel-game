@@ -23,6 +23,7 @@ ESBUILD = pathlib.Path(r'd:\GameWorkSpace\rusty-lake\rusty-lake-promo\233-listin
 sys.path.insert(0, str(ROOT / 'tools/release'))
 import force_landscape
 import audit_xhs_1208
+import iqiyi_sanitize
 
 TPL_XHS = ROOT / '发布/release-20261218/builds/xhs/p5/full/1.0.8/jojo-p5-xhs-full-1.0.8.zip'
 TPL_233 = ROOT / '发布/release-20261218/builds/233/p5/standard/1.0.12/jojo-p5-233-standard-1.0.12.zip'
@@ -234,7 +235,7 @@ def build_common_cache():
     return cache_dir, manifest
 
 
-def compile_p6_scripts(cache_dir: pathlib.Path, *, strip_inline_sfx: bool = True):
+def compile_p6_scripts(cache_dir: pathlib.Path, *, strip_inline_sfx: bool = True, iqiyi: bool = False):
     comp_dir = WORK / 'compiled_js'
     comp_dir.mkdir(parents=True, exist_ok=True)
     html = (P6_SRC / 'index.html').read_text('utf-8')
@@ -256,6 +257,13 @@ def compile_p6_scripts(cache_dir: pathlib.Path, *, strip_inline_sfx: bool = True
             continue
         p = (P5_SHARED / src[len('_shared_p5/'):]) if src.startswith('_shared_p5/') else (P6_SRC / src)
         txt = p.read_text('utf-8')
+        if iqiyi:
+            if src == '_shared_p5/data/data_meta.js':
+                meta_obj, _ = json.JSONDecoder().raw_decode(txt.split('window.GAME_DATA', 1)[1].lstrip(' ='))
+                iqiyi_sanitize.sanitize_meta(meta_obj)
+                txt = 'window.GAME_DATA = ' + json.dumps(meta_obj, ensure_ascii=False, separators=(',', ':')) + ';\n'
+            else:
+                txt = iqiyi_sanitize.sanitize_source_file(src, txt, 'p6')
         if src == 'data/p6-runtime.js':
             txt = txt.replace("const SHARED_ROOT = '../../第五部/游戏/';", "const SHARED_ROOT = '_shared_p5/';", 1)
         # Disable unloaded personal hero themes in offline packs while keeping theme_continued active
@@ -331,26 +339,19 @@ def make_bundles(compiled_list, *, standalone_map: dict[str, str], max_bundle_by
 
 
 def apply_iqiyi_text_replacements(files: dict[str, bytes]):
-    repls = [
-        ('继续游戏', '继续游玩'),
-        ('同人游戏', '同人作品'),
-        ('游戏', '互动'),
-        ('￥', '人民币'),
-        ('¥', '人民币'),
-    ]
     out = {}
     for k, v in files.items():
-        if k == 'index.html' or (k.endswith('.js') and not k.startswith(('chunks/', '_shared_p5/data/sfx', '_shared_p5/data/music', 'data/music', 'data/themes', 'data/img_'))):
+        if k == 'index.html':
             s = v.decode('utf-8')
-            # Skip URLs/hostnames when replacing in HTML, and keep function/id tokens safe
-            if k == 'index.html':
-                s = re.sub(r'(<title>)([^<]+)(</title>)', lambda m: m.group(1) + m.group(2).replace('像素游戏', '像素互动') + m.group(3), s)
-            else:
-                for old, new in repls:
-                    s = s.replace(old, new)
+            s = re.sub(r'<!--.*?-->', '', s, flags=re.S)
+            s = iqiyi_sanitize.apply_text_replacements(s)
             out[k] = s.encode('utf-8')
+        elif k.endswith('.js') and not k.startswith(('chunks/', '_shared_p5/data/sfx', '_shared_p5/data/music', 'data/music', 'data/themes', 'data/img_')):
+            out[k] = iqiyi_sanitize.apply_text_replacements(v.decode('utf-8')).encode('utf-8')
         else:
             out[k] = v
+    failures = iqiyi_sanitize.audit_iqiyi_zip_clean(out)
+    assert not failures, f'iQIYI P6 compliance failed: {failures}'
     return out
 
 
@@ -474,8 +475,10 @@ def build_platform(platform: str, cache_dir: pathlib.Path, manifest: dict, base_
 def main():
     cache_dir, manifest = build_common_cache()
     base_html, compiled = compile_p6_scripts(cache_dir)
-    for plat in ('xhs', '233', 'iqiyi'):
+    for plat in ('xhs', '233'):
         build_platform(plat, cache_dir, manifest, base_html, compiled)
+    base_html_iq, compiled_iq = compile_p6_scripts(cache_dir, iqiyi=True)
+    build_platform('iqiyi', cache_dir, manifest, base_html_iq, compiled_iq)
     print('=== ALL PART 6 PACKAGES BUILT ===', flush=True)
 
 

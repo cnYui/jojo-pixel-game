@@ -1,0 +1,451 @@
+"""Shared iQIYI (creator.iqiyi.com) content-compliance sanitizer for P3-P6 builds."""
+from __future__ import annotations
+
+import base64
+import io
+import json
+import re
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+KANA_RE = re.compile(r'[\u3040-\u30ff\u31f0-\u31ff]')
+UESC_KANA_RE = re.compile(r'\\u30[4-9a-fA-F][0-9a-fA-F]')
+DATA_URI_PNG_RE = re.compile(r'data:image/png;base64,([A-Za-z0-9+/=]+)')
+
+# Longest-first Japanese -> Chinese battle/stand/dialogue map across P3-P6.
+KANA_REPLACEMENTS: list[tuple[str, str]] = [
+    ('チープ・トリック・背後の囁き', '廉价把戏·背后低语'),
+    ('普奇神父／メイド・イン・ヘブン', '普奇神父／天堂制造'),
+    ('普奇神父／ホワイトスネイク', '普奇神父／白蛇'),
+    ('凡苏斯／アンダー・ワールド', '凡苏斯／地底世界'),
+    ('里奇艾尔／スカイ・ハイ', '里奇艾尔／骇人飞虫'),
+    ('ハーヴェスト・総出', '收获重击·全员出动'),
+    ('メイド・イン・ヘブン', '天堂制造'),
+    ('ホワイトスネイク', '白蛇'),
+    ('アンダー・ワールド', '地底世界'),
+    ('ウェザー・リポート', '天气预报'),
+    ('ヘビー・ウェザー', '狂风暴雨'),
+    ('ストーン・フリー', '石之自由'),
+    ('ダイバー・ダウン', '潜行者'),
+    ('フー・ファイターズ', '斗魂骇客'),
+    ('スカイ・ハイ', '骇人飞虫'),
+    ('ザ・ワールド', '世界'),
+    ('キッス', '亲吻'),
+    ('F・F', 'F·F'),
+    ('ボラボララッシュ', '波拉波拉连打'),
+    ('ロデオ・ショット', '牛仔疾射'),
+    ('再生（リプレイ）', '回放再现'),
+    ('キラー・ヘイズ', '致命薄雾'),
+    ('エピタフ · 剃刀', '墓志铭·剃刀'),
+    ('U エピタフ', 'U 墓志铭'),
+    ('エピタフ', '墓志铭'),
+    ('リプレイ', '回放再现'),
+    ('産まれろ生命よッ！', '诞生吧，生命！'),
+    ('柔ラカクシマシタッ！', '已经软化了！'),
+    ('ブルっちまう特技だろ……', '真是令人发抖的特技啊……'),
+    ('ハッ……ハッ……', '哈……哈……'),
+    ('ui/menace/ゴ', 'ui/menace/威'),
+    ('ui/menace/ド', 'ui/menace/震'),
+    ('ui/sfx/シュバババ', 'ui/sfx/唰唰唰！'),
+    ('ui/sfx/バキッ!!', 'ui/sfx/啪嚓!!'),
+    ('ui/sfx/バチバチッ', 'ui/sfx/噼啪作响！'),
+    ('ui/sfx/メキメキッ', 'ui/sfx/咔嚓嚓！'),
+    ('ui/sfx/オラオラ', 'ui/sfx/欧拉欧拉'),
+    ('ui/sfx/ムダムダ', 'ui/sfx/木大木大'),
+    ('ui/sfx/キィン！', 'ui/sfx/铿！'),
+    ('ui/sfx/ギギギ…', 'ui/sfx/嘎吱吱…'),
+    ('ui/sfx/ギクッ!', 'ui/sfx/一惊!'),
+    ('ui/sfx/ギュルッ', 'ui/sfx/嗖卷！'),
+    ('ui/sfx/ゴオオッ', 'ui/sfx/轰隆隆！！'),
+    ('ui/sfx/ゴゴゴゴ', 'ui/sfx/隆隆隆……'),
+    ('ui/sfx/シュバッ', 'ui/sfx/唰！'),
+    ('ui/sfx/ジュウウ', 'ui/sfx/滋——'),
+    ('ui/sfx/チッチッ', 'ui/sfx/啧啧'),
+    ('ui/sfx/ドン!!', 'ui/sfx/咚'),
+    ('ui/sfx/パリン!', 'ui/sfx/哗啦!'),
+    ('ui/sfx/ガオン', 'ui/sfx/嗡——！'),
+    ('ui/sfx/ガキッ', 'ui/sfx/咔！'),
+    ('ui/sfx/ガシッ', 'ui/sfx/铮！'),
+    ('ui/sfx/ギギ…', 'ui/sfx/嘎吱…'),
+    ('ui/sfx/ギュッ', 'ui/sfx/紧绷！'),
+    ('ui/sfx/ギロッ', 'ui/sfx/锐目！'),
+    ('ui/sfx/ゴオッ', 'ui/sfx/轰！'),
+    ('ui/sfx/シュッ', 'ui/sfx/唰！'),
+    ('ui/sfx/ズガッ', 'ui/sfx/轰击！'),
+    ('ui/sfx/ズバッ', 'ui/sfx/斩！'),
+    ('ui/sfx/ズルッ', 'ui/sfx/滑脱！'),
+    ('ui/sfx/タク…', 'ui/sfx/嗒…'),
+    ('ui/sfx/チク…', 'ui/sfx/嘀…'),
+    ('ui/sfx/ドクン', 'ui/sfx/扑通！'),
+    ('ui/sfx/ドゴォ', 'ui/sfx/轰！！'),
+    ('ui/sfx/ドサッ', 'ui/sfx/扑通'),
+    ('ui/sfx/ドドド', 'ui/sfx/轰隆隆'),
+    ('ui/sfx/バキィ', 'ui/sfx/砰！！'),
+    ('ui/sfx/ピシッ', 'ui/sfx/噼！'),
+    ('ui/sfx/ポロッ', 'ui/sfx/啪嗒'),
+    ('ui/sfx/ふん', 'ui/sfx/哼'),
+    ('オラオラオラ', '欧拉欧拉欧拉'),
+    ('オラオラ', '欧拉欧拉'),
+    ('オラァッ！', '欧拉！'),
+    ('オラァッ', '欧拉！'),
+    ('オラッ', '欧拉！'),
+    ('ムダムダッ！', '木大木大！'),
+    ('ムダムダ', '木大木大'),
+    ('ムダ', '木大'),
+    ('アリアリ', '阿里阿里'),
+    ('シュバババ', '唰唰唰！'),
+    ('バキッ!!', '啪嚓!!'),
+    ('バチバチッ', '噼啪作响！'),
+    ('メキメキッ', '咔嚓嚓！'),
+    ('キィン！', '铿！'),
+    ('ギギギ…', '嘎吱吱…'),
+    ('ギクッ!', '一惊!'),
+    ('ギクッ', '一惊'),
+    ('ギュルッ', '嗖卷！'),
+    ('ゴオオッ', '轰隆隆！！'),
+    ('ゴゴゴゴ', '隆隆隆……'),
+    ('ゴゴゴ', '隆隆隆'),
+    ('シュバッ', '唰！'),
+    ('ジュウウ', '滋——'),
+    ('チッチッ', '啧啧'),
+    ('ドン!!', '咚'),
+    ('パリン!', '哗啦!'),
+    ('ガオン', '嗡——！'),
+    ('ガキッ', '咔！'),
+    ('ガシッ', '铮！'),
+    ('ギギ…', '嘎吱…'),
+    ('ギュッ', '紧绷！'),
+    ('ギロッ', '锐目！'),
+    ('ゴオッ', '轰！'),
+    ('シュッ', '唰！'),
+    ('ズガッ', '轰击！'),
+    ('ズバッ', '斩！'),
+    ('ズルッ', '滑脱！'),
+    ('タク…', '嗒…'),
+    ('チク…', '嘀…'),
+    ('ドクン', '扑通！'),
+    ('ドゴォ', '轰！！'),
+    ('ドサッ', '扑通'),
+    ('ドドド', '轰隆隆'),
+    ('バキィ', '砰！！'),
+    ('バラッ', '哗啦！'),
+    ('ピシッ', '噼！'),
+    ('ポロッ', '啪嗒'),
+    ('ふん', '哼'),
+    ('ポン', '嘭'),
+    ('ゴ', '威'),
+    ('ド', '震'),
+    ('・', '·'),
+]
+
+# Sensitive review wording sanitized for iQIYI packages only (applied post-esbuild).
+TEXT_REPLACEMENTS: list[tuple[str, str]] = [
+    ('继续游戏', '继续游玩'),
+    ('同人游戏', '同人作品'),
+    ('传接球游戏', '传接球挑战'),
+    ('游戏', '互动'),
+    ('￥', '人民币'),
+    ('¥', '人民币'),
+    ('第2章　监狱面试', '第2章　高墙面试'),
+    ('绿海豚街监狱', '绿海豚街重管所'),
+    ('JAIL HOUSE LOCK · 监狱枷锁', 'JAIL HOUSE LOCK · 重管枷锁'),
+    ('监狱枷锁', '重管枷锁'),
+    ('越狱犯', '逃脱犯'),
+    ('越狱', '突围'),
+    ('监狱', '收容所'),
+    ('禁止吸烟', '禁止明火'),
+    ('抽烟', '点香'),
+    ('吸烟', '明火'),
+    ('香烟', '卷烟'),
+    ('赌过几把', '较量过几局'),
+    ('跟我赌一把', '跟我比一局'),
+    ('赌注嘛', '彩头嘛'),
+    ('赌上了', '押上了'),
+    ('赌什么', '比什么'),
+    ('赌就赌', '比就比'),
+    ('那就赌', '那就比'),
+    ('赌约', '约定'),
+    ('赌局', '牌局'),
+    ('赌徒', '对手'),
+    ('赌注', '彩头'),
+]
+
+JP_WORDS_STUB = (
+    '(function(){'
+    'const D=window.GAME_DATA;'
+    'D.jpWords={translations:{},skills:{},heroes:{},font:{},rushSfx:{}};'
+    '})();\n'
+)
+
+P4_BG_KEYS_TO_PATCH = {
+    'bg/morning_corner/near',
+    'bg/morning_corner_rain/near',
+    'bg/morioh_avenue/near',
+    'bg/street_crossing/near',
+}
+
+
+def translate_kana(text: str) -> str:
+    for old, new in KANA_REPLACEMENTS:
+        if old in text:
+            text = text.replace(old, new)
+    return text
+
+
+def apply_text_replacements(text: str, extra_replacements: dict[str, str] | None = None) -> str:
+    text = translate_kana(text)
+    pairs = list(TEXT_REPLACEMENTS)
+    if extra_replacements:
+        for k, v in extra_replacements.items():
+            if not any(old == k for old, _ in pairs):
+                pairs.append((k, v))
+    pairs.sort(key=lambda kv: len(kv[0]), reverse=True)
+    for original, revised in pairs:
+        if original in text:
+            text = text.replace(original, revised)
+        escaped = ''.join(r'\u%04x' % ord(ch) for ch in original)
+        if escaped.lower() in text.lower():
+            text = re.sub(re.escape(escaped), revised, text, flags=re.IGNORECASE)
+    return text
+
+
+def patch_font_engine_js(code: str) -> str:
+    """Ensure Font falls back to system canvas text whenever bitmap sheet is omitted."""
+    # Exact anchors from engine/font.js (shared identically across P3-P6).
+    old_img = 'this.img = m ? G.image(m.image) : null;'
+    new_img = 'this.img = m && m.image ? G.image(m.image) : null;'
+    if old_img not in code:
+        raise RuntimeError('Unexpected engine/font.js: missing this.img initializer')
+    code = code.replace(old_img, new_img, 1)
+
+    old_raw = (
+        "        else if (!gl && WS.indexOf(ch) < 0) {\n"
+        "          noteMissing(ch);\n"
+        "          g.fillStyle = color;\n"
+        "          g.font = this.size + 'px SimSun, \"NSimSun\", serif';"
+    )
+    new_raw = (
+        "        else if ((!gl || !atlas) && WS.indexOf(ch) < 0) {\n"
+        "          if (this.img) noteMissing(ch);\n"
+        "          g.fillStyle = color;\n"
+        "          g.font = this.size + 'px SimSun, \"NSimSun\", \"PingFang SC\", \"Microsoft YaHei\", serif';"
+    )
+    if old_raw not in code:
+        raise RuntimeError('Unexpected engine/font.js: missing raw() fallback block')
+    code = code.replace(old_raw, new_raw, 1)
+    return code
+
+
+def patch_menace_calls_js(code: str) -> str:
+    """Normalize menacing default char & literal 'ゴ'/'ド' calls before bundle compilation."""
+    code = code.replace("char: 'ゴ'", "char: '威'")
+    code = code.replace("char:'ゴ'", "char:'威'")
+    code = code.replace("char: 'ド'", "char: '震'")
+    code = code.replace("char:'ド'", "char:'震'")
+    return translate_kana(code)
+
+
+def _load_cjk_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for path in (
+        r'C:\Windows\Fonts\simsun.ttc',
+        r'C:\Windows\Fonts\msyh.ttc',
+        r'C:\Windows\Fonts\simhei.ttf',
+    ):
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+def _paint_clean_rect(
+    im: Image.Image,
+    box: tuple[int, int, int, int],
+    is_text_px,
+    *,
+    horizontal: bool = True,
+) -> None:
+    """Replace only masked text pixels with nearest non-text sample on the same row/col."""
+    px = im.load()
+    x0, y0, x1, y1 = box
+    w, h = im.size
+    x0, y0 = max(0, x0), max(0, y0)
+    x1, y1 = min(w, x1), min(h, y1)
+    mask = [[False] * (x1 - x0) for _ in range(y1 - y0)]
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            r, g, b = px[x, y][:3]
+            if is_text_px(r, g, b):
+                mask[y - y0][x - x0] = True
+
+    if horizontal:
+        for y in range(y0, y1):
+            clean = [px[x, y] for x in range(x0, x1) if not mask[y - y0][x - x0]]
+            if not clean:
+                continue
+            for x in range(x0, x1):
+                if mask[y - y0][x - x0]:
+                    best = min(
+                        ((abs(sx - x), px[sx, y]) for sx in range(x0, x1) if not mask[y - y0][sx - x0]),
+                        key=lambda t: t[0],
+                    )[1]
+                    px[x, y] = best
+    else:
+        for x in range(x0, x1):
+            clean = [px[x, y] for y in range(y0, y1) if not mask[y - y0][x - x0]]
+            if not clean:
+                continue
+            for y in range(y0, y1):
+                if mask[y - y0][x - x0]:
+                    best = min(
+                        ((abs(sy - y), px[x, sy]) for sy in range(y0, y1) if not mask[y - y0][sy - x0]),
+                        key=lambda t: t[0],
+                    )[1]
+                    px[x, y] = best
+
+
+def _draw_crisp_text(im: Image.Image, xy: tuple[int, int], text: str, size: int, fill: tuple[int, int, int, int]):
+    """Draw non-antialiased crisp bitmap-like Chinese text onto pixel art."""
+    tmp = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(tmp)
+    d.fontmode = '1'
+    d.text(xy, text, font=_load_cjk_font(size), fill=fill)
+    im.alpha_composite(tmp)
+
+
+def patch_p4_bg_png(key: str, raw_png: bytes) -> bytes:
+    """Clean Japanese/tobacco storefront & street signs on P4 Morioh backgrounds."""
+    if key not in P4_BG_KEYS_TO_PATCH:
+        return raw_png
+    im = Image.open(io.BytesIO(raw_png)).convert('RGBA')
+
+    if key in ('bg/morning_corner/near', 'bg/morning_corner_rain/near'):
+        # 1. Red sign "たばこ" at ~(278,94)-(336,111) -> "百货"
+        _paint_clean_rect(im, (278, 94, 336, 111), lambda r, g, b: (r + g + b) / 3 > 125 and g > 75)
+        _draw_crisp_text(im, (293, 96), '百货', 13, (250, 248, 245, 255))
+        # 2. Asphalt "止まれ" at ~(175,148)-(242,168) -> clean asphalt
+        _paint_clean_rect(im, (175, 148, 242, 168), lambda r, g, b: max(r, g, b) > 135)
+
+    elif key == 'bg/morioh_avenue/near':
+        # 1. Left red sign "たばこ" at ~(22,63)-(78,81) -> "百货"
+        _paint_clean_rect(im, (22, 63, 78, 81), lambda r, g, b: (r + g + b) / 3 > 125 and g > 75)
+        _draw_crisp_text(im, (36, 65), '百货', 13, (250, 248, 245, 255))
+        # 2. Right purple sign "シンデレラ" at ~(845,63)-(932,78) -> "造型馆"
+        _paint_clean_rect(im, (845, 63, 932, 78), lambda r, g, b: r > 100 or g > 80)
+        _draw_crisp_text(im, (870, 64), '造型馆', 12, (252, 232, 136, 255))
+
+    elif key == 'bg/street_crossing/near':
+        # 1. Left green sign "くすり" across pole (x=12..72, skip pole column x=20..28) -> "便民"
+        _paint_clean_rect(im, (12, 72, 22, 90), lambda r, g, b: min(r, g, b) > 125)
+        _paint_clean_rect(im, (28, 72, 72, 90), lambda r, g, b: min(r, g, b) > 125)
+        _draw_crisp_text(im, (35, 74), '便民', 13, (245, 250, 246, 255))
+        # 2. Cream sign "カメラ" (left of "DPE") at ~(124,72)-(174,90)
+        _paint_clean_rect(im, (124, 72, 174, 90), lambda r, g, b: max(r, g) < 165)
+        _draw_crisp_text(im, (134, 74), '影像', 13, (24, 42, 92, 255))
+        # 3. Blue road sign "杜王グランドホテル" extending from x=575..695, y=54..74
+        _paint_clean_rect(im, (575, 55, 695, 62), lambda r, g, b: min(r, g, b) > 185, horizontal=True)
+        _paint_clean_rect(im, (575, 63, 695, 74), lambda r, g, b: min(r, g, b) > 160, horizontal=True)
+        _draw_crisp_text(im, (614, 62), '杜王酒店', 11, (248, 252, 255, 255))
+        # 4. Cream plaque "杜王[pole]ビル" — keep "杜王" + pole at x=678..702, replace "ビル" at x=703..720, y=106..117
+        _paint_clean_rect(im, (703, 106, 720, 117), lambda r, g, b: min(r, g, b) < 170)
+        _draw_crisp_text(im, (703, 106), '大厦', 9, (48, 46, 44, 255))
+
+    out = io.BytesIO()
+    im.save(out, 'PNG')
+    return out.getvalue()
+
+
+def sanitize_meta(meta: dict) -> dict:
+    """Strip font atlas images and kana glyphs/sfx entries from data_meta."""
+    for spec in (meta.get('font') or {}).values():
+        if isinstance(spec, dict):
+            spec.pop('image', None)
+            glyphs = spec.get('glyphs')
+            if isinstance(glyphs, dict):
+                spec['glyphs'] = {
+                    ch: [0, 0, v[2]] if isinstance(v, list) and len(v) >= 3 else v
+                    for ch, v in glyphs.items()
+                    if not KANA_RE.search(ch)
+                }
+
+    ui = meta.get('ui') or {}
+    menace = ui.get('menace')
+    if isinstance(menace, dict):
+        ui['menace'] = {}
+
+    sfx = ui.get('sfx')
+    if isinstance(sfx, dict):
+        new_sfx = {}
+        for k, v in sfx.items():
+            cn_k = translate_kana(k)
+            if KANA_RE.search(k):
+                # Do not point to removed JP PNGs; ui_cards.drawWord renders f16().bake(cn_k) cleanly when .image is absent.
+                size = v.get('size', 16) if isinstance(v, dict) else 16
+                new_sfx.setdefault(cn_k, {'text': cn_k, 'size': size})
+            else:
+                new_sfx[k] = v
+        ui['sfx'] = new_sfx
+    return meta
+
+
+def sanitize_img_core_js(text: str) -> str:
+    """Remove bitmap font sheets and Japanese sfx/menace PNG data URIs from data/img_core.js."""
+    marker = 'Object.assign(D.img,'
+    if marker not in text:
+        return translate_kana(text)
+    head, rest = text.split(marker, 1)
+    rest_stripped = rest.lstrip()
+    obj, end_idx = json.JSONDecoder().raw_decode(rest_stripped)
+    after = rest_stripped[end_idx:]
+    cleaned = {}
+    for k, v in obj.items():
+        if k.startswith('font/'):
+            continue
+        if k.startswith(('ui/sfx/', 'ui/menace/')) and KANA_RE.search(k):
+            continue
+        cleaned[k] = v
+    return head + marker + json.dumps(cleaned, ensure_ascii=False, separators=(',', ':')) + after
+
+
+def sanitize_p4_scene_js(text: str) -> str:
+    """Patch Morioh backgrounds inside data/img_scene_*.js prior to image compression."""
+    for key in P4_BG_KEYS_TO_PATCH:
+        if key not in text:
+            continue
+        pat = re.compile(
+            r'''(['"]''' + re.escape(key) + r'''['"]\s*:\s*['"])data:image/png;base64,([A-Za-z0-9+/=]+)(['"])'''
+        )
+        def _repl(m):
+            raw = base64.b64decode(m.group(2))
+            patched = patch_p4_bg_png(key, raw)
+            return m.group(1) + 'data:image/png;base64,' + base64.b64encode(patched).decode('ascii') + m.group(3)
+        text = pat.sub(_repl, text)
+    return text
+
+
+def sanitize_source_file(name: str, text: str, part: str) -> str:
+    """Sanitize one uncompiled JS source file for iQIYI before esbuild & image packing."""
+    if name == 'data/jp_words.js' or name == '_shared_p5/data/jp_words.js':
+        return JP_WORDS_STUB
+    if name == 'data/img_core.js' or name == '_shared_p5/data/img_core.js':
+        return sanitize_img_core_js(text)
+    if name == 'engine/font.js' or name == '_shared_p5/engine/font.js':
+        return patch_font_engine_js(text)
+    if part == 'p4' and name.startswith('data/img_scene_'):
+        text = sanitize_p4_scene_js(text)
+    return patch_menace_calls_js(text)
+
+
+def audit_iqiyi_zip_clean(files: dict[str, bytes]) -> list[str]:
+    """Return list of compliance failures if any prohibited kana, font sheet, or wording remains."""
+    failures: list[str] = []
+    for name, raw in sorted(files.items()):
+        if Path(name).suffix in ('.js', '.html', '.json', '.css', '.txt'):
+            txt = raw.decode('utf-8', 'replace')
+            km = KANA_RE.findall(txt)
+            if km:
+                failures.append(f'{name}: kana x{len(km)} ({"".join(dict.fromkeys(km))[:20]})')
+            if '游戏' in txt:
+                failures.append(f'{name}: 游戏 x{txt.count("游戏")}')
+            for bad in ('越狱', '监狱', '抽烟', '吸烟'):
+                if bad in txt:
+                    failures.append(f'{name}: {bad} x{txt.count(bad)}')
+    return failures

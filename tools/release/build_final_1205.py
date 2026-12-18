@@ -155,6 +155,9 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     audio_dir=work/'audio'/part
     audio_kbps = profile['packaging']['audio_kbps'] if profile else 32
     audio_stats=audio.pack_data(str(audio_dir),meta,str(source),12,music_kbps=audio_kbps,sfx_kbps=audio_kbps,all_music=True)
+    if platform == 'iqiyi':
+        import iqiyi_sanitize
+        iqiyi_sanitize.sanitize_meta(meta)
     ordered = re.findall(r'<script\b[^>]*\bsrc="([^"]+)"[^>]*></script>',html)
     assert all(not n.startswith('http') for n in ordered)
     files = {}
@@ -172,6 +175,10 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
         proof[name] = digest(raw)
         if name == 'main.js' and profile:
             raw = platform_entry(raw.decode('utf-8'), part, profile, extra)
+        if platform == 'iqiyi':
+            import iqiyi_sanitize
+            raw_text = raw.decode('utf-8') if isinstance(raw, bytes) else raw
+            raw = iqiyi_sanitize.sanitize_source_file(name, raw_text, part).encode('utf-8')
         files[name] = compile_js(raw, esbuild).encode('utf-8')
     for name in list(files):
         if name.startswith('data/music/') or re.fullmatch(r'data/sfx(?:_\d+)?\.js',name):
@@ -289,15 +296,26 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     if profile and profile['packaging'].get('text_replacements'):
         # 平台的文字规范适用于包内各文本。替换实际措辞，包括 JS 中的 Unicode 字符串。
         replacements = profile['packaging']['text_replacements']
-        for name, data in files.items():
-            if Path(name).suffix not in ('.js', '.html', '.json', '.css', '.txt'):
-                continue
-            content = data.decode('utf-8')
-            for original, revised in replacements.items():
-                escaped = ''.join('\\u%04x' % ord(char) for char in original)
-                content = content.replace(original, revised)
-                content = re.sub(re.escape(escaped), revised, content, flags=re.IGNORECASE)
-            files[name] = content.encode('utf-8')
+        if platform == 'iqiyi':
+            import iqiyi_sanitize
+            for name, data in files.items():
+                if Path(name).suffix not in ('.js', '.html', '.json', '.css', '.txt'):
+                    continue
+                files[name] = iqiyi_sanitize.apply_text_replacements(
+                    data.decode('utf-8'), replacements
+                ).encode('utf-8')
+            iq_failures = iqiyi_sanitize.audit_iqiyi_zip_clean(files)
+            assert not iq_failures, f'iQIYI compliance failed ({key}): {iq_failures}'
+        else:
+            for name, data in files.items():
+                if Path(name).suffix not in ('.js', '.html', '.json', '.css', '.txt'):
+                    continue
+                content = data.decode('utf-8')
+                for original, revised in replacements.items():
+                    escaped = ''.join('\\u%04x' % ord(char) for char in original)
+                    content = content.replace(original, revised)
+                    content = re.sub(re.escape(escaped), revised, content, flags=re.IGNORECASE)
+                files[name] = content.encode('utf-8')
     assert not re.search(r'<script(?![^>]*\bsrc=)[^>]*>',html)
     target=work/'in'/f'{key}.zip'
     target.parent.mkdir(parents=True,exist_ok=True)
