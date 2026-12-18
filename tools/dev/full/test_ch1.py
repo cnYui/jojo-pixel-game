@@ -204,6 +204,17 @@ class Ch1Tester(playtest.Tester):
             self.hold()
             self.pulse('u')
             return
+        # 兼容波鲁纳雷夫新增远程剑波与敌方大招危险区：先防/躲来袭弹体和地面预警区。
+        if (s.get('shots') or s.get('hazards')) and self.defend(s):
+            return
+        if tele == 'SC_WAVE' and noticed and left >= 0 and abs(dy) <= 10:
+            up = py > 158
+            if left <= .18 and not s.get('dodgeCd'):
+                self.hold(['ArrowUp' if up else 'ArrowDown'])
+                self.pulse('k')
+            elif self.face(s, toward):
+                self.hold(['l'])
+            return
         # 1. 三连刺 / 横斩的「！」：贴身来得及先打断（J1 6f 出手）；否则第一刺前新按下 L，一直挡到这一招打完
         if tele in ('SC_TRIPLE', 'SC_SLASH') and noticed and adx <= 72 and abs(dy) <= 10:
             if mem.get('tryInterrupt') and left > .14 and adx <= 46 and abs(dy) <= 6 and not s.get('playerAtk') and ph < 4:
@@ -324,14 +335,21 @@ class Ch1Tester(playtest.Tester):
         now = time.monotonic()
         if boss[15] > 0:   # 缠住：掉在过道上，对准连按 J；能量满按 U
             mem.pop('plan', None)
-            if (s.get('energy') or 0) >= (s.get('energyMax') or 100) and boss[15] > 0.5:
+            cnt = s.get('counts') or {}
+            rush_done = bool(cnt.get('rush') or cnt.get('rushStart'))
+            if (s.get('energy') or 0) >= (s.get('energyMax') or 100) and boss[15] > 0.5 and rush_done:
                 self.hold()
                 self.pulse('u')
                 self.next_attack = now + .2
                 return
+            # 已进出招/连打且纵向和射程都对得上时不要打断连段去微调站位，否则 J3 接不上连打。
+            if (s.get('playerRush') or s.get('playerAtk')) and abs(boss[2] - py) <= 6 and 16 <= abs(boss[1] - px) <= 140:
+                if self.face(s, 1 if boss[1] > px else -1):
+                    self.attack(s)
+                return
             side = -1 if px < boss[1] else 1
             want_x = boss[1] + side * 44
-            if abs(boss[2] - py) > 2 or abs(want_x - px) > 30:
+            if abs(boss[2] - py) > 3 or abs(want_x - px) > 30:
                 self.move(s, want_x, boss[2], 2)
                 return
             if self.face(s, 1 if boss[1] > px else -1):

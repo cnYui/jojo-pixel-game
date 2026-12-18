@@ -303,6 +303,7 @@
 
     // ------------------------------------------------------------ 拟声字：at = Actor（头顶）/ {wx, wy, wz}（世界）/ {x, y}（UI）
     sfx(word, at, o = {}) {
+      word = G.jpFx?.text(word) || word;
       const m = (UI().sfx || {})[word];
       if (!m && G.dbg && G.dbg.missingImg) G.dbg.missingImg.add('ui/sfx/' + word);
       const w = { word, m, t: 0, dur: o.dur != null ? o.dur : 0.7, pop: o.pop != null ? o.pop : 0.12,
@@ -321,6 +322,7 @@
       else { w.ux = 320; w.uy = 150; }
       if (Array.isArray(w.drift) === false) w.drift = [w.drift.x || 0, w.drift.y || 0];
       this.words.push(w);
+      G.jpFx?.placed(w, at, o, this.words);
       if (this.words.length > 48) this.words.shift();
       return w;
     },
@@ -460,6 +462,8 @@
     tbc(o = {}) {
       return task((res) => {
         const hit = 1.607;
+        // 移动包不带角色配乐，章末定格是否已播放由画面自己记录。
+        this.endingRun = G.runId;
         G.battleScore?.prepareEnding();
         this.misc = this.misc.filter((m) => m.kind !== 'tbc');
         this.misc.push({ kind: 'tbc', t: 0, hit: Math.max(0.6, hit), hold: o.hold != null ? o.hold : 2.0, res, resolved: false, sepia: -1 });

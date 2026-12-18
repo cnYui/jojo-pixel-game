@@ -2,8 +2,8 @@
 (window.P6_ENEMIES || (window.P6_ENEMIES = {}))['pucci-heaven'] = {
   id: 'pucci-heaven',
   name: '普奇神父／メイド・イン・ヘブン',
-  lead: 'jolyne',
-  party: ['jolyne', 'jotaro', 'ermes', 'anasui'],
+  lead: 'emporio',
+  party: ['emporio'],
   background: 9,
   playerForm: 'weather-disc',
   color: '#ddad57',
