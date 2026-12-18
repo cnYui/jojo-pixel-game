@@ -499,6 +499,11 @@ def sanitize_p4_scene_js(text: str) -> str:
     return text
 
 
+def patch_battle_score_js(text: str) -> str:
+    """Disable per-hero theme JS files on iQIYI while keeping continued.js under the 20 MiB cap."""
+    return re.sub(r'^(\s*[3-6]\s*:\s*)\[[^\]]*\]', r'\1[]', text, flags=re.M)
+
+
 def sanitize_source_file(name: str, text: str, part: str) -> str:
     """Sanitize one uncompiled JS source file for iQIYI before esbuild & image packing."""
     if name == 'data/jp_words.js' or name == '_shared_p5/data/jp_words.js':
@@ -511,6 +516,8 @@ def sanitize_source_file(name: str, text: str, part: str) -> str:
         return patch_font_engine_js(text)
     if name == 'engine/ui_cards.js' or name == '_shared_p5/engine/ui_cards.js':
         return patch_menace_calls_js(patch_ui_cards_js(text))
+    if name == 'engine/battle-score.js':
+        return patch_battle_score_js(text)
     if part == 'p4' and name.startswith('data/img_scene_'):
         text = sanitize_p4_scene_js(text)
     return patch_menace_calls_js(text)

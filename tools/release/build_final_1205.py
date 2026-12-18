@@ -171,6 +171,8 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     for name,path in selected.items():
         if name=='data/music/title_song.js' or name.startswith('data/_'):
             continue
+        if platform == 'iqiyi' and name.startswith('data/themes/') and name != 'data/themes/continued.js':
+            continue
         raw = path.read_bytes()
         proof[name] = digest(raw)
         if name == 'main.js' and profile:
