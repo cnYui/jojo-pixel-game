@@ -1,0 +1,50 @@
+{
+ "cell": [
+  80,
+  70
+ ],
+ "pivot": [
+  32,
+  58
+ ],
+ "animations": {
+  "idle": {
+   "row": 0,
+   "frames": 4,
+   "fps": 5,
+   "kind": "loop"
+  },
+  "punch": {
+   "row": 1,
+   "frames": 3,
+   "fps": 12,
+   "kind": "oneshot"
+  },
+  "rush": {
+   "row": 2,
+   "frames": 2,
+   "fps": 16,
+   "kind": "loop"
+  },
+  "pose": {
+   "row": 3,
+   "frames": 2,
+   "fps": 4,
+   "kind": "loop"
+  },
+  "block": {
+   "row": 4,
+   "frames": 1,
+   "fps": 1,
+   "kind": "static"
+  },
+  "hurt": {
+   "row": 5,
+   "frames": 1,
+   "fps": 1,
+   "kind": "static"
+  }
+ },
+ "top": 25.0,
+ "rigReference": "mechanism stand (no humanoid rig)"
+}

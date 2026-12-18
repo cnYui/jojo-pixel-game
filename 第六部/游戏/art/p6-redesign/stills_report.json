@@ -1,0 +1,362 @@
+{
+  "jolyne": {
+    "native_raw": [
+      27,
+      63
+    ],
+    "elastic_err": 6.83,
+    "bbox": [
+      26,
+      6,
+      48,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "ermes": {
+    "native_raw": [
+      25,
+      62
+    ],
+    "elastic_err": 7.22,
+    "bbox": [
+      28,
+      6,
+      48,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "ff": {
+    "native_raw": [
+      25,
+      62
+    ],
+    "elastic_err": 6.97,
+    "bbox": [
+      28,
+      6,
+      48,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "weather": {
+    "native_raw": [
+      28,
+      65
+    ],
+    "elastic_err": 6.98,
+    "bbox": [
+      27,
+      5,
+      49,
+      59
+    ],
+    "height": 54,
+    "colors": 17
+  },
+  "anasui": {
+    "native_raw": [
+      27,
+      63
+    ],
+    "elastic_err": 6.97,
+    "bbox": [
+      26,
+      6,
+      48,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "jotaro": {
+    "native_raw": [
+      26,
+      57
+    ],
+    "elastic_err": 7.7,
+    "bbox": [
+      26,
+      5,
+      50,
+      59
+    ],
+    "height": 54,
+    "colors": 18
+  },
+  "emporio": {
+    "native_raw": [
+      25,
+      53
+    ],
+    "elastic_err": 6.81,
+    "bbox": [
+      29,
+      16,
+      48,
+      59
+    ],
+    "height": 43,
+    "colors": 18
+  },
+  "pucci-whitesnake": {
+    "native_raw": [
+      32,
+      74
+    ],
+    "elastic_err": 4.99,
+    "bbox": [
+      28,
+      5,
+      50,
+      59
+    ],
+    "height": 54,
+    "colors": 18
+  },
+  "pucci-cmoon": {
+    "native_raw": [
+      32,
+      74
+    ],
+    "elastic_err": 4.93,
+    "bbox": [
+      28,
+      5,
+      50,
+      59
+    ],
+    "height": 54,
+    "colors": 18
+  },
+  "green-baby": {
+    "native_raw": [
+      24,
+      45
+    ],
+    "elastic_err": 4.95,
+    "bbox": [
+      30,
+      24,
+      48,
+      59
+    ],
+    "height": 35,
+    "colors": 18
+  },
+  "bohemian-shadow": {
+    "native_raw": [
+      32,
+      71
+    ],
+    "elastic_err": 4.96,
+    "bbox": [
+      26,
+      7,
+      49,
+      59
+    ],
+    "height": 52,
+    "colors": 18
+  },
+  "ff-wetland": {
+    "native_raw": [
+      33,
+      78
+    ],
+    "elastic_err": 5.05,
+    "bbox": [
+      27,
+      5,
+      49,
+      59
+    ],
+    "height": 54,
+    "colors": 18
+  },
+  "dg-yo-yo-ma": {
+    "native_raw": [
+      37,
+      69
+    ],
+    "elastic_err": 5.01,
+    "bbox": [
+      25,
+      12,
+      50,
+      59
+    ],
+    "height": 47,
+    "colors": 18
+  },
+  "lang": {
+    "native_raw": [
+      33,
+      72
+    ],
+    "elastic_err": 5.03,
+    "bbox": [
+      26,
+      6,
+      49,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "gwess": {
+    "native_raw": [
+      29,
+      65
+    ],
+    "elastic_err": 5.57,
+    "bbox": [
+      27,
+      6,
+      50,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "johngalli": {
+    "native_raw": [
+      36,
+      70
+    ],
+    "elastic_err": 5.18,
+    "bbox": [
+      26,
+      6,
+      52,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "mcqueen": {
+    "native_raw": [
+      36,
+      65
+    ],
+    "elastic_err": 5.15,
+    "bbox": [
+      24,
+      6,
+      53,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "miraschon": {
+    "native_raw": [
+      29,
+      63
+    ],
+    "elastic_err": 5.72,
+    "bbox": [
+      27,
+      7,
+      50,
+      59
+    ],
+    "height": 52,
+    "colors": 18
+  },
+  "sports-maxx": {
+    "native_raw": [
+      34,
+      64
+    ],
+    "elastic_err": 5.49,
+    "bbox": [
+      25,
+      6,
+      52,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "westwood": {
+    "native_raw": [
+      35,
+      62
+    ],
+    "elastic_err": 5.63,
+    "bbox": [
+      23,
+      5,
+      53,
+      59
+    ],
+    "height": 54,
+    "colors": 18
+  },
+  "kenzo": {
+    "native_raw": [
+      33,
+      57
+    ],
+    "elastic_err": 5.63,
+    "bbox": [
+      26,
+      13,
+      52,
+      59
+    ],
+    "height": 46,
+    "colors": 18
+  },
+  "miu-miu": {
+    "native_raw": [
+      36,
+      67
+    ],
+    "elastic_err": 5.48,
+    "bbox": [
+      24,
+      7,
+      51,
+      59
+    ],
+    "height": 52,
+    "colors": 18
+  },
+  "rikiel": {
+    "native_raw": [
+      34,
+      66
+    ],
+    "elastic_err": 5.69,
+    "bbox": [
+      26,
+      6,
+      52,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  },
+  "versus": {
+    "native_raw": [
+      33,
+      64
+    ],
+    "elastic_err": 5.31,
+    "bbox": [
+      26,
+      6,
+      52,
+      59
+    ],
+    "height": 53,
+    "colors": 18
+  }
+}

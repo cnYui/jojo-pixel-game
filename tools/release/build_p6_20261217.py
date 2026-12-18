@@ -14,7 +14,8 @@ import zipfile
 from PIL import Image
 
 ROOT = pathlib.Path(r'd:\GameWorkSpace\jojo\projects\jojo-pixel-game')
-P6_SRC = pathlib.Path(r'd:\GameWorkSpace\jojo\projects\jojo6-stone-ocean')
+P6_SRC = ROOT / '第六部' / '游戏'
+P5_SHARED = ROOT / '第五部' / '游戏'
 OUT = ROOT / '发布/release-20261217'
 WORK = OUT / '.work/p6'
 ESBUILD = pathlib.Path(r'd:\GameWorkSpace\rusty-lake\rusty-lake-promo\233-listing\_ark\bin\esbuild.exe')
@@ -185,9 +186,10 @@ def build_common_cache():
     # 2. Music tracks
     music_files = {}
     for name in ('title', 'sad', 'tension', 'daily', 'battle', 'victory'):
+        src_p = P5_SHARED / f'data/music/{name}.js'
         rel = f'_shared_p5/data/music/{name}.js'
         print(f'Encoding {rel} ...', flush=True)
-        code = reencode_music_js(P6_SRC / rel, name, 32)
+        code = reencode_music_js(src_p, name, 32)
         out_p = cache_dir / rel
         out_p.parent.mkdir(parents=True, exist_ok=True)
         out_p.write_text(code, encoding='utf-8')
@@ -248,11 +250,14 @@ def compile_p6_scripts(cache_dir: pathlib.Path, *, strip_inline_sfx: bool = True
         '_shared_p5/engine/fight.js',
         '_shared_p5/main.js',
     }
-    for src in raw_srcs:
+    for raw_src in raw_srcs:
+        src = raw_src.replace('../../第五部/游戏/', '_shared_p5/')
         if src == '_shared_p5/data/sfx.js':
             continue
-        p = P6_SRC / src
+        p = (P5_SHARED / src[len('_shared_p5/'):]) if src.startswith('_shared_p5/') else (P6_SRC / src)
         txt = p.read_text('utf-8')
+        if src == 'data/p6-runtime.js':
+            txt = txt.replace("const SHARED_ROOT = '../../第五部/游戏/';", "const SHARED_ROOT = '_shared_p5/';", 1)
         # Disable unloaded personal hero themes in offline packs while keeping theme_continued active
         if src == '_shared_p5/engine/battle-score.js':
             txt = txt.replace(
@@ -417,7 +422,7 @@ def build_platform(platform: str, cache_dir: pathlib.Path, manifest: dict, base_
         raise ValueError(platform)
 
     # Assemble index.html replacing old script block
-    m_scripts = re.search(r'<script src="_shared_p5/data/data_meta\.js"></script>[\s\S]*</body>', base_html)
+    m_scripts = re.search(r'<script src="(?:_shared_p5|\.\./\.\./第五部/游戏)/data/data_meta\.js"></script>[\s\S]*</body>', base_html)
     assert m_scripts, 'Could not locate script block in jojo6 index.html'
     all_tags = (
         pre_scripts

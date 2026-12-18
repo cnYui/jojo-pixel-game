@@ -1,0 +1,92 @@
+{
+ "cell": [
+  80,
+  70
+ ],
+ "pivot": [
+  32,
+  62
+ ],
+ "animations": {
+  "idle": {
+   "row": 0,
+   "frames": 4,
+   "fps": 6,
+   "kind": "loop"
+  },
+  "punch": {
+   "row": 1,
+   "frames": 3,
+   "fps": 12,
+   "kind": "oneshot"
+  },
+  "rush": {
+   "row": 2,
+   "frames": 2,
+   "fps": 16,
+   "kind": "loop"
+  },
+  "pose": {
+   "row": 3,
+   "frames": 2,
+   "fps": 4,
+   "kind": "loop"
+  },
+  "block": {
+   "row": 4,
+   "frames": 1,
+   "fps": 1,
+   "kind": "static"
+  },
+  "hurt": {
+   "row": 5,
+   "frames": 1,
+   "fps": 1,
+   "kind": "static"
+  },
+  "box_jab": {
+   "row": 6,
+   "frames": 4,
+   "fps": 12,
+   "kind": "oneshot"
+  },
+  "box_cross": {
+   "row": 7,
+   "frames": 4,
+   "fps": 12,
+   "kind": "oneshot"
+  },
+  "box_upper": {
+   "row": 8,
+   "frames": 4,
+   "fps": 12,
+   "kind": "oneshot"
+  },
+  "box_finish": {
+   "row": 9,
+   "frames": 4,
+   "fps": 12,
+   "kind": "oneshot"
+  },
+  "box_rush": {
+   "row": 10,
+   "frames": 6,
+   "fps": 24,
+   "kind": "loop"
+  },
+  "intro": {
+   "row": 11,
+   "frames": 3,
+   "fps": 8,
+   "kind": "oneshot"
+  },
+  "dash": {
+   "row": 12,
+   "frames": 2,
+   "fps": 15,
+   "kind": "loop"
+  }
+ },
+ "top": 50,
+ "rigReference": "jojo6-stone-ocean melee-rig (anime-pixel-story-game)"
+}

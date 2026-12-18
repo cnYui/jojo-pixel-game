@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
 ASSETS = ROOT / "assets" / "runtime-p6"
 GENERATED = ROOT / "assets" / "p6" / "generated"
-P6_STANDALONE_ART = Path(r"D:\CodeWorkSpace\jojo6-stone-ocean\art")
+P6_STANDALONE_ART = ROOT / "art"
 OFFICIAL_P6_STANDS = Path(r"D:\CodeWorkSpace\JOJO官网角色与替身图_20261206\06 石之海\替身")
 
 
