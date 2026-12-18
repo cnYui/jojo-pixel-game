@@ -54,7 +54,7 @@
     for (let i = 0; i < 4; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       C.shoot(Object.assign({}, M.AV_U_ANKH, {
-        size: 26, dmg: 30, homing: 4.5, life: 1.2, ang: side < 0 ? -0.9 : Math.PI + 0.9, splash: null, burn: null, stopAll: 0,
+        size: 26, dmg: 30, homing: 4.5, life: 1.2, ang: side < 0 ? -0.9 : Math.PI + 0.9, splash: null, burn: null, stopAll: 0, cuttable: true,
       }), { x: (t ? t.x : p.x) + side * 150, y: (t ? t.y : p.y) + (i < 2 ? -8 : 8), z: 34 });
       await C.wait(0.18);
     }

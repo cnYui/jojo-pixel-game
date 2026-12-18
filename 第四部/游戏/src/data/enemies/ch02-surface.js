@@ -9,7 +9,7 @@
   const CHAIN = { SF_J1: 'SF_J2', SF_J2: 'SF_J3' };
   const evadeWord = (e) => { const t = G.clk.world; if (t - (e.mem.wordT || -9) < 0.6) return null; e.mem.wordT = t; return '哼～'; };
   K.e_surface = {
-    hp: 600, speed: 60, moves: [], koStyle: 'none', idle: 'idle',
+    hp: 600, speed: 60, moves: ['SF_J1', 'SF_DASH', 'SF_KICK', 'SF_SHOT'], koStyle: 'none', idle: 'idle',
     onHitBy(t, att, m) {
       const c = G.world.fight, d = c ? c.data : {};
       if (!att) return null;
@@ -64,10 +64,9 @@
       m.gap = (m.gap == null ? 1.4 : m.gap) - dt;
       if (m.gap > 0 || G.combat.tokens() >= 2 || Math.abs(p.y - e.y) > 12) return true;
       let id;
-      if (d.cut) id = adx < 44 ? 'SF_KICK' : 'SF_DASH';
+      if (d.cut) id = adx < 44 ? 'SF_KICK' : adx > 120 ? 'SF_SHOT' : (Math.random() < 0.65 ? 'SF_DASH' : 'SF_SHOT');
       else if (adx < 60) id = Math.random() < 0.7 ? 'SF_J1' : 'SF_KICK';
-      else id = 'SF_DASH';
-      if (id === 'SF_DASH' && adx > 130) { m.gap = 0.3; return true; }
+      else id = adx > 130 ? 'SF_SHOT' : (Math.random() < 0.55 ? 'SF_DASH' : 'SF_SHOT');
       G.AI.tele(e, id);
       m.gap = (d.cut ? 1.3 : 1.6) + Math.random() * 0.8;
       return true;

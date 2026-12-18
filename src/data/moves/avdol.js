@@ -42,10 +42,10 @@
     sfx: null, sfxHit: 'explosion', sfxVol: 0.6, fxHit: 'finisher', accent: '#ff7a30', shake: [3, f(15)], bump: 0.08,
     flashTarget: f(2), fire: true, cuttable: true, hitFx: [{ name: 'explosion', kw: { size: 28 } }],
   };
-  // U 十字火焰风暴：追踪安卡 ≤ 40f，60 + 燃烧 4 × 4 + 周围 48 px 溅射 20，击退 50，12f 全局，invert → red
+  // U 十字火焰风暴：追踪安卡 ≤ 40f，75 + 燃烧 5 × 4 + 周围 48 px 溅射 20，击退 50，12f 全局，invert → red
   M.AV_U_ANKH = {
-    kind: 'ankh', size: 34, speed: 240, life: 40 / 60 + 0.4, homing: 3.0, hitR: [12, 10, 26], dmg: 60, push: 50,
-    burn: { dmg: 4, n: 4, tick: 0.5 }, splash: { r: 48, dmg: 20 }, cuttable: true, slot: 'special', energy: 0,
+    kind: 'ankh', size: 34, speed: 240, life: 40 / 60 + 0.4, homing: 3.0, hitR: [12, 10, 26], dmg: 75, push: 50,
+    burn: { dmg: 5, n: 4, tick: 0.5 }, splash: { r: 48, dmg: 20 }, cuttable: false, slot: 'special', energy: 0,
     stopAll: f(12) + 0.2, poiseDmg: 999, reflect: false,
   };
 })();

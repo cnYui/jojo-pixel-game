@@ -5,7 +5,7 @@
   const K = G.KITS;
 
   K.e_kira = {
-    hp: 600, speed: 52, moves: ['KQ_JAB', 'KQ_JAB2'], koStyle: 'none', idle: 'idle',
+    hp: 600, speed: 52, moves: ['KQ_JAB', 'KQ_JAB2', 'KQ_AIR_BOMB'], koStyle: 'none', idle: 'idle',
     brain(e, dt, ctx) {
       const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player;
       if (!p || m.hold) return true;
@@ -23,7 +23,12 @@
       if (dx > 44 || Math.abs(p.y - e.y) > 6) { G.AI.approach(e, p, 36, dt); e.play('walk'); }
       else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
       m.gap = (m.gap == null ? 1.2 : m.gap) - dt;
-      if (m.gap > 0 || dx > 60 || Math.abs(p.y - e.y) > 10) return true;
+      if (m.gap > 0 || Math.abs(p.y - e.y) > 10) return true;
+      if (dx > 60) {
+        G.AI.tele(e, 'KQ_AIR_BOMB');
+        m.gap = (2.1 + Math.random() * 0.6) * fast;
+        return true;
+      }
       m.n = (m.n || 0) + 1;
       G.AI.tele(e, m.n % 2 ? 'KQ_JAB' : 'KQ_JAB2');
       m.gap = (1.6 + Math.random() * 0.6) * fast;

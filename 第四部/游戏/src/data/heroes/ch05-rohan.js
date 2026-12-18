@@ -8,14 +8,21 @@
   // 战斗机关还在 story/p4_ch5_fights.js 里，这个文件排在它后面加载。
   const { clk, cine, bookOn } = G.P4CH5.shared;
 
-  // 单按 I 后选择命令，每场每条一次。
+  // 单按 I 后选择命令，每场每条一次；无书页目标或试炼/对练模式走实战突击。
   async function hdWrite(S, p, ctx) {
     const now = clk().world;
-    const t = (ctx ? ctx.enemies() : []).filter((e) => e.mem && e.mem.bookUntil > now && Math.abs(e.x - p.x) < 70 && Math.abs(e.y - p.y) < 14)[0];
-    if (!t) { S.emote(p, '……先把它翻开。', 0.9); return; }
-    const used = (ctx.data.hdWritten = ctx.data.hdWritten || {});
-    const choices = [['up','不能攻击岸边露伴'], ['fwd','往后飞'], ['down','睡觉']].filter(([key]) => !used[key]);
-    if (!choices.length) { S.emote(p, '这三条都写过了。', 0.9); return; }
+    if (now < (p._techniqueNext || 0)) return;
+    const modalAllowed = ctx && !ctx.spec?.trial && !ctx.spec?.practice;
+    const t = modalAllowed ? ctx.enemies().filter((e) => e.mem && e.mem.bookUntil > now && Math.abs(e.x - p.x) < 70 && Math.abs(e.y - p.y) < 14)[0] : null;
+    const used = (ctx && (ctx.data.hdWritten = ctx.data.hdWritten || {})) || {};
+    const choices = t ? [['up','不能攻击岸边露伴'], ['fwd','往后飞'], ['down','睡觉']].filter(([key]) => !used[key]) : [];
+    if (!modalAllowed || !t || !choices.length) {
+      p._techniqueNext = now + 1.6;
+      p._attackStart = now;
+      p._rushRequest = false;
+      G.combat.startMove(p, 'HD_WRITE_STRIKE');
+      return;
+    }
     const pick = await cine(ctx, () => G.ui.openMenu('天堂之门', [...choices.map(([, line]) => line), '取消'],
       { escIndex: choices.length }));
     if (!choices[pick] || G.world.fight !== ctx || t.hp <= 0) return;
@@ -30,17 +37,24 @@
     else G.combat.hit(p, t, { slot: 'special', dmg: 12, push: 90, guard: 'none', sfxHit: 'wall_slam', fxHit: 'heavy' });
   }
   async function spRohan(p, C) {
-    // 切入后：露伴在空中画出天堂之门 → 全场敌人变成书 3 s，期间受到的伤害 ×1.5
+    // 切入后：露伴在空中画出天堂之门 → 60 伤爆发，全场敌人变成书 3 s，期间受到的伤害 ×1.5
     const ctx = C.ctx;
     C.stand('write', { dx: 10, dur: 1.0 });
     C.sfx('card_flip', { vol: 1 });
     C.fx('sparkles', { x: p.x + p.facing * 20, y: p.y - 40, n: 12, radius: 26, colour: '#ffe8a0', period: 0.5, size: 3 });
     await C.wait(0.5);
+    const now = clk().world;
+    let hitAny = false;
     for (const e of ctx ? ctx.enemies() : []) {
       if (e.hp <= 0) continue;
-      e.rootT = Math.max(e.rootT || 0, 3); e.atk = null; e.tele = null; e.mem.hdMulUntil = clk().world + 3;
+      G.combat.hit(p, e, 'HD_U_BURST');
+      hitAny = true;
+      if (e.hp <= 0 || e.dead) continue;
+      e.rootT = Math.max(e.rootT || 0, 3); e.atk = null; e.tele = null;
+      (e.mem || (e.mem = {})).hdMulUntil = now + 3;
       bookOn(e, 3);
     }
+    if (hitAny) { C.impact(['invert', 'yellow'], f(2), f(6)); C.shake(4, f(16)); }
     R.ensureBooks();
     C.flash('#fff4c8', 0.3);
     await C.wait(0.4);

@@ -14,6 +14,10 @@
   };
   // 提示和释放后的状态文字也读同一份名称，避免切入结束又显示旧招式名。
   for (const [id, row] of Object.entries(roster)) row[3] = G.D.jpWords?.skills?.['p5_' + id] || row[1];
+  Object.defineProperty(roster, 'doppio', {
+    value: ['多比欧','墓志铭','エピタフ · 剃刀',G.D.jpWords?.skills?.p5_doppio || 'エピタフ','#f58cad'],
+    enumerable: false, configurable: true,
+  });
   P.roster = roster;
   P.arrowFound = () => !!(G.store.get('p5-stand-arrow',false) || G.progress?.clear);
   const form = c => c.player.standId === 'requiem' ? 'requiem' : c.player.cid;
@@ -118,15 +122,17 @@
     const mag=magazine(c,p);
     const state=art(c);
     const nextJ=owner===c.player?state.nextJ:mag.nextJ;
-    if(c.t<nextJ)return false;
-    if(owner===c.player)state.nextJ=c.t+.38;
-    else mag.nextJ=c.t+.14;
+    if(!curve){
+      if(c.t<nextJ)return false;
+      if(owner===c.player)state.nextJ=c.t+.38;
+      else mag.nextJ=c.t+.14;
+    }
     const angle=Math.atan2(e.y-p.y,e.x-p.x);
     const dir=Math.cos(angle)<0?-1:1;
     p.facing=dir;
     const x=p.x+9*dir;
     const opt=curve?{curve:[[x,p.y],[x+dir*55,p.y-37],[e.x,e.y]],curveDur:.4}:p!==c.player?{ang:angle}:{};
-    if(!launchPistol(c,p,{speed:360,dmg:17,range:210,life:2,returnDelay:.2,...opt},{x,y:p.y,z:20,bx:p.x})){
+    if(!launchPistol(c,p,{speed:360,dmg:curve?14:11,range:210,life:2,returnDelay:.2,...opt},{x,y:p.y,z:20,bx:p.x})){
       if(p===c.player){label(c,'空仓 · 等待回弹');G.audio.sfx('blip',{vol:.32});}return false;
     }
     p.stand?.act('attack',{dx:13,dur:.32});p.play('shoot');
@@ -181,13 +187,17 @@
     if(key==='U'&&a.copy.usedU)return true;
     if(key==='I'&&c.t<a.nextI)return true;
     if(key==='I')a.nextI=c.t+.32;
+    const validMoves=(e.moves||[]).filter(id=>G.MOVES[id]);
     if(e.kit?.copyMove){
       if(e.kit.copyMove(c,p,e,key)===false)return true;
+    } else if(validMoves.length){
+      const n=key==='U'?validMoves.length-1:key==='I'?Math.min(1,validMoves.length-1):0;
+      G.combat.startMove(p,validMoves[n]);
+    } else {
+      const fb=key==='U'?'P5_MB_U_FIN':key==='I'?'P5_MB_I_STRIKE':'P5_H_abbacchio_J3';
+      if(!G.MOVES[fb])return false;
+      G.combat.startMove(p,fb);
     }
-    else if(e.moves?.length){
-      const n=key==='U'?e.moves.length-1:key==='I'?Math.min(1,e.moves.length-1):0;
-      G.combat.startMove(p,e.moves[n]);
-    }else return false;
     if(key==='U')a.copy.usedU=true;
     a.mimics++;return true;
   }
@@ -203,12 +213,20 @@
     art(c).clouds.push({x:p.x,y:p.y,dir:p.facing,follow,start:c.t,end:c.t+(follow?5:2.8),next:c.t});
   }
   P.technique = c => {
+    // 不在第五部替身表里的角色（如承太郎的流星指刺）直接按招式组里的 technique 出招。
+    if(c && !roster[form(c)]) {
+      const p=c.player, skill=(p.kit||G.KITS[p.cid])?.technique, move=skill?.move&&G.MOVES[skill.move];
+      if(!move)return false;
+      if((p._techniqueNext||0)>c.t)return true;
+      p._techniqueNext=c.t+(move.cd||0);
+      G.combat.startMove(p,skill.move);
+      return true;
+    }
     if(!c || !roster[form(c)]) return false;
     const a=art(c),p=c.player,e=c.boss,id=form(c);
     if(a.copy)return copiedStrike(c,'I');
     if(!e || c.t<a.nextI) return true;
-    if(id==='abbacchio' && !a.trail.some(q=>q.t<=c.t-1.98)) {label(c,'正在记录两秒轨迹');return true;}
-    a.nextI=c.t+(id==='mista'?.32:1.1); label(c,roster[id][2]); act(c,'reach');
+    a.nextI=c.t+(id==='mista'?.85:id==='doppio'?1.4:1.1); label(c,roster[id][2]); act(c,'reach');
     switch(id) {
       case 'giorno': case 'requiem': {
         const x=bound(c,p.x+p.facing*36);
@@ -221,10 +239,38 @@
         break;
       }
       case 'abbacchio': {
-        let prev=a.trail[0];
-        for(const q of a.trail){if(q.t>c.t-2)break;prev=q;}
-        for (const q of a.trail.filter((_,i)=>i%4===0)) mark(c,'echo',q.x,q.y,.7,{dir:q.f});
-        p.x=bound(c,prev.x);p.y=prev.y;p.facing=prev.f;act(c,'rewind',.55);break;
+        const struck=new Set();
+        const strikeAt=(sx,sy)=>nearby(c,sx,sy,46,18,t=>{if(!struck.has(t)){struck.add(t);hit(c,t,18,{sfxHit:'punch_heavy'});}});
+        if(a.trail.some(q=>q.t<=c.t-1.98)){
+          let prev=a.trail[0];
+          for(const q of a.trail){if(q.t>c.t-2)break;prev=q;}
+          const ox=p.x,oy=p.y,of=p.facing;
+          for (const q of a.trail.filter((_,i)=>i%4===0)) mark(c,'echo',q.x,q.y,.7,{dir:q.f});
+          mark(c,'echo',bound(c,ox+of*22),oy,.65,{dir:of});
+          strikeAt(bound(c,ox+of*22),oy);
+          p.x=bound(c,prev.x);p.y=prev.y;p.facing=prev.f;
+          strikeAt(p.x,p.y);
+          act(c,'rewind',.55);
+        } else {
+          const x=bound(c,p.x+p.facing*32);
+          mark(c,'echo',x,p.y,.7,{dir:p.facing});
+          act(c,'attack',.45);
+          strikeAt(x,p.y);
+        }
+        break;
+      }
+      case 'doppio': {
+        c.data.visionUntil=Math.max(c.data.visionUntil||0,c.t+1.4);
+        mark(c,'echo',p.x,p.y,.55,{dir:p.facing});
+        let hitClose=false;
+        nearby(c,bound(c,p.x+p.facing*26),p.y,44,16,t=>{hitClose=true;hit(c,t,18,{sfxHit:'slash',fxHit:'heavy',accent:'#f58cad',word:'ズガッ'});});
+        if(!hitClose){
+          c.shoot(p,{kind:'bullet',speed:290,dmg:18,range:220,push:4,colour:'#f58cad',sfxHit:'slash',hitR:[5,8,18],
+            ang:Math.atan2(e.y-p.y,e.x-p.x),
+            draw:(P,x,y,s)=>{const d=s.vx<0?-1:1;G.px.rect(P,x-3,y-1,6,2,'#dce6f2',1);G.px.rect(P,x+d,y-2,2,4,'#f58cad',.95);},
+          },{x:p.x+p.facing*10,y:p.y,z:20});
+        }
+        break;
       }
       case 'mista': gun(c,true);break;
       case 'narancia': {
@@ -306,10 +352,20 @@
         e.atk=e.tele=null;e._push=null;e.frozen=e.frameIndex();act(c,'zero',1);break;
       }
       case 'abbacchio': {
+        const validMoves=(e.moves||[]).filter(id=>G.MOVES[id]);
+        if(!e.kit?.copyMove && !validMoves.length){
+          c.data.specials=(c.data.specials||0)+1;
+          await G.runPunchUltimate(C, {
+            intro:'intro', dash:'dash', rush:'box_rush', fin:'box_finish',
+            fist:'moodyblues', word:'ギュルッ', hitMove:'P5_MB_U_FIN', colour:'#bc9de8', impact:'purple',
+          });
+          break;
+        }
         restore(c);a.copy={atlas:p.atlas,stand:p.standId,end:c.t+5};
-        mark(c,'echo',p.x,p.y,.8,{dir:p.facing});p.atlas=e.atlas;p.setStand(e.standId);
+        mark(c,'echo',p.x,p.y,.8,{dir:p.facing});p.atlas=e.atlas;p.setStand(e.standId||'moodyblues');
         p.stand?.summon({instant:true});p.play('pose');a.nextI=0;break;
       }
+      case 'doppio': return P.heroSpecial('doppio')?.run(S,p,c,C);
       case 'mista': beginVolley(c,p,e);break;
       case 'fugo': act(c,'pose');cloud(c,true);break;
       case 'narancia': P.launchRaid(c,a);break;
@@ -332,18 +388,18 @@
       if(c.t>=q.end)continue;
       if(q.follow){q.x=p.x;q.y=p.y;}else if(c.t-q.start<1.45)q.x=bound(c,q.x+q.dir*dt*80);
       nearby(c,q.x,q.y,q.follow?52:32,q.follow?30:21,t=>{
-        if(c.t>=q.next)hit(c,t,q.follow?9:7);
+        if(c.t>=q.next)hit(c,t,q.follow?8:4);
         if(q.follow){const side=Math.sign(t.x-p.x)||p.facing;G.world.move(t,side*100*dt,0);t.rootT=Math.max(t.rootT,.09);}
       });
       if(c.t>=q.next)q.next=c.t+.4;
     }
     a.clouds=a.clouds.filter(q=>q.end>c.t);
     P.flyRaid(c,a,dt,(x,y)=>{
-      nearby(c,x,y,24,15,t=>hit(c,t,26,{airBomb:true,sfxHit:'thud'}));
+      nearby(c,x,y,24,15,t=>hit(c,t,18,{airBomb:true,sfxHit:'thud'}));
       G.shake?.(2.2,.16);
     });
     if(a.bounce&&c.t>=a.bounce.at) {
-      const x=e.x;mark(c,'spring',x,e.y,.62);hit(c,e,20);G.world.move(e,(a.bounce.left%2?1:-1)*16,0);
+      const x=e.x;mark(c,'spring',x,e.y,.62);hit(c,e,30);G.world.move(e,(a.bounce.left%2?1:-1)*16,0);
       a.bounce.at+=.5;if(--a.bounce.left===0)a.bounce=null;
     }
     a.marks=a.marks.filter(m=>c.t-m.start<m.dur);

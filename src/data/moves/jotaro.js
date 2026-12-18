@@ -43,4 +43,12 @@
     dmg: 30, push: 60, launch: { z: 16, t: f(40) }, energy: 0, poiseDmg: 999, stopAll: 0, guard: 'none',
     sfxHit: 'ko_hit', fxHit: 'finisher', accent: '#c080ff', shake: [6, f(30)], bump: 0.2, word: 'ORA!!!', flashTarget: f(2),
   };
+  // I 流星指刺（与第六部同款）：白金之星伸出长指的中距离突刺。前摇 5f，判定 5–13f（射程 90），收指 14f，冷却 1.8 s。
+  M.SP_FINGER = {
+    slot: 'technique', body: 'cmd', stand: 'finger', standDx: 16, standZ: 2,
+    dur: f(27), active: [f(5), f(13)], from: 'body', reach: [0, 90], depth: 10,
+    dmg: 21, push: 21, energy: 5, poiseDmg: 20, cd: 1.8, stop: f(4), cancel: f(20), step: 2,
+    sfx: 'whoosh', sfxRate: 1.3, sfxHit: 'stab', fxHit: 'heavy', accent: '#d8c8ff',
+    shake: [2, f(10)], flashTarget: f(2), word: null,
+  };
 })();

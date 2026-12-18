@@ -13,7 +13,7 @@
   B.cast=(c,name,o={})=>{
     const e=c.boss,p=c.player,d=c.data;
     if(!e||B.liveWarnings()>=2)return false;
-    const warn=o.warn||(d.visionUntil>c.t?2.05:.85),dmg=o.dmg||({jab:8,dash:18,sweep:18,zones:22,rain:22,grab:22}[name]||12);
+    const warn=o.warn||(d.visionUntil>c.t?2.05:.85),dmg=o.dmg||({jab:8,dash:18,sweep:18,zones:16,rain:16,grab:14}[name]||12);
     d.move=name; d.attacks=(d.attacks||0)+1; G.S.mark('p5_move_'+name);
     const local={warn,dmg,...(d.mechanism==='formaggio'&&['jab','dash'].includes(name)?{tag:'p5_razor'}:{}),...o};
     // 冲突的水下起点和扑击方向取出招这一拍，实际危险区仍由 box 产生。
@@ -32,13 +32,13 @@
     }
     if(name==='shot') {
       box(c,e.x,e.y,6,6,{warn,dmg:0});
-      d.shot={at:c.t+warn,fan:o.fan||(e.phaseI?3:1),dmg,speed:o.speed||130};
+      d.shot={at:c.t+warn,fan:o.fan||(e.phaseI?3:1),dmg,speed:o.speed||130,colour:o.colour||B.kits?.[e.cid]?.color||'#f4af8b'};
     }
     if(name==='grab')box(c,p.x,p.y,19,7,{...local,onHit:(_h,t,r)=>{
       if(t===p&&r.dmg&&!d.grab){d.grab=true;
         G.S.qte({type:'mash',label:'连按 J 挣脱',need:8,time:3,decay:0}).then(ok=>{
           if(G.world.fight!==c)return;d.grab=false;
-          if(!ok)G.combat.hit(e,p,{dmg:22,guard:'none'});
+          if(!ok)G.combat.hit(e,p,{dmg:14,guard:'normal'});
         }).catch(G.cancelIgnore);
       }
     }});
@@ -49,26 +49,39 @@
     return true;
   };
   B.make=(config,id)=>{
-    const defaults=B.table[id],hp=config.hp||defaults[0],points=config.phases||defaults[1],moves=config.moves||defaults[2];
+    const cid=config.enemy==='squalo'?'clash':config.enemy,sig=B.kits?.[cid];
+    const defaults=B.table[id],hp=defaults?defaults[0]:config.hp,points=config.phases||defaults[1],moves=config.moves||defaults[2];
     config.hp=hp;
-    return {id:id+'_boss',cid:config.enemy==='squalo'?'clash':config.enemy,name:config.name,hp,x:260,y:160,boss:true,
+    return {id:id+'_boss',cid,name:config.name,hp,x:260,y:160,boss:true,
       armor:true,phases:points.map(at=>({at,checkpoint:true})),
+      moves:sig?.moves||[],iSkill:sig?.iSkill||null,brawl:sig?.brawl||null,
       dmgMul(e){
         const c=G.world.fight,d=c?.data;
         if(!d)return 1;
         if(config.enemy==='blacksabbath')return e.x>=d.sunX&&e.x<=d.sunX+d.sunW?1:.15;
         return 1;
       },
-      kit:{hp,speed:42,standId:config.enemy===config.stand||config.enemy==='squalo'?null:config.stand,moves:[],koStyle:'fade',
+      kit:{hp,speed:48,standId:config.enemy===config.stand||config.enemy==='squalo'?null:config.stand,
+        moves:sig?.moves||[],iSkill:sig?.iSkill||null,iSkillMove:sig?.iSkillMove||null,brawl:sig?.brawl||null,koStyle:'fade',
         brain(e,dt,c){
-          if(!dt||!c||e.atk||e.tele||e.rootT>0||e.untargetable||c.data.grab)return true;
+          if(!dt||!c||e.atk||e.tele||e.rootT>0||e.untargetable||c.data.hidden||c.data.erasing||c.data.grab)return true;
           e.facing=c.player.x>=e.x?1:-1;
           // 小脚缩小时停靠距离随双方比例下降，远程射程独立于人物缩放。
           const ranged = ['mista','narancia'].includes(c.spec.trial ? c.player.cid : config.lead);
           G.AI.approach(e,c.player,(config.enemy==='sale'?95:ranged?75:18)*Math.min(e.scale||1,c.player.scale||1),dt);
+          const sigId=e.kit?.iSkillMove||sig?.iSkillMove;
+          const dist=Math.hypot(c.player.x-e.x,c.player.y-e.y);
+          if(sigId&&!(e.moveCd?.[sigId]>0)&&c.t>=(c.data.nextISkill??3.2)&&dist>=44&&dist<=280&&B.liveWarnings()<2&&G.combat.tokens()<2){
+            if(G.AI.tele(e,sigId)){
+              c.data.nextISkill=c.t+(G.MOVES[sigId]?.cd||3.8);
+              c.data.next=Math.max(c.data.next||0,c.t+1.1);
+              return true;
+            }
+          }
           if(c.t>=(c.data.next||0)){
             if(B.cast(c,moves[(c.data.cycle||0)%moves.length])){
-              c.data.cycle=(c.data.cycle||0)+1;c.data.next=c.t+(config.intervals||B.tunedIntervals[c.id]||B.intervals)[e.phaseI||0];
+              const iv=B.tunedIntervals[c.id]||B.intervals;
+              c.data.cycle=(c.data.cycle||0)+1;c.data.next=c.t+iv[Math.min(e.phaseI||0,iv.length-1)];
             }
           }
           return true;
@@ -78,7 +91,7 @@
   B.init=(c,config)=>{
     const d=c.data,e=c.boss,p=c.player;
     p.dmgOut=P.output[config.heroStand==='requiem'?'requiem':p.cid]||1;
-    Object.assign(d,{next:c.t+1,cycle:0,attacks:0,sunX:300,sunW:170,tree:0,mechanism:config.enemy,
+    Object.assign(d,{next:c.t+1,nextISkill:c.t+3.2,cycle:0,attacks:0,sunX:300,sunW:170,tree:0,mechanism:config.enemy,
       nextMechanism:c.t+5,baseScale:p.scale||1,baseSpeed:p.speed,mirrors:[94,241,384],stones:[],queue:[]});
     c.on('hurt',({move})=>{
       if(config.enemy==='formaggio' && move.tag==='p5_razor'){
@@ -93,11 +106,11 @@
   B.tick=(c,dt)=>{
     const d=c.data,e=c.boss,p=c.player,I=G.input;
     if(!e)return;
-    if(d.visionUntil>c.t)e.speed=18;else e.speed=42;
+    if(d.visionUntil>c.t)e.speed=18;else e.speed=48;
     for(const key of ['dash','blink','shot'])if(d[key]&&c.t>=d[key].at){
       const q=d[key];d[key]=null;
       if(key==='shot')c.shoot(e,{kind:'bullet',speed:q.speed,dmg:q.dmg,n:q.fan,spread:12,reflect:true,
-        life:4,colour:'#f4af8b',ang:Math.atan2(p.y-e.y,p.x-e.x)},{x:e.x,y:e.y,z:20});
+        life:4,colour:q.colour||'#f4af8b',ang:Math.atan2(p.y-e.y,p.x-e.x)},{x:e.x,y:e.y,z:20});
       else {e.x=q.x;e.y=q.y;}
     }
     if(d.queue?.length&&c.t>=d.queue[0].at&&B.liveWarnings()<2){const q=d.queue.shift();B.rect(c,{shape:'ellipse',x:q.x,y:q.y,rx:16,ry:6,x0:q.x-16,x1:q.x+16,y0:q.y-6,y1:q.y+6,dmg:q.dmg,warn:q.warn,
@@ -157,7 +170,7 @@
     }
   };
   B.phase=(c)=>{
-    const p=c.player,d=c.data;p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*.25));
+    const p=c.player,d=c.data;p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*.15));
     p.scale=d.baseScale;p.speed=d.baseSpeed;d.shrink=1;d.next=c.t+1;
     G.S.mark('p5_phase_'+c.id+'_'+c.boss.phaseI);
   };

@@ -7,7 +7,7 @@
 
   // ======================================================================= 伊奇 · 愚者（M1 不在队里，最小组）
   M.IG_J1 = {
-    slot: 'J1', body: 'bite', stand: null, dur: f(20), active: [f(6), f(10)], from: 'body', reach: [4, 22], depth: 6,
+    slot: 'J1', body: 'bite', stand: null, dur: f(20), active: [f(6), f(10)], from: 'body', reach: [4, 34], depth: 6,
     dmg: 8, push: 4, energy: 2, poiseDmg: 10, stop: f(3), link: f(10), cancel: f(10), step: 3,
     sfx: 'dog_bark', sfxRate: 1.2, sfxVol: 0.5, sfxHit: 'punch', fxHit: 'light', accent: '#e8c070',
   };
@@ -40,6 +40,20 @@
     activeFx: [
       { name: 'burst', dx: 29, kw: { n: 40, speed: 150, life: 0.7, colours: SAND, gravity: 300, angle: 90, spread: 60, size: 2 }, life: 0.7 },
       { name: 'shockwave', dx: 29, kw: { r_max: 40, squash: 0.3, colour: '#e8c070', dur: 0.4, width: 3 }, life: 0.4 },
+    ],
+  };
+  M.IG_DIVE = {
+    slot: 'technique', body: 'run', stand: 'glide', standDx: 14, dur: f(24), active: [f(4), f(16)], melee: false,
+    dash: { dist: 72, time: f(12), w: 12 }, dmg: 18, push: 18, energy: 4, poiseDmg: 20, cd: 1.5,
+    stop: f(4), cancel: f(18), sfx: 'sand', sfxHit: 'punch_heavy', fxHit: 'heavy', accent: '#e8c070',
+    shake: [2, f(10)], flashTarget: f(2), ghostDash: true, word: 'ズガッ',
+    onStart(a) {
+      a.iframe = Math.max(a.iframe || 0, f(14));
+      G.combat.fxAt('burst', { x: a.x, y: a.y, n: 16, speed: 90, life: 0.45, colours: SAND, gravity: 240, angle: 90, spread: 140, size: 2 }, a, 0.45);
+    },
+    activeFx: [
+      { name: 'dust', dx: 12, kw: { n: 8, speed: 70 }, life: 0.5 },
+      { name: 'burst', dx: 18, kw: { n: 18, speed: 100, life: 0.5, colours: SAND, gravity: 260, angle: 90, spread: 120, size: 2 }, life: 0.5 },
     ],
   };
   M.IG_U = {

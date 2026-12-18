@@ -7,7 +7,7 @@
   const { player, LOW, aligned } = G.P4CH1.shared;
 
   K.e_okuyasu = {
-    hp: 700, speed: 54, standId: 'thehand', moves: [], koStyle: 'none', idle: 'idle', poiseMax: 60,
+    hp: 700, speed: 54, standId: 'thehand', moves: ['OK_ERASE', 'OK_PULL', 'OK_BRICK', 'OK_THROW'], koStyle: 'none', idle: 'idle', poiseMax: 60,
     brain(e, dt, ctx) {
       const d = ctx ? ctx.data : {}, m = e.mem, p = player();
       if (!p || d.won) return true;
@@ -25,7 +25,7 @@
       if (low) id = 'OK_PULL';                                  // 开发脚本：低血时只用拉近
       else if (al && Math.random() < 0.7) id = 'OK_PULL';       // 脑子不好使：看见人站在前面就想拉
       else if (dx < 56) { const r = Math.random(); id = r < 0.62 ? 'OK_ERASE' : r < 0.82 ? 'OK_PULL' : 'OK_BRICK'; }
-      else id = Math.random() < 0.55 ? 'OK_PULL' : 'OK_BRICK';
+      else { const r = Math.random(); id = r < 0.4 ? 'OK_PULL' : r < 0.7 ? 'OK_BRICK' : 'OK_THROW'; }
       G.AI.tele(e, id, { target: p });
       m.gap = (low ? 1.6 : 1.5) + Math.random() * 0.8;
       return true;

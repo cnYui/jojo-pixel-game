@@ -36,4 +36,19 @@
     cd: f(90), weight: 2, sfx: 'slash1', sfxHit: 'punch', fxHit: 'light', accent: '#9cc8ff', slashArc: 15,
     onParried: chariotParried,
   };
+  const drawChariotWave = (P, x, y, s) => {
+    const px = G.px, d = Math.sign(s.vx) || 1;
+    px.line(P, x - d * 2, y - 8, x + d * 3, y, '#9cc8ff', 1, 2);
+    px.line(P, x + d * 3, y, x - d * 2, y + 8, '#9cc8ff', 1, 2);
+    px.line(P, x, y - 6, x + d * 4, y, '#ffffff', 0.9, 1);
+    px.line(P, x + d * 4, y, x, y + 6, '#ffffff', 0.9, 1);
+  };
+  M.SC_WAVE = {
+    slot: 'enemy', body: 'cmd', stand: 'slash', standDx: 12, warn: { tier: 'W4', dur: f(28), glintTip: true }, dur: f(28 + 24),
+    active: [f(28), f(30)], melee: false, fireAt: [f(28)], range: [40, 190], cd: f(135), weight: 2,
+    sfx: 'slash1', accent: '#c8d8ff',
+    shot: { kind: 'bullet', speed: 220, life: 1.1, range: 190, dmg: 10, push: 10, hitR: [5, 7, 20], guard: 'normal', reflect: true,
+      colour: '#c8d8ff', sfxHit: 'slash0', fxHit: 'light', draw: drawChariotWave },
+    onParried: chariotParried,
+  };
 })();

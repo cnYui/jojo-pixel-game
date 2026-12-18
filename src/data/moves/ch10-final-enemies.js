@@ -27,6 +27,19 @@
     warn: { tier: 'W3', dur: .7 }, onStart(e, c) { if (c) c.emit('iceWall', { e }); }, sfx: 'ice' };
   punch('VA_KICK', 16, 'W1', 16, 'kick');
   punch('VA_STOMP', 22, 'W2', 30, 'stomp', 55);
+  const drawVoidOrb = (P, x, y) => {
+    const px = G.px;
+    px.disc(P, x, y, 6, '#140822', 1);
+    px.ring(P, x, y, 6, 1, '#a070e8', 0.9);
+    px.disc(P, x, y, 3, '#000000', 1);
+  };
+  M.VA_VOID_ORB = {
+    slot: 'enemy', body: 'kick', stand: 'fly', standDx: 14, warn: { tier: 'W4', dur: f(24) }, dur: f(24 + 22),
+    active: [f(24), f(26)], melee: false, fireAt: [f(24)], range: [44, 220], cd: 2.0,
+    sfx: 'void_eat', accent: '#8a5ac0',
+    shot: { kind: 'bullet', speed: 175, life: 1.4, range: 220, dmg: 14, push: 14, hitR: [6, 8, 22], guard: 'normal', reflect: false,
+      colour: '#8a5ac0', sfxHit: 'void_eat', fxHit: 'heavy', draw: drawVoidOrb },
+  };
   punch('NK_BACK', 8, 'W1', 22, null, 34);
   punch('TW_PUNCH', 20, 'W1', 16);
   punch('TW_KICK', 18, 'W1', 16, 'kick');

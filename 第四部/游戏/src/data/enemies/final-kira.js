@@ -5,7 +5,7 @@
   const K = G.KITS;
 
   K.e_fin_kira = {
-    hp: 1500, speed: 44, moves: ['KQ_PUNCH', 'KQ_TOUCH'], koStyle: 'none', idle: 'idle',
+    hp: 1500, speed: 44, moves: ['KQ_PUNCH', 'KQ_TOUCH', 'KQ_FIN_AIR_BOMB'], koStyle: 'none', idle: 'idle',
     brain(e, dt, ctx) {
       const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player, st = G.world.stage;
       if (!p || !st || m.hold || d.kiraHold) return true;
@@ -18,6 +18,7 @@
       m.gap = (m.gap == null ? 1.4 : m.gap) - dt;
       if (m.gap > 0 || G.combat.tokens() >= 2) return true;
       if (d.addBomb && (d.bombs || []).length < (d.maxBombs || 1) && Math.random() < 0.35) { G.AI.tele(e, 'KQ_TOUCH'); m.gap = 2.4; }
+      else if (dx > 72 && Math.abs(p.y - e.y) <= 14) { G.AI.tele(e, 'KQ_FIN_AIR_BOMB'); m.gap = 2.4; }
       else if (dx <= 72 && Math.abs(p.y - e.y) <= 10) { G.AI.tele(e, 'KQ_PUNCH'); m.gap = d.kiraGap || 1.9; }
       return true;
     },

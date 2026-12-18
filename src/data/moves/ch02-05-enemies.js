@@ -29,13 +29,13 @@
   basic('JG_KICK','W1',20,10,40,{body:'kick'});basic('JG_DUST','W4',30,0,0,{body:'throw',melee:false,onStart:(e,c)=>{data(c).blindUntil=c.t+1;},hazard:(e,c)=>({shape:'rect',x0:e.x-90,x1:e.x+90,y0:140,y1:180,warn:0,dur:f(4),dmg:1})});
   basic('PO_SAND_KICK','W1',1,0,36,{slot:'J3',body:'cmd',dur:f(20),active:[0,f(4)],onStart:(p,c)=>{for(const r of data(c).reflections||[])if(r.kind==='eye'&&Math.abs(r.x-p.x)<56)r.closedUntil=c.t+10;G.combat.fxAt('dust',{x:p.x,y:p.y,n:12},p,.4);},melee:false});
   basic('EMP_BITE','W1',12,4,0,{melee:false,hazard:(e,c)=>({shape:'ellipse',x:c.player.x,y:c.player.y,rx:14,ry:12,warn:0,dur:f(4),dmg:4})});
-  basic('EMP_STRANGLE','W2',45,30,0,{melee:false,hazard:(e,c)=>({shape:'ellipse',x:c.player.x,y:c.player.y,rx:20,ry:15,warn:0,dur:f(4),dmg:30})});
+  basic('EMP_STRANGLE','W2',45,20,0,{melee:false,hazard:(e,c)=>({shape:'ellipse',x:c.player.x,y:c.player.y,rx:20,ry:15,warn:0,dur:f(4),dmg:20})});
   basic('WF_RAM','W4',30,10,0,{melee:false,hazard:(e,c)=>({shape:'rect',x0:c.player.x-18,x1:c.player.x+18,y0:e.y-4,y1:e.y+4,warn:0,dur:f(4),dmg:10})});
   basic('WF_SIDE','W4',30,8,0,{melee:false,hazard:(e,c)=>({shape:'rect',x0:c.player.x-14,x1:c.player.x+14,y0:e.y-4,y1:e.y+4,warn:0,dur:f(4),dmg:8})});
   basic('WF_DIVE','W3',45,20,0,{melee:false,hazard:(e,c)=>({shape:'ellipse',x:c.player.x,y:c.player.y,rx:28,ry:10,warn:0,dur:f(6),dmg:20,push:30})});
   basic('WF_CHARGE','W4',30,16,0,{melee:false,dash:{dist:170,time:.55,w:10,line:true},guard:'pierce'});
   basic('WF_RAIN','W3',30,0,0,{melee:false,dur:2.5,sfx:'gas_rain',onStart:(e,c)=>{data(c).oil=true;data(c).sparkAt=c.t+2;}});
-  basic('WF_SPARK','W2',90,40,0,{melee:false,sfx:'wheel_ignite',onStart:(e,c)=>{data(c).sparkUntil=0;if(!data(c).dug){G.combat.hit(e,c.player,{slot:'enemy',dmg:40,guard:'none',reach:[0,320],sfxHit:'explosion'});}data(c).dug=false;}});
+  basic('WF_SPARK','W2',90,26,0,{melee:false,sfx:'wheel_ignite',onStart:(e,c)=>{data(c).sparkUntil=0;if(!data(c).dug){G.combat.hit(e,c.player,{slot:'enemy',dmg:26,guard:'normal',reach:[0,320],sfxHit:'explosion'});}data(c).dug=false;}});
   basic('ZOMBIE_GRAB','W1',24,6,32,{root:.3});
   basic('LV_SPORE','W4',24,8,0,{melee:false,fireAt:[f(24)],shot:{kind:'gem',n:5,spread:35,speed:130,dmg:8,hitR:[3,6,18],colour:'#ffc0d8'}});
   basic('LV_DASH','W1',16,8,0,{melee:false,dash:{dist:90,time:.4,w:6,line:true},claw:'lovers'});

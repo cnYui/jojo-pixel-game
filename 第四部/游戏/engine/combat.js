@@ -224,7 +224,7 @@
     }
     if(mul<=.01){snd('clang');fxAt('clash_sparks',{cx:t.x,cy:midY(t),accent:'#c080ff'},att,.2);return {immune:true,dmg:0};}
     const c=ctx(),side=enemySide(att)?(c?c.spec.dmgScale==null?1:c.spec.dmgScale:1)*(c&&c.assist?CFG.assistMul:1):1;
-    let dmg=Math.max(1,Math.round((m.dmg||0)*mul*(att&&att.dmgOut || 1)*(t.dmgIn || 1)*side*(att&&att.nextMul || 1)*(t.breakT>0 ? t.mem.breakMul || CFG.poise.breakMul:1)*(slot==='rush' && t.boss && t.chainT>=CFG.rushCap.after?CFG.rushCap.mul:1)*(guarded ? m.guard==='pierce' ? CFG.pierceLeak : CFG.guard.mul:queuedGuard?.3:1)));
+    let dmg=Math.max(1,Math.round((m.dmg||0)*mul*(att&&att.dmgOut || 1)*(t.dmgIn || 1)*side*(att&&att.nextMul || 1)*(t.mem?.hdMulUntil > G.clk.world ? 1.5 : 1)*(t.breakT>0 ? t.mem.breakMul || CFG.poise.breakMul:1)*(slot==='rush' && t.boss && t.chainT>=CFG.rushCap.after?CFG.rushCap.mul:1)*(guarded ? m.guard==='pierce' ? CFG.pierceLeak : CFG.guard.mul:queuedGuard?.3:1)));
     if(!m.dmg)dmg=0;
     const min=Math.max(t.minHp || 0,t===W().player && c ? c.spec.playerMinHp || 0 : 0);
     const hpBefore=t.hp;
@@ -640,6 +640,25 @@
         G.FX.fireball(P,x,y,r,{heat:1});
       }
       else{px.rect(P,x-(s.r || 3),y-(s.r || 3),(s.r || 3)*2,(s.r || 3)*2,s.colour || '#ff6030',1);px.line(P,x,y,x-s.vx*.018,y-s.vy*.018,'#ffe080',.5,2);}
+    }
+    for(const a of actors()){
+      if(a.atk?.stand==='finger' && (a.cid==='jotaro'||a.cid==='jotaro4')){
+        const dir=a.facing||1, sc=a.scale||1, st=a.stand, t0=a.atk.active?.[0]||.08, t1=a.atk.active?.[1]||.22, dur=a.atk.dur||.45;
+        const f=a.atkT<t0?clamp(a.atkT/t0,0,1):a.atkT<=t1?1:clamp((dur-a.atkT)/Math.max(.04,dur-t1),0,1);
+        if(f>.02){
+          const sx=(st&&st.visible!==false?st.x:a.x+dir*16*sc)+dir*23*sc-cx;
+          const sy=(st&&st.visible!==false?st.y-(st.z||0):a.y-2*sc)-25*sc-cy;
+          const reach=(a.atk.reach?a.atk.reach[1]:90)*sc, span=(a.x-cx+dir*reach-sx)*f;
+          if(Math.abs(span)>=2){
+            const ex=sx+span, tipTail=ex-dir*Math.min(Math.abs(span),8);
+            px.line(P,sx,sy,ex,sy,'#d8c8ff',.95,1);
+            px.line(P,sx,sy+1,sx+span*.92,sy+1,'#8a66e8',.78,1);
+            px.line(P,tipTail,sy,ex,sy,'#ffffff',1,1);
+            px.line(P,ex-3,sy,ex+3,sy,'#ffffff',.85,1);
+            px.line(P,ex,sy-3,ex,sy+3,'#ffffff',.85,1);
+          }
+        }
+      }
     }
     if(G.J25 && G.J25.drawPixel)G.J25.drawPixel(P,layer);
   }

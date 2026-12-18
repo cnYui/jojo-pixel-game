@@ -43,6 +43,24 @@
     slot: 'special', body: 'cmd', dur: f(20), active: [0, f(4)], from: 'body', reach: [0, 160], depth: 30,
     dmg: 12, push: 8, energy: 0, poiseDmg: 40, guard: 'none', sfxHit: 'punch', fxHit: 'light', accent: EC,
   };
+  M.ECHO_PRESS = {
+    slot: 'technique', body: 'cmd', stand: 'punch', standDx: 12, dur: f(24), active: [f(6), f(11)],
+    from: 'body', reach: [0, 74], depth: 12, dmg: 18, push: 10, energy: 4, poiseDmg: 22, guard: 'pierce', cd: 1.6,
+    stop: f(4), cancel: f(15), sfx: 'wall_slam', sfxHit: 'punch_heavy', fxHit: 'heavy', accent: '#7af0b8',
+    word: '沉！', shake: [2, f(10)], flashTarget: f(2),
+    onHit(a, t) {
+      if (!t || t.dead) return;
+      const m = t.mem || (t.mem = {});
+      if (m._echoBaseSpd == null) m._echoBaseSpd = t.speed || 48;
+      const run = G.runId;
+      const tok = (m._echoSlowTok = (m._echoSlowTok || 0) + 1);
+      t.speed = Math.round(m._echoBaseSpd * 0.45);
+      G.combat.fxAt('shockwave', { x: t.x, y: t.y - 4, r_max: 28, squash: 0.35, colour: '#7af0b8', dur: 0.3 }, a, 0.35);
+      G.defer(1.5, () => {
+        if (G.runId === run && !t.dead && m._echoSlowTok === tok) t.speed = m._echoBaseSpd;
+      }, 'world');
+    },
+  };
 
   // 大招演出在角色文件里，通过这里取招式辅助函数。
   Object.assign(G.moveHelpers || (G.moveHelpers = {}), { noisy });

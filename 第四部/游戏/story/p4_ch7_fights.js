@@ -82,7 +82,7 @@
     S.sfx('skid', 0.5);
     S.sfxText('看这边！', sha, { dur: 0.7 });
     const x = sha.x, y = sha.y;
-    G.combat.hazard({ shape: 'ellipse', x, y, rx: 30, ry: 12, warn: 0.35, dur: 0.1, dmg: 26, push: 22, owner: sha, side: 'enemy', guard: 'normal',
+    G.combat.hazard({ shape: 'ellipse', x, y, rx: 30, ry: 12, warn: 0.35, dur: 0.1, dmg: 20, push: 22, owner: sha, side: 'enemy', guard: 'normal',
       onActive: () => {
         S.sfx('explosion', 0.9);
         S.fx('explosion', { x, y: y - 10, size: 1.1 }, { life: 0.6 });

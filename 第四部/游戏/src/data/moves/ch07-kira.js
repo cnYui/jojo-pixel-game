@@ -14,4 +14,17 @@
   });
   M.KQ_JAB = G.boxing.move(kqJab(0.4, 8), 'box_jab');
   M.KQ_JAB2 = G.boxing.move(kqJab(0.3, 10), 'box_cross');
+  const drawAirBomb = (P, x, y) => {
+    const px = G.px;
+    px.ellipse(P, x - 6, y - 6, x + 6, y + 6, '#bfe8ff', '#ffffff', 1, 0.75);
+    px.rect(P, x - 3, y - 4, 2, 2, '#ffffff', 0.9);
+  };
+  M.KQ_AIR_BOMB = {
+    slot: 'enemy', body: 'throw', stand: 'pose', standDx: 14,
+    warn: { tier: 'W4', dur: 0.45 }, dur: 0.45 + f(24), active: [0.45, 0.45 + f(4)],
+    melee: false, fireAt: [0.45], range: [55, 240], cd: 2.4,
+    shot: { kind: 'bullet', speed: 155, life: 1.8, range: 240, dmg: 14, push: 18, explodeFx: 18, hitR: [6, 8, 22], guard: 'normal', reflect: true,
+      colour: '#bfe8ff', sfxHit: 'explosion', fxHit: 'heavy', draw: drawAirBomb },
+    sfx: 'whoosh', accent: '#f0a8d8',
+  };
 })();

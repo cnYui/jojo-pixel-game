@@ -259,7 +259,7 @@
       id: 'b02_badcompany_b', arena: H2.arena, lead: 'josuke', swap: false, lockMsg: '康一躲在仗助身后',
       music: 'battle', after: null, dmgScale: 0.9, losable: true, energy: { start: 0 },
       waves: [[
-        { kit: 'e_keicho', actor: 'keicho', cid: 'keicho', id: 'keicho', name: '虹村形兆', x: H2.kc[0], y: H2.kc[1], boss: true, hp: 500, minHp: 0, untargetable: true, koStyle: 'none' },
+        { kit: 'e_keicho', actor: 'keicho', cid: 'keicho', id: 'keicho', name: '虹村形兆', x: H2.kc[0], y: H2.kc[1], boss: true, hp: 500, minHp: 0, untargetable: true, koStyle: 'none', enemyUltimate: 'keicho' },
         ...formation(330, 150, 4, 2),
       ]],
       testHint: (ctx) => {

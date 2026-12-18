@@ -15,7 +15,7 @@
         stop: f(1), colour: '#50ff9a', slot: 'rush', reflect: true, accent: '#70ffb0' },
       tickSfx: 'emerald', tickSfxEvery: f(18), tickSfxRate: 1.2,
     },
-    guard: { pose: 'block' }, parry: { effect: 'root', dur: f(30) }, dodge: {},
+    guard: { pose: 'block' }, technique: { name: '绿宝石结界', move: 'KH_BARRIER' }, parry: { effect: 'root', dur: f(30) }, dodge: {},
     special: { name: '绿宝石水花', title: 'kakyoin', bg: 'radial', colours: ['#1c6a40', '#0a3a20', '#2a8a50'], run: spKakyoin },
     explore: { pose: 'cast' }, grunt: 'grunt_kakyoin',
   };

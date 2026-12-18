@@ -23,5 +23,5 @@
   K.e_bc_soldier = { hp: 6, speed: 34, moves: [], koStyle: 'fly', idle: 'idle', brain: unitBrain };
   K.e_bc_tank = { hp: 40, speed: 22, moves: [], koStyle: 'fly', idle: 'idle', armor: true, brain: unitBrain };
   K.e_bc_heli = { hp: 30, speed: 30, moves: [], koStyle: 'fly', idle: 'idle', fly: { z: 22 }, brain: unitBrain };
-  K.e_keicho = { hp: 500, speed: 0, moves: [], koStyle: 'none', idle: 'point', brain: (e) => { const p = player(); if (p) e.facing = p.x > e.x ? 1 : -1; return true; } };
+  K.e_keicho = { hp: 500, speed: 0, moves: [], koStyle: 'none', idle: 'point', enemyUltimate: 'keicho', brain: (e) => { const p = player(); if (p) e.facing = p.x > e.x ? 1 : -1; return true; } };
 })();

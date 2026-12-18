@@ -1,33 +1,92 @@
-// 第 10 章敌人：自由人狂想曲·幻影。数值、招式和阶段；章节在 src/data/chapters/ch06-10.js 里按 id 引用。
+// 第 10 章敌人：自由人狂想曲·幻影。数值、招式、阶段与乱斗配置；章节在 src/p6-data/chapters/ch06-10.js 里按 id 引用。
 (window.P6_ENEMIES || (window.P6_ENEMIES = {}))['bohemian-shadow'] = {
   id: 'bohemian-shadow',
   name: '自由人狂想曲·幻影',
   color: '#ac796a',
-  hp: 128,
+  hp: 900,
+  speed: 54,
+  aiCool: 0.64,
   x: 401,
   rule: 'rain-intercept',
   moves: [
-    { name: '第一页·跃上公路', kind: 'rush', windup: 0.83, cooldown: 1.03, damage: 13, range: 132 },
-    { name: '道路横切', kind: 'line', windup: 0.88, cooldown: 1.13, damage: 14, range: 159 }
+    { name: '第一页·跃上公路', kind: 'rush', windup: 0.74, cooldown: 1.1, damage: 13, range: 156 },
+    { name: '道路横切', kind: 'line', windup: 0.76, cooldown: 1.16, damage: 14, range: 170 },
+    { name: '故事裂隙', kind: 'trap', windup: 0.78, cooldown: 1.24, damage: 12, range: 64 },
   ],
+  iSkill: {
+    name: '童话纸刃齐飞',
+    kind: 'shot',
+    n: 3,
+    spread: 16,
+    speed: 168,
+    range: 260,
+    windup: 0.6,
+    cooldown: 2.15,
+    damage: 11,
+    push: 6,
+    color: '#e1ccc0',
+    isSkill: true,
+  },
   phases: [
     {
       below: 0.68,
       name: '第二段·幻影追车',
       prompt: '追兵会两面夹击，离开夹击预警再跟上。',
       moves: [
-        { name: '第二页·纸影夹击', kind: 'swarm', windup: 0.92, cooldown: 1.05, damage: 15, range: 154 },
-        { name: '雨路回扫', kind: 'wave', windup: 0.82, cooldown: 1.13, damage: 16, range: 164 }
-      ]
+        { name: '第二页·纸影夹击', kind: 'swarm', n: 4, spread: 20, speed: 162, windup: 0.72, cooldown: 1.16, damage: 12, range: 230, color: '#e1ccc0' },
+        { name: '雨路回扫', kind: 'wave', windup: 0.72, cooldown: 1.14, damage: 15, range: 176 },
+        { name: '黑影拖拽', kind: 'pull', windup: 0.74, cooldown: 1.28, damage: 13, range: 150 },
+      ],
+      iSkill: {
+        name: '画作角色群袭',
+        kind: 'shot',
+        n: 5,
+        spread: 24,
+        speed: 180,
+        range: 280,
+        windup: 0.54,
+        cooldown: 1.95,
+        damage: 11,
+        push: 7,
+        color: '#e1ccc0',
+        isSkill: true,
+      },
     },
     {
       below: 0.34,
       name: '第三段·暴雨拦截',
       prompt: '用 I 让天气降雨，等幻影冲进雨幕再拦截。',
       moves: [
-        { name: '撞向雨幕', kind: 'rush', windup: 0.69, cooldown: 1.17, damage: 18, range: 138 },
-        { name: '雨中余影', kind: 'aim', windup: 0.9, cooldown: 1.06, damage: 16, range: 35 }
-      ]
-    }
-  ]
+        { name: '撞向雨幕', kind: 'rush', windup: 0.6, cooldown: 1.12, damage: 17, range: 168 },
+        { name: '雨中余影', kind: 'aim', windup: 0.76, cooldown: 1.1, damage: 15, range: 64 },
+        { name: '剧本终章·合页', kind: 'ring', windup: 0.68, cooldown: 1.24, damage: 16, range: 140 },
+      ],
+      iSkill: {
+        name: '虚构洪流·终页迸射',
+        kind: 'shot',
+        n: 6,
+        spread: 28,
+        speed: 192,
+        range: 300,
+        windup: 0.5,
+        cooldown: 1.8,
+        damage: 12,
+        push: 8,
+        color: '#e1ccc0',
+        isSkill: true,
+      },
+    },
+  ],
+  brawl: {
+    cn: '翁加洛',
+    standCN: '自由人狂想曲',
+    standEN: 'BOHEMIAN RHAPSODY',
+    normal: [
+      { name: '纸页削斩', dmg: 9 },
+      { name: '黑影爪击', dmg: 11 },
+      { name: '命运剧本重压', dmg: 16 },
+    ],
+    iSkill: { name: '童话纸刃齐飞', kind: 'shot', dmg: 11, cd: 2.15 },
+    ultimate: { name: '自由人狂想曲·书页追猎', form: 'walls', dmg: 21, energyCost: 100 },
+  },
 };

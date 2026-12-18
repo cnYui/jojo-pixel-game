@@ -17,8 +17,8 @@
   K.judgement = { hp: 1000, speed: 32, moves: ['JUDGEMENT_FIST', 'CLAY_POUNCE'] };
   K.clay = { hp: 9999, speed: 24, moves: ['CLAY_POUNCE'] };
   K.highpriestess = { hp: 9999, speed: 54, moves: ['PRIESTESS_POUNCE'] };
-  for (const cid of ['chaka', 'khan', 'polnareff_possessed']) K[cid] = { hp: cid === 'chaka' ? 900 : cid === 'khan' ? 1200 : 1400,
-    speed: 42, moves: cid === 'polnareff_possessed' ? ['AN_TWIN', 'AN_THRUST_P'] : ['AN_SLASH', 'AN_PIERCE', 'AN_DASH'],
+  for (const cid of ['chaka', 'khan', 'polnareff_possessed']) K[cid] = { hp: cid === 'chaka' ? 900 : cid === 'khan' ? 700 : 1400,
+    speed: 42, moves: cid === 'polnareff_possessed' ? ['AN_TWIN', 'AN_THRUST_P'] : ['AN_SLASH', 'AN_PIERCE', 'AN_DASH', 'AN_WAVE'],
     onHitBy(e, att, move, info) {
       if (!att || att.team !== 'player' || move.unseen) return null;
       const c = G.world.fight; if (!c || !c.data.memory) return null;
@@ -32,9 +32,9 @@
       }
       mem.push(type); if (mem.length > 3) mem.shift(); return null;
     } };
-  K.mariah = { hp: 1300, speed: 62, moves: ['MARIAH_KICK'], brain(e, dt, c) {
+  K.mariah = { hp: 900, speed: 62, moves: ['MARIAH_KICK'], brain(e, dt, c) {
     if (Math.abs(e.x - c.player.x) < 50 && !e.atk && !e.tele && e.cool <= 0) { G.AI.tele(e, 'MARIAH_KICK'); e.cool = 1; return true; }
     if (!e.atk && !e.tele) { G.AI.approach(e, c.player, 96, dt); return true; } return false;
   } };
-  K.alessi = { hp: 1300, speed: 38, moves: ['ALESSI_AXE'] };
+  K.alessi = { hp: 900, speed: 38, moves: ['ALESSI_AXE'] };
 })();

@@ -29,7 +29,21 @@
     link: f(14), cancel: f(14), sfx: 'card_flip', sfxHit: 'card_flip', fxHit: 'light', accent: '#ffe8a0', word: '啪啦',
     onHit: (a, t) => { if (t.rootT > 0) bookOn(t, t.rootT); R.ensureBooks(); },
   };
+  M.HD_WRITE_STRIKE = {
+    slot: 'technique', body: 'write', stand: 'write', standDx: 12, dur: f(22), active: [f(6), f(10)],
+    from: 'body', reach: [0, 76], depth: 12, dmg: 18, push: 14, energy: 4, poiseDmg: 20, guard: 'pierce', cd: 1.6,
+    stop: f(4), cancel: f(14), sfx: 'card_flip', sfxHit: 'card_flip', fxHit: 'heavy', accent: '#ffe8a0', word: '天堂之门！',
+    onHit: (a, t) => {
+      if (!t || t.dead) return;
+      (t.mem || (t.mem = {})).hdMulUntil = Math.max(t.mem.hdMulUntil || 0, G.clk.world + 1.5);
+      bookOn(t, 1.5); R.ensureBooks();
+    },
+  };
   // 连打终结：甩出一页原稿
   M.HD_FIN = Object.assign({}, G.starplatLegacy.SP_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '唰！', sfxHit: 'card_flip' });
   M.HD_U_FIN = Object.assign({}, G.starplatLegacy.SP_U_FIN, { body: 'point', stand: 'punch', accent: '#ffe8a0', word: '天堂之门！' });
+  M.HD_U_BURST = {
+    slot: 'special', from: 'body', reach: [0, 999], depth: 99, dmg: 60, push: 10, energy: 0, poiseDmg: 999,
+    guard: 'none', sfxHit: 'card_flip', fxHit: 'finisher', accent: '#ffe8a0', word: '天堂之门！',
+  };
 })();

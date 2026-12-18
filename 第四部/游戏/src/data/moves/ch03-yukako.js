@@ -24,6 +24,18 @@
       };
     },
   };
+  const drawHairNeedle = (P, x, y, s) => {
+    const px = G.px, d = Math.sign(s.vx) || 1;
+    px.line(P, x - d * 5, y, x + d * 4, y, '#2a1838', 1, 2);
+    px.line(P, x, y, x + d * 4, y, '#b890e8', 0.9, 1);
+  };
+  M.YK_HAIR_NEEDLE = {
+    slot: 'enemy', body: 'cmd', warn: { tier: 'W4', dur: 0.45 }, dur: 0.45 + 0.35, active: [0.45, 0.5],
+    melee: false, fireAt: [0.45], range: [52, 240], cd: 2.0, weight: 2,
+    shot: { kind: 'bullet', n: 3, spread: 12, speed: 210, life: 1.3, range: 240, dmg: 8, push: 8, hitR: [4, 6, 20], guard: 'normal', reflect: true,
+      colour: '#5a3a8a', sfxHit: 'stab', fxHit: 'light', draw: drawHairNeedle },
+    sfx: 'whoosh', accent: '#5a3a8a',
+  };
   function grabActive(h, a) {
     const d = (G.world.fight && G.world.fight.data) || {}, p = G.world.player;
     // 康一站在自己贴的「啪嘤」上：抓空，她反被弹开

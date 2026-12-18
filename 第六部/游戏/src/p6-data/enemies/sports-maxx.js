@@ -1,25 +1,67 @@
-// 第 6 章敌人：运动极限。数值、招式和阶段；章节在 src/data/chapters/ch06-10.js 里按 id 引用。
+// 第 6 章敌人：运动极限。数值、招式、阶段与乱斗配置；章节在 src/p6-data/chapters/ch06-10.js 里按 id 引用。
 (window.P6_ENEMIES || (window.P6_ENEMIES = {}))['sports-maxx'] = {
   id: 'sports-maxx',
   name: '运动极限',
   color: '#986caa',
-  hp: 92,
+  hp: 700,
+  speed: 50,
+  aiCool: 0.66,
   x: 393,
   rule: 'mark',
   moves: [
-    { name: '水面足迹', kind: 'aim', windup: 0.9, cooldown: 1.05, damage: 12, range: 32 },
-    { name: '隐尸贴地突进', kind: 'rush', windup: 0.73, cooldown: 1.12, damage: 14, range: 130 },
-    { name: '坟道尸群', kind: 'swarm', windup: 0.95, cooldown: 1.25, damage: 14, range: 116 }
+    { name: '水面足迹', kind: 'aim', windup: 0.82, cooldown: 1.15, damage: 12, range: 54 },
+    { name: '隐尸贴地突进', kind: 'rush', windup: 0.68, cooldown: 1.18, damage: 14, range: 150 },
+    { name: '坟道尸群', kind: 'swarm', n: 3, spread: 16, speed: 146, windup: 0.82, cooldown: 1.32, damage: 11, range: 210, color: '#b7c5da' },
   ],
+  iSkill: {
+    name: '隐形怪鸟群袭',
+    kind: 'shot',
+    n: 3,
+    spread: 18,
+    speed: 156,
+    range: 250,
+    windup: 0.62,
+    cooldown: 2.2,
+    damage: 10,
+    push: 6,
+    color: '#b7c5da',
+    isSkill: true,
+  },
   phases: [
     {
       below: 0.48,
       name: '隐尸涌过排水渠',
       moves: [
-        { name: '排口伏击', kind: 'trap', windup: 0.78, cooldown: 1.08, damage: 15, range: 36 },
-        { name: '积水合围', kind: 'swarm', windup: 0.87, cooldown: 1.14, damage: 16, range: 150 },
-        { name: '掠水扑击', kind: 'rush', windup: 0.62, cooldown: 1.08, damage: 17, range: 146 }
-      ]
-    }
-  ]
+        { name: '排口伏击', kind: 'trap', windup: 0.72, cooldown: 1.12, damage: 15, range: 60 },
+        { name: '积水合围', kind: 'swarm', n: 4, spread: 22, speed: 158, windup: 0.74, cooldown: 1.24, damage: 12, range: 230, color: '#b7c5da' },
+        { name: '掠水扑击', kind: 'rush', windup: 0.58, cooldown: 1.1, damage: 16, range: 164 },
+      ],
+      iSkill: {
+        name: '亡灵自身·死咬齐飞',
+        kind: 'shot',
+        n: 5,
+        spread: 24,
+        speed: 170,
+        range: 270,
+        windup: 0.54,
+        cooldown: 1.95,
+        damage: 11,
+        push: 7,
+        color: '#b7c5da',
+        isSkill: true,
+      },
+    },
+  ],
+  brawl: {
+    cn: '运动极限',
+    standCN: '阴魂不散',
+    standEN: 'LIMP BIZKIT',
+    normal: [
+      { name: '阴冷直拳', dmg: 9 },
+      { name: '盲角爪袭', dmg: 11 },
+      { name: '亡灵噬咬', dmg: 16 },
+    ],
+    iSkill: { name: '隐形怪鸟群袭', kind: 'shot', dmg: 10, cd: 2.2 },
+    ultimate: { name: 'Limp Bizkit·隐尸围猎', form: 'chase', dmg: 21, energyCost: 100 },
+  },
 };

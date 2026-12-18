@@ -14,7 +14,7 @@
   const awakened = ['jotaro_sptw', '承太郎', '白金之星·世界', '#9bd4ff', false];
   const entries = () => G.progress.clear && !G.DEMO ? [awakened, ...normal] : normal;
   const actorId = key => key === 'jotaro_sptw' ? 'jotaro' : key;
-  const kitFor = key => key === 'jotaro_sptw' ? { ...G.KITS.jotaro, special: G.SPTW.kitSpecial } : G.KITS[key];
+  const kitFor = key => (key === 'jotaro_sptw' || (key === 'jotaro' && G.progress?.clear)) && G.SPTW?.kitSpecial ? { ...G.KITS.jotaro, special: G.SPTW.kitSpecial } : G.KITS[key];
   const practiceKit = key => key === 'polnareff' ?
     { ...kitFor(key), technique: { name: '踢沙', move: 'PO_SAND_KICK' } } : kitFor(key);
   const dark = '#18132b', muted = '#c8bfd6', paper = '#fff0d3';

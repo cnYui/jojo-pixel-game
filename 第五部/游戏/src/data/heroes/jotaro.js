@@ -12,8 +12,9 @@
       tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', voice: 'ora_voice', word: 'ORA',
       fx: 'fists', fist: 'starplat', accent: '#d8c8ff', hitSfx: 'punch', finisher: 'SP_FIN',
     },
+    technique: { name: '流星指刺', move: 'SP_FINGER' },
     guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {},
-    special: { name: '欧拉欧拉', title: 'jotaro', bg: 'radial', colours: ['#5a2aa0', '#34146a', '#46208a'], run: spJotaro, pose: 'cmd' },
+    special: { name: '白金之星·世界', title: 'jotaro_ts', bg: 'radial', colours: ['#1e3f8a', '#0a1a3c', '#3a6ac8'], run: spJotaro, pose: 'cmd' },
     explore: { pose: 'punch' }, grunt: 'grunt_jotaro',
   };
   // 三部的拳系大招工程独立打包，共用同一时序；角色只指定动作映射和配色。
@@ -41,9 +42,12 @@
     }
     await C.wait(.45);
   };
-  function spJotaro(p, C) {
-    return G.runPunchUltimate(C, {
-      fist: 'starplat', word: 'ORA', hitMove: 'SP_U_FIN', colour: '#d8c8ff', impact: 'purple',
-    });
+  async function spJotaro(p) {
+    const done = G.time.stop(p, { tint: 'blue', sfx: 'timestop_sp', burst: 0.4, dur: 2, resume: 0.36, prewarn: false, words: false,
+      lines: { start: 'jotaro_ts', end: 'jotaro_resume' } });
+    const w = G.world;
+    if (w && w.cine && w.cine.by === 'special-run') w.cine = null;
+    if (p.state === 'special') { p.state = 'idle'; p.hold = false; if (p.play) p.play('idle'); }
+    await done;
   }
 })();

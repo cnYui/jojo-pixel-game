@@ -1,24 +1,67 @@
-// 第 9 章敌人：缪缪。数值、招式和阶段；章节在 src/data/chapters/ch06-10.js 里按 id 引用。
+// 第 9 章敌人：缪缪。数值、招式、阶段与乱斗配置；章节在 src/p6-data/chapters/ch06-10.js 里按 id 引用。
 (window.P6_ENEMIES || (window.P6_ENEMIES = {}))['miu-miu'] = {
   id: 'miu-miu',
   name: '缪缪',
   color: '#938e6d',
-  hp: 103,
+  hp: 760,
+  speed: 48,
+  aiCool: 0.66,
   x: 399,
   moves: [
-    { name: '脚步声误导', kind: 'trap', windup: 0.87, cooldown: 1.0, damage: 11, range: 34 },
-    { name: '警卫走廊直射', kind: 'line', windup: 0.82, cooldown: 1.14, damage: 16, range: 165 },
-    { name: '转角锁定', kind: 'aim', windup: 0.85, cooldown: 1.14, damage: 13, range: 34 }
+    { name: '脚步声误导', kind: 'trap', windup: 0.8, cooldown: 1.1, damage: 11, range: 58 },
+    { name: '警卫走廊直射', kind: 'line', windup: 0.74, cooldown: 1.18, damage: 15, range: 170 },
+    { name: '转角锁定', kind: 'aim', windup: 0.78, cooldown: 1.16, damage: 13, range: 60 },
   ],
+  iSkill: {
+    name: '监狱摇滚·制式手枪三连',
+    kind: 'shot',
+    n: 3,
+    spread: 10,
+    speed: 192,
+    range: 280,
+    windup: 0.6,
+    cooldown: 2.15,
+    damage: 10,
+    push: 6,
+    color: '#c198d7',
+    isSkill: true,
+  },
   phases: [
     {
       below: 0.48,
       name: '三件事之外',
       moves: [
-        { name: '封闭暗门', kind: 'trap', windup: 0.76, cooldown: 1.03, damage: 14, range: 39 },
-        { name: '两侧警戒', kind: 'swarm', windup: 0.89, cooldown: 1.15, damage: 16, range: 111 },
-        { name: '走廊追射', kind: 'line', windup: 0.77, cooldown: 1.14, damage: 18, range: 170 }
-      ]
-    }
-  ]
+        { name: '封闭暗门', kind: 'trap', windup: 0.7, cooldown: 1.08, damage: 14, range: 66 },
+        { name: '两侧警戒', kind: 'swarm', n: 4, spread: 20, speed: 158, windup: 0.74, cooldown: 1.24, damage: 12, range: 220, color: '#c198d7' },
+        { name: '走廊追射', kind: 'line', windup: 0.68, cooldown: 1.14, damage: 16, range: 184 },
+        { name: '看守近身压制', kind: 'rush', windup: 0.56, cooldown: 1.18, damage: 15, range: 156 },
+      ],
+      iSkill: {
+        name: '第四条记忆·交叉封锁弹',
+        kind: 'shot',
+        n: 4,
+        spread: 18,
+        speed: 204,
+        range: 300,
+        windup: 0.52,
+        cooldown: 1.9,
+        damage: 11,
+        push: 7,
+        color: '#c198d7',
+        isSkill: true,
+      },
+    },
+  ],
+  brawl: {
+    cn: '缪缪',
+    standCN: '监狱摇滚',
+    standEN: 'JAIL HOUSE LOCK',
+    normal: [
+      { name: '铁钥刺击', dmg: 9 },
+      { name: '警棍横扫', dmg: 11 },
+      { name: '记忆抹除重击', dmg: 15 },
+    ],
+    iSkill: { name: '监狱摇滚·制式手枪三连', kind: 'shot', dmg: 10, cd: 2.15 },
+    ultimate: { name: '监狱摇滚·第四条记忆', form: 'counter', dmg: 19, energyCost: 100 },
+  },
 };

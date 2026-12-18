@@ -29,10 +29,10 @@
     },
     run: async (S, o) => {
       await PetShopSrc.setup(S);
-      const remain = await birdFight(S, 'cairo_day_ch10', 1500, true, o);
+      const remain = await birdFight(S, 'cairo_day_ch10', 1100, true, o);
       // 剧情里钻排水口的过场（走过去 / 淡出 / 提示）保留；试炼只换图，不带过场
       if (!o.trial) await sewerEnter(S);
-      await birdFight(S, 'sewer_ch10', remain > 0 ? remain : 750, false, o);
+      await birdFight(S, 'sewer_ch10', remain > 0 ? remain : 550, false, o);
     },
   };
 

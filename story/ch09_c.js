@@ -63,7 +63,7 @@
       arena: [0, G.STAGES.luxor_ch9.x1], coverage: false,
       kitOverride: both ? Object.fromEntries(['joseph', 'avdol'].map(cid => [cid, { technique: clapSkill }])) : {},
       // 老板是地图上的那个 NPC（actor 复用同一个对象，重试时身份不变）
-      waves: [[{ actor: 'c9_mariah', cid: 'mariah', boss: true, hp: 1300, minHp: both ? 650 : 0, poiseMax: 60, x: mx[0], y: footY('luxor_ch9', mx[1]), brain: mariahBrain }]],
+      waves: [[{ actor: 'c9_mariah', cid: 'mariah', boss: true, hp: 900, minHp: both ? 450 : 0, poiseMax: 60, x: mx[0], y: footY('luxor_ch9', mx[1]), brain: mariahBrain }]],
       tick(c, dt) { bastTick(S, c, dt, railBand, o, both); },
       after: async (s, es, a, c) => { if (!o.trial) await squeeze(s, es[0], c); },
       testHint: c => {

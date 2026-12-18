@@ -17,7 +17,7 @@
       if (e.mem.fire >= 1.5) { e.mem.fire %= 1.5; G.combat.shoot(e, M.HH_LATE_BULLET.shot); G.S.sfx('gunshot'); }
       return true;
     } };
-  K.e_petshop = { hp: 1500, speed: 115, bodyW: 5, moves: ['PS_DIVE', 'PS_SPEARS', 'PS_BULLET', 'PS_WALL'],
+  K.e_petshop = { hp: 1100, speed: 115, bodyW: 5, moves: ['PS_DIVE', 'PS_SPEARS', 'PS_BULLET', 'PS_WALL'],
     onHitBy(e, a, m, info) { return e.mem.perch ? 'evade' : info.slot === 'special' ? null : 'evade'; },
     brain(e, dt, c) {
       if (!dt || e.mem.locked) return true;
@@ -31,7 +31,7 @@
       }
       G.AI.tele(e, id); e.cool = 1.3; return true;
     } };
-  K.e_vanilla = { hp: 800, speed: 58, standId: 'cream', moves: ['VA_KICK', 'VA_STOMP'], brain: basic };
+  K.e_vanilla = { hp: 800, speed: 58, standId: 'cream', moves: ['VA_KICK', 'VA_STOMP', 'VA_VOID_ORB'], brain: basic };
   K.e_nukesaku = { hp: 200, speed: 40, moves: ['NK_BACK'], brain(e, dt, c) {
     // 脸和身体方向相反：走位必须按真实身体方向算，否则停靠点会随贴图朝向抖动、绕到玩家背后
     if (!dt || !c || e.atk || e.tele || e.mem.locked) return true;
@@ -54,6 +54,6 @@
     }
     return true;
   } };
-  K.e_dio = { hp: 1500, speed: 75, standId: 'theworld', poiseMax: 0,
+  K.e_dio = { hp: 1000, speed: 75, standId: 'theworld', poiseMax: 0,
     moves: ['TW_PUNCH', 'TW_RUSH', 'TW_KNIFE', 'TW_KICK'], brain: basic };
 })();

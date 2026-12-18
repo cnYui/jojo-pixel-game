@@ -19,4 +19,11 @@
   // 踢（段 B 没了右手以后只剩冲刺和踢）：伤害 10
   M.SF_KICK = sfMove({ body: 'kick', warn: { tier: 'W1', dur: 0.35 }, dur: 0.35 + f(24), active: [0.35, 0.35 + f(8)], dash: { dist: 28, time: f(8), w: 8 },
     dmg: 10, push: 12 });
+  // 木偶抛射（远程）
+  M.SF_SHOT = sfMove({
+    body: 'point', warn: { tier: 'W4', dur: 0.42 }, dur: 0.42 + f(22), active: [0.42, 0.42 + f(4)],
+    fireAt: [0.42], range: [54, 240], cd: 2.0,
+    shot: { kind: 'bullet', speed: 205, life: 1.4, range: 240, dmg: 10, push: 10, hitR: [4, 6, 20], guard: 'normal', reflect: true,
+      colour: SF_COL, sfxHit: 'punch', fxHit: 'light' },
+  });
 })();

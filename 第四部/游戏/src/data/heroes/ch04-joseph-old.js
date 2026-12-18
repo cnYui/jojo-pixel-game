@@ -4,6 +4,8 @@
   const G = window.G;
   const K = G.KITS;
 
-  // 乔瑟夫（79 岁）：只在自由走动里当队长（U 念写）；走得慢
-  K.joseph_old = K.joseph_old || Object.assign({}, K.joseph, { hp: 100, speed: 44, standId: 'hermit' });
+  // 乔瑟夫（79 岁）：走速 58，带隐者之紫波纹荆棘（I）与波纹疾走（U）。
+  K.joseph_old = Object.assign({}, K.joseph, K.joseph_old || {}, {
+    hp: 100, speed: 58, standId: 'hermit', technique: { name: '波纹荆棘', move: 'HP_VINE' },
+  });
 })();

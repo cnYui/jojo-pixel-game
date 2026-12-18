@@ -367,7 +367,8 @@
   }
   G.sctx = G.screen.getContext('2d');
   G.scale = 2;
-  // source-landscape-v1：只根据视口尺寸决定显示和输入坐标，不依赖设备方向。
+  // force-landscape-v1：只根据视口尺寸决定显示和输入坐标，不依赖设备方向。
+  G.landscapeVersion = "force-landscape-v1";
   G.touchDev = true;
   G.canRot = true;
   G.rot = false;

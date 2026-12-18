@@ -19,19 +19,36 @@
   add('highpriestess', '女教皇·矿牙合拢', 'walls', '#cfb790', 20);
   add('petshop', '荷鲁斯神·冰锥暴雨', 'rain', '#82dafa', 16);
   add('holhorse', '皇帝·弧线齐射', 'cross', '#fdd57e', 15);
-  add('enya', '正义·雾之傀儡', 'script', '#b5d5e1', 26);
-  add('dio', '世界·时间停止', 'time', '#ffce68', 30);
+  add('polnareff', '银色战车·脱甲连刺', 'cross', '#d8ecff', 20);
+  add('empress', '女帝·血肉侵蚀', 'chase', '#d87088', 18);
+  add('lovers', '恋人·脑神经折磨', 'rings', '#e6a8d0', 18);
+  add('judgement', '审判·泥偶围杀', 'walls', '#e0c078', 20);
+  add('chaka', '阿努比斯·居合斩', 'cross', '#b8d4ff', 20);
+  add('khan', '阿努比斯·学习斩线', 'lanes', '#d4b8ff', 20);
+  add('mariah', '巴斯提女神·磁力碾压', 'pull', '#f0a878', 18);
+  add('alessi', '赛特神·影子退龄', 'pool', '#9080b8', 18);
+  add('vanilla', '亚空瘴气·暗黑空间吞噬', 'rings', '#9a78d8', 22);
+  add('enya', '正义·雾之傀儡', 'script', '#b5d5e1', 22);
+  add('dio', '世界·时间停止', 'time', '#ffce68', 24);
   add('jotaro4', '白金之星·世界', 'time', '#8dacf9', 24);
 
   add('aqua', '水项链·伏流突刺', 'cross', '#69d8e8', 18);
   add('okuyasu', '轰炸空间·削空猛拉', 'pull', '#a8aceb', 20);
   add('keicho', '极恶中队·火力封锁', 'lanes', '#a9c47c', 16);
+  add('e_keicho', '极恶中队·火力封锁', 'lanes', '#a9c47c', 16);
   add('surface', '表面·同步反制', 'counter', '#b097ce', 16);
   add('yukako', '紫色恋人·发网合围', 'walls', '#c88dc6', 18);
   add('rhcp', '辣妹·电网过载', 'cross', '#ffe166', 18);
+  add('otoishi', '辛红辣椒·超高压放电', 'cross', '#ffe166', 20);
+  add('e_otoishi', '辛红辣椒·超高压放电', 'cross', '#ffe166', 20);
   add('rat_a', '鼠·毒针封锁', 'rain', '#a7cc6b', 14);
+  add('rohan', '天堂之门·禁锢书写', 'counter', '#a8e6cf', 18);
+  add('harvest', '钱宝宝·群体突袭', 'bubbles', '#f4d35e', 18);
   add('highway', '公路之星·追踪吸取', 'drain', '#bc8cde', 20);
   add('terunosuke', '谜·折纸牢笼', 'walls', '#f3d4b2', 18);
+  add('yoshihiro', '原子心之父·写真囚笼', 'walls', '#e6b89c', 18);
+  add('toyohiro', '超级飞人·铁塔反射弹', 'lanes', '#b0c4de', 18);
+  add('cheaptrick', '廉价把戏·背附索命', 'drain', '#98d8a8', 18);
   add('kira', '杀手皇后·空气弹三连', 'bubbles', '#f6a1c4', 25);
   add('sha', '枯萎穿心攻击·热源引爆', 'chase', '#dda358', 25);
 
@@ -46,7 +63,8 @@
   add('ghiaccio', '白色相簿·凝结冰域', 'pool', '#82dafa', 22);
   add('clash', '冲突·水洼群袭', 'bubbles', '#70c7e6', 19);
   add('tiziano', '面部特写·反话指令', 'counter', '#db9bc2', 18);
-  add('diavolo', '绯红之王·删时反击', 'erase', '#f26b7d', 27);
+  add('e_bucciarati', '钢链手指·拉链分身袭', 'cross', '#78c8f8', 20);
+  add('diavolo', '绯红之王·删时反击', 'erase', '#f26b7d', 24);
   add('risotto', '金属制品·铁刃齐鸣', 'rain', '#b9ccd5', 21);
   add('cioccolata', '青春岁月·霉菌扩散', 'mold', '#a7dc79', 19);
   add('secco', '绿洲·软地潜袭', 'chase', '#cf9c6b', 21);
@@ -69,7 +87,7 @@
   add('p6_pucci-whitesnake', '白蛇·替身 DISC', 'disc', '#d4d5f1', 24);
   add('p6_pucci-cmoon', 'C-MOON·重力反转', 'lift', '#a7e3a6', 24);
   add('p6_pucci-heaven-sea', '天堂制造·潮面超速', 'accelerate', '#f5deb0', 24);
-  add('p6_pucci-heaven', '天堂制造·一巡加速', 'accelerate', '#f5deb0', 26);
+  add('p6_pucci-heaven', '天堂制造·一巡加速', 'accelerate', '#f5deb0', 24);
 
   const fight = () => G.world.fight;
   const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
@@ -84,8 +102,8 @@
   }
   function profile(a, c = fight()) {
     const override = a?.enemyUltimate || a?.kit?.enemyUltimate;
+    if (!override && !a?.boss && !a?.brawlUltimate) return null;
     if (override) return profiles.get(override);
-    if (!a?.boss) return null;
     const key = /^b19_kq_|^b11c_kira$/.test(c?.id || '') ? 'kira' : a.cid;
     return profiles.get(key);
   }
@@ -197,6 +215,7 @@
     const b = target(a);
     if (!b) return;
     let hitOnce = false;
+    const hitActors = new Set();
     const zones = buildZones(a, c, row, b);
     const signal = { who: a, row, zones, phase: a.phaseI };
     c.data.enemyUltimateFx = signal;
@@ -205,7 +224,7 @@
       zone.hazard = c.hazard({
         ...zone, owner: a, ownerPhase: a.phaseI, tag: 'enemy_ultimate', customWarn: true,
         warn: zone.warning ?? .76, dur: row.form === 'pool' || row.form === 'mold' ? .92 : .15,
-        dmg: row.damage, energy: 0, guard: 'normal', push: row.form === 'pull' ? -18 : 12,
+        dmg: row.damage, energy: 0, guard: 'normal', push: row.form === 'pull' ? -18 : 24,
         sfx: row.form === 'disc' ? 'glint' : 'whoosh', sfxHit: 'punch_heavy',
         launch: row.form === 'lift' ? { z: 22, t: .39 } : null,
         fxHit: 'heavy', accent: row.color, standFx: row.form,
@@ -242,21 +261,24 @@
           }
         },
       });
+      // Share one hitSet per cast so delayed wave-2 zones cannot strike the same actor twice.
+      if (zone.hazard) zone.hazard.hitSet = hitActors;
     }
   }
 
   function tick(a, dt, c) {
     const row = profile(a, c);
     if (!c || !row || fixedTarget(c) || isScripted(row, c) || a.untargetable || a.hold || a.mem?.locked ||
-      G.time.active || c.data.busy) return;
-    charge(a, dt * 8);
+      a.mem?.snailUntil > c.t || a.stunT > 0 || G.time.active || c.data.busy) return;
+    charge(a, dt * 6.5);
   }
   function tryCast(a, c) {
     const row = profile(a, c);
     const w = G.world;
     if (!c || !row || fixedTarget(c) || isScripted(row, c) || !charge(a, 0) || a.rootT > 0 ||
-      a.untargetable || a.hold || a.mem?.locked || a.mem?.dash || G.time.active || G.time.settling ||
-      c.data.busy || c.data.grab || w.hazards.some(h => !h.dead && h.tag === 'enemy_ultimate')) return false;
+      a.untargetable || a.hold || a.mem?.locked || a.mem?.dash || a.mem?.snailUntil > c.t || a.stunT > 0 ||
+      G.time.active || G.time.settling || c.data.busy || c.data.grab ||
+      w.hazards.some(h => !h.dead && h.tag === 'enemy_ultimate')) return false;
     const b = target(a);
     if (!b) return false;
     const p5 = c.spec.p5Boss;
@@ -542,5 +564,8 @@
     return !!c && (actor.mem?.discSealUntil || 0) > c.t;
   }
 
-  G.enemyUltimate = { register: add, target, profile, charge, onEnergy, spend, tick, tryCast, timeStrike, draw, gauge, banner, sealed };
+  G.enemyUltimate = {
+    register: add, profiles, allProfiles: () => Object.fromEntries(profiles), target, profile,
+    charge, onEnergy, spend, tick, tryCast, timeStrike, draw, gauge, banner, sealed,
+  };
 })();

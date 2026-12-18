@@ -6,12 +6,13 @@
   const K = G.KITS;
 
   K.iggy = {
-    hp: 80, speed: 84, standId: 'fool',
+    hp: 105, speed: 84, standId: 'fool',
     combo: ['IG_J1', 'IG_J2', 'IG_J3'],
     // 连打 沙暴连抓：愚者每一跳重新抓一下（claw 帧 0 → 1，relash），每抓一下扬沙；L 沙盾 = 愚者的 wall 帧（规划 §3.3）
     rush: { tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 12, loop: null, voice: null, word: null, fx: 'sand',
       accent: '#e8c070', hitSfx: 'punch', finisher: 'IG_FIN', tickSfx: 'sand', tickSfxEvery: f(12),
       pose: 'claw', standDx: 18, relash: true, lashSeq: [[0, f(2)], [1, 99]] },
+    technique: { name: '沙潜突袭', move: 'IG_DIVE' },
     guard: { pose: 'wall', dx: 22 }, parry: { effect: 'sink', dur: f(30) }, dodge: { dist: 52 },
     special: { name: '愚者·沙之巨像', title: 'iggy', bg: 'radial', colours: ['#9a5420', '#6e3614', '#c08040'], run: spIggy },
     explore: { pose: 'idle' }, grunt: null,

@@ -247,8 +247,8 @@
     let win = false;
     for (let attempt = 0; !win; attempt++) {
       win = await S.clash({ label: '顶回去——！（连按 J）', time: 4, rate: attempt ? .14 : .2, id: 'roadroller' });
-      // 输：吃 60 伤，只重来这个 QTE（第 2 次起推力 −30%）
-      if (!win) { L.damage(c, 60); }
+      // 输：吃 35 伤，只重来这个 QTE（第 2 次起推力 −30%）
+      if (!win) { L.damage(c, 35); }
     }
     v.close();
     // 〔眼部条带特写：承太郎的眼睛 + 「ギロッ」〕
@@ -268,7 +268,7 @@
       const win = await L.clash(S, { label: '欧拉——！！（连按 J）', time: 5, rate: attempt ? .14 : .2, id: 'dio_final' });
       if (win) { c.end(); return; }
       const min = c.player.minHp; c.player.minHp = 1;
-      G.combat.hit(c.boss, c.player, { dmg: 60, push: 0, slot: 'enemy', guard: 'none', sfxHit: 'thud' }, { queued: true }); c.player.minHp = min;
+      G.combat.hit(c.boss, c.player, { dmg: 35, push: 0, slot: 'enemy', guard: 'none', sfxHit: 'thud' }, { queued: true }); c.player.minHp = min;
       await S.say('jotaro', '还没结束。最后这一拳，再来！');
     }
   }
@@ -280,7 +280,7 @@
     } } } } : phase === 3 ? { jotaro: { special: G.SPTW.storyU } } : {};
 
     return { id: 'b28d' + phase + '_dio', lead: 'jotaro', swap: false, bench: 'hide', arena: [400, 760], finish: 'none', music: 'boss',
-      dmgScale: phase === 3 ? 1.3 : 1,
+      dmgScale: phase === 3 ? 1.1 : 1,
       waves: [[{ cid: 'dio', kit: 'e_dio', boss: true, minHp: o.trial ? 0 : 1, x: 690, y: footY('street_fin', 162) }]],
       kitOverride: o.trial ? {} : kitOverride,
       onWave(s, n, es, attempt, c) {
@@ -348,7 +348,7 @@
             // 对冲：承太郎这边画「欧拉欧拉」，DIO 那边画「木大木大」
             S.word('欧拉欧拉', { x: 250, y: 120 }); S.word('木大木大', { x: 430, y: 120 });
             const win = await L.clash(S, { label: '欧拉欧拉欧拉！（连按 J）', time: 4 });
-            if (win) e.stunT = 1; else L.damage(c, 60);
+            if (win) e.stunT = 1; else L.damage(c, 35);
           });
         }
         // 第一段必须经历第二次时停的“手指动了”：DIO 先被打到 1 HP 时把下一次时停提前，觉醒之后才结束这一段。
@@ -376,7 +376,7 @@
         if (dio) dio.remove = true;
       }
     }
-    // 三段用同一套 DIO（kit e_dio 的生命池 1500）；段 3 的敌人伤害 ×1.3（脚本要求的一拳 30 × 1.3 = 39）
+    // 三段用同一套 DIO（kit e_dio 的生命池 1000）；段 3 的敌人伤害 ×1.1（脚本要求的一拳 30 × 1.1 = 33）
     await S.fight(o.wrap(dioSpec(o, phase)));
   }
 

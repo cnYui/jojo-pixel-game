@@ -10,8 +10,8 @@
   const TRAP_WORD = ['火！', '蝎子！', '电！'];
   K.e_terunosuke = {
     hp: 800, speed: 56, moves: ['TE_SHURIKEN', 'TE_FIRE', 'TE_SCORP', 'TE_SPARK'], koStyle: 'none', idle: 'idle',
-    // 平时是“纸做的”：挨打只掉 20%；闭上一只眼（害怕）的时候掉全血（段 3 一直在怕）
-    dmgMul: (t) => (t.mem.fear || t.mem.terrified ? 1 : 0.2),
+    // 平时是“纸做的”：挨打掉 50%；闭上一只眼（害怕）的时候掉全血（段 3 一直在怕）
+    dmgMul: (t) => (t.mem.fear || t.mem.terrified ? 1 : 0.5),
     brain(e, dt, ctx) {
       const d = ctx ? ctx.data : {}, m = e.mem, p = G.world.player, st = G.world.stage;
       if (!p || !st || m.hold) return true;

@@ -1,35 +1,79 @@
-// 第 7 章敌人：健藏。数值、招式和阶段；章节在 src/data/chapters/ch06-10.js 里按 id 引用。
+// 第 7 章敌人：健藏。数值、招式、阶段与乱斗配置；章节在 src/p6-data/chapters/ch06-10.js 里按 id 引用。
 (window.P6_ENEMIES || (window.P6_ENEMIES = {})).kenzo = {
   id: 'kenzo',
   name: '健藏',
   lead: 'ff',
   color: '#967b59',
-  hp: 86,
+  hp: 650,
+  speed: 52,
+  aiCool: 0.66,
   x: 392,
   rule: 'anasui-charge',
   intro: {
     cast: [
       { actor: 'ff', x: 280, facing: 1 },
       { actor: 'anasui', x: 247, facing: 1 },
-      { actor: 'kenzo', name: '健藏', x: 392, facing: -1 }
+      { actor: 'kenzo', name: '健藏', x: 392, facing: -1 },
     ],
     lines: [
       { actor: 'kenzo', text: '你以为我是在躲你？我是在等你自己踩过来。' },
-      { actor: 'ff', text: '他在选落脚点。安纳苏，先把冲击埋下，我把他引到那边。' }
-    ]
+      { actor: 'ff', text: '他在选落脚点。安纳苏，先把冲击埋下，我把他引到那边。' },
+    ],
   },
   moves: [
-    { name: '龙之梦·凶位', kind: 'trap', windup: 0.99, cooldown: 1.15, damage: 13, range: 37 },
-    { name: '踏位突手', kind: 'rush', windup: 0.74, cooldown: 1.2, damage: 17, range: 95 }
+    { name: '龙之梦·凶位', kind: 'trap', windup: 0.88, cooldown: 1.18, damage: 13, range: 58 },
+    { name: '踏位突手', kind: 'rush', windup: 0.68, cooldown: 1.2, damage: 16, range: 132 },
+    { name: '八卦掌震环', kind: 'ring', windup: 0.64, cooldown: 1.25, damage: 13, range: 128 },
   ],
+  iSkill: {
+    name: '龙之梦·空间折跃断掌',
+    kind: 'shot',
+    n: 3,
+    spread: 12,
+    speed: 172,
+    range: 260,
+    windup: 0.62,
+    cooldown: 2.2,
+    damage: 11,
+    push: 8,
+    color: '#edd084',
+    isSkill: true,
+  },
   phases: [
     {
       below: 0.48,
       name: '龙之梦·连换凶位',
       moves: [
-        { name: '换方位', kind: 'trap', windup: 0.79, cooldown: 1.1, damage: 15, range: 45 },
-        { name: '跨位扫击', kind: 'line', windup: 0.84, cooldown: 1.13, damage: 17, range: 108 }
-      ]
-    }
-  ]
+        { name: '换方位', kind: 'trap', windup: 0.72, cooldown: 1.12, damage: 15, range: 64 },
+        { name: '跨位扫击', kind: 'line', windup: 0.72, cooldown: 1.15, damage: 16, range: 140 },
+        { name: '吉位绝杀步', kind: 'rush', windup: 0.56, cooldown: 1.14, damage: 17, range: 144 },
+      ],
+      iSkill: {
+        name: '风水八卦·绝命冲击',
+        kind: 'shot',
+        n: 4,
+        spread: 18,
+        speed: 186,
+        range: 280,
+        windup: 0.54,
+        cooldown: 1.95,
+        damage: 12,
+        push: 9,
+        color: '#edd084',
+        isSkill: true,
+      },
+    },
+  ],
+  brawl: {
+    cn: '健藏',
+    standCN: '龙之梦',
+    standEN: "DRAGON'S DREAM",
+    normal: [
+      { name: '暗杀点穴手', dmg: 9 },
+      { name: '风水换位踢', dmg: 11 },
+      { name: '溺水拳重击', dmg: 16 },
+    ],
+    iSkill: { name: '龙之梦·空间折跃断掌', kind: 'shot', dmg: 11, cd: 2.2 },
+    ultimate: { name: '龙之梦·凶位标定', form: 'rings', dmg: 20, energyCost: 100 },
+  },
 };

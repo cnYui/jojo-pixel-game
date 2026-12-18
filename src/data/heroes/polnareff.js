@@ -12,7 +12,7 @@
       tick: f(4), dmg: 4, push: 1, reach: [8, 60], depth: 12, loop: 'rapier_loop', voice: 'hora_voice', word: 'HORA',
       fx: 'thrust', accent: '#c8d8ff', hitSfx: 'slash', finisher: 'PN_FIN',
     },
-    guard: { pose: 'block' }, parry: { effect: 'reflect' }, dodge: {},
+    guard: { pose: 'block' }, technique: { name: '剑针突刺', move: 'SC_NEEDLE' }, parry: { effect: 'reflect' }, dodge: {},
     special: { name: '银色战车——卸甲', title: 'polnareff', bg: 'radial', colours: ['#28305a', '#141830', '#3a4a8a'], run: spPolnareff },
     explore: { pose: 'punch' }, grunt: 'grunt_polnareff',
   };

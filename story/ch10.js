@@ -306,9 +306,9 @@
     await S.run(async s => {
       await rooftop(s); await flashback(s); await prophecies(s);   // 10-08 ~ 10-10
       await holhorseRetire(s); await falconIntro(s);               // 10-11
-      await birdFight(s, 'cairo_day_ch10', 1500, true);
+      await birdFight(s, 'cairo_day_ch10', 1100, true);
       await sewerEnter(s);
-      await birdFight(s, 'sewer_ch10', 750, false);                // 10-12
+      await birdFight(s, 'sewer_ch10', 550, false);                // 10-12
       await iggyRemembers(s); await mansion(s);                    // 10-13 ~ 10-14
     });
   };

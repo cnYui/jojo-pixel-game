@@ -21,6 +21,15 @@
     sfx: 'stab', sfxHit: 'slash0', fxHit: 'heavy', accent: '#9cc8ff', shake: [3, f(15)], bump: 0.06, word: 'シュッ',
     flashTarget: f(2), ghostDash: true, lines: true,
   };
+  M.SC_NEEDLE = {
+    slot: 'technique', body: 'cmd', stand: 'bare_thrust', standSeq: [[0, f(4)], [2, f(7)], [1, 99]], standDx: 20,
+    dur: f(24), active: [f(5), f(10)], from: 'body', reach: [0, 88], depth: 10,
+    dmg: 20, push: 18, energy: 4, poiseDmg: 20, guard: 'pierce', cd: 1.6,
+    stop: f(4), cancel: f(16), step: 10, sfx: 'stab', sfxHit: 'slash0', fxHit: 'heavy', accent: '#c8d8ff',
+    shake: [2, f(10)], flashTarget: f(2), ghostDash: true, lines: true, word: 'シュッ',
+    hitFx: [{ name: 'glint', kw: { size: 9, dur: 0.2 }, life: 0.2 }],
+    onStart(a) { G.combat.fxAt('slash_arc', { x: a.x + a.facing * 36, y: a.y - 26, size: 32, flip: a.facing < 0 }, a, 0.2); },
+  };
   M.PN_FIN = {
     slot: 'fin', body: 'cmd', stand: 'punch', standDx: 18, dur: f(33), active: [f(6), f(9)], from: 'body',
     reach: [8, 64], depth: 8, dmg: 16, push: 40, energy: 4, poiseDmg: 25, stopAll: f(8), link: 99, cancel: f(9),

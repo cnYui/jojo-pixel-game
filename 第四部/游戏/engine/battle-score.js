@@ -43,7 +43,7 @@
     if(c.theme===key)return;
     c.theme=key;
     if(key) {
-      G.audio.music(key,{fade:.28,vol:jojos.has(key.slice(6)) ? .59 : .88});
+      G.audio.music(key,{fade:.28,vol:1});
     } else if(c.spec.music!==null) {
       G.audio.music(c.spec.music||'battle',{fade:.4});
     } else if(themes[G.audio.name]) G.audio.stopMusic(.25);

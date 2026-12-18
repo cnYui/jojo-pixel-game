@@ -27,6 +27,25 @@
   M.KAK_NET_HIDDEN = Object.assign({}, M.KAK_NET, {
     net: { x0: 16, x1: 80, h: 12, dur: f(360), dmg: 6, root: f(45), rootBoss: f(45), rootImmune: f(60), max: 3, alpha: 0.3, hidden: true },
   });
+  M.KH_BARRIER = {
+    slot: 'technique', body: 'cmd', stand: 'cast', standDx: 6, standZ: 10, standDepth: 'back',
+    dur: f(22), active: [f(6), f(9)], melee: false, from: 'stand', fireAt: [f(6)], link: 99, cancel: f(14),
+    shotAhead: 12, shotZ: 30, cd: 1.6, energy: 0, sfx: 'emerald', accent: '#70ffb0',
+    shot: {
+      kind: 'gem', n: 1, big: true, speed: 340, life: 0.6, range: 140, fizzle: 'gem',
+      hitR: [8, 12, 22], dmg: 18, push: 8, root: 0.6, rootBoss: 0.6, rootImmune: 1.6,
+      energy: 4, poiseDmg: 18, stop: f(4), colour: '#50ff9a', slot: 'technique', reflect: true, accent: '#70ffb0',
+      onHit(s, t) {
+        if (t && t.rootT > 0) {
+          G.combat.fxAt('wrap', { h: Math.round(t.topPx() * (t.scale || 1) * 0.8), w: 12, n: 3, kind: 'tendril', colour: '#50e890' }, s.owner, Math.max(0.3, t.rootT), { follow: t });
+        }
+      },
+    },
+    onStart(a) {
+      const org = G.combat.shotOrigin(a, { from: 'stand', shotAhead: 12, shotZ: 30 });
+      G.combat.fxAt('sparkles', { x: org.x, y: org.y - org.z, n: 6, radius: 12, colour: '#70ffb0', period: 0.35 }, a, 0.35);
+    },
+  };
   // 连打终结：12 颗 × 2，扇形 ±20°，8f 全局，能量 +4
   M.KAK_FIN = {
     slot: 'fin', body: 'cmd', stand: 'cast', standDx: 4, standZ: 10, standDepth: 'back', dur: f(30), active: [f(6), f(8)], melee: false, from: 'stand',

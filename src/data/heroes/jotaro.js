@@ -12,6 +12,7 @@
       tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', voice: 'ora_voice', word: 'ORA',
       fx: 'fists', fist: 'starplat', accent: '#d8c8ff', hitSfx: 'punch', finisher: 'SP_FIN',
     },
+    technique: { name: '流星指刺', move: 'SP_FINGER' },
     guard: { pose: 'block' }, parry: { effect: 'reflect' }, dodge: {},
     special: { name: '欧拉欧拉', title: 'jotaro', bg: 'radial', colours: ['#5a2aa0', '#34146a', '#46208a'], run: spJotaro, pose: 'cmd' },
     explore: { pose: 'punch' }, grunt: 'grunt_jotaro',
@@ -42,6 +43,8 @@
     await C.wait(.45);
   };
   function spJotaro(p, C) {
+    // 第三部通关后（或已觉醒白金之星·世界），承太郎大招统一改为纯时间暂停：不再自动欧拉，由玩家自由普攻，结束后统一结算累积伤害。
+    if (G.progress?.clear && G.SPTW?.kitSpecial) return G.SPTW.kitSpecial.run(p, C);
     return G.runPunchUltimate(C, {
       fist: 'starplat', word: 'ORA', hitMove: 'SP_U_FIN', colour: '#d8c8ff', impact: 'purple',
     });

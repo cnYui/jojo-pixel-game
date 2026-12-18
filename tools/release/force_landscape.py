@@ -184,6 +184,8 @@ def patch_html(s):
 
 
 def patch_support(s):
+    if "d.getElementById('rot')" in s and 'body.game-compact' in s and 'w.G.pt(' in s:
+        return s
     s = replace(s, "root = element('div', '', '', d.body);", "root = element('div', '', '', d.getElementById('rot'));")
     s = replace(s, 'inset:0!important;', '')
     old = '@media(max-height:400px){#ark-support-dialog{padding:12px 20px 10px;}#ark-support-dialog h2{font-size:21px;margin-bottom:6px;}#ark-support-dialog p{margin-bottom:8px;}#ark-support-overlay .ark-support-note{margin-top:5px;}}'
@@ -254,6 +256,10 @@ def patch_files(files, *, prepared_layout=False):
         for name in ['xhs_share_art.js', 'xhs_storage.js', 'xhs_abilities.js']:
             if name in files:
                 changes[name] = patch_xhs(files[name].decode('utf-8'), name).encode('utf-8')
+    elif 'xhs_platform.js' in files:
+        # 新版平台底座已与横屏容器对齐；此处只核验分享海报是否已完成 vh 适配。
+        if 'xhs_share_art.js' in files and b'max-height:24vh;' in files['xhs_share_art.js']:
+            changes['xhs_share_art.js'] = patch_xhs(files['xhs_share_art.js'].decode('utf-8'), 'xhs_share_art.js').encode('utf-8')
     elif 'iq_orient.js' in files:
         # 爱奇艺的 SDK 桥接沿用独立脚本，仍执行下方横屏禁止项检查。
         adapters = [name for name in ('iq_ad.js', 'engine/iq_ad.js') if name in files]

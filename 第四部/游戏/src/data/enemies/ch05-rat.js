@@ -10,7 +10,7 @@
     const px = G.px, dir = Math.sign(s.vx) || 1;
     px.line(P, x, y, x - dir * 6, y, '#d8dce8', 1, 1); px.rect(P, x + dir * 0 - 1, y - 1, 2, 2, '#8a3a6a', 1);
   };
-  const DART = { kind: 'dart', speed: 230, life: 2.0, range: 420, hitR: [3, 6, 20], dmg: 30, push: 6, guard: 'none', reflect: false, tag: 'dart', draw: drawDart };
+  const DART = { kind: 'dart', speed: 230, life: 2.0, range: 420, hitR: [3, 6, 20], dmg: 16, push: 6, guard: 'normal', reflect: false, tag: 'dart', draw: drawDart };
   K.e_rat = {
     hp: 1, speed: 120, moves: [], koStyle: 'down', idle: 'idle', bodyW: 4,
     brain(e, dt, ctx) {

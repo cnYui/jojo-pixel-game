@@ -288,7 +288,8 @@ def variant_core(text, part, variant):
         # 第四／五部旧存储直接拼字面量，先在同一闭包内提取前缀再替换其读写位置。
         if not re.search(r'([\'"])jojo-\1', text) or 'G.store =' not in text:
             raise ValueError('无法识别游戏存档前缀，请核对 W2 的 core.js 存储合同')
-        text = text.replace('G.store =', 'const PFX = ' + json.dumps(prefix) + ';\n  G.store =', 1)
+        anchor = 'const savePrefix =' if 'const savePrefix =' in text else 'G.store ='
+        text = text.replace(anchor, 'const PFX = ' + json.dumps(prefix) + ';\n  ' + anchor, 1)
         text = re.sub(r'([\'"])jojo-\1', 'PFX', text)
     # 第三部历史存储还使用独立的时间戳／快照键，它们也必须与另一变体隔离。
     for constant, suffix in [('STAMP_KEY', 'save-t'), ('XHS_KEY', 'save')]:

@@ -17,4 +17,8 @@
   M.EC2_T1 = tail('J1', 6, 6);
   M.EC2_T2 = tail('J2', 6, 6, { sfxRate: 1.1 });
   M.EC2_T3 = tail('J3', 10, 18, { dur: f(26), active: [f(8), f(12)], step: 3, sfxHit: 'punch_heavy', fxHit: 'heavy', word: '啪！', shake: [2, f(10)] });
+  M.EC2_U = {
+    slot: 'special', body: 'cmd', dur: f(20), active: [0, f(4)], from: 'body', reach: [0, 140], depth: 28,
+    dmg: 45, push: 16, energy: 0, poiseDmg: 999, guard: 'none', sfxHit: 'punch_heavy', fxHit: 'heavy', accent: '#d0e080',
+  };
 })();

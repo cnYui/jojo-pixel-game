@@ -21,7 +21,7 @@
     G.audio.sfx('slash', { vol: 0.6 });
   }
   K.e_polnareff = {
-    hp: 900, poiseMax: 70, speed: 70, standId: 'chariot', idle: 'fight', moves: ['SC_TRIPLE', 'SC_LUNGE', 'SC_SLASH'],
+    hp: 900, poiseMax: 70, speed: 70, standId: 'chariot', idle: 'fight', moves: ['SC_TRIPLE', 'SC_LUNGE', 'SC_SLASH', 'SC_WAVE'],
     koStyle: 'none',
     onShotNear(e, s, ctx) {
       if (!stanceUp(e) || s.fromGround || !s.cuttable) return;

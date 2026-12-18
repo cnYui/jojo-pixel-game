@@ -20,7 +20,7 @@
     },
   };
   K.e_highway = {
-    hp: 420, speed: 48, moves: ['HS_PUNCH', 'HS_GRAB'], koStyle: 'none', idle: 'idle',
+    hp: 420, speed: 48, moves: ['HS_PUNCH', 'HS_GRAB', 'HS_PHANTOM'], koStyle: 'none', idle: 'idle',
     brain(e, dt, ctx) {
       const m = e.mem, p = G.world.player;
       if (!p || m.hold || (m.stun || 0) > 0) { m.stun = Math.max(0, (m.stun || 0) - dt); return true; }
@@ -30,7 +30,12 @@
       if (Math.abs(dx) > 34 || Math.abs(p.y - e.y) > 5) G.AI.approach(e, p, 28, dt);
       else { if (e.state === 'walk') e.state = 'idle'; e.play('idle'); }
       m.gap = (m.gap == null ? 1.6 : m.gap) - dt;
-      if (m.gap > 0 || Math.abs(dx) > 56 || Math.abs(p.y - e.y) > 10) return true;
+      if (m.gap > 0 || Math.abs(p.y - e.y) > 10) return true;
+      if (Math.abs(dx) > 56) {
+        G.AI.tele(e, 'HS_PHANTOM');
+        m.gap = (ctx && ctx.assist ? 2.6 : 2.1) + Math.random() * 0.6;
+        return true;
+      }
       m.n = (m.n || 0) + 1;
       G.AI.tele(e, m.n % 3 === 0 ? 'HS_GRAB' : 'HS_PUNCH');
       m.gap = (ctx && ctx.assist ? 2.4 : 1.8) + Math.random() * 0.6;

@@ -13,7 +13,7 @@
       tick: f(4), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: 'ora_loop', word: 'DORA',
       fx: 'fists', fist: 'crazyd', accent: '#ffc8e4', hitSfx: 'punch', finisher: 'CD_FIN',
     },
-    guard: { pose: 'block' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {},
+    guard: { pose: 'block' }, technique: { name: '碎岩爆破', move: 'CR_FIX_BURST' }, guardAttack: null, chords: {}, parry: { effect: 'reflect' }, dodge: {},
     special: { name: '多拉拉拉拉', title: 'josuke', bg: 'radial', colours: ['#6a1a4a', '#3a0a28', '#a8306e'], run: spJosuke, pose: 'cmd' },
     explore: { pose: 'punch' }, grunt: 'grunt_jotaro',
   };

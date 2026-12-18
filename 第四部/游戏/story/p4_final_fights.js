@@ -192,7 +192,7 @@
   };
 
   // =====================================================================================================================
-  // 段 D 近身战（b19_kq_d）：吉良 1800，猫草的泡泡护盾；亿泰中途归来，能 Q 换他削空气弹、把猫草拉开
+  // 段 D 近身战（b19_kq_d）：吉良 1200，猫草的泡泡护盾；亿泰中途归来，能 Q 换他削空气弹、把猫草拉开
   // =====================================================================================================================
   const SHIELD_ON = (d) => !(d.shieldOff > 0) && !(d.shieldBreak > 0);
   function dSetup(S, ctx, kira) {
@@ -213,8 +213,8 @@
       }
       S.leadable(R.cast('okuyasu'), true);
     }
-    // 护盾在：J1、J2、连打只有 0.15；猫草被拉开 / 护盾打破的空档里吉良露出破绽，挨打 ×1.6（1800 血实测太长，见开发脚本 §3 段 D）
-    kira.dmgMul = (t, att, m) => (SHIELD_ON(d) ? (['J3', 'fin', 'special', 'shot'].indexOf(m.slot) < 0 ? 0.15 : 1) : 1.6);
+    // 护盾在：J1、J2、连打只有 0.35；猫草被拉开 / 护盾打破的空档里吉良露出破绽，挨打 ×1.6
+    kira.dmgMul = (t, att, m) => (SHIELD_ON(d) ? (['J3', 'fin', 'special', 'shot'].indexOf(m.slot) < 0 ? 0.35 : 1) : 1.6);
     d.bub = bubbles(S, ctx, { style: 'sun', speed: 30, dmg: 20 });
     P.segH.push(d.bub);
     // 泡泡护盾：吉良身边一圈淡蓝光圈；护盾掉了的倒计时
@@ -306,7 +306,7 @@
       id: 'b19_kq_d', arena: [20, 940], lead: 'josuke', swap: true, lockMsg: '亿泰还没醒', music: 'battle', after: null,
       dmgScale: 1.3, losable: true, energy: { start: 40 },
       allies: [R.cast('okuyasu')],
-      waves: [[{ kit: 'e_fin_kira', actor: 'kira', cid: kira.cid, id: 'kira', name: '吉良吉影', x: kira.x, y: kira.y, boss: true, hp: 1800, minHp: 1 }]],
+      waves: [[{ kit: 'e_fin_kira', actor: 'kira', cid: kira.cid, id: 'kira', name: '吉良吉影', x: kira.x, y: kira.y, boss: true, hp: 1200, minHp: 1 }]],
       testHint: (ctx) => { const k = G.S.actor('kira'), d = ctx.data; return { kiraHp: k ? k.hp : null, back: !!d.back, shield: SHIELD_ON(d), off: Math.round(d.shieldOff || 0), lead: player() && player().cid }; },
       onWave: async (S2, wi, spawned, attempt, ctx) => { dSetup(S2, ctx, spawned[0]); },
       tick: (c, dt) => dTick(S, c, dt),

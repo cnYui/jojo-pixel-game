@@ -1,23 +1,67 @@
-// 第 7 章敌人：威斯伍德。数值、招式和阶段；章节在 src/data/chapters/ch06-10.js 里按 id 引用。
+// 第 7 章敌人：威斯伍德。数值、招式、阶段与乱斗配置；章节在 src/p6-data/chapters/ch06-10.js 里按 id 引用。
 (window.P6_ENEMIES || (window.P6_ENEMIES = {})).westwood = {
   id: 'westwood',
   name: '威斯伍德',
   lead: 'jolyne',
   color: '#938077',
-  hp: 76,
+  hp: 600,
+  speed: 46,
+  aiCool: 0.68,
   x: 392,
   moves: [
-    { name: '看守冲撞', kind: 'rush', windup: 0.75, cooldown: 1.05, damage: 15, range: 110 },
-    { name: '行星波动·陨石落点', kind: 'aim', windup: 0.9, cooldown: 1.08, damage: 17, range: 32 }
+    { name: '看守冲撞', kind: 'rush', windup: 0.68, cooldown: 1.1, damage: 14, range: 136 },
+    { name: '行星波动·陨石落点', kind: 'aim', windup: 0.82, cooldown: 1.15, damage: 16, range: 54 },
+    { name: '囚室格斗横肘', kind: 'line', windup: 0.54, cooldown: 1.12, damage: 12, range: 110 },
   ],
+  iSkill: {
+    name: '斜掠火流星',
+    kind: 'shot',
+    n: 3,
+    spread: 14,
+    speed: 174,
+    range: 260,
+    windup: 0.62,
+    cooldown: 2.1,
+    damage: 12,
+    push: 8,
+    color: '#f3a66e',
+    isSkill: true,
+  },
   phases: [
     {
       below: 0.46,
       name: '低空碎石',
       moves: [
-        { name: '连坠陨石', kind: 'aim', windup: 0.73, cooldown: 1.01, damage: 19, range: 44 },
-        { name: '落点后追撞', kind: 'rush', windup: 0.67, cooldown: 1.13, damage: 15, range: 126 }
-      ]
-    }
-  ]
+        { name: '连坠陨石', kind: 'aim', windup: 0.68, cooldown: 1.05, damage: 18, range: 64 },
+        { name: '落点后追撞', kind: 'rush', windup: 0.6, cooldown: 1.12, damage: 15, range: 148 },
+        { name: '热浪震荡波', kind: 'ring', windup: 0.62, cooldown: 1.24, damage: 14, range: 124 },
+      ],
+      iSkill: {
+        name: '大气炽炎陨石群',
+        kind: 'shot',
+        n: 4,
+        spread: 20,
+        speed: 190,
+        range: 280,
+        windup: 0.54,
+        cooldown: 1.9,
+        damage: 13,
+        push: 9,
+        color: '#f3a66e',
+        isSkill: true,
+      },
+    },
+  ],
+  brawl: {
+    cn: '维瓦诺·威斯伍德',
+    standCN: '行星波动',
+    standEN: 'PLANET WAVES',
+    normal: [
+      { name: '看守铁拳', dmg: 10 },
+      { name: '摔角抱砸', dmg: 12 },
+      { name: '陨星坠击拳', dmg: 17 },
+    ],
+    iSkill: { name: '斜掠火流星', kind: 'shot', dmg: 12, cd: 2.1 },
+    ultimate: { name: '行星波动·连坠陨石', form: 'rain', dmg: 21, energyCost: 100 },
+  },
 };

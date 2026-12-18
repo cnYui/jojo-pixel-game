@@ -21,6 +21,16 @@
     sfx: 'vine', sfxHit: 'hamon', fxHit: 'heavy', accent: '#d0a0ff', word: 'ギュルッ', vineLen: 58, vineHold: f(10), flashTarget: f(2),
     onHit(a, t) { G.combat.fxAt('wrap', { h: Math.round(t.topPx() * (t.scale || 1) * 0.9), w: 14, n: 4, kind: 'vine' }, a, Math.max(0.3, t.rootT || 0), { follow: t }); },
   };
+  M.HP_VINE = {
+    slot: 'technique', body: 'cmd2', stand: 'punch_heavy', dur: f(26), active: [f(6), f(12)], from: 'body',
+    reach: [0, 96], depth: 10, dmg: 16, push: 0, root: 0.8, rootBoss: 0.8, rootImmune: 2.0,
+    energy: 4, poiseDmg: 20, guard: 'pierce', cd: 1.6, stop: f(4), link: 99, cancel: f(18),
+    sfx: 'vine', sfxHit: 'hamon', fxHit: 'heavy', accent: '#ffd83c', word: 'ギュルッ', vineLen: 84, vineHold: f(10), flashTarget: f(2),
+    onHit(a, t) {
+      G.combat.fxAt('hamon', { x0: a.x + a.facing * 12, y0: a.y - (a.z || 0) - 30, x1: t.x, y1: G.combat.midY(t), strands: 3, colour: '#ffd83c' }, a, 0.25);
+      G.combat.fxAt('wrap', { h: Math.round(t.topPx() * (t.scale || 1) * 0.9), w: 14, n: 4, kind: 'vine' }, a, Math.max(0.3, t.rootT || 0), { follow: t });
+    },
+  };
   M.JS_FIN = {
     slot: 'fin', body: 'cmd', stand: 'punch_heavy', dur: f(34), active: [f(6), f(10)], from: 'body', reach: [8, 64], depth: 10,
     dmg: 16, push: 40, energy: 4, poiseDmg: 25, stopAll: f(8), link: 99, cancel: f(10), sfx: 'vine', sfxHit: 'punch_heavy',

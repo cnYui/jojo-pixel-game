@@ -1,13 +1,66 @@
-// 第 8 章敌人：D&G／溜溜马。数值、招式和阶段；章节在 src/data/chapters/ch06-10.js 里按 id 引用。
+// 第 8 章敌人：D&G／溜溜马。数值、招式、阶段与乱斗配置；章节在 src/p6-data/chapters/ch06-10.js 里按 id 引用。
 (window.P6_ENEMIES || (window.P6_ENEMIES = {}))['dg-yo-yo-ma'] = {
   id: 'dg-yo-yo-ma',
   name: 'D&G／溜溜马',
   lead: 'ff',
   color: '#728c55',
-  hp: 69,
+  hp: 520,
+  speed: 38,
+  aiCool: 0.76,
   x: 390,
   moves: [
-    { name: '沿墙酸痕', kind: 'mine', windup: 0.85, cooldown: 1.05, damage: 11, range: 31 },
-    { name: '酸液追踪', kind: 'aim', windup: 0.92, cooldown: 1.15, damage: 13, range: 33 }
-  ]
+    { name: '沿墙酸痕', kind: 'mine', windup: 0.8, cooldown: 1.15, damage: 11, range: 54 },
+    { name: '酸液追踪', kind: 'aim', windup: 0.84, cooldown: 1.2, damage: 12, range: 58 },
+    { name: '卑微扑咬', kind: 'rush', windup: 0.68, cooldown: 1.32, damage: 12, range: 136 },
+  ],
+  iSkill: {
+    name: '溜溜马·强酸涎弹',
+    kind: 'shot',
+    n: 3,
+    spread: 16,
+    speed: 142,
+    range: 230,
+    windup: 0.64,
+    cooldown: 2.3,
+    damage: 9,
+    push: 4,
+    color: '#b3d264',
+    isSkill: true,
+  },
+  phases: [
+    {
+      below: 0.5,
+      name: '涎液漫溢',
+      moves: [
+        { name: '溶蚀沼泡', kind: 'ring', windup: 0.74, cooldown: 1.26, damage: 13, range: 136 },
+        { name: '湿滑酸池', kind: 'mine', windup: 0.68, cooldown: 1.12, damage: 13, range: 64 },
+      ],
+      iSkill: {
+        name: '蚊群毒液连吐',
+        kind: 'shot',
+        n: 5,
+        spread: 24,
+        speed: 154,
+        range: 250,
+        windup: 0.56,
+        cooldown: 2.0,
+        damage: 9,
+        push: 5,
+        color: '#b3d264',
+        isSkill: true,
+      },
+    },
+  ],
+  brawl: {
+    cn: 'D&G',
+    standCN: '溜溜马',
+    standEN: 'YO-YO MA',
+    normal: [
+      { name: '粘液巴掌', dmg: 8 },
+      { name: '酸涎头槌', dmg: 10 },
+      { name: '腐肉重压', dmg: 14 },
+    ],
+    iSkill: { name: '溜溜马·强酸涎弹', kind: 'shot', dmg: 9, cd: 2.3 },
+    ultimate: { name: '溜溜马·酸液洼地', form: 'pool', dmg: 19, energyCost: 100 },
+  },
 };

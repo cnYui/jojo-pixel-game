@@ -78,11 +78,16 @@
     return G.combat.tweenTo(t, x, y, dur);
   }
   M.TH_PULL = {
-    slot: 'guardAttack', body: 'cmd', stand: 'pull', standDx: 18, dur: f(20), active: [f(5), f(7)], melee: false, cd: 0.6, energy: 0,
+    slot: 'technique', body: 'cmd', stand: 'pull', standDx: 18, dur: f(20), active: [f(5), f(7)], melee: false, dmg: 10, cd: 1.4, energy: 0,
     sfx: 'whoosh', sfxRate: 0.55, accent: TH,
     onStart(a) {
       const t = pullPick(a, 120);
-      if (t) pullTo(a, t);
+      if (t) {
+        pullTo(a, t);
+        if (t.team === 'enemy' && !t.onPulled) {
+          G.combat.hit(a, t, { slot: 'technique', dmg: 10, push: 0, energy: 3, poiseDmg: 10, guard: 'normal', sfxHit: 'void_eat', fxHit: 'light', accent: TH });
+        }
+      }
       else seam(a.x + (a.facing || 1) * 40, a.y, a, { h: 26, dur: 0.6 });
     },
   };
