@@ -211,6 +211,7 @@ def apply_text_replacements(text: str, extra_replacements: dict[str, str] | None
 
 def patch_font_engine_js(code: str) -> str:
     """Ensure Font falls back to system canvas text whenever bitmap sheet is omitted."""
+    code = code.replace('\r\n', '\n')
     # Exact anchors from engine/font.js (shared identically across P3-P6).
     old_img = 'this.img = m ? G.image(m.image) : null;'
     new_img = 'this.img = m && m.image ? G.image(m.image) : null;'
