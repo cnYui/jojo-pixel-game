@@ -283,10 +283,9 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     assert all(n in files for n in scripts), [n for n in scripts if n not in files]
     if platform in ('233', 'iqiyi'):
         from mobile_pack import prepare
-        scripts = prepare(files, scripts, source, part, 'full', individual=platform == 'iqiyi')
-        if platform == '233':
-            from build_xhs_1208 import bundle_scripts
-            files, scripts, _ = bundle_scripts(files, scripts, preserve=extra)
+        from build_xhs_1208 import bundle_scripts
+        scripts = prepare(files, scripts, source, part, 'full', individual=False)
+        files, scripts, _ = bundle_scripts(files, scripts, preserve=extra)
         html = html.replace('<div id="loading">', '<div id="loading">' +
                             {'p3': '星尘斗士', 'p4': '不灭钻石', 'p5': '黄金之风'}[part] + ' · ')
     html=html.replace('</body>','\n'.join('<script defer src="'+n+'"></script>' for n in scripts)+'\n</body>')
