@@ -237,6 +237,7 @@
           a.facing = -angle;
         },
         onHit(h, victim, hit) {
+          G.sideFx?.contact(h, victim, hit);
           if (!hit.dmg || hit.guard || !hittable(victim)) return;
           if (row.form === 'pool' || row.form === 'mold') {
             victim.rootT = Math.max(victim.rootT || 0, .46);
@@ -262,7 +263,10 @@
         },
       });
       // Share one hitSet per cast so delayed wave-2 zones cannot strike the same actor twice.
-      if (zone.hazard) zone.hazard.hitSet = hitActors;
+      if (zone.hazard) {
+        zone.hazard.hitSet = hitActors;
+        G.sideFx?.release(zone.hazard);
+      }
     }
   }
 
@@ -347,6 +351,7 @@
     const ring=(u,v,r,s,c=color,k=1,b=1)=>px.ellipse(P,x+u-r,y+v-s,x+u+r,y+v+s,null,c,b,k*a);
     const spark=(u,v,r)=>{line(u-r,v,u+r,v,paper);line(u,v-r,u,v+r,paper);dot(u-1,v-1,3);};
     if (!window.JojoFx?.syncAndBlit) footprint(P,x,y,w,d,h.shape==='rect',color,hot,p);
+    if (G.sideFx?.draw(P, h, cx, cy)) return;
     switch (form) {
       case 'cross':
       case 'lanes':
