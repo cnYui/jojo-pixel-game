@@ -41,7 +41,7 @@ def run(browser,part,start=1):
     def state():
         return ev("""()=>{let w=G.world,c=w.fight,b=c?.boss,p=w.player;
           return {on:w.combat,alive:b?.hp>0,hp:p?.hp,e:p?.energy,x:p?.x,bx:b?.x,dy:b?.y-p?.y,bhp:b?.hp,
-           dir:p?.facing,cap:b?.maxHp,cid:p?.cid,cin:!!w.cine,t:c?.t,step:c?.data.step,broken:c?.data.broken,
+           coin:c?.data.coin?.x,dir:p?.facing,cap:b?.maxHp,cid:p?.cid,cin:!!w.cine,t:c?.t,step:c?.data.step,broken:c?.data.broken,
            menu:G.ui.menu?.options,view:document.querySelector('#continental')?.dataset.view}}""")
     def health():
         assert not errors and not ev('fightEvents.length'),(errors,ev('fightEvents.slice(0,3)'))
@@ -85,6 +85,9 @@ def run(browser,part,start=1):
             if rule=='relay' and not swapped and s['t']>1:
                 key('q',4);step(18)
                 swapped=state()['cid']!=s['cid']
+            elif rule=='trade' and s.get('coin') is not None:
+                # 先走到金标拾回硬币；不改血量、胜负或赛季账本。
+                key('d' if x<s['coin'] else 'a',7)
             elif s['step']<len(goals):
                 key('d' if x<goals[s['step']] else 'a',10)
             elif rule in ['rescue','relay']:

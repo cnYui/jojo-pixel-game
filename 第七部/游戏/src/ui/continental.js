@@ -4,12 +4,14 @@
   const R=window.SBRRoad,G=window.G,key='continental-v1';
   const ink='#151329',paper='#ffedbe',gold='#ffca57',blue='#7eedee',red='#ff977e',grey='#c5bcd4';
   const images={};
-  for(const id of ['johnny','gyro','diego','hot','poco','sand','lucy','valentine','props',...R.locations.map(a=>a.bg)]){
+  for(const id of ['johnny','gyro','diego','hot','poco','sand','nori','lucy','valentine','props',...R.locations.map(a=>a.bg)]){
     const src='assets/'+(['johnny','gyro'].includes(id)?'':'continental/')+id+'.png';
     G.D.img['road/'+id]=window.SBR_DUEL_SCENES[id]||src;
     images[id]=G.image('road/'+id);
   }
-  const names=['乔尼','杰洛','迪亚哥','波克洛克','砂男','赫特·潘兹','露西','瓦伦泰'];
+  // 名牌与积分榜共用角色 ID，不依赖图片的加载顺序。
+  const names=new Map(R.field.map(({id,name})=>[id,name]));
+  names.set('lucy','露西');names.set('valentine','瓦伦泰');
   const fmt=n=>String(n).padStart(2,'0');
   const delta=n=>(n>0?'+':'')+n;
   const sound=ok=>G.audio.sfx(ok?'meter_full':'guard',{vol:.42});
@@ -139,7 +141,7 @@
         const guest=R.locations[s.stage].guest;
         sprite(guest,512,151,2,true);
         rect(550,126,84,23,'#161126d9');
-        text(names[Object.keys(images).indexOf(guest)],592,138,12,paper,'center',80);
+        text(names.get(guest)??'',592,138,12,paper,'center',80);
         rect(14,79,433,50,'#140c26ac');
         paragraph(l.story,20,94,425,14);
         rect(0,155,640,205,'#161128f7');rect(0,155,640,2,gold);
@@ -280,11 +282,12 @@
         text('第 '+h.place+' 名',22,77,35,gold);text(h.name+'   /   '+h.seconds+' 秒',23,116,16);
         const top=h.order.find(x=>!x.penalty);
         const winner=R.field.find(f=>f.id===top.id);
-        sprite(images[winner.id]?winner.id:'johnny',537,150,2,true);
+        // 未登记或尚未加载的冠军图由 sprite 跳过，只保留真实姓名。
+        sprite(winner.id,537,150,2,true);
         rect(0,166,640,194,'#140f26f7');rect(0,166,640,2,gold);
         text('+'+h.points+' 分     奖金 $'+h.reward+'     命中 '+h.hits+'/3'+(h.training!==null?'     切磋 '+delta(h.training)+' 秒':'')+(h.sprint?'   冲刺 −5 秒':''),20,193,16,gold,'left',374);
         right('本站冠军   '+winner.name,618,193,14,blue);
-        paragraph(l.outro,20,226,597,15);
+        paragraph(s.story && l.storyOutro || l.outro,20,226,597,15);
         text('总榜第 '+(R.rank(s).indexOf(me)+1)+'   /   '+me.points+' 分      领跑者  '+lead.name+'   '+lead.points+' 分',20,276,14,blue);
         button(s.stage===8?'去码头   ▶':'下一站   ▶',18,304,259,40,()=>change('next'));
         button('查看总榜',290,304,166,40,()=>overlay('rank'));leave();

@@ -32,6 +32,10 @@
   ].map(([title,from,to,bg,story,fast,slow,a,b,outro,game,hint,type],i)=>({
     title,from,to,bg,story,fast,slow,a,b,outro,game,hint,type,id:i+1
   }));
+  // 正篇先战斗后竞速；自由赛季没有战斗，选章没有赛报，各自保留原收束。
+  legs[5].afterBattle='画框空了。柜台上的钟又走了一格。乔尼把钱摊在桌上，请掌柜再算一次。';
+  legs[5].storyOutro='最后一枚硬币滚进钱匣。遗体交了出去，杰洛回到我对面，把杯子推过来。';
+  legs[7].afterBattle='回转追过一道又一道缝隙。瓦伦泰倒下了。乔尼松开缰绳，让慢舞者自己往前走。';
   const field = [
     ['johnny','乔尼',[]],
     ['gyro','杰洛',[87,98,93,101,99,105,96,98]],
