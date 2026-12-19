@@ -1,4 +1,4 @@
-pixelfx — https://github.com/patch-gg/pixelfx , MIT License. 本目录 pixelfx-jojo.js 是其中 core 绘制与 31 个特效的打包（esbuild, es2017）。
+pixelfx — https://github.com/patch-gg/pixelfx , MIT License. 本目录 pixelfx-jojo.js 是其中 core 绘制与 59 个特效的打包（esbuild, es2017）。
 
 MIT License
 
@@ -32,4 +32,3 @@ open-source pixel art VFX (https://www.spritefusion.com/pixel-art-vfx), Copyrigh
 **Hollow Crown.** `src/core/act.js` adapts how Hollow Crown plays its skills (poses on 12 fps steps, hit-stops, the springy
 straw target), from
 https://github.com/rehan-remade/hollow-crown, Copyright (c) 2026 rehan-remade, MIT License.
-

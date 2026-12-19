@@ -580,7 +580,10 @@
     }
   };
 
-  // fx.hit_spark：打击点星爆（闪光帧 → 圆环 + 长刺 → 飞散碎线）
+  // fx.hit_spark：打击点星爆（优先使用 Patch impacts/hit-spark & crit-hit；无库时保留软件星爆）
+  const BLOOD_PAL = ['#350711', '#5e0c1b', '#931327', '#c71e33', '#f2384a', '#ff8a7a'];
+  const jfxBlit = (P, key, fxId, tVal, x, y, o) =>
+    !!(window.JojoFx?.syncAndBlit?.(P, key, fxId, tVal, Object.assign({ x, y }, o), 0, 0));
   const _angs = new Float64Array(8), _lens = new Float64Array(8);
   function spike(P, x, y, ang, rIn, rOut, wd, c) {
     const ca = Math.cos(ang), sa = Math.sin(ang), rm = rIn + (rOut - rIn) * 0.3;
@@ -591,7 +594,10 @@
     kw = kw || {};
     const dur = def(kw.dur, 0.2), dt = t - t0;
     if (dt < 0 || dt >= dur) return;
-    const u = dt / dur, S = def(kw.size, 12), c = col(def(kw.colour, 'white')), acc = col(def(kw.accent, '#ffd83c'));
+    const S = def(kw.size, 12), seed = def(kw.seed, 0);
+    if (jfxBlit(P, 'fxhs:' + seed + ':' + Math.round(t0 * 60), S >= 18 ? 'impacts/crit-hit' : 'impacts/hit-spark',
+      dt * (S >= 18 ? 2.2 : 2.8), x, y, { scale: clamp(S / 52, 0.22, 0.56), alpha: 0.96, seed })) return;
+    const u = dt / dur, c = col(def(kw.colour, 'white')), acc = col(def(kw.accent, '#ffd83c'));
     const sd = def(kw.seed, 0) * 131 + tr(t0 * 97) + tr(x) * 7 + tr(y);
     const rot = H(sd, 7) * TAU;
     for (let i = 0; i < 8; i++) {
@@ -625,14 +631,20 @@
     }
   };
 
-  // fx.shockwave：扩散像素环（squash < 1 = 地面环，> 1 = 竖椭圆盾），变细、抖动淡出；echo 内圈细环
+  // fx.shockwave：优先使用 Patch impacts（地面震波/格挡火花/重击爆裂）；无库时保留扩散像素环
   FX.shockwave = function (P, x, y, t, t0, kw) {
     kw = kw || {};
     const dur = def(kw.dur, 0.4), dt = t - t0;
     if (dt < 0 || dt >= dur) return;
-    const u = dt / dur, r = Math.max(1, def(kw.r_max, 60) * ease(u, 'out3'));
+    const sq = def(kw.squash, 1), rMax = def(kw.r_max, 60), seed = def(kw.seed, Math.round(t0 * 60) + tr(x));
+    const fxId = sq < 0.6 ? 'impacts/ground-slam' : sq >= 1.3 ? 'impacts/ricochet' : 'impacts/crit-hit';
+    const sc = sq < 0.6 ? clamp(rMax / 84, 0.28, 0.62) : sq >= 1.3 ? clamp(rMax / 64, 0.22, 0.48) : clamp(rMax / 78, 0.24, 0.56);
+    if (jfxBlit(P, 'fxsw:' + seed + ':' + Math.round(t0 * 60), fxId, dt * 2.2, x, y + (sq < 0.6 ? 4 : 0), {
+      scale: sc, alpha: 0.92, seed,
+    })) return;
+    const u = dt / dur, r = Math.max(1, rMax * ease(u, 'out3'));
     const wd = Math.max(1, def(kw.width, 2) * (1 - 0.6 * u)), fade = u < 0.55 ? 1 : 1 - (u - 0.55) / 0.45;
-    const c = col(def(kw.colour, 'white')), sq = def(kw.squash, 1);
+    const c = col(def(kw.colour, 'white'));
     px.ring(P, x, y, r, wd, c, fade, sq);
     if (def(kw.echo, true) && r > 6) px.ring(P, x, y, r * 0.72, 0.6, c, fade * 0.5, sq);
   };
@@ -770,11 +782,37 @@ kZZZZZZZZZZZk..`;
     if (Array.isArray(c) && c.length && typeof c[0] !== 'number') return pal(c);
     return pal([c]);
   }
-  // fx.burst：通用解析粒子（angle 90 = 上）
+  // fx.blood：Patch status/bleeding 血泊与溅血；无库时保留血色粒子
+
+  FX.blood = function (P, x, y, t, t0, kw) {
+    kw = kw || {};
+    const dt = t - t0, life = def(kw.life, 0.95);
+    if (dt < 0 || dt > life) return;
+    const fade = dt > life - 0.25 ? Math.max(0, (life - dt) / 0.25) : 1;
+    if (jfxBlit(P, 'fxb:' + (kw.seed || 0) + ':' + Math.round(t0 * 60), 'status/bleeding', dt, x, y, {
+      scale: def(kw.scale, 0.92), flip: !!kw.flip, alpha: def(kw.alpha, 0.95) * fade, palette: BLOOD_PAL, seed: kw.seed || 5,
+    })) return;
+    FX.burst(P, x, y - 6, t, t0, { n: 14, speed: 68, life, colours: BLOOD_PAL.slice(2), gravity: 240, size: 2, seed: kw.seed || 5 });
+  };
+
+  FX.meteor = function (P, x, y, t, t0, kw) {
+    kw = kw || {};
+    const dt = t - t0, dur = def(kw.dur, 2.4);
+    if (dt < 0 || dt > dur) return;
+    const fade = dt > dur - 0.3 ? Math.max(0, (dur - dt) / 0.3) : 1;
+    if (jfxBlit(P, 'fxm:' + (kw.seed || 0) + ':' + Math.round(t0 * 60), 'fire/meteor', dt, x, y, {
+      scale: def(kw.scale, 0.55), flip: !!kw.flip, alpha: def(kw.alpha, 1) * fade, seed: kw.seed || 9,
+    })) return;
+    FX.explosion(P, x, y, t, t0 + 0.5, { size: 32, seed: kw.seed || 9 });
+  };
+
   FX.burst = function (P, x, y, t, t0, kw) {
     kw = kw || {};
     const life = def(kw.life, 0.6), dt = t - t0;
     if (dt < 0 || dt > life) return;
+    if (kw.blood) {
+      FX.blood(P, x, y + 6, t, t0, { life: Math.max(life, 0.8), seed: kw.seed || 1, scale: 0.82, flip: !!kw.flip });
+    }
     const n = def(kw.n, 20), speed = def(kw.speed, 60), cols = colsOf(def(kw.colours, ['white'])), gravity = def(kw.gravity, 120);
     const size = def(kw.size, 1), seed = def(kw.seed, 0), spread = def(kw.spread, 360), angle = def(kw.angle, 90);
     const drag = def(kw.drag, 0), fade = def(kw.fade, true);
@@ -827,12 +865,15 @@ kZZZZZZZZZZZk..`;
   };
 
   const FIREBALL = ['#ffffff', '#fff6c0', '#ffe050', '#ffa820', '#f06418', '#c8202a', '#80182a', '#5a3040', '#4a4050'];
-  // fx.explosion：白闪 → 翻滚火球（白 → 黄 → 橙 → 红 → 烟）+ 上升烟团 + 碎屑火花 + 冲击环，约 2.2 s
+  // fx.explosion：优先使用 Patch explosions/big-explosion；无库时保留软件火球与冲击环
   FX.explosion = function (P, x, y, t, t0, kw) {
     kw = kw || {};
     const dt = t - t0;
     if (dt < 0 || dt > 2.2) return;
     const S = def(kw.size, 40), seed = def(kw.seed, 0), sm = col(def(kw.smoke_colour, '#5c5666')), smb = col('#908a9a');
+    if (jfxBlit(P, 'fxe:' + seed + ':' + Math.round(t0 * 60), S >= 28 ? 'explosions/big-explosion' : 'explosions/dirt-explosion', dt * 1.4, x, y + S * 0.25, {
+      scale: clamp(S / 96, 0.28, 0.72), alpha: def(kw.alpha, 0.96), seed,
+    })) return;
     for (let i = 0; i < 12; i++) {
       const ts = 0.22 + 0.3 * H(seed, i, 20), lf = 1.3 + 0.6 * H(seed, i, 21), e = dt - ts;
       if (e < 0 || e > lf) continue;
@@ -1079,10 +1120,23 @@ kZZZZZZZZZZZk..`;
     FX.glint(P, x1, y1, t - Math.floor(t / 0.3) * 0.3, 0, { size: 3, dur: 0.3 });
   };
 
-  // fx.lightning：锯齿闪电 + 分叉 + 抖动光晕（fps 0 = 静止形状）
+  // fx.lightning：优先使用 Patch lightning/lightning-strike + chain-lightning；无库时保留锯齿闪电
   FX.lightning = function (P, x0, y0, x1, y1, t, kw) {
     kw = kw || {};
     const seed = def(kw.seed, 0), fps = def(kw.fps, 12), branches = def(kw.branches, 3), width = def(kw.width, 1);
+    const L = Math.hypot(x1 - x0, y1 - y0);
+    if (L > 10 && window.JojoFx?.syncAndBlit) {
+      const ang = Math.atan2(y1 - y0, x1 - x0), mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
+      const ok = jfxBlit(P, 'fxl:' + seed, 'lightning/chain-lightning', (t * 1.4) % 1.8, mx, my, {
+        scale: clamp(L / 180, 0.35, 1.0), angle: ang, seed, alpha: def(kw.alpha, 0.96),
+      });
+      if (Math.abs(y1 - y0) >= 48) {
+        jfxBlit(P, 'fxls:' + seed, 'lightning/lightning-strike', 0.74 + ((t * 1.1) % 0.75), x1, y1, {
+          scale: clamp(L / 210, 0.44, 0.85), seed: seed + 3, alpha: def(kw.alpha, 0.95),
+        });
+      }
+      if (ok) return;
+    }
     const k = fps ? tr(t * fps) : 0, gcol = col(def(kw.glow_colour, '#9cc8ff')), c = col(def(kw.colour, 'white'));
     const pts = boltPoints(x0, y0, x1, y1, seed, k);
     px.lines(P, pts, gcol, 0.55, width + 2);
@@ -1101,11 +1155,22 @@ kZZZZZZZZZZZk..`;
   // =================================================================== 天气 / 氛围
   const pmod = (a, m) => ((a % m) + m) % m;                 // Python 取模（结果非负）
 
-  // fx.rain：斜雨（每 3 根 1 根远层）；ground 给了就加 12 fps 溅点
+  // fx.rain：优先使用 Patch weather/rain + water/rain-splash；无库时保留斜雨线条
   FX.rain = function (P, t, kw) {
     kw = kw || {};
     const n = def(kw.n, 120), angle = def(kw.angle, 12), speed = def(kw.speed, 260), seed = def(kw.seed, 0);
-    const c = col(def(kw.colour, '#a8b8e8')), length = def(kw.length, 7), ground = kw.ground == null ? null : kw.ground, layers = def(kw.layers, true);
+    const ground = kw.ground == null ? null : kw.ground;
+    if (window.JojoFx?.syncAndBlit) {
+      const ok = jfxBlit(P, 'fxrn:' + seed, n >= 140 ? 'weather/storm' : 'weather/rain', t, P.w * 0.5, P.h - 10, {
+        scale: 1, alpha: def(kw.alpha, 0.78), seed,
+      });
+      if (ground != null) {
+        jfxBlit(P, 'fxrns0:' + seed, 'water/rain-splash', t, P.w * 0.32, ground + 2, { scale: 0.65, alpha: 0.82, seed: seed + 1 });
+        jfxBlit(P, 'fxrns1:' + seed, 'water/rain-splash', t + 0.7, P.w * 0.68, ground + 2, { scale: 0.65, alpha: 0.82, seed: seed + 2 });
+      }
+      if (ok) return;
+    }
+    const c = col(def(kw.colour, '#a8b8e8')), length = def(kw.length, 7), layers = def(kw.layers, true);
     const far = mix(c, pack(20, 24, 48), 0.5), ta = Math.tan(angle * RAD), Hh = P.h + 40;
     const sn = Math.sin(angle * RAD), cs = Math.cos(angle * RAD);
     for (let i = 0; i < n; i++) {
@@ -1124,12 +1189,18 @@ kZZZZZZZZZZZk..`;
     }
   };
 
-  // fx.sand_wind：风沙（3 条抖动沙幕 + n 根沙粒横线）；region = [y0, y1]
+  // fx.sand_wind：风沙（沙幕 + Patch nature/tornado 沙暴旋风）
   FX.sand_wind = function (P, t, kw) {
     kw = kw || {};
     const n = def(kw.n, 80), seed = def(kw.seed, 0), cols = pal(def(kw.colours, ['#f0c878', '#d8a050', '#fbe0a0'])), speed = def(kw.speed, 180);
     const dir = def(kw.direction, 1), region = kw.region || [0, P.h], y0r = region[0], y1r = region[1];
     const xr = kw.xrange || [0, P.w];                       // 扩展：只在横向一段里画（伊奇连打的“前方带”）
+    if (window.JojoFx?.syncAndBlit) {
+      jfxBlit(P, 'fxsw:' + seed, 'nature/tornado', t, (xr[0] + xr[1]) * 0.5, y1r, {
+        scale: clamp((xr[1] - xr[0]) / 240, 0.32, 0.78), flip: dir < 0, alpha: 0.72,
+        palette: ['#4a2d10', '#8c5820', '#c88838', '#e8b85c', '#fbe0a0', '#ffffff'], seed,
+      });
+    }
     if (def(kw.sheets, true)) {
       const u = P.u32;
       for (let s = 0; s < 3; s++) {
@@ -1189,13 +1260,18 @@ kZZZZZZZZZZZk..`;
     }
   };
 
-  // fx.fog：漂移雾带（两层可平铺纹理不同速滚动，量化抖动半透明）
+  // fx.fog：优先使用 Patch weather/fog 立体像素雾带；无库时保留抖动雾纹理
   FX.fog = function (P, t, kw) {
     kw = kw || {};
     const density = def(kw.density, 0.6), c = col(def(kw.colour, '#c8c8d8')), seed = def(kw.seed, 0), speed = def(kw.speed, 8);
     const region = kw.region || [0, P.h], levels = def(kw.levels, 3), maxA = def(kw.max_alpha, 0.85);
     const y0 = Math.max(0, tr(region[0])), y1 = Math.min(P.h, tr(region[1]));
     if (y1 <= y0 || density <= 0) return;
+    if (window.JojoFx?.syncAndBlit) {
+      if (jfxBlit(P, 'fxfog:' + seed, 'weather/fog', t * (speed / 8), P.w * 0.5, y1, {
+        scale: 1, alpha: clamp(density * maxA, 0.2, 0.92), seed,
+      })) return;
+    }
     const tex = fogTex(seed % 4, P.h), tex2 = fogTex((seed + 1) % 4, P.h), o1 = tr(t * speed), o2 = tr(t * speed * 1.9) + 200;
     const hh = y1 - y0, cr = cR(c), cg = cG(c), cb = cB(c), u = P.u32;
     for (let yy = y0; yy < y1; yy++) {
@@ -1253,12 +1329,15 @@ kZZZZZZZZZZZk..`;
   };
 
   // =================================================================== 水
-  // fx.water_splash：落水（皇冠水花、水柱、压扁的水面涟漪），约 1.1 s
+  // fx.water_splash：优先使用 Patch water/splash + ripples；无库时保留软件皇冠水花
   FX.water_splash = function (P, x, y, t, t0, kw) {
     kw = kw || {};
     const dt = t - t0;
     if (dt < 0 || dt > 1.1) return;
     const size = def(kw.size, 1), seed = def(kw.seed, 0), cols = pal(def(kw.colours, ['#ffffff', '#b8ecff', '#5aa0e6']));
+    if (jfxBlit(P, 'fxws:' + seed + ':' + Math.round(t0 * 60), 'water/splash', dt * 1.8, x, y + 2, {
+      scale: clamp(0.42 * size, 0.25, 0.9), alpha: 0.95, seed,
+    })) return;
     FX.shockwave(P, x, y, t, t0 + 0.05, { dur: 0.8, r_max: 30 * size, colour: cols[1], width: 2, squash: 0.25, echo: false });
     FX.shockwave(P, x, y, t, t0 + 0.3, { dur: 0.8, r_max: 20 * size, colour: cols[0], width: 1, squash: 0.25, echo: false });
     if (dt < 0.7) {
@@ -2311,6 +2390,7 @@ k...........k`;
     kw = kw || {};
     const dt = t - t0, dur = kw.dur == null ? null : kw.dur;
     if (dt < 0 || (dur != null && dt > dur)) return;
+    if (window.JojoFx?.syncAndBlit) return;
     const c = col(def(kw.colour, '#ff3048')), lc = light(c, 0.55), on = Math.floor(dt * 16) % 2 === 0;
     const ell = kw.shape === 'ellipse', cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = Math.abs(x1 - x0) / 2, ry = Math.abs(y1 - y0) / 2;
     const p = dur ? clamp(dt / dur) : 1;
@@ -2341,6 +2421,7 @@ k...........k`;
     kw = kw || {};
     const dt = t - t0, dur = kw.dur == null ? null : kw.dur;
     if (dt < 0 || (dur != null && dt > dur) || !pts || pts.length < 2) return;
+    if (window.JojoFx?.syncAndBlit) return;
     const c = col(def(kw.colour, '#ff3048')), on = Math.floor(dt * 16) % 2 === 0, cc = on ? light(c, 0.35) : c;
     const a = pts[0], b = pts[pts.length - 1], q = pts.length > 2 ? pts[1] : null;
     const est = q ? Math.hypot(q[0] - a[0], q[1] - a[1]) + Math.hypot(b[0] - q[0], b[1] - q[1]) : Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -2649,7 +2730,7 @@ kYYYYYYYYYYk
     slash_arc: ['x', 'y', 't', 't0'], dim_bg: ['a'], blade_ext: ['X', 'Y'], coin_on_blade: ['X', 'Y', 'i'], ora_bg: ['t', 'cx', 'cy'],
     cap_shadow: ['x', 'y', 't', 't0'], clash_sparks: ['t', 't0', 't1', 'cx', 'cy'], zone_warn: ['x0', 'y0', 'x1', 'y1', 't', 't0'],
     warn_line: ['pts', 't', 't0'], draw_route: ['stops', 't', 't0', 't1'], flame_pointer: ['x', 'y', 't', 't0'], scent_line: ['pts', 't', 't0'],
-    inhale_stream: ['x','y','t','t0'], fire_burst: ['x','y','t','t0'],
+    inhale_stream: ['x','y','t','t0'], fire_burst: ['x','y','t','t0'], blood: ['x','y','t','t0'], meteor: ['x','y','t','t0'],
   };
   FX._SIG = SIG;
   const XK = new Set(['x', 'x0', 'x1', 'cx', 'X']);           // space 'world' 时减 G.cam.x
@@ -2687,6 +2768,8 @@ kYYYYYYYYYYk
       case 'scent_line': return def(kw.dur, 3);
       case 'inhale_stream': return def(kw.dur,1.2);
       case 'fire_burst': return def(kw.dur,.65);
+      case 'blood': return def(kw.life, .95);
+      case 'meteor': return def(kw.dur, 2.4);
       case 'zone_warn': case 'warn_line': return kw.dur == null ? Infinity : kw.dur;
       default: return Infinity;                              // speedlines / fire / vines / tendrils / crack / hamon / menace_bg … 由创建者 kill
     }
@@ -2793,14 +2876,17 @@ kYYYYYYYYYYk
       const so = { by: o.by, clock: o.clock, layer: o.layer, space: o.space, tag: o.tag };
       const seed = (Math.random() * 1000) | 0, out = [];
       const sp = (n, k) => { const r = this.spawn(n, k, so); if (r) out.push(r); };
+      const noRing = !!window.JojoFx?.syncAndBlit;
       switch (level) {
         case 'heavy':
           sp('hit_spark', { x: jx, y: jy, size: 18, accent: acc, seed });
-          sp('shockwave', { x: jx, y: jy, r_max: 40, width: 2, colour: o.ring || '#ffffff' });
+          if (!noRing) sp('shockwave', { x: jx, y: jy, r_max: 40, width: 2, colour: o.ring || '#ffffff' });
+          if (window.JojoFx?.has?.('status/bleeding')) sp('blood', { x: jx, y: jy + 10, seed, scale: 0.78 });
           break;
         case 'finisher':
           sp('hit_spark', { x: jx, y: jy, size: 22, accent: acc, dur: 0.3, seed });
-          sp('shockwave', { x: jx, y: jy, r_max: 60, width: 3, colour: o.ring || '#ffffff' });
+          if (!noRing) sp('shockwave', { x: jx, y: jy, r_max: 60, width: 3, colour: o.ring || '#ffffff' });
+          if (window.JojoFx?.has?.('status/bleeding')) sp('blood', { x: jx, y: jy + 10, seed, scale: 0.96, life: 1.05 });
           break;
         case 'guard':
           sp('hit_spark', { x: jx, y: jy, size: 8, colour: '#ffffff', accent: acc, seed });

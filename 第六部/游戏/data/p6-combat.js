@@ -9,6 +9,14 @@
   const profile = a => G.enemyUltimate.profile(a);
   const tint = a => profile(a)?.color || '#87cdea';
 
+  let zoneUid = 0;
+  const BLOOD_PAL = ['#350711', '#5e0c1b', '#931327', '#c71e33', '#f2384a', '#ff8a7a'];
+  const OXYGEN_PAL = ['#0d3848', '#146078', '#2298b8', '#52d6ec', '#a8f6ff', '#ffffff'];
+  const DIVER_PAL = ['#2a0c32', '#541a5e', '#8e329c', '#d882d6', '#f6ccf8', '#ffffff'];
+  const GALE_PAL = ['#163648', '#2c6684', '#58a8cc', '#9be4ff', '#dcf8ff', '#ffffff'];
+  const STRING_PAL = ['#163848', '#2a7290', '#55bbdf', '#8ae8ff', '#d6faff', '#ffffff'];
+  const hwBlit = (P, key, id, t, o, cx, cy) => !!(window.JojoFx?.syncAndBlit?.(P, key, id, t, o, cx, cy));
+
   const WEATHER_KINDS = ['gale', 'rain', 'fog', 'lightning', 'oxygen', 'hail'];
   const WEATHER_NAMES = {
     gale: '狂风!',
@@ -227,7 +235,14 @@
       active: true, owner: a, startT: c.t, until: c.t + 2.6, nextRipple: c.t,
     };
     G.audio?.sfx?.('dodge');
-    G.combat.fxAt('shockwave', { x: a.x, y: a.y - 2, r_max: 24, colour: '#e492e2' }, a, .26);
+    if (window.JojoFx?.has?.('water/ripples')) {
+      (c.data.bloodFx ||= []).push({
+        uid: ++zoneUid, fxId: 'water/ripples', x: a.x, y: a.y,
+        scale: 0.42, startT: c.t, until: c.t + 0.7, palette: DIVER_PAL,
+      });
+    } else {
+      G.combat.fxAt('shockwave', { x: a.x, y: a.y - 2, r_max: 24, colour: '#e492e2' }, a, .26);
+    }
     G.uifx?.sfx?.('潜地!', a, { size: 32 });
   }
 
@@ -244,7 +259,14 @@
     a.mem.skillUntil = c.t + 1.5;
     a.stand?.summon?.({ instant: true, sfx: false });
     a.stand?.act?.('box_upper', { dx: 18 });
-    G.combat.fxAt('shockwave', { x: a.x, y: a.y - 8, r_max: 44, colour: '#f6ccf8' }, a, .32);
+    if (window.JojoFx?.has?.('impacts/ground-slam')) {
+      (c.data.bloodFx ||= []).push({
+        uid: ++zoneUid, fxId: 'impacts/ground-slam', x: a.x, y: a.y + 2,
+        scale: 0.46, startT: c.t, until: c.t + 0.75, palette: DIVER_PAL,
+      });
+    } else {
+      G.combat.fxAt('shockwave', { x: a.x, y: a.y - 8, r_max: 44, colour: '#f6ccf8' }, a, .32);
+    }
     G.combat.fxAt('burst', {
       x: a.x, y: a.y - 12, n: 12, speed: 58, gravity: 45, colours: ['#e492e2', '#f6ccf8', '#ffffff'], size: 2,
     }, a, .34);
@@ -300,12 +322,13 @@
     G.uifx?.sfx?.(WEATHER_NAMES[kind], a, { size: 34 });
 
     const zones = (c.data.weatherZones ||= []);
+    const uid = ++zoneUid;
     const activeEnemies = c.enemies().filter(e => valid(e) && !e.untargetable);
     const inside = e => Math.hypot((e.x - x) / Math.max(rx, 1), (e.y - y) / Math.max(ry + 8, 1)) <= 1.05;
 
     if (kind === 'gale') {
       // 狂风：横向风压 + 敌人移速大幅变慢
-      zones.push({ kind: 'gale', owner: a, x, y, rx, ry, dir: a.facing || 1, startT: c.t, until: c.t + 4.5 });
+      zones.push({ uid, kind: 'gale', owner: a, x, y, rx, ry, dir: a.facing || 1, startT: c.t, until: c.t + 4.5 });
       G.audio?.sfx?.('whoosh');
       for (const e of activeEnemies) {
         if (inside(e)) {
@@ -316,7 +339,7 @@
       }
     } else if (kind === 'rain') {
       // 暴雨：降雨 + 生成真实持久积水洼，令敌人移动产生惯性打滑
-      zones.push({ kind: 'rain', puddle: true, owner: a, x, y, rx, ry: ry + 4, startT: c.t, until: c.t + 5.8 });
+      zones.push({ uid, kind: 'rain', puddle: true, owner: a, x, y, rx, ry: ry + 4, startT: c.t, until: c.t + 5.8 });
       G.audio?.sfx?.('splash');
       for (const e of activeEnemies) {
         if (inside(e)) {
@@ -328,7 +351,7 @@
       // 浓雾伪装：覆盖主角附近，主角隐入雾中导致敌人丧失攻击目标，同时施放轻度雾压冲击
       const fxX = a.x, fxY = a.y;
       const fogRx = Math.round(Math.max(rx, 52));
-      zones.push({ kind: 'fog', owner: a, x: fxX, y: fxY, rx: fogRx, ry: ry + 8, startT: c.t, until: c.t + 4.2 });
+      zones.push({ uid, kind: 'fog', owner: a, x: fxX, y: fxY, rx: fogRx, ry: ry + 8, startT: c.t, until: c.t + 4.2 });
       G.audio?.sfx?.('whoosh');
       for (const e of activeEnemies) {
         if (e.tele) e.tele = null;
@@ -345,7 +368,7 @@
         if (Math.abs(nearest.x - x) <= rx + 36) targets.push(nearest);
       }
       const strikeX = targets[0] ? targets[0].x : x;
-      zones.push({ kind: 'lightning', owner: a, x: strikeX, y, rx, ry, targets: targets.map(t => ({ x: t.x, y: t.y })), startT: c.t, until: c.t + .7 });
+      zones.push({ uid, kind: 'lightning', owner: a, x: strikeX, y, rx, ry, targets: targets.map(t => ({ x: t.x, y: t.y })), startT: c.t, until: c.t + .7 });
       G.audio?.sfx?.('thunder');
       G.flash?.(.14, .45);
       G.shake?.(4, .22);
@@ -356,11 +379,11 @@
       }
     } else if (kind === 'oxygen') {
       // 高压氧气：生成持续扣血的纯氧高压气泡区（封顶 3.2s × 0.4s = 8 跳 × 4 = 32 总伤）
-      zones.push({ kind: 'oxygen', owner: a, x, y, rx, ry, nextTick: c.t + .12, startT: c.t, until: c.t + 3.2 });
+      zones.push({ uid, kind: 'oxygen', owner: a, x, y, rx, ry, nextTick: c.t + .12, startT: c.t, until: c.t + 3.2 });
       G.audio?.sfx?.('glint');
     } else if (kind === 'hail') {
       // 冰雹暴雪：连砸冰雹伤害 + 生成真实积雪地面区，令敌人滑倒难停
-      zones.push({ kind: 'hail', snow: true, owner: a, x, y, rx, ry: ry + 4, nextTick: c.t + .05, hailHits: 4, startT: c.t, until: c.t + 5.8 });
+      zones.push({ uid, kind: 'hail', snow: true, owner: a, x, y, rx, ry: ry + 4, nextTick: c.t + .05, hailHits: 4, startT: c.t, until: c.t + 5.8 });
       G.audio?.sfx?.('whoosh');
     }
     G.combat.startMove(a, { body: 'skill', stand: 'pose', dur: .28, active: [.04, .18], melee: false, dmg: 0, energy: 0 });
@@ -409,7 +432,9 @@
       e.alpha = 0;
       e.state = 'idle';
       e.stunT = Math.max(e.stunT || 0, 3.0);
-      G.combat.fxAt('shockwave', { x: e.x, y: e.y - 10, r_max: 26, colour: '#ff90d8' }, p, .35);
+      if (!window.JojoFx?.has?.('impacts/crit-hit')) {
+        G.combat.fxAt('shockwave', { x: e.x, y: e.y - 10, r_max: 26, colour: '#ff90d8' }, p, .35);
+      }
     }
     // 立刻将操作权交还给玩家，让玩家在 3 秒蜗牛状态期间自由行动/连击
     const w = G.world;
@@ -444,7 +469,14 @@
           if (c.data.sticker !== mark || !valid(mark.target)) return;
           delete c.data.sticker;
           G.combat.hit(a, mark.target, { ...m, dmg: tune.damage.ermesSnap, push: 20 });
-          G.combat.fxAt('shockwave', { x: mark.target.x, y: mark.target.y - 16, r_max: 28, colour: m.accent }, a, .28);
+          if (window.JojoFx?.has?.('impacts/crit-hit')) {
+            (c.data.bloodFx ||= []).push({
+              uid: ++zoneUid, fxId: 'impacts/crit-hit', x: mark.target.x, y: mark.target.y - 12,
+              scale: 0.36, startT: c.t, until: c.t + 0.55, palette: null,
+            });
+          } else {
+            G.combat.fxAt('shockwave', { x: mark.target.x, y: mark.target.y - 16, r_max: 28, colour: m.accent }, a, .28);
+          }
         },
       };
     } else if (a.cid === 'ff' && c.boss?.cid === 'p6_kenzo') {
@@ -477,7 +509,14 @@
       e.stunT = 0;
       e.state = 'idle';
       e.stand?.summon?.({ instant: true, sfx: false });
-      G.combat.fxAt('shockwave', { x: e.x, y: e.y - 10, r_max: 20, colour: '#aeeeff' }, e, .24);
+      if (window.JojoFx?.has?.('arcane/blink-out')) {
+        (c.data.bloodFx ||= []).push({
+          uid: ++zoneUid, fxId: 'arcane/blink-out', x: e.x, y: e.y - 8,
+          scale: 0.35, startT: c.t, until: c.t + 0.55, palette: null,
+        });
+      } else {
+        G.combat.fxAt('shockwave', { x: e.x, y: e.y - 10, r_max: 20, colour: '#aeeeff' }, e, .24);
+      }
     }
   }
 
@@ -693,75 +732,125 @@
     const px = G.px, a = c.player, data = c.data, t = c.t;
     const x = a.x - cx, y = a.y - cy - (a.z || 0), color = G.P6_ROSTER[a.cid]?.[4] || '#ffffff';
 
-    // 天气区域（底层地面积水 / 积雪 / 浓雾 / 雷电 / 狂风 / 纯氧）
+    // 天气区域（优先使用 Patch pixelfx 精细像素气象与水面特效；无库时保留几何回退）
     for (const z of data.weatherZones || []) {
-      const zx = z.x - cx, zy = z.y - cy;
+      const zx = z.x - cx, zy = z.y - cy, zt = Math.max(0, t - (z.startT || 0));
+      const fade = clamp((z.until - t) / 0.45, 0, 1), idBase = 'p6w:' + (z.uid || z.kind);
+      const areaScale = clamp(z.rx / 64, .46, 1.05);
       if (z.kind === 'rain') {
-        px.ellipse(P, zx - z.rx, zy - z.ry * .48, zx + z.rx, zy + z.ry * .48, '#2868a8', '#8ad6ff', 1, .52);
-        px.ellipse(P, zx - z.rx * .65, zy - z.ry * .25, zx + z.rx * .65, zy + z.ry * .25, '#58b0f0', null, 1, .35);
-        for (let i = 0; i < 14; i++) {
-          const rx0 = zx - z.rx + ((i * 37 + Math.floor(t * 70)) % Math.max(8, z.rx * 2));
-          const ry0 = zy - 44 + ((i * 19 + t * 95) % 48);
-          px.line(P, rx0, ry0, rx0 - 3, ry0 + 7, '#a8e4ff', .8, 1);
+        const ok1 = hwBlit(P, idBase + ':p', 'water/rain-splash', zt, { x: z.x, y: z.y + 1, scale: areaScale * 0.72, alpha: 0.92 * fade, seed: z.uid || 3 }, cx, cy);
+        const ok2 = hwBlit(P, idBase + ':r', 'weather/rain', zt, { x: cx + 160, y: cy + 170, scale: 1.0, alpha: 0.78 * fade, seed: (z.uid || 3) + 1 }, cx, cy);
+        if (!ok1 && !ok2 && !window.JojoFx?.syncAndBlit) {
+          for (let i = 0; i < 14; i++) {
+            const rx0 = zx - z.rx + ((i * 37 + Math.floor(t * 70)) % Math.max(8, z.rx * 2));
+            const ry0 = zy - 44 + ((i * 19 + t * 95) % 48);
+            px.line(P, rx0, ry0, rx0 - 3, ry0 + 7, '#a8e4ff', .8, 1);
+          }
         }
       } else if (z.kind === 'hail') {
-        px.ellipse(P, zx - z.rx, zy - z.ry * .48, zx + z.rx, zy + z.ry * .48, '#e8f8ff', '#ffffff', 1, .76);
-        for (let i = 0; i < 12; i++) {
-          const sx0 = zx - z.rx + ((i * 41 + Math.floor(t * 45)) % Math.max(8, z.rx * 2));
-          const sy0 = zy - 46 + ((i * 23 + t * 82) % 48);
-          px.disc(P, sx0, sy0, 2, '#ffffff');
+        const ok1 = hwBlit(P, idBase + ':v', 'ice/blizzard-vortex', zt, { x: z.x, y: z.y, scale: areaScale * 0.72, alpha: 0.92 * fade, seed: z.uid || 5 }, cx, cy);
+        const ok2 = hwBlit(P, idBase + ':s', 'weather/snow', zt, { x: z.x, y: z.y - 20, scale: areaScale * 0.58, alpha: 0.85 * fade, seed: (z.uid || 5) + 2 }, cx, cy);
+        hwBlit(P, idBase + ':i', 'ice/icicle-fall', zt % 2.4, { x: z.x, y: z.y + 2, scale: areaScale * 0.54, alpha: 0.88 * fade, seed: (z.uid || 5) + 4 }, cx, cy);
+        if (!ok1 && !ok2 && !window.JojoFx?.syncAndBlit) {
+          px.ellipse(P, zx - z.rx, zy - z.ry * .48, zx + z.rx, zy + z.ry * .48, '#e8f8ff', '#ffffff', 1, .76);
+          for (let i = 0; i < 12; i++) {
+            const sx0 = zx - z.rx + ((i * 41 + Math.floor(t * 45)) % Math.max(8, z.rx * 2));
+            const sy0 = zy - 46 + ((i * 23 + t * 82) % 48);
+            px.disc(P, sx0, sy0, 2, '#ffffff');
+          }
         }
       } else if (z.kind === 'gale') {
-        for (let i = -2; i <= 2; i++) {
-          const wy = zy - 18 + i * 8;
-          const phase = ((t * 140 * z.dir + i * 25) % Math.max(24, z.rx * 2) + z.rx * 2) % Math.max(24, z.rx * 2) - z.rx;
-          px.line(P, zx + phase - 16, wy, zx + phase + 16, wy, i % 2 ? '#e6fcff' : '#7ad6f8', .85, 2);
+        const ok1 = hwBlit(P, idBase + ':t', 'nature/tornado', zt, { x: z.x + z.dir * Math.min(28, zt * 16), y: z.y + 2, scale: areaScale * 0.68, flip: z.dir < 0, alpha: 0.96 * fade, palette: GALE_PAL, seed: z.uid || 7 }, cx, cy);
+        const ok2 = hwBlit(P, idBase + ':t2', 'nature/tornado', zt + 0.6, { x: z.x - z.dir * 22 + z.dir * Math.min(20, zt * 12), y: z.y, scale: areaScale * 0.44, flip: z.dir < 0, alpha: 0.76 * fade, palette: GALE_PAL, seed: (z.uid || 7) + 3 }, cx, cy);
+        if (!ok1 && !ok2 && !window.JojoFx?.syncAndBlit) {
+          for (let i = -2; i <= 2; i++) {
+            const wy = zy - 18 + i * 8;
+            const phase = ((t * 140 * z.dir + i * 25) % Math.max(24, z.rx * 2) + z.rx * 2) % Math.max(24, z.rx * 2) - z.rx;
+            px.line(P, zx + phase - 16, wy, zx + phase + 16, wy, i % 2 ? '#e6fcff' : '#7ad6f8', .85, 2);
+          }
         }
       } else if (z.kind === 'fog') {
-        for (let i = -3; i <= 3; i++) {
-          const ox = i * z.rx * .28 + Math.sin(t * 1.8 + i) * 6;
-          const oy = (i % 2 ? -6 : 2) + Math.cos(t * 1.5 + i) * 3;
-          px.ellipse(P, zx + ox - 20, zy - 14 + oy, zx + ox + 20, zy + 4 + oy, '#e4f8ff', '#ffffff', 1, .42);
+        const ok = hwBlit(P, idBase + ':f', 'weather/fog', zt, { x: cx + 160, y: z.y + 24, scale: 1.0, alpha: 0.84 * fade, seed: z.uid || 11 }, cx, cy);
+        if (!ok && !window.JojoFx?.syncAndBlit) {
+          for (let i = -3; i <= 3; i++) {
+            const ox = i * z.rx * .28 + Math.sin(t * 1.8 + i) * 6;
+            const oy = (i % 2 ? -6 : 2) + Math.cos(t * 1.5 + i) * 3;
+            px.ellipse(P, zx + ox - 20, zy - 14 + oy, zx + ox + 20, zy + 4 + oy, '#e4f8ff', '#ffffff', 1, .42);
+          }
         }
       } else if (z.kind === 'lightning') {
         const targets = z.targets?.length ? z.targets : [{ x: z.x, y: z.y }];
-        for (const tg of targets) {
-          const bx = tg.x - cx, by = tg.y - cy;
-          px.line(P, bx + 4, by - 140, bx - 5, by - 78, '#fff79a', .98, 3);
-          px.line(P, bx - 5, by - 78, bx + 4, by - 36, '#ffffff', 1, 2);
-          px.line(P, bx + 4, by - 36, bx, by, '#fff478', 1, 3);
+        let anyOk = false;
+        targets.forEach((tg, idx) => {
+          const okA = hwBlit(P, idBase + ':s' + idx, 'lightning/lightning-strike', 0.74 + (zt % 1.6) * 1.15, { x: tg.x, y: tg.y + 2, scale: 0.64, alpha: fade, seed: (z.uid || 13) + idx }, cx, cy);
+          const okB = hwBlit(P, idBase + ':c' + idx, 'lightning/thunderclap', (zt % 1.2) * 1.5, { x: tg.x, y: tg.y, scale: 0.44, alpha: 0.88 * fade, seed: (z.uid || 13) + idx + 5 }, cx, cy);
+          hwBlit(P, idBase + ':k' + idx, 'lightning/storm-cloud', zt * 1.5, { x: tg.x, y: tg.y - 68, scale: 0.48, alpha: 0.82 * fade, seed: (z.uid || 13) + idx }, cx, cy);
+          anyOk = anyOk || okA || okB;
+        });
+        if (!anyOk && !window.JojoFx?.syncAndBlit) {
+          for (const tg of targets) {
+            const bx = tg.x - cx, by = tg.y - cy;
+            px.line(P, bx + 4, by - 140, bx - 5, by - 78, '#fff79a', .98, 3);
+            px.line(P, bx - 5, by - 78, bx + 4, by - 36, '#ffffff', 1, 2);
+            px.line(P, bx + 4, by - 36, bx, by, '#fff478', 1, 3);
+          }
         }
       } else if (z.kind === 'oxygen') {
-        px.ellipse(P, zx - z.rx, zy - z.ry * .48, zx + z.rx, zy + z.ry * .48, '#2898b8', '#b8faff', 1, .42);
-        for (let i = 0; i < 8; i++) {
-          const bx = zx + Math.cos(t * 2 + i) * z.rx * .65;
-          const by = zy - 8 - ((t * 22 + i * 7) % 24);
-          px.disc(P, bx, by, 2, '#d8ffff');
+        const ok1 = hwBlit(P, idBase + ':b', 'water/bubbles', zt, { x: z.x, y: z.y + 2, scale: areaScale * 0.68, alpha: 0.85 * fade, palette: OXYGEN_PAL, seed: z.uid || 17 }, cx, cy);
+        const ok2 = hwBlit(P, idBase + ':a', 'nature/acid-splash', zt % 1.2, { x: z.x, y: z.y, scale: areaScale * 0.56, alpha: 0.72 * fade, palette: OXYGEN_PAL, seed: (z.uid || 17) + 2 }, cx, cy);
+        if (!ok1 && !ok2 && !window.JojoFx?.syncAndBlit) {
+          px.ellipse(P, zx - z.rx, zy - z.ry * .48, zx + z.rx, zy + z.ry * .48, '#2898b8', '#b8faff', 1, .42);
+          for (let i = 0; i < 8; i++) {
+            const bx = zx + Math.cos(t * 2 + i) * z.rx * .65;
+            const by = zy - 8 - ((t * 22 + i * 7) % 24);
+            px.disc(P, bx, by, 2, '#d8ffff');
+          }
         }
       }
     }
 
-    // 天气预报 I 长按蓄力预警环
+    // 重击与必杀溅血 / 斩击 / 替身爆发特效
+    if (data.bloodFx) {
+      data.bloodFx = data.bloodFx.filter(bf => t < bf.until);
+      for (const bf of data.bloodFx) {
+        const bt = Math.max(0, t - bf.startT), bFade = clamp((bf.until - t) / 0.28, 0, 1);
+        const pal = bf.palette === undefined ? BLOOD_PAL : bf.palette;
+        hwBlit(P, 'p6b:' + bf.uid, bf.fxId || 'status/bleeding', bt, {
+          x: bf.x, y: bf.y, scale: bf.scale || 0.88, flip: !!bf.flip,
+          alpha: (bf.alpha ?? 0.94) * bFade, palette: pal, seed: bf.uid,
+        }, cx, cy);
+      }
+    }
+
+    // 天气预报 I 长按蓄力：使用 Patch 云雾/电弧汇聚替代地面预警环
     if (data.weatherCharge?.active) {
       const ch = data.weatherCharge;
       const ratio = clamp(ch.t / ch.maxT, 0, 1);
-      const scale = 1 + ratio * 1.45;
-      const rx = Math.round(42 * scale), ry = Math.round(14 + ratio * 10);
-      const ux = ch.x - cx, uy = ch.y - cy;
-      px.ellipse(P, ux - rx, uy - ry * .48, ux + rx, uy + ry * .48, '#4ac8ff', '#fff7aa', 1, .38);
-      px.ellipse(P, ux - rx * .6, uy - ry * .25, ux + rx * .6, uy + ry * .25, null, '#ffffff', 1, .75);
+      hwBlit(P, 'p6wc:cloud', 'weather/clouds', ch.t * 1.4, {
+        x: ch.x, y: ch.y - 38, scale: clamp(0.28 + ratio * 0.22, 0.28, 0.5), alpha: 0.78, seed: 8,
+      }, cx, cy);
+      hwBlit(P, 'p6wc:arc', 'lightning/spark-arc', ch.t * 2.2, {
+        x: ch.x, y: ch.y - 14, scale: clamp(0.26 + ratio * 0.24, 0.26, 0.5), alpha: 0.9, seed: 9,
+      }, cx, cy);
     }
 
     // 安娜苏潜地波纹
     if (data.diver?.active) {
-      const rad = 11 + Math.sin(t * 14) * 3;
-      px.ellipse(P, x - rad, y - 5, x + rad, y + 3, '#72268c', '#f6ccf8', 1, .78);
-      px.ellipse(P, x - rad * .55, y - 3, x + rad * .55, y + 1, null, '#ffffff', 1, .9);
+      const ok = hwBlit(P, 'p6d:' + Math.floor(data.diver.startT * 10), 'water/ripples', Math.max(0, t - data.diver.startT), {
+        x: a.x, y: a.y, scale: 0.42, alpha: 0.9, palette: DIVER_PAL, seed: 3,
+      }, cx, cy);
+      if (!ok && !window.JojoFx?.syncAndBlit) {
+        const rad = 11 + Math.sin(t * 14) * 3;
+        px.ellipse(P, x - rad, y - 5, x + rad, y + 3, '#72268c', '#f6ccf8', 1, .78);
+        px.ellipse(P, x - rad * .55, y - 3, x + rad * .55, y + 1, null, '#ffffff', 1, .9);
+      }
     }
 
-    // 狂风暴雨 U：全场景彩虹光线折射 + 飘落蜗牛群 + 变成蜗牛的敌人
+    // 狂风暴雨 U：风暴乌云暴雨天幕 + 全场景彩虹光线折射 + 飘落蜗牛群 + 变成蜗牛的敌人
     if (data.heavyWeatherFx) {
-      const hw = data.heavyWeatherFx;
+      const hw = data.heavyWeatherFx, ht = Math.max(0, t - (hw.startT || 0)), hFade = clamp((hw.until - t) / 0.4, 0, 1);
+      hwBlit(P, 'p6hw:storm', 'weather/storm', ht, { x: cx + 160, y: cy + 170, scale: 1.0, alpha: 0.52 * hFade, seed: 21 }, cx, cy);
+      hwBlit(P, 'p6hw:ring', 'arcane/time-stop', Math.min(1.6, ht), { x: a.x, y: a.y - 16, scale: 0.45, alpha: 0.72 * hFade, palette: ['#441868', '#7440b8', '#78dcff', '#fff478', '#ffffff', '#ffffff'], seed: 22 }, cx, cy);
       const cols = ['#ff7898', '#ffb868', '#fff478', '#80f4a8', '#78dcff', '#b498ff'];
       for (let i = 0; i < cols.length; i++) {
         const yOff = 18 + i * 5 + Math.sin(t * 3 + i) * 3;
@@ -783,7 +872,9 @@
         px.rect(P, qx, qy - 1, 2, 2, '#ffe878');
       }
       if ((e.mem?.slippingUntil || 0) > t && valid(e)) {
-        px.ellipse(P, e.x - cx - 8, e.y - cy - 2, e.x - cx + 8, e.y - cy + 2, null, '#ccf4ff', 1, .85);
+        hwBlit(P, 'p6slip:' + (e.uid || e.cid), 'water/ripples', (t * 1.6) % 2, {
+          x: e.x, y: e.y + 1, scale: 0.24, alpha: 0.78, seed: e.uid || 4,
+        }, cx, cy);
       }
     }
 
@@ -820,9 +911,13 @@
     }
     for (const b of c.enemies()) {
       if (b.rootBy?.cid !== 'jolyne' || !(b.rootT > 0) || !valid(b)) continue;
-      for (let i = 0; i < 4; i++) {
-        const xx = b.x - cx, yy = b.y - cy - b.z - i * 5 - 4;
-        px.ellipse(P, xx - 10, yy - 3, xx + 10, yy + 3, null, i % 2 ? '#a5faff' : '#55bbdf', 1, .95);
+      if (!hwBlit(P, 'p6root:' + (b.uid || b.cid), 'nature/thorns', (t * 1.2) % 2, {
+        x: b.x, y: b.y - (b.z || 0) + 2, scale: 0.36, alpha: 0.92, palette: STRING_PAL, seed: b.uid || 7,
+      }, cx, cy)) {
+        for (let i = 0; i < 4; i++) {
+          const xx = b.x - cx, yy = b.y - cy - b.z - i * 5 - 4;
+          px.ellipse(P, xx - 10, yy - 3, xx + 10, yy + 3, null, i % 2 ? '#a5faff' : '#55bbdf', 1, .95);
+        }
       }
     }
     if (a.mem.mobius > t) {
@@ -840,7 +935,11 @@
     if (data.catch) {
       const ball = data.catch, u = ball.x - cx, v = 134 - cy;
       const high = Math.max(0, 1 - ball.time / .85);
-      px.ellipse(P, u - 17, v - 8, u + 17, v + 8, '#195d5e', '#b8fff0', 1, .8);
+      if (!hwBlit(P, 'p6catch', 'arcane/rune-circle', t * 1.1, {
+        x: ball.x, y: 134, scale: 0.24, alpha: 0.65, seed: 5,
+      }, cx, cy)) {
+        G.FX?.shadow?.(P, u, v, { size: 12 });
+      }
       px.disc(P, u, v - 13 - high * 56, 4, '#252129');
       px.disc(P, u, v - 13 - high * 56, 3, '#fff4dd');
       px.line(P, u - 1, v - 15 - high * 56, u + 1, v - 11 - high * 56, '#d55057');
@@ -881,7 +980,8 @@
     w.hazards.length = 0; w.shots.length = 0;
     delete c.data.sticker; delete c.data.enemyUltimateNotice; delete c.data.enemyUltimateFx;
     delete c.data.diver; delete c.data.weatherCharge; delete c.data.weatherZones;
-    delete c.data.heavyWeatherFx; delete c.data._fogHidden;
+    delete c.data.heavyWeatherFx; delete c.data._fogHidden; delete c.data.bloodFx;
+    window.JojoFx?.clearPool?.('p6');
     c.swap = c.spec.swap;
     const last = chapter.id === 15 && wi > 0;
     if (chapter.id === 15) {
@@ -932,8 +1032,19 @@
     if (chapter.objective?.kind === 'catch') {
       c.data.catch = { goal: chapter.objective.goal, count: 0, time: 0, x: 185 };
     }
-    if (chapter.id === 11) c.on('hit', ({ att, t, guard }) => {
-      if (t === c.player && att?.cid === 'p6_rikiel' && !guard) c.data.cold = Math.min(4, (c.data.cold || 0) + 1);
+    c.on('hit', ({ att, t, dmg, guard, push, slot }) => {
+      if (chapter.id === 11 && t === c.player && att?.cid === 'p6_rikiel' && !guard) c.data.cold = Math.min(4, (c.data.cold || 0) + 1);
+      if (!guard && dmg >= 12 && valid(t) && window.JojoFx?.has?.('status/bleeding')) {
+        const list = (c.data.bloodFx ||= []);
+        if (list.length < 6) {
+          const heavy = dmg >= 18 || push >= 18 || slot === 'special';
+          list.push({
+            uid: ++zoneUid, fxId: heavy ? 'status/bleeding' : 'melee/double-slash',
+            x: t.x, y: t.y - (heavy ? 2 : 14), flip: (att?.facing || 1) < 0,
+            scale: heavy ? 0.92 : 0.36, startT: c.t, until: c.t + (heavy ? 1.15 : 0.45),
+          });
+        }
+      }
     });
   }
 

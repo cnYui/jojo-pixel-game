@@ -296,6 +296,14 @@
 
   // 预警、攻击和退场都读判定体的时钟。时停、慢速、分段延迟不会让图形提前引爆。
   const TAU = Math.PI * 2, paper = '#fff8d8', ink = '#21182f';
+  const BLOOD_PAL = ['#350711', '#5e0c1b', '#931327', '#c71e33', '#f2384a', '#ff8a7a'];
+  const CMOON_PAL = ['#0a2014', '#1c5230', '#389854', '#70d884', '#a7e3a6', '#f0fff2'];
+  const HEAVEN_PAL = ['#221608', '#5a3812', '#a66d24', '#ddad57', '#f5deb0', '#ffffff'];
+  const GALE_PAL = ['#163648', '#2c6684', '#58a8cc', '#9be4ff', '#dcf8ff', '#ffffff'];
+  let euUidSeq = 0;
+  const euId = h => h._euUid || (h._euUid = ++euUidSeq);
+  const jfx = (P, key, fxId, tVal, wx, wy, o, cx, cy) =>
+    !!(window.JojoFx?.syncAndBlit?.(P, key, fxId, tVal, Object.assign({ x: wx, y: wy }, o), cx, cy));
   const live = h => !h.dead && !h.owner?.dead && !h.owner?.remove &&
     (h.ownerPhase == null || h.ownerPhase === h.owner?.phaseI);
 
@@ -327,7 +335,8 @@
   function drawZone(P, h, cx, cy) {
     if (!live(h) || h.hidden || h.t < h.delay) return;
     const px=G.px, form=h.standFx, color=h.accent, id=h.owner?.cid;
-    const x=(h.x ?? (h.x0+h.x1)/2)-cx, y=(h.y ?? (h.y0+h.y1)/2)-cy;
+    const wx = h.x ?? (h.x0 + h.x1) / 2, wy = h.y ?? (h.y0 + h.y1) / 2;
+    const x = wx - cx, y = wy - cy, keyBase = 'eu:' + euId(h);
     const w=h.rx ?? (h.x1-h.x0)/2, d=h.ry ?? (h.y1-h.y0)/2;
     const hot=h.phase==='active', elapsed=h.t-h.delay;
     const p=clamp(hot ? (elapsed-h.warn)/h.dur : elapsed/Math.max(.001,h.warn),0,1);
@@ -337,13 +346,37 @@
     const dot=(u,v,b=2,c=paper,k=1)=>px.rect(P,x+u,y+v,b,b,c,k*a);
     const ring=(u,v,r,s,c=color,k=1,b=1)=>px.ellipse(P,x+u-r,y+v-s,x+u+r,y+v+s,null,c,b,k*a);
     const spark=(u,v,r)=>{line(u-r,v,u+r,v,paper);line(u,v-r,u,v+r,paper);dot(u-1,v-1,3);};
-    footprint(P,x,y,w,d,h.shape==='rect',color,hot,p);
+    if (!window.JojoFx?.syncAndBlit) footprint(P,x,y,w,d,h.shape==='rect',color,hot,p);
     switch (form) {
       case 'cross':
       case 'lanes':
       case 'accelerate': {
         const speed=form==='accelerate', across=w>=d, len=Math.max(w,d);
         const stroke=(u,v,r,s,c,k,b)=>across ? line(u,v,r,s,c,k,b) : line(v,u,s,r,c,k,b);
+        if (id==='rhcp' || id==='otoishi' || id==='e_otoishi') {
+          const lTime = hot ? 0.74 + p * 0.9 : (elapsed / Math.max(0.01, h.warn)) * 0.72;
+          const ok = jfx(P, keyBase + ':bolt', 'lightning/lightning-strike', lTime, wx, wy + 2, { scale: 0.56, flip: dir < 0, alpha: a, seed: euId(h) }, cx, cy);
+          if (hot) {
+            jfx(P, keyBase + ':ch', 'lightning/chain-lightning', p * 1.2, wx, wy - 12, { scale: 0.48, flip: dir < 0, alpha: a, seed: euId(h) + 4 }, cx, cy);
+            jfx(P, keyBase + ':zap', 'lightning/thunderclap', p * 0.9, wx, wy, { scale: 0.38, alpha: a, seed: euId(h) + 1 }, cx, cy);
+          }
+          if (ok) break;
+        } else if (speed) {
+          const ok = jfx(P, keyBase + ':ts', 'arcane/time-stop', hot ? 0.6 + p : elapsed * 0.8, wx, wy - 16, { scale: 0.42, alpha: 0.88 * a, palette: HEAVEN_PAL, seed: euId(h) }, cx, cy);
+          if (hot) jfx(P, keyBase + ':sl', 'melee/double-slash', p * 0.7, wx, wy - 10, { scale: 0.46, flip: dir < 0, alpha: a, palette: HEAVEN_PAL, seed: euId(h) + 3 }, cx, cy);
+          if (ok) break;
+        } else if (id==='chaka' || id==='khan' || id==='polnareff') {
+          const ok = jfx(P, keyBase + ':sw', hot ? 'melee/double-slash' : 'melee/claw-swipe', hot ? p * 0.75 : elapsed * 0.9, wx, wy - 10, { scale: 0.48, flip: dir < 0, alpha: a, seed: euId(h) }, cx, cy);
+          if (hot) jfx(P, keyBase + ':bl', 'status/bleeding', p * 1.1, wx, wy, { scale: 0.78, flip: dir < 0, alpha: 0.88 * a, palette: BLOOD_PAL, seed: euId(h) + 2 }, cx, cy);
+          if (ok) break;
+        } else if (id==='wheel') {
+          if (jfx(P, keyBase + ':fl', 'fire/flame-pillar', elapsed * 1.3, wx, wy + 2, { scale: 0.45, alpha: a, seed: euId(h) }, cx, cy)) break;
+        } else if (id==='p6_johngalli' || id==='holhorse') {
+          const ok = jfx(P, keyBase + ':ht', hot ? 'impacts/crit-hit' : 'projectiles/bullet-tracer', elapsed * 1.2, wx, wy - 10, { scale: 0.44, flip: dir < 0, alpha: a, seed: euId(h) }, cx, cy);
+          if (ok) break;
+        } else {
+          if (jfx(P, keyBase + ':cl', hot ? 'melee/heavy-cleave' : 'impacts/hit-spark', hot ? p * 0.85 : elapsed * 1.1, wx, wy - 10, { scale: 0.45, flip: dir < 0, alpha: a, seed: euId(h) }, cx, cy)) break;
+        }
         if (id==='rhcp') {
           let last=0;
           for (let i=1;i<=16;i++) {
@@ -378,6 +411,7 @@
         break;
       }
       case 'walls': {
+        if (jfx(P, keyBase + ':wl', (id === 'p6_bohemian-shadow' || id === 'terunosuke') ? 'shadow/grasping-hands' : 'nature/thorns', elapsed * 1.1, wx, wy + 2, { scale: 0.5, alpha: a, seed: euId(h) }, cx, cy)) break;
         const height=hot ? 35*(1-p*.5) : 7+21*p*p;
         for(let i=-2;i<=2;i++) {
           const u=i*(w-1)/2;
@@ -394,6 +428,28 @@
       }
       case 'rain': {
         const meteor=id==='p6_westwood'||id==='p6_versus';
+        if (meteor) {
+          const mTime = hot ? 0.62 + p * 1.45 : (elapsed / Math.max(0.01, h.warn)) * 0.60;
+          const ok = jfx(P, keyBase + ':met', 'fire/meteor', mTime, wx, wy + 2, { scale: 0.48, flip: dir < 0, alpha: a, seed: euId(h) }, cx, cy);
+          if (hot) jfx(P, keyBase + ':exp', 'explosions/big-explosion', p * 1.1, wx, wy + 4, { scale: 0.32, alpha: 0.85 * a, seed: euId(h) + 2 }, cx, cy);
+          if (ok) break;
+        } else if (id==='petshop') {
+          const ok = jfx(P, keyBase + ':ice', 'ice/icicle-fall', hot ? 0.55 + p * 1.2 : elapsed * 0.7, wx, wy + 2, { scale: 0.48, alpha: a, seed: euId(h) }, cx, cy);
+          if (hot) jfx(P, keyBase + ':fn', 'ice/frost-nova', p * 1.1, wx, wy, { scale: 0.34, alpha: 0.88 * a, seed: euId(h) + 1 }, cx, cy);
+          if (ok) break;
+        } else if (id==='risotto') {
+          const ok = jfx(P, keyBase + ':dag', 'melee/dagger-flurry', hot ? 0.25 + p * 0.6 : elapsed * 0.4, wx, wy - 8, { scale: 0.46, flip: dir < 0, alpha: a, seed: euId(h) }, cx, cy);
+          if (hot) jfx(P, keyBase + ':bld', 'status/bleeding', p * 1.1, wx, wy, { scale: 0.9, flip: dir < 0, alpha: 0.92 * a, palette: BLOOD_PAL, seed: euId(h) + 4 }, cx, cy);
+          if (ok) break;
+        } else if (id==='rat_a') {
+          if (jfx(P, keyBase + ':ac', 'nature/acid-splash', elapsed * 1.1, wx, wy, { scale: 0.46, alpha: a, seed: euId(h) }, cx, cy)) break;
+        } else if (id==='babyface') {
+          const ok = jfx(P, keyBase + ':bl', 'arcane/blink-in', elapsed * 1.2, wx, wy - 10, { scale: 0.42, alpha: a, seed: euId(h) }, cx, cy);
+          if (hot) jfx(P, keyBase + ':de', 'explosions/dirt-explosion', p * 0.9, wx, wy + 2, { scale: 0.38, alpha: a, seed: euId(h) + 2 }, cx, cy);
+          if (ok) break;
+        } else {
+          if (jfx(P, keyBase + ':sf', 'arcane/star-fall', elapsed * 1.1, wx, wy + 2, { scale: 0.48, alpha: a, seed: euId(h) }, cx, cy)) break;
+        }
         if (!hot) {
           const v=-8-65*(1-p*p), u=dir*v*.32;
           for(let j=-2;j<=2;j++)line(u+j*2,v,u+j*3-dir*6,v-17+Math.abs(j)*5,color,.85,2);
@@ -414,7 +470,13 @@
         }
         break;
       }
-      case 'lift':
+      case 'lift': {
+        const isCmoon = id === 'p6_pucci-cmoon';
+        const ok = jfx(P, keyBase + ':lft', isCmoon ? 'shadow/black-hole' : 'nature/tornado', elapsed * 1.15, wx, wy + (isCmoon ? -16 : 2), {
+          scale: isCmoon ? 0.44 : 0.48, flip: dir < 0, alpha: 0.92 * a, palette: isCmoon ? CMOON_PAL : GALE_PAL, seed: euId(h),
+        }, cx, cy);
+        if (hot) jfx(P, keyBase + ':slam', 'impacts/ground-slam', p * 1.1, wx, wy + 2, { scale: 0.36, alpha: 0.85 * a, seed: euId(h) + 3 }, cx, cy);
+        if (ok) break;
         for (let i=-2;i<=2;i++) {
           const u=i*w*.37, v=-((i*7+elapsed*25+16)%15)-power*7-(hot?p*23:0);
           const b=3+(i&1);
@@ -428,7 +490,11 @@
         }
         ring(0,hot?-26*p:-power*10,w*.86,d*.8,hot?paper:color,.82,hot?2:1);
         break;
-      case 'disc':
+      }
+      case 'disc': {
+        const ok = jfx(P, keyBase + ':rune', hot ? 'arcane/magic-circle-cast' : 'arcane/rune-circle', elapsed * 1.25, wx, wy - 6, { scale: 0.48, alpha: 0.9 * a, seed: euId(h) }, cx, cy);
+        if (hot) jfx(P, keyBase + ':dh', 'arcane/blink-out', p * 0.9, wx, wy - 12, { scale: 0.42, alpha: a, seed: euId(h) + 2 }, cx, cy);
+        if (ok) break;
         for(const s of [-1,1]){
           const u=s*(hot?11+p*15:9+(1-p)*20),v=hot?-22-p*15:-14+s*5*Math.sin(angle);
           const r=3+3*Math.abs(Math.sin(angle));
@@ -438,9 +504,23 @@
           spark(u+7*s,v-2,2);
         }
         break;
+      }
       case 'pull':
       case 'drain':
-      case 'rings':
+      case 'rings': {
+        const isVoid = id==='mariah'||id==='vanilla'||id==='okuyasu';
+        const isWater = id==='darkbluemoon'||id==='aqua';
+        const isDrain = form==='drain'||id==='pesci';
+        let ok = false;
+        if (isVoid) ok = jfx(P, keyBase + ':bh', 'shadow/black-hole', elapsed * 1.2, wx, wy - 12, { scale: 0.44, alpha: a, seed: euId(h) }, cx, cy);
+        else if (isWater) ok = jfx(P, keyBase + ':wp', 'water/whirlpool', elapsed * 1.25, wx, wy, { scale: 0.46, alpha: a, seed: euId(h) }, cx, cy);
+        else if (isDrain) {
+          ok = jfx(P, keyBase + ':ls', 'shadow/life-steal', elapsed * 1.2, wx, wy - 10, { scale: 0.45, alpha: a, seed: euId(h) }, cx, cy);
+          if (hot) jfx(P, keyBase + ':bl', 'status/bleeding', p * 1.1, wx, wy, { scale: 0.8, alpha: 0.85 * a, palette: BLOOD_PAL, seed: euId(h) + 2 }, cx, cy);
+        } else {
+          ok = jfx(P, keyBase + ':rg', form === 'rings' ? 'shadow/hex-sigil' : 'shadow/black-hole', elapsed * 1.2, wx, wy - 8, { scale: 0.46, alpha: a, seed: euId(h) }, cx, cy);
+        }
+        if (ok) break;
         for(let i=0;i<8;i++){
           const theta=i*TAU/8+(form==='rings'?angle*.5:angle);
           const r=hot ? 1-p : 1-power*.55;
@@ -448,17 +528,33 @@
           line(u,v,u*r,v*r,i%2?paper:color,.86,2);
           dot(u*r-1,v*r-1,2);
         }
-        if (form==='drain' || id==='pesci') {
+        if (isDrain) {
           const dx=h.owner.x-cx-x, dy=h.owner.y-cy-y-17;
           line(0,-9,dx,dy,color,.8,2);
           for(let i=0;i<4;i++){const q=(elapsed*2+i/4)%1;dot(dx*q,dy*q-9*(1-q),3);}
         } else ring(0,0,w*(1-power*.64),d*(1-power*.64),paper,.84,hot?2:1);
         break;
+      }
       case 'pool':
       case 'mold':
       case 'oxygen':
       case 'squall':
-      case 'bubbles':
+      case 'bubbles': {
+        if (id==='ghiaccio') {
+          const ok = jfx(P, keyBase + ':bv', 'ice/blizzard-vortex', elapsed * 1.2, wx, wy, { scale: 0.48, alpha: a, seed: euId(h) }, cx, cy);
+          if (hot) jfx(P, keyBase + ':fn', 'ice/frost-nova', p * 1.0, wx, wy, { scale: 0.36, alpha: a, seed: euId(h) + 2 }, cx, cy);
+          if (ok) break;
+        } else if (form==='bubbles'||id==='clash'||id==='p6_ff'||id==='aqua') {
+          const ok = jfx(P, keyBase + ':wp', 'water/whirlpool', elapsed * 1.2, wx, wy, { scale: 0.46, alpha: a, seed: euId(h) }, cx, cy);
+          if (hot) jfx(P, keyBase + ':sp', 'water/splash', p * 1.1, wx, wy + 2, { scale: 0.4, alpha: a, seed: euId(h) + 3 }, cx, cy);
+          if (ok) break;
+        } else if (form==='mold'||id==='rubbersoul'||id==='p6_dg-yo-yo-ma') {
+          if (jfx(P, keyBase + ':tp', 'nature/toxic-puddle', elapsed * 1.1, wx, wy, { scale: 0.5, alpha: a, seed: euId(h) }, cx, cy)) break;
+        } else if (form==='squall') {
+          if (jfx(P, keyBase + ':rn', 'weather/rain', elapsed * 1.3, cx + 160, cy + 170, { scale: 1.0, alpha: 0.75 * a, seed: euId(h) }, cx, cy)) break;
+        } else {
+          if (jfx(P, keyBase + ':pl', form === 'oxygen' ? 'water/bubbles' : 'nature/acid-splash', elapsed * 1.15, wx, wy, { scale: 0.48, alpha: 0.88 * a, seed: euId(h) }, cx, cy)) break;
+        }
         for (let i=0;i<9;i++) {
           const q=(i*.37+elapsed*(hot?1.7:1))%1, u=w*(i-4)*.21;
           const v=-q*(hot?29:14)+Math.sin(i*4)*4;
@@ -478,7 +574,9 @@
           if (hot) {line(-w,-13,w,-13,paper,1,2);line(0,-29,0,-2,paper,1,2);}
         } else ring(0,-3,w*.82,d*.65,color,.9,2);
         break;
+      }
       case 'age':
+        if (jfx(P, keyBase + ':ag', 'shadow/curse', elapsed * 1.1, wx, wy - 8, { scale: 0.46, alpha: a, seed: euId(h) }, cx, cy)) break;
         for (const s of [-1,1]) {
           const u=s*19;
           for(const m of [-1,1]) {
@@ -491,7 +589,10 @@
           dot(u,-20+(elapsed*24)%7,1);
         }
         break;
-      case 'chase':
+      case 'chase': {
+        const ok = jfx(P, keyBase + ':chs', 'shadow/shadow-tendrils', elapsed * 1.2, wx, wy, { scale: 0.46, flip: dir < 0, alpha: a, seed: euId(h) }, cx, cy);
+        if (hot) jfx(P, keyBase + ':cbl', 'status/bleeding', p * 1.0, wx, wy, { scale: 0.78, alpha: 0.85 * a, palette: BLOOD_PAL, seed: euId(h) + 2 }, cx, cy);
+        if (ok) break;
         for(let i=0;i<5;i++) {
           const u=dir*(i-4)*7,v=(i%2?3:-4);
           if (power*6<i) continue;
@@ -500,7 +601,9 @@
         }
         ring(0,-14,10,10,color,.94,2);spark(0,-14,hot?14:4);
         break;
+      }
       case 'counter':
+        if (jfx(P, keyBase + ':cnt', hot ? 'impacts/crit-hit' : 'impacts/ricochet', elapsed * 1.2, wx, wy - 10, { scale: 0.44, alpha: a, seed: euId(h) }, cx, cy)) break;
         for(const s of [-1,1]) {
           const u=s*(10+(1-power)*16);
           for(let j=-1;j<=1;j++) {
@@ -513,7 +616,10 @@
         }
         if(hot)spark(0,-14,10);
         break;
-      case 'erase':
+      case 'erase': {
+        const ok = jfx(P, keyBase + ':er', hot ? 'melee/heavy-cleave' : 'melee/claw-swipe', hot ? p * 0.85 : elapsed * 0.9, wx, wy - 12, { scale: 0.48, flip: dir < 0, alpha: a, seed: euId(h) }, cx, cy);
+        if (hot) jfx(P, keyBase + ':ebl', 'status/bleeding', p * 1.1, wx, wy, { scale: 0.88, flip: dir < 0, alpha: 0.9 * a, palette: BLOOD_PAL, seed: euId(h) + 3 }, cx, cy);
+        if (ok) break;
         for(let i=0;i<7;i++) {
           const dx=(i%2?1:-1)*(hot?p*20:(1-power)*9),v=-4-i*5;
           line(-w+dx,v,w+dx,v-5,ink,.85,4);
@@ -521,7 +627,9 @@
         }
         line(-w*power,0,w*power,-39,paper,1,2);
         break;
+      }
       case 'charge':
+        if (jfx(P, keyBase + ':chg', 'lightning/spark-arc', elapsed * 1.4, wx, wy - 6, { scale: 0.46, alpha: a, seed: euId(h) }, cx, cy)) break;
         for (const s of [-1,1]) {
           line(s*w,0,s*(1-power)*w,-6,color,1,3);
           line(s*w,-5,s*(1-power)*w,-10,paper);
