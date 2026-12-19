@@ -86,8 +86,9 @@
       this.energyMax = 100;
       this.minHp = o.minHp || 0;
       this.dmgMul = option('dmgMul', null);
-      this.dmgIn = 1;
-      this.dmgOut = o.dmgOut || 1;
+      this.dmgIn = option('dmgIn', 1);
+      this.dmgOut = option('dmgOut', 1);
+      this.atkSpeed = option('atkSpeed', 1);
       this.invuln = 0;
       this.iframe = 0;
       this.stopT = 0;

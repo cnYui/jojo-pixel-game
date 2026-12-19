@@ -316,6 +316,42 @@ def indexed(image):
     return result
 
 
+LEGACY_VARIANT_RIGS = {
+    'fake_jotaro': {
+        'near': ((31, 32), (31, 38), (30, 44)),
+        'far': ((43, 33), (44, 39), (45, 44)),
+        'fore': ((40, 48), (41, 53), (41, 57)),
+        'rear': ((33, 48), (32, 53), (32, 57)),
+        'near_mask': ((27, 30), (33, 30), (34, 46), (27, 46)),
+        'far_mask': ((43, 35), (48, 35), (48, 46), (43, 46)),
+        'fore_mask': ((38, 48), (46, 48), (47, 59), (38, 59)),
+        'rear_mask': ((28, 48), (37, 48), (37, 59), (28, 59)),
+        'split': 48,
+        'jacket': (152, 198, 197),
+        'seam': ((33, 30), (35, 30), (35, 46), (33, 46)),
+        'face': {'brow': (40, 22), 'lip': (42, 27)},
+        'head_box': (26, 5, 51, 30),
+        'auto': True,
+    },
+    'polnareff_possessed': {
+        'near': ((32, 32), (31, 39), (31, 44)),
+        'far': ((44, 33), (45, 39), (46, 44)),
+        'fore': ((41, 48), (41, 53), (42, 57)),
+        'rear': ((34, 48), (34, 53), (33, 57)),
+        'near_mask': ((28, 30), (35, 30), (35, 47), (28, 47)),
+        'far_mask': ((43, 35), (49, 35), (49, 46), (43, 46)),
+        'fore_mask': ((38, 48), (46, 48), (48, 59), (38, 59)),
+        'rear_mask': ((29, 48), (37, 48), (37, 59), (29, 59)),
+        'split': 48,
+        'jacket': (27, 22, 24),
+        'seam': ((34, 30), (36, 30), (36, 47), (34, 47)),
+        'face': {'brow': (38, 22), 'lip': (40, 27)},
+        'head_box': (28, 5, 48, 30),
+        'auto': True,
+    },
+}
+
+
 def compile_poses():
     sys.path.insert(0, str(ROOT / '第四部/tools/art2'))
     import build_body_action_remaster as q4
@@ -330,8 +366,7 @@ def compile_poses():
     for actor, spec in load_actors().items():
         raw = base64.b64decode(spec['image'].split(',', 1)[1])
         source = Image.open(io.BytesIO(raw)).convert('RGBA').crop((0, 0, *SIZE))
-        source_actor = {'fake_jotaro': 'jotaro', 'polnareff_possessed': 'polnareff'}.get(actor, actor)
-        rig = overrides[source_actor][0] if source_actor in overrides else None
+        rig = overrides[actor][0] if actor in overrides else LEGACY_VARIANT_RIGS.get(actor)
         cell = Body(source, spec, actor, rig)
         atlas = Image.new('RGBA', (COLS * SIZE[0], math.ceil(index / COLS) * SIZE[1]))
         for name, indices in poses.items():

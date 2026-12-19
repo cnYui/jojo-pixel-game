@@ -44,7 +44,10 @@
     sfxHit: 'ko_hit', fxHit: 'finisher', accent: '#c080ff', shake: [6, f(30)], bump: 0.2, word: 'ORA!!!', flashTarget: f(2),
   };
   // I 流星指刺（与第六部同款）：白金之星伸出长指的中距离突刺。前摇 5f，判定 5–13f（射程 90），收指 14f，冷却 1.8 s。
+  // 世界距离已按当前画布标定，不再跟随近战缩放。追击保留终结拳动作、浮空与击退。
+  M.SP_PURSUIT = {...M.SP_FIN, dmg:28, step:0, single:true};
   M.SP_FINGER = {
+    worldReach:true, counterStun:1.2, pursuit:{duration:.85,move:'SP_PURSUIT'},
     slot: 'technique', body: 'cmd', stand: 'finger', standDx: 16, standZ: 2,
     dur: f(27), active: [f(5), f(13)], from: 'body', reach: [0, 90], depth: 10,
     dmg: 21, push: 21, energy: 5, poiseDmg: 20, cd: 1.8, stop: f(4), cancel: f(20), step: 2,

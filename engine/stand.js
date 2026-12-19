@@ -127,7 +127,7 @@
       if (this.kind === 'vine') {
         // 藤蔓长度可由招式给（p.len = 招式的 vineLen，和判定距离对齐）；p.vineHold 给了就到时自己缩回（藤鞭打完立刻收），不等动作结束
         const len = p.len != null ? p.len : pose === 'rush' ? 52 : pose === 'block' ? 18 : pose === 'punch_heavy' ? 64 : 44;
-        this._vine = { t0: this._clk, len, dy: p.vineDy != null ? p.vineDy : pose === 'block' ? -14 : -2, hold: p.vineHold != null ? p.vineHold : p.dur != null ? p.dur : 0.22, out: null, act: true, snap: p.vineHold != null, thorns: pose === 'punch_heavy' };
+        this._vine = { t0: this._clk, len, dy: p.vineDy != null ? p.vineDy : pose === 'block' ? -14 : -2, hold: p.vineHold != null ? p.vineHold : p.dur != null ? p.dur : 0.22, out: null, act: true, snap: p.vineHold != null, thorns: pose === 'punch_heavy', colour: p.vineColour || null, hamon: !!p.hamon };
       }
       if (this.kind === 'sand') this._sand(ow);
       return this;
@@ -299,8 +299,9 @@
       const k = ow.scale * ck();
       const x0 = Math.round(ow.x + f * 12 * k - camX), y0 = Math.round(ow.y - ow.z - 30 * k - camY);
       const x1 = Math.round(x0 + f * v.len * k * u), y1 = Math.round(y0 + v.dy * k * u);
-      if (G.FX && G.FX.vines) G.FX.vines(P, x0, y0, x1, y1, t, v.t0 - 1, v.t0 - 1, { colour: 'purple', strands: v.thorns ? 3 : 2, seed: ow.uid % 97, wiggle: 2 });
+      if (G.FX && G.FX.vines) G.FX.vines(P, x0, y0, x1, y1, t, v.t0 - 1, v.t0 - 1, { colour: v.colour || 'purple', strands: v.thorns ? 3 : 2, seed: ow.uid % 97, wiggle: 2 });
       else if (G.px && G.px.line) { G.px.line(P, x0, y0, x1, y1, '#9a4ce0', 1, 2); G.px.line(P, x0, y0 + 1, x1, y1 + 1, '#5a2a90', 1, 1); }
+      if (v.hamon && G.FX && G.FX.hamon) G.FX.hamon(P, x0, y0, x1, y1, t, { strands: 2, colour: '#ffd83c', seed: ow.uid % 97 });
     }
     dispose() { this.hide(); }
   }

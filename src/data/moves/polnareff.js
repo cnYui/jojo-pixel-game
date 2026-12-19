@@ -37,11 +37,19 @@
     preSfx: { name: 'slash1', at: f(2) },
   };
   M.PN_U_HIT = {
-    slot: 'special', from: 'body', reach: [-40, 40], depth: 14, dmg: 12, push: 0, energy: 0, poiseDmg: 0, stop: f(2),
+    slot: 'special', from: 'body', reach: [-40, 40], depth: 14, dmg: 10, push: 0, energy: 0, poiseDmg: 0, stop: f(2),
     sfxHit: 'slash0', fxHit: 'light', accent: '#c8d8ff', guard: 'none',
   };
   M.PN_U_FIN = {
     slot: 'special', from: 'body', reach: [0, 70], depth: 14, dmg: 24, push: 50, launch: { z: 14, t: f(36) }, energy: 0,
     poiseDmg: 999, sfxHit: 'ko_hit', fxHit: 'finisher', accent: '#c8d8ff', guard: 'none', shake: [5, f(24)], bump: 0.15,
+  };
+  M.PN_U_BARE_HIT = {
+    slot: 'special', from: 'body', reach: [-45, 45], depth: 14, dmg: 15, push: 0, energy: 0, poiseDmg: 0, stop: f(1),
+    sfxHit: 'slash1', fxHit: 'light', accent: '#eef6ff', guard: 'none',
+  };
+  M.PN_U_BARE_FIN = {
+    slot: 'special', from: 'body', reach: [0, 76], depth: 14, dmg: 40, push: 56, launch: { z: 18, t: f(38) }, energy: 0,
+    poiseDmg: 999, sfxHit: 'ko_hit', fxHit: 'finisher', accent: '#ffffff', guard: 'none', shake: [6, f(28)], bump: 0.2, word: 'HORA',
   };
 })();

@@ -36,14 +36,16 @@
     starplat: { punch_heavy: 'upper', special: 'rush', guard: 'block', cmd: 'pose',
       talk: 'idle', win: 'pose', shock: 'hurt', getup: 'hurt', fly: 'dash', attack: 'punch', cast: 'pose' },
     hiero: { punch: 'cast', punch2: 'cast', punch_heavy: 'whip', rush: 'cast', special: 'cast', pose: 'idle' },
-    chariot: { punch: 'thrust', punch2: 'thrust', punch_heavy: 'thrust', rush: 'thrust', attack: 'thrust', special: 'thrust', block: 'parry', pose: 'idle' },
+    chariot: { punch: 'thrust', punch2: 'thrust', punch_heavy: 'thrust', rush: 'thrust', attack: 'thrust', special: 'thrust', block: 'parry', pose: 'idle',
+      bare_punch: 'bare_thrust', bare_punch2: 'bare_thrust', bare_punch_heavy: 'bare_thrust', bare_rush: 'bare_thrust',
+      bare_attack: 'bare_thrust', bare_special: 'bare_thrust', bare_block: 'parry', bare_slash: 'slash', bare_hurt: 'hurt', bare_pose: 'bare_idle' },
     magred: { punch2: 'punch', punch_heavy: 'heavy', rush: 'cast', special: 'cast', pose: 'idle' },
     // 保留旧调用合同：直拳对应前伸，终结对应重击；不改招式时钟和判定。
     osiris: { walk: 'idle', talk: 'idle', fly: 'hurt', block: 'idle', pose: 'idle', cmd: 'attack',
       punch: 'box_jab', punch2: 'box_cross', punch_heavy: 'box_upper', rush: 'box_rush', special: 'u_intro', cast: 'attack' },
     atum: { talk: 'idle', shock: 'hurt' },
     // 奶油腿部姿势由生图模型补画，踢踩有独立行。
-    cream: { kick: 'kick', stomp: 'stomp', attack: 'box_jab', fly: 'void', pose: 'idle' },
+    cream: { punch: 'box_jab', punch_heavy: 'box_upper', kick: 'kick', stomp: 'stomp', attack: 'box_jab', fly: 'void', pose: 'idle' },
     hangedman: { talk: 'idle' },
     darkbluemoon: { fly: 'swim', cmd: 'attack' },
     judgement: { talk: 'idle' },

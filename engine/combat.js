@@ -60,11 +60,12 @@
   const actors = () => W().stage ? W().stage.actors : [];
   const enemySide = a => a && a.team === 'enemy';
   const alive = a => a && !a.remove && !a.dead && a.hp > 0 && !a.untargetable && a.visible !== false;
-  const targets = a => actors().filter(t => t !== a && alive(t) && (enemySide(a) ? t === W().player || t.team === 'ally' || t.vip : t.team === 'enemy' || t.team === 'object'));
-  function nearestTarget(a,range=Infinity,from=a) {
-    let best=null,dist=range;
-    for(const t of targets(a)){const d=Math.hypot(t.x-from.x,t.y-from.y);if(d<=dist){best=t;dist=d;}}
-    return best;
+  const targets = a => actors().filter(t => t !== a && alive(t) && (enemySide(a) ? t === W().player || t.team === 'ally' || t.vip || t.team === 'decoy' : t.team === 'enemy' || t.team === 'object'));
+  function nearestTarget(a,range=Infinity,from=a,frontFirst=false) {
+    const ts=targets(a), nonObj=ts.filter(t=>t.team!=='object');
+    const pick=pool=>{let best=null,dist=range;for(const t of pool){const d=Math.hypot(t.x-from.x,t.y-from.y);if(d<=dist){best=t;dist=d;}}return best;};
+    return (frontFirst && pick(nonObj.filter(t=>(t.x-a.x)*(a.facing||1)>=0))) ||
+      pick(nonObj) || pick(ts.filter(t=>t.team==='object'));
   }
   const emit = (type,data) => { if (G.dbg && G.dbg.ev) G.dbg.ev(type,data); const c=ctx(); if(c && c.emit)c.emit(type,data); };
   const snd = (name,o) => name && G.audio && G.audio.sfx && G.audio.sfx(name,o);
@@ -123,7 +124,7 @@
   // 人物整体缩了 G.D.ck 倍：近战 / 连打的判定距离跟着缩（≥150 的是远程光束，不缩）；_ck 标记防止规范化过的招式被再缩一次
   const ckv = () => (G.D && G.D.ck) || 1;
   const ckReach = r => Array.isArray(r) && r.length>1 && r[1]<150 ? r.map(v=>Math.round(v*ckv())) : r;
-  function normMove(m) {const o=normMove0(m);if(o._ck)return o;o._ck=true;if(o.melee!==false)o.reach=ckReach(o.reach);return o;}
+  function normMove(m) {const o=normMove0(m);if(o._ck)return o;o._ck=true;if(o.melee!==false && !o.worldReach)o.reach=ckReach(o.reach);return o;}
   function normMove0(m) {return Object.assign({slot:'enemy',dur:.5,active:[0,.1],reach:[0,40],depth:8,zr:26,from:'body',dmg:0,push:0,guard:'normal',hits:1,every:0,parryBreak:true,sfxHit:'punch',fxHit:'light'},getMove(m) || {});}
   function gainEnergy(a,n,reason) {
     if(!a || !n)return;
@@ -136,13 +137,16 @@
     if(a.rush && a.rush.loop && a.rush.loop.stop)a.rush.loop.stop(.05);
     if(a.mem && a.mem.buzz && a.mem.buzz.stop)a.mem.buzz.stop(.05);
     if(a._guardFx){if(G.fx)G.fx.kill(a._guardFx);a._guardFx=null;}
-    Object.assign(a,{hp:a.maxHp,energy:0,stopT:0,iframe:0,invuln:0,rootT:0,rootImmuneT:0,rootBy:null,stunT:0,burn:null,breakT:0,poise:a.poiseMax || 0,poiseIdleT:0,chainT:0,chainGapT:0,nextMul:1,nextMulT:0,dead:false,remove:false,atk:null,atkT:0,tele:null,rush:null,rushCdT:0,dodgeCd:0,combo:-1,ghostOn:false,ghosts:[],state:'idle',stateT:0,vx:0,vy:0,vz:0,rot:0,alpha:1,outline:null,firstParryDone:false,parryUntil:-Infinity,lastGuardPressT:-Infinity,parryLockUntil:-Infinity,tsGuard:false,mem:{}});
+    Object.assign(a,{hp:a.maxHp,energy:0,stopT:0,iframe:0,invuln:0,rootT:0,rootImmuneT:0,rootBy:null,stunT:0,burn:null,breakT:0,poise:a.poiseMax || 0,poiseIdleT:0,chainT:0,chainGapT:0,nextMul:1,nextMulT:0,atkSpeed:1,dead:false,remove:false,atk:null,atkT:0,tele:null,rush:null,rushCdT:0,dodgeCd:0,combo:-1,ghostOn:false,ghosts:[],state:'idle',stateT:0,vx:0,vy:0,vz:0,rot:0,alpha:1,outline:null,firstParryDone:false,parryUntil:-Infinity,lastGuardPressT:-Infinity,parryLockUntil:-Infinity,tsGuard:false,mem:{}});
     play(a,a.idleAnim || 'idle'); if(a.stand){a.stand.skin=null;a.stand.idle();}
+    kitOf(a).onReset?.(a);
   }
   function origin(a,m) {return m.from==='stand' && a.stand ? a.stand.origin() : a;}
   function hitCheck(a,m,t) {
     m=normMove(m); const o=origin(a,m),sc=a.scale || 1;
     const test=t=>{
+      if(m.noObjects && t.team==='object')return false;
+      if(m._lockTarget && t!==m._lockTarget)return false;
       if(t.breakable&&t.breakable.upward){return alive(t)&&Math.abs(t.x-o.x)<=24&&Math.abs(t.y-o.y)<=18&&(t.breakable.slots||['J3','rush','special']).includes(m.slot);}   // slots：哪些招能往上打到它（第2章力量的眼睛加了连打收尾 fin）
       // 贴墙的大块玻璃（第4章倒吊人的镜子 / 橱窗）：画面上是墙上一整块玻璃，判定却只是地面上的一个点 + 上下 ±6 px，
       //   站在镜子前 y 偏几个像素怎么挥都落空。改成：这一击挥出的横向范围和玻璃的横向范围有重叠就算命中，不看站在哪个 y（z 仍要对上）
@@ -157,7 +161,14 @@
       const dx=(t.x-o.x)*(a.facing||1),bw=(t.bodyW||6)*(t.scale||1);
       return dx>=m.reach[0]*sc-bw && dx<=m.reach[1]*sc+bw && Math.abs(t.y-o.y)<=m.depth*Math.max(sc,t.scale||1);
     };
-    return t ? test(t) : targets(a).filter(test);
+    if (t) return test(t);
+    const hits = targets(a).filter(test);
+    // 正面近战先砍中间的沙偶；范围攻击仍按原来的范围结算。
+    if (enemySide(a) && !m.shape) {
+      const wall = hits.find(x => x.team === 'decoy');
+      if (wall) return hits.filter(x => x === wall || (x.x - wall.x) * a.facing < 0);
+    }
+    return hits;
   }
   function shove(t,att,push) {
     if(!push)return; const dir=att ? Math.sign(t.x-att.x)||att.facing||1 : 1;
@@ -198,6 +209,22 @@
     }
     return {parry:true,dmg:0};
   }
+  // 控制只在扣血成功后施加，不绕过剧情免伤、闪避和时停队列。
+  function interrupt(t, seconds) {
+    if (!enemySide(t) || !alive(t)) return;
+    cancelRush(t);
+    const dash = t.mem.dash;
+    t.mem.dash = null; t.mem.stance = false;
+    dash?.res?.();
+    if (t._preHazard) for (const h of W().hazards)
+      if (h.owner === t && h.phase === 'warn') h.dead = true;
+    t._preHazard = t._counter = t._heavyDown = t.ghostOn = false;
+    t.tele = t.atk = t.outline = t.emote = t._telePath = t._launch = null;
+    t.stunT = Math.max(t.stunT || 0, seconds);
+    t._hurtDur = t.stunT;
+    state(t, 'hurt'); play(t, 'hurt', {restart:true});
+    if (t.stand?.mode === 'act') t.stand.idle();
+  }
   function hit(att,t,move,o={}) {
     const m=normMove(move),slot=m.slot,info={slot,shot:o.shot||null,rushHits:att && att.rush ? att.rush.n+1 : 0};
     if(!t || t.dead || t.remove)return {dmg:0};
@@ -208,12 +235,15 @@
       if(att===W().player && m.dmg>0)G.fx?.hit(t.x,midY(t),m.fxHit,{by:att,accent:m.accent});
       return {queued:true,dmg:0};
     }
-    if(!o.queued && t.iframe>0)return evade(t,att,m,o);
+    if(!o.queued && t.iframe>0 && !m.noEvade)return evade(t,att,m,o);
     if(!o.queued && t.invuln>0)return {invuln:true,dmg:0};
     // 隐藏网的捕捉先于飞虫闪避钩子，否则“未定身就闪避”会使网永远无法命中。
-    if(m.tag==='net' && m.root && t.rootImmuneT<=0){t.rootT=t.boss && m.rootBoss!=null?m.rootBoss:m.root;t.rootImmuneT=t.rootT+(m.rootImmune||1);t.rootBy=att;}
+    if(m.tag==='net' && m.root && t.rootImmuneT<=0){t.rootT=t.boss && m.rootBoss!=null?m.rootBoss:m.root;t.rootImmuneT=t.rootT+(m.rootImmune||1);t.rootBy=att;t.tele=null;t.atk=null;if(t.mem){t.mem.dash=null;t.mem.stance=false;}t.ghostOn=false;t._counter=false;}
+    // 先记录蓄力，通用受击、破韧和敌人钩子都可能提前清空预告。
+    const counter = m.counterStun && enemySide(t) && (t.state === 'windup' || !!t.tele);
+    const rooted = m.pursuit && enemySide(t) && t.rootT > 0;
     const hook=t.onHitBy || kitOf(t).onHitBy,mode=!o.queued && hook ? hook(t,att,m,info) : null;
-    if(mode==='evade'){word(t.evadeWord,t);emit('evade',{who:t,src:o.src||m});return {evade:true,dmg:0};}
+    if(mode==='evade' && !m.noEvade){word(t.evadeWord,t);emit('evade',{who:t,src:o.src||m});return {evade:true,dmg:0};}
     if(mode==='parry'){if(t===W().player)haptic('parry');if(att){att.stunT=f(20);att._hurtDur=f(20);att.atk=null;att.tele=null;state(att,'hurt');play(att,'hurt');}word('キィン！',t);snd('parry');return {parry:true,dmg:0};}
     const sourceX=m.guardSourceX==null?att&&att.x:m.guardSourceX;
     const front=o.hazard&&!m.guardFromOwner&&m.guardSourceX==null || sourceX==null || (sourceX-t.x)*(t.facing||1)>=-1;
@@ -240,6 +270,12 @@
     const min=Math.max(t.minHp || 0,t===W().player && c ? c.spec.playerMinHp || 0 : 0);
     const hpBefore=t.hp;
     t.hp=Math.max(min,t.hp-dmg);
+    if (t.team === 'decoy') {
+      t.flash = 0.8;
+      fxAt('dust', {x:t.x, y:t.y, n:5, speed:45}, t, .28);
+      if (!t.hp) t.shatter(enemySide(att));
+      return {dmg, t};
+    }
     if(t.hp<hpBefore){
       if(att===W().player && enemySide(t))haptic('hit');
       if(t===W().player)haptic('hurt');
@@ -264,7 +300,7 @@
     const armor=t.armor || t.tele && CFG.armorTiers.includes(t.tele.tier) || t.atk && t.atkT<t.atk.active[1] && (t.atk.armor || t.atk.warn && CFG.armorTiers.includes(t.atk.warn.tier));
     const gap=now()-(t._lastHit==null?-Infinity:t._lastHit);t.chainT=gap<.3?(t.chainT || 0)+gap:0;t._lastHit=now();
     if(t.boss && t.chainT>=CFG.rushCap.after)t._counter=true;
-    if(!guarded && !queuedGuard && !armor && t.team!=='object' && t.breakT<=0 && t.hp>0){
+    if(!guarded && !queuedGuard && !counter && !armor && t.team!=='object' && t.breakT<=0 && t.hp>0){
       t.atk=null;t.tele=null;t._preHazard=false;cancelRush(t);t.facing=att?Math.sign(att.x-t.x)||t.facing:t.facing;
       // 浮空中又挨了一下（J3 挑起来接连打）：留在空中再托高一点（追打），不再切成 hurt 定在半空——以前 z 冻在原处，起身后一直悬着
       const air=!m.launch && !t.fly && (t.z||0)>0.5 && (t.state==='launched' || t.state==='hurt');
@@ -279,8 +315,23 @@
       }
       shove(t,att,m.push);
     }
-    if(m.root && t.rootImmuneT<=0){t.rootT=t.boss && m.rootBoss!=null?m.rootBoss:m.root;t.rootImmuneT=t.rootT+(m.rootImmune || 1);t.rootBy=att;}
+    if(m.root && t.rootImmuneT<=0){t.rootT=t.boss && m.rootBoss!=null?m.rootBoss:m.root;t.rootImmuneT=t.rootT+(m.rootImmune || 1);t.rootBy=att;t.tele=null;t.atk=null;if(t.mem){t.mem.dash=null;t.mem.stance=false;}t.ghostOn=false;t._counter=false;if(t.stand&&t.stand.mode==='act'&&t.stand.pose==='block')t.stand.idle();}
     if(m.burn){const b=m.burn,tick=b.tick||.5;t.burn=Object.assign({},b,{owner:att,tick,dps:b.dps==null?(b.dmg||4)/tick:b.dps,until:now()+(b.dur||tick*(b.n||2))+1e-6,_next:now()+tick});}
+    if (dmg && !guarded && !queuedGuard && alive(t)) {
+      if (counter) {
+        if (t.state !== 'broken') word('破绽！', t);
+        interrupt(t, m.counterStun);
+        G.hitStopAll(f(6));
+        fxAt('burst', {x:t.x, y:midY(t), n:27, speed:130, life:.36, size:2,
+          colours:['#ffdc54','#a865ff','#fff5c0'], gravity:135}, att, .36);
+        fxAt('shockwave', {x:t.x,y:midY(t),colour:'#d794ff',r_max:23,dur:.24}, att, .24);
+      }
+      if (rooted && att === W().player && ctx()) {
+        const last = att.mem.pursuit;
+        if (!last || last.until < now() || Math.abs(t.x-att.x) < Math.abs(last.target.x-att.x))
+          att.mem.pursuit = {target:t, fight:ctx(), until:now()+m.pursuit.duration, move:m.pursuit.move};
+      }
+    }
     if(dmg)G.jpFx?.hitWord(ctx(),att,t,m);
     emit('hit',{att,t,move:m,dmg,guard:guarded,slot,rushHits:info.rushHits});if(t===W().player && dmg)emit('hurt',{att,move:m,dmg});
     if(min>0 && t.hp===min && (t.koStyle==='none' || c && c.spec.finish==='none'))emit('koBlocked',{e:t});
@@ -288,11 +339,22 @@
     else if(t.team==='object' && t.breakable && t.hp<=0)ko(t,att);
     return {dmg,guard:guarded,t};
   }
+  function scaleMove(m,sp){
+    if(!sp || Math.abs(sp-1)<1e-3)return m;
+    const o=Object.assign({},m,{dur:m.dur/sp,active:[m.active[0]/sp,m.active[1]/sp]});
+    if(m.link!=null && m.link<90)o.link=m.link/sp;
+    if(m.cancel!=null && m.cancel<90)o.cancel=m.cancel/sp;
+    if(m.fireAt)o.fireAt=m.fireAt.map(t=>t/sp);
+    if(m.standSeq)o.standSeq=m.standSeq.map(([fr,u])=>[fr,u>50?u:u/sp]);
+    if(m.standPre)o.standPre=Object.assign({},m.standPre,{until:m.standPre.until/sp});
+    if(m.dash)o.dash=Object.assign({},m.dash,{time:m.dash.time/sp});
+    return o;
+  }
   function startMove(a,id,o={}) {
-    const m=normMove(id);if(m.warn && m.warn.tier==='W5'&&m.guard!=='parryOnly')m.guard='none';a.atk=m;a.atkId=typeof id==='string'?id:null;a.atkT=o.elapsed || 0;a._hitSet=new Set();a._window=-1;a._fired=new Set();a._lastEvery=0;
+    let m=normMove(id);m=scaleMove(m,a.atkSpeed);if(m.warn && m.warn.tier==='W5'&&m.guard!=='parryOnly')m.guard='none';a.atk=m;a.atkId=typeof id==='string'?id:null;a.atkT=o.elapsed || 0;a._hitSet=new Set();a._window=-1;a._fired=new Set();a._lastEvery=0;
     a.tele=null;state(a,m.slot==='fin'?'rushEnd':'attack');play(a,m.body || 'cmd',{restart:true});
     // standPre：先摆一个蓄力姿势（白金之星上勾拳前先收拳），到 until 再换成正式的替身动作（moveTick）
-    if(a.stand && m.stand){const pre=m.standPre;a.stand.act(pre?pre.pose:m.stand,{dx:m.standDx,z:m.standZ,depth:m.standDepth,seq:pre?pre.seq:m.standSeq,dur:m.dur,len:m.vineLen,vineHold:m.vineHold});}
+    if(a.stand && m.stand){const pre=m.standPre;a.stand.act(pre?pre.pose:m.stand,{dx:m.standDx,z:m.standZ,depth:m.standDepth,seq:pre?pre.seq:m.standSeq,dur:m.dur,len:m.vineLen,vineHold:m.vineHold,vineColour:m.vineColour,hamon:m.hamon});}
     // 突刺类招式（波鲁纳雷夫 J3 贯穿突刺，规划 §3.3）：前冲时本体残影 + 横向速度线（判定结束就收）
     if(m.ghostDash)a.ghostOn=true;
     if(m.lines)fxAt('speedlines',{style:'horizontal',n:22,alpha:.7,band:[a.y-(G.cam.y||0)-52,a.y-(G.cam.y||0)+2],colour:m.accent||'#ffffff'},a,f(7));
@@ -334,7 +396,7 @@
     }
     if(a.mem.dash)dashTick(a,dt);
     if(m.ghostDash && a.atkT>=m.active[1] && !a.mem.dash)a.ghostOn=false;
-    if(wi>=0 && m.melee!==false){if(m.every && a.atkT-a._lastEvery>=m.every){a._lastEvery=a.atkT;a._hitSet.clear();}for(const t of hitCheck(a,m))if(!a._hitSet.has(t.uid)){a._hitSet.add(t.uid);const r=hit(a,t,m,{first:prev<=m.active[0],src:m});if(r.dmg && m.onHit)m.onHit(a,t,ctx(),r);if(a.atk!==m)break;}}
+    if(wi>=0 && m.melee!==false){if(m.every && a.atkT-a._lastEvery>=m.every){a._lastEvery=a.atkT;a._hitSet.clear();}for(const t of hitCheck(a,m))if(!a._hitSet.has(t.uid)){a._hitSet.add(t.uid);const r=hit(a,t,m,{first:prev<=m.active[0],src:m});if(r.dmg && m.onHit)m.onHit(a,t,ctx(),r);if(a.atk!==m || m.single)break;}}
     if(a.atk===m && a.atkT>=m.dur){if(a===W().player && m.melee!==false && !m.shot && !m.net && !a._hitSet.size)emit('whiff',{who:a,move:m});if(m.onEnd)m.onEnd(a,ctx());idle(a);}
   }
   function startRush(a) {
@@ -361,7 +423,7 @@
     cancelRush(a);if(a.state==='rush')idle(a);
   }
   function rushTick(a,dt,auto) {
-    const r=a.rush,k=kitOf(a).rush;if(!r || !k)return;r.t+=dt;r.tick-=dt;r.wordT-=dt;
+    const r=a.rush,k=kitOf(a).rush;if(!r || !k)return;const sp=a.atkSpeed || 1;r.t+=dt;r.tick-=dt*sp;r.wordT-=dt;
     if(!auto && G.input.take('attack',CFG.comboBuf))r.end=r.t+CFG.rushSustain;
     if(r.chase>0){const st=Math.min(r.chase,4);W().move(a,(a.facing||1)*st,0);r.chase-=st;}
     if(r.tick<=0){r.tick+=k.tick || f(4);r.chase=Math.max(r.chase||0,chaseNeed(a,k));const m=Object.assign({slot:'rush',from:'body',energy:1,stop:f(1),sfxHit:k.hitSfx || 'punch',fxHit:'light',poiseDmg:3},k);
@@ -399,11 +461,34 @@
     if(a.stunT>0)return true;return false;
   }
   function guardPress(a) {const lp=G.input.lastPress('guard');if(lp===a.lastGuardPressT)return;a.lastGuardPressT=lp;if(lp>=a.parryLockUntil){a.parryUntil=lp+(kitOf(a).parryWin || CFG.parry.win);}else a.parryUntil=-Infinity;a.parryLockUntil=lp+CFG.parry.lockout;}
+  function tryPursuit(a, input) {
+    const q = a.mem.pursuit;
+    if (!q) return false;
+    const t = q.target;
+    if (q.fight !== ctx() || !W().combat || now() > q.until || !alive(t) || !actors().includes(t)) {
+      a.mem.pursuit = null;
+      return false;
+    }
+    if ((a.atk && !a.atk.pursuit) || a.state === 'rush' || a.state === 'guard' ||
+        !input.take('attack', .12)) return false;
+    a.mem.pursuit = null;
+    a.facing = Math.sign(t.x - a.x) || a.facing;
+    const x0 = a.x, y0 = a.y;
+    W().move(a, t.x - a.x - a.facing * 26 * scOf(a), t.y - a.y);
+    // 分散到实际移动路径上，残影交给世界层按原有寿命清理。
+    for (let i=0; i<4; ++i) a.ghosts.push({x:x0+(a.x-x0)*i/4, y:y0+(a.y-y0)*i/4,
+      z:a.z, anim:a.anim, frame:a.frameIndex(), facing:a.facing, skin:a.skin, scale:a.scale, t:a.ownT});
+    a.facing = Math.sign(t.x - a.x) || a.facing;
+    startPlayerMove(a, q.move);
+    a.atk._lockTarget = t;
+    return true;
+  }
   function updatePlayer(a,dt) {
     const w=W(),i=G.input,k=kitOf(a);guardPress(a);
     if(motionTick(a,dt) || a.hold || a.state==='special')return;
     if(w.cine)return;
     if(!w.combat && (!w.free || G.ui && G.ui.blocking && G.ui.blocking()))return;
+    if (a.mem.pursuit && tryPursuit(a, i)) return;
     const m=a.atk,can=!m || a.atkT>=(m.cancel==null?m.active[1]:m.cancel);
     if(w.combat && can && k.technique && i.take('technique',.12) && now()>=(a._techniqueNext || 0)){
       const skill=k.technique, move=skill.move && getMove(skill.move);
@@ -454,13 +539,26 @@
     }
     a._attackStart=now();a._rushRequest=false;startMove(a,id);
   }
-  function targetOf(a){const c=ctx(),fn=a.targetPick || kitOf(a).targetPick;let t=fn?fn(a,c):null;if(Array.isArray(t))t=t.reduce((b,x)=>!b || Math.hypot(x.x-a.x,x.y-a.y)<Math.hypot(b.x-a.x,b.y-a.y)?x:b,null);return alive(t)?t:enemySide(a)?W().player:targets(a).sort((x,y)=>Math.abs(x.x-a.x)-Math.abs(y.x-a.x))[0];}
+  function targetOf(a){
+    if (enemySide(a)) {
+      const bait = W().stage?.sandDecoy;
+      if (alive(bait) && bait.fight === ctx() && Math.hypot(bait.x-a.x, bait.y-a.y) <= 160) return bait;
+    }
+    const c=ctx(),fn=a.targetPick || kitOf(a).targetPick;let t=fn?fn(a,c):null;if(Array.isArray(t))t=t.reduce((b,x)=>!b || Math.hypot(x.x-a.x,x.y-a.y)<Math.hypot(b.x-a.x,b.y-a.y)?x:b,null);if(alive(t))return t;if(enemySide(a))return W().player;const ts=targets(a),nonObj=ts.filter(x=>x.team!=='object'),pool=nonObj.length?nonObj:ts;return pool.sort((x,y)=>Math.abs(x.x-a.x)-Math.abs(y.x-a.x))[0];}
   function updateEnemy(a,dt){
     const w=W(),c=ctx();if(a.dead || w.cine || !w.combat || !w.player || w.player.hp<=0)return;
     // brain 的缠住状态需要收到每帧，其他动作仍由同一个状态机结算。
     G.enemyUltimate?.tick(a,dt,c);
     const blocked=motionTick(a,dt),brain=a.brain || kitOf(a).brain;
-    if(a.rootT>0 && brain){brain(a,dt,c);return;}if(blocked)return;
+    if(a.rootT>0){
+      a.tele=null;a.atk=null;a._counter=false;a.ghostOn=false;
+      if(a.mem){a.mem.dash=null;if(a.mem.stance){a.mem.stance=false;a.outline=null;}}
+      if(a.stand&&a.stand.mode==='act'&&a.stand.pose==='block')a.stand.idle();
+      if(a.state==='attack'||a.state==='rushEnd'||a.state==='windup'){state(a,'idle');play(a,a.idleAnim || 'idle');}
+      if(a.cid==='towergray'&&brain)brain(a,dt,c);
+      return;
+    }
+    if(blocked)return;
     if(a.tele){a.tele.t+=dt;const k=kitOf(a);if(k.onWarnTick)k.onWarnTick(a,a.tele.t/a.tele.dur);if(a.tele.t>=a.tele.dur){const q=a.tele;startMove(a,q.move,{elapsed:q.elapsed});}return;}
     if(a.atk){moveTick(a,dt);if(brain)brain(a,0,c);return;}
     if(a._counter){a._counter=false;a.chainT=0;G.AI.tele(a,CFG.rushCap.counter);return;}
@@ -506,8 +604,13 @@
       if(s.homing && t){let delta=Math.atan2(t.y-s.y,t.x-s.x)-s.ang;delta=Math.atan2(Math.sin(delta),Math.cos(delta));s.ang+=clamp(delta,-s.homing*d,s.homing*d);s.vx=Math.cos(s.ang)*(s.speed ?? 160);s.vy=Math.sin(s.ang)*(s.speed ?? 160);}
       const x0=s.x,y0=s.y,sx0=s.bx!=null?s.bx:x0;s.bx=null;s.t+=d;
       if(s.curve){const xy=point(s.curve,clamp(s.t/(s.curveDur||1),0,1));s.x=xy[0];s.y=xy[1];s.ang=Math.atan2(s.y-y0,s.x-x0);}else{s.x+=s.vx*d;s.y+=s.vy*d;}
-      s.z+=(s.vz || 0)*d;s._travel+=Math.hypot(s.x-x0,s.y-y0);s.life-=d;
-      const ts=targets(s.owner || {team:s.side==='enemy'?'enemy':'player'});
+      if(s.pathTail && d>0){s.pathTail.push([x0,y0,s.z]);if(s.pathTail.length>6)s.pathTail.shift();}
+      if(s.trackZ && t){const tz=(t.z||0)+20;s.z+=clamp(tz-s.z,-140*d,140*d);}else s.z+=(s.vz || 0)*d;s._travel+=Math.hypot(s.x-x0,s.y-y0);s.life-=d;
+      // 显式忽略物件的弹体，在结算命中和溅射前排除物件，避免提前触发爆炸并消弹。
+      const ts=s.noObjects ? targets(owner).filter(a=>a.team!=='object') : targets(owner);
+      // 同一帧跨过两者时，按弹道前后拦截，不按角色加入场景的先后。
+      if (s.side === 'enemy' && w.stage.sandDecoy)
+        ts.sort((a,b)=>(a.x-b.x)*(s.x-sx0)+(a.y-b.y)*(s.y-y0));
       for(const t of ts){if(s.dead)break;
         if(t.team==='enemy' && s.side==='player' && !s.nearSet.has(t.uid) && (s.x-t.x)*(t.facing||1)>=0 && Math.abs(t.x-s.x)<=80 && Math.abs(t.y-s.y)<=16){s.nearSet.add(t.uid);const fn=t.onShotNear || kitOf(t).onShotNear;fn&&fn(t,s,ctx());if(s.dead)break;}
         const r=s.hitR,rx=r[0]+(t.bodyW || 6)*(t.scale || 1),ry=r[1],rz=r[2];
@@ -516,7 +619,7 @@
         const dx=s.x-sx0,dy=s.y-y0,u=clamp(((t.x-sx0)*dx+(t.y-y0)*dy)/(dx*dx+dy*dy || 1),0,1),cross=Math.abs(sx0+dx*u-t.x)<=rx && Math.abs(y0+dy*u-t.y)<=ry && Math.abs(s.z-(t.z || 0)-20)<=rz;
         if(!cross || (s.ground||s.fromGround) && t.z>=4 || s.hitSet.has(t.uid))continue;
         const first=!s.firstT.has(t.uid);if(first)s.firstT.set(t.uid,now());const rr=hit(s.owner,t,s,{src:s,shot:s,first});
-        if(rr.parry)continue;if(rr.evade || rr.invuln)continue;s.hitSet.add(t.uid);if(rr.dmg&&s.stopAllFirst&&!s._group.stopped){s._group.stopped=true;G.hitStopAll(s.stopAllFirst);}if(rr.dmg&&s.explodeFx)fxAt('explosion',{x:s.x,y:s.y-s.z,size:s.explodeFx},s.owner,.35);s.onHit&&s.onHit(s,t,rr);if(s.splash)for(const tt of ts)if(tt!==t && Math.hypot(tt.x-t.x,(tt.y-t.y)*2)<=s.splash.r)hit(s.owner,tt,Object.assign({},s,{dmg:s.splash.dmg}));if(!s.pierce || s.hitSet.size>s.pierce)s.dead=true;
+        if(rr.parry)continue;if(rr.evade || rr.invuln)continue;s.hitSet.add(t.uid);if(rr.dmg&&s.stopAllFirst&&!s._group.stopped){s._group.stopped=true;G.hitStopAll(s.stopAllFirst);}if(rr.dmg&&s.explodeFx)fxAt('explosion',{x:s.x,y:s.y-s.z,size:s.explodeFx},s.owner,.35);s.onHit&&s.onHit(s,t,rr);if(s.splash)for(const tt of ts)if(tt!==t && Math.hypot(tt.x-t.x,(tt.y-t.y)*2)<=s.splash.r)hit(s.owner,tt,Object.assign({},s,{dmg:s.splash.dmg}));if(t.team==='decoy' || !s.pierce || s.hitSet.size>s.pierce)s.dead=true;
       }
       // range = 射程（px）：飞满就熄（s.fizzle 给熄灭特效），在射程内照常判定
       const ar=ctx()?ctx().spec.arena:[w.stage.x0,w.stage.x1],spent=s.life<=0 || s.travel&&s._travel>=s.travel || s.range!=null&&s._travel>=s.range;
@@ -542,7 +645,7 @@
     return {p,ctx:c,valid,
       wait(sec){const end=now()+sec;return guardedWait(G.until(()=>!valid()||now()>=end));},
       until(fn,timeout=5){const start=now();return guardedWait(G.until(()=>!valid()||fn()||now()>=start+timeout));},
-      target:(range=Infinity)=>valid()?nearestTarget(p,range):null,
+      target:(range=Infinity,frontFirst=false)=>valid()?nearestTarget(p,range,p,frontFirst):null,
       aim(t){if(!valid()||!alive(t))return p.facing<0?Math.PI:0;const dx=t.x-p.x;if(dx)p.facing=Math.sign(dx);return Math.atan2(t.y-p.y,dx);},
       dash(x,y,d){if(!valid())return Promise.resolve();const st=W().stage;if(st){const [lo,hi]=st.bounds();x=clamp(x,lo,hi);y=clamp(y,st.yMin,st.yMax);}return tweenTo(p,x,y,d);},
       front:(x0,x1,depth)=>({x0:Math.min(p.x+p.facing*x0,p.x+p.facing*x1),x1:Math.max(p.x+p.facing*x0,p.x+p.facing*x1),y0:p.y-depth,y1:p.y+depth}),
@@ -603,7 +706,17 @@
       if(s.kind==='img')continue;const x=s.x-cx,y=s.y-s.z-cy;
       if(s.draw){s.draw(P,x,y,s);continue;}
       // 弹体外观沿用真实弹道，视觉放大不改变碰撞范围。
-      if(s.kind==='gem')G.FX.gem(P,x,y,{size:s.big?2:1,vx:s.vx,vy:s.vy,trail:s.big?32:16});
+      if(s.kind==='gem'){
+        if(s.pathTail && s.pathTail.length>1){
+          for(let i=1;i<s.pathTail.length;i++){
+            const a=s.pathTail[i-1],b=s.pathTail[i],az=a[2]==null?s.z:a[2],bz=b[2]==null?s.z:b[2];
+            px.line(P,x+a[0]-s.x,y+s.z+a[1]-s.y-az,x+b[0]-s.x,y+s.z+b[1]-s.y-bz,s.colour||'#50ff9a',.16+.09*i);
+          }
+          const last=s.pathTail[s.pathTail.length-1],lz=last[2]==null?s.z:last[2];
+          px.line(P,x+last[0]-s.x,y+s.z+last[1]-s.y-lz,x,y,s.accent||'#b8ffd8',.75);
+        }
+        G.FX.gem(P,x,y,{size:s.big?2:1,vx:s.vx,vy:s.vy,trail:s.pathTail?8:s.big?32:16});
+      }
       else if(s.kind==='ankh'){
         const size=s.visualSize || s.size || 34,sp=Math.hypot(s.vx,s.vy);
         if(sp>1)for(let i=5;i>0;i--)G.FX.fireball(P,x-s.vx/sp*i*7,y-s.vy/sp*i*7,size*.14*(1-i/7),{heat:1-i*.08,alpha:1-i*.12});
@@ -638,7 +751,7 @@
     if(G.J25 && G.J25.drawPixel)G.J25.drawPixel(P,layer);
   }
   function drawShot(g,s,cx,cy){if(s.image && typeof s.image==='object'){const a=G.atlas(s.image.cid);a.draw(g,s.image.logical || s.anim || 'idle',Math.floor(s.t*12),s.x-cx,s.y-s.z-cy,{flip:s.vx<0});}else {const im=G.image(s.image);if(im)g.drawImage(im,s.x-cx-im.width/2,s.y-s.z-cy-im.height/2);}}
-  G.combat={CFG,assistTotal,assistK,updatePlayer,updateAlly,updateEnemy,updateShots,updateHazards,drawPixel,drawShot,startMove,hitCheck,hit,ko,shoot,hazard,gainEnergy,special,bossFinish,kitOf,resetActor,settleRush,cancelRush,warnDur,fxAt,tweenTo,tokens,walkTo,ghostBurst,createC,standFront,shotOrigin,hittableZ,midY};
+  G.combat={CFG,interrupt,targetOf,assistTotal,assistK,updatePlayer,updateAlly,updateEnemy,updateShots,updateHazards,drawPixel,drawShot,startMove,hitCheck,hit,ko,shoot,hazard,gainEnergy,special,bossFinish,kitOf,resetActor,settleRush,cancelRush,warnDur,fxAt,tweenTo,tokens,walkTo,ghostBurst,createC,standFront,shotOrigin,hittableZ,midY};
   G.AI={dist:(e,t)=>Math.hypot(e.x-t.x,e.y-t.y),aligned:(e,t,dy=6)=>Math.abs(e.y-t.y)<=dy,approach:(e,t,keep,dt)=>{if(Math.abs(t.x-e.x)>keep)walkTo(e,t.x-Math.sign(t.x-e.x)*keep,t.y,dt,e.speed);},kite:(e,t,keep,dt)=>walkTo(e,t.x-Math.sign(t.x-e.x)*keep,t.y,dt,e.speed),
     pickMove(e,c){const t=targetOf(e);if(!t)return null;if(e.pattern)return this.next(e);const ids=(e.moves || []).filter(id=>{const m=getMove(id),r=m && (m.melee!==false?ckReach(m.range):m.range);return m && !(e.moveCd[id]>0) && (!r || Math.abs(e.x-t.x)>=r[0] && Math.abs(e.x-t.x)<=r[1]) && (!m.cond || m.cond(e,t,c));});let n=ids.reduce((s,id)=>s+(getMove(id).weight==null?1:getMove(id).weight),0)*Math.random();return ids.find(id=>(n-=getMove(id).weight==null?1:getMove(id).weight)<=0) || null;},
     next(e){if(!e.pattern || !e.pattern.length)return null;return e.pattern[e.patternI++%e.pattern.length];},

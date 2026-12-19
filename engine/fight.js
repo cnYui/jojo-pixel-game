@@ -14,7 +14,7 @@
     const run=G.runId, active=()=>run===G.runId&&W.fight===c;
     const guard=async p=>{try{await Promise.race([Promise.resolve(p),G.until(()=>!active())]);return active();}catch(e){if(G.cancelled(e))return false;throw e;}};
     const members=(G.party.members||[]).slice();
-    const stateKeys=['team','visible','follow','followSlot','minHp','speed','dmgOut','dmgIn','scale','alpha','z','frozen','hold','untargetable','hidden','controlReverseUntil','x','y'];
+    const stateKeys=['team','visible','follow','followSlot','minHp','speed','atkSpeed','dmgOut','dmgIn','scale','alpha','z','frozen','hold','untargetable','hidden','controlReverseUntil','x','y'];
     const capture=a=>({a,values:Object.fromEntries(stateKeys.map(k=>[k,a[k]]))});
     // 开战前放开玩家和指定队长：剧情里的 S.pose（坐姿 / 倒地 / 被附身）会把 hold 置真，换图和 S.party 都不会解除队长的 hold，
     //   带着它进战斗，玩家一步也走不动、不能挡 / 闪 / 放大招（第 6 章梦一 40 s 动不了、第 9 章第三战都踩过）。
@@ -33,7 +33,7 @@
         const x=e.x==null?(e.side==='left'?spec.arena[0]+20:spec.arena[1]-24):e.x,y=e.y==null?W.player.y:e.y;
         let a=e._obj;if(!a){a=e._obj=(e.actor&&actor(e.actor))||new G.Actor(cid,x,y,Object.assign({},e,{kit:k,team:e.team||'enemy'}));
           if(k){a.kit=k;a.moves=k.moves||[];a.brain=k.brain||null;}for(const key of ['boss','name','poiseMax','speed','bodyW','fly','pivotMode','onHitBy','dmgMul','armor','koStyle','brain'])if(e[key]!=null)a[key]=e[key];if(e.pivot)a.pivotMode=e.pivot;
-          a.team=e.team||'enemy';if(e.hp!=null)a.maxHp=e.hp;defaults.set(a,{speed:a.speed,minHp:a.minHp,skin:a.skin,koStyle:a.koStyle,dmgIn:a.dmgIn,dmgOut:a.dmgOut,hold:a.hold,frozen:a.frozen,alpha:a.alpha});}
+          a.team=e.team||'enemy';if(e.hp!=null)a.maxHp=e.hp;defaults.set(a,{speed:a.speed,atkSpeed:a.atkSpeed,minHp:a.minHp,skin:a.skin,koStyle:a.koStyle,dmgIn:a.dmgIn,dmgOut:a.dmgOut,hold:a.hold,frozen:a.frozen,alpha:a.alpha});}
         if(!W.stage.actors.includes(a))W.stage.actors.push(a);if(!managed.includes(a))managed.push(a);
         const def=defaults.get(a);G.combat.resetActor(a);if(def)Object.assign(a,def);a.x=x;a.y=y;a.z=e.z||0;a.hold=e.hold==null?a.hold:!!e.hold;a.visible=true;a.untargetable=!!e.untargetable;a.phaseI=0;a.patternI=0;a.moveCd={};a.cool=.6;a._koDone=false;a._finishing=null;a._phaseDone=new Set();a._enemySpec=e;a.phases=e.phases||[];
         if(spec.finish)a.koStyle=spec.finish;if(e.minHp!=null)a.minHp=e.minHp;if(a.stand)a.stand.summon({instant:true});return a;
@@ -166,7 +166,7 @@
         W.combat=false;W.free=false;for(const a of W.stage.actors)G.combat.settleRush(a);W.free=previous.free;W.cine=null;W.stage.x0=previous.x0;W.stage.x1=previous.x1;W.shots=[];W.hazards=[];W.slow=1;G.time.clear();
         for(const a of managed){if(a.stand)a.stand.recall({instant:true});if(a.mem&&a.mem.buzz&&a.mem.buzz.stop)a.mem.buzz.stop(.05);}
         for(const a of managed)if(a.team==='object'||a.team==='npc')a.remove=true;
-        for(const s of saved){for(const k of stateKeys)if(k!=='x'&&k!=='y')s.a[k]=s.values[k];s.a.team=s.a===W.player?'player':s.values.team;if(s.a.stand)s.a.stand.recall();}
+        for(const s of saved){G.combat.kitOf(s.a).onReset?.(s.a);for(const k of stateKeys)if(k!=='x'&&k!=='y')s.a[k]=s.values[k];s.a.team=s.a===W.player?'player':s.values.team;if(s.a.stand){s.a.stand.skin=null;s.a.stand.recall();}}
         G.party.locked=previous.locked;if(G.party.rebuildFollow)G.party.rebuildFollow();G.uifx.vsTag(null);G.input.lockOk(.8);G.hud.reset();G.ui.hints=[];G.battleScore?.finish(c);W.fight=null;G.post.filter('sepia',null);
       }
       listeners.clear();const i=W.ticks.indexOf(tick);if(i>=0)W.ticks.splice(i,1);

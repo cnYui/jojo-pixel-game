@@ -76,13 +76,20 @@
     const im = G.image(key);
     if (!im) return Promise.resolve(false);
     if (G.ready(im)) return Promise.resolve(true);
-    if (typeof im.decode === 'function') {
-      return im.decode().then(() => true, () => { G.dbg.missingImg.add(String(key)); return false; });
-    }
-    return new Promise((res) => {
-      im.addEventListener('load', () => res(true), { once: true });
-      im.addEventListener('error', () => { G.dbg.missingImg.add(String(key)); res(false); }, { once: true });
+    // 并发解码拒绝不等于网络加载失败；等资源完成再判断能否绘制，坏图仍要报错。
+    const checkLoaded = () => new Promise(resolve => {
+      const finish = () => {
+        im.removeEventListener('load', finish);
+        im.removeEventListener('error', finish);
+        const ready = G.ready(im);
+        if (!ready) G.dbg.missingImg.add(String(key));
+        resolve(ready);
+      };
+      if (im.complete) return finish();
+      im.addEventListener('load', finish);
+      im.addEventListener('error', finish);
     });
+    return typeof im.decode === 'function' ? im.decode().then(() => true, checkLoaded) : checkLoaded();
   }
 
   G.res = {

@@ -10,29 +10,31 @@
     hp: 120, speed: 60, standId: 'magred',
     combo: ['AV_J1', 'AV_J2', 'AV_J3'],
     rush: {
-      tick: f(6), dmg: 4, push: 1, reach: [8, 96], depth: 10, loop: 'fire_loop', voice: null, word: 'ゴオオッ', wordEvery: f(24),
-      fx: 'fire', accent: '#ffb070', finisher: 'AV_FIN', cuttable: true, fire: true,
-      tickSfx: 'fire_burst', tickSfxEvery: f(18), tickSfxRate: 1.3, tickSfxVol: 0.5,
+      tick: f(5), dmg: 4, push: 1, reach: [6, 52], depth: 10, loop: null, voice: null, word: 'ゴオッ', wordEvery: f(24),
+      accent: '#ffb070', finisher: 'AV_FIN', pose: 'punch',
+      hitSfx: 'punch', hitFx: [{ name: 'fire_burst', kw: { size: 13, dur: 0.22 }, life: 0.22 }],
     },
     // L 火墙（规划 §3.3）：按住格挡时身前一道 fire(w 10, h 30, intensity .7)，松手 / 被打 / 出招就收（combat.state）
     guard: { pose: 'block', fx: { name: 'fire', kw: { w: 10, h: 30, intensity: 0.7 }, dx: 16 } },
-    technique: { name: '地火柱', move: 'AV_PILLAR' },
+    technique: { name: '火球术', move: 'AV_FIREBALL' },
     parry: { effect: 'root', dur: f(40), fx: 'firerope' }, dodge: {},
     special: { name: '十字火焰风暴', title: 'avdol', bg: 'menace', colours: ['#5a1010', '#2a0608', '#a0301a'], run: spAvdol },
     explore: { pose: 'punch' }, grunt: 'grunt_avdol',
   };
   async function spAvdol(p, C) {
     const target = C.target();
-    C.aim(target);                                  // 只用来把人转向最近的敌人；火焰不再朝敌人斜着飞 / 追着拐弯，沿转好后的朝向水平直飞（2026-10-11 用户要求）
-    const ang = p.facing < 0 ? Math.PI : 0;
+    const ang = C.aim(target);
     C.stand('cast', { dx: 12, hold: true });   // 双手前推（punch_heavy 2026-10-10 起是重拳帧；大招照旧 cast）
     C.sfx('crossfire');
-    // 安卡在红色魔术师伸出的手上聚起来，再从手上飞出去（以前从阿布德尔身上、离地 24 px 飞出，大安卡整个压在他身上）
+    // 安卡在红色魔术师伸出的手上聚起来，再从手上飞出去
     const h0 = C.hand(24, 32);
     C.fx('fire_ankh', { x: h0.x, y: h0.y - h0.z, size: 54, grow: 0.18 }, { life: 0.2 });
     await C.wait(0.18);
     const s = C.shoot(Object.assign({}, M.AV_U_ANKH, {
-      ang, homing: 0, hitR: [12, 14, 26], visualSize: 76,       // 不追踪；直飞靠纵深判定吃敌人，从 10 放宽到 14（和重拳的纵深一样）
+      // 只对锁敌的常规大招穿物，场上只剩可破坏物件时仍允许直接命中。
+      noObjects: target?.team === 'enemy',
+      ang, homing: 8.0, homingTarget: target, trackZ: true, speed: 270, life: 1.5, range: 320,
+      hitR: [14, 16, 40], visualSize: 76, noEvade: true, guard: 'none',
       onHit: (sh, t) => {
         C.impact(['invert', 'red'], f(2), f(8));
         C.flash(f(9), 0.7, '#ffffff');
@@ -42,7 +44,7 @@
         C.fx('shockwave', { x: sh.x, y: sh.y - sh.z, r_max: 78, dur: 0.45, colour: '#ffb020' });
       },
     }), C.hand(24, 32));
-    await C.until(() => !s || s.dead, 1.4);
+    await C.until(() => !s || s.dead, 1.6);
     await C.wait(0.35);
   }
   // 十字火焰风暴·Special（第 2 战阶段 4，剧情专用 U 的 run 里调用：G.KITS.avdol.crossfireSp(p, C)）：

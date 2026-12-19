@@ -65,12 +65,18 @@ def span_of(last):
 def collect():
     """(相对路径, 源文件) 列表。"""
     files = [('index.html', os.path.join(GAME, 'index.html')), ('main.js', os.path.join(GAME, 'main.js'))]
-    for sub in ('engine', 'story', 'data'):
-        d = os.path.join(GAME, sub)
-        for n in sorted(os.listdir(d)):
-            p = os.path.join(d, n)
-            if os.path.isfile(p) and n.endswith('.js'):
-                files.append((sub + '/' + n, p))
+    for sub in ('engine', 'story'):
+        for root, dirs, names in os.walk(os.path.join(GAME, sub)):
+            dirs.sort()
+            for n in sorted(names):
+                if n.endswith('.js'):
+                    p = os.path.join(root, n)
+                    files.append((os.path.relpath(p, GAME).replace(os.sep, '/'), p))
+    d = os.path.join(GAME, 'data')
+    for n in sorted(os.listdir(d)):
+        p = os.path.join(d, n)
+        if os.path.isfile(p) and n.endswith('.js'):
+            files.append(('data/' + n, p))
     for root, dirs, names in os.walk(os.path.join(GAME, 'src')):
         dirs.sort()
         for n in sorted(names):

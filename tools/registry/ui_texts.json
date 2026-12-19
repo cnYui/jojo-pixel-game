@@ -154,6 +154,8 @@
     "看穿！": { "size": 32, "colour": "#ffffff", "outline": "#2050c0", "owidth": 3 },
     "破绽！": { "size": 32, "colour": "#ffe040", "outline": "#3a0a00", "owidth": 3 },
     "残像！": { "size": 32, "colour": "#d8e4ff", "outline": "#1a1a3a", "owidth": 3 },
+    "卸甲！": { "size": 32, "colour": "#90e0ff", "outline": "#102040", "owidth": 3 },
+    "穿甲！": { "size": 32, "colour": "#ffe080", "outline": "#1a1a3a", "owidth": 3 },
     "它躲开了！": { "size": 28, "colour": "#ffffff", "outline": "#000000", "owidth": 2 },
     "被劈开了！": { "size": 28, "colour": "#ffffff", "outline": "#000000", "owidth": 2 },
     "……没用": { "size": 28, "colour": "#ffffff", "outline": "#000000", "owidth": 2 },

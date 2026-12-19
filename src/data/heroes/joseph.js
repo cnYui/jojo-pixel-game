@@ -12,7 +12,7 @@
     //   本体摆 cmd_hold（joseph.vine_hold：手臂伸直握拳拽住藤蔓、轻微抖动的 2 帧循环）；以前写死 cmd，甩藤放完定在“收势”帧
     rush: { tick: f(6), dmg: 4, push: 1, reach: [8, 64], depth: 10, loop: null, voice: null, word: null, fx: 'vines',
       accent: '#d0a0ff', hitSfx: 'vine', finisher: 'JS_FIN', relash: true, vineLen: 54, hamon: true, body: 'cmd_hold' },
-    guard: { pose: 'block' }, technique: { name: '波纹荆棘', move: 'HP_VINE' }, parry: { effect: 'root', dur: f(30) }, dodge: {},
+    guard: { pose: 'block' }, technique: { name: '黄金波纹刺', move: 'HP_VINE' }, parry: { effect: 'root', dur: f(30) }, dodge: {},
     special: { name: '波纹疾走', title: 'joseph', bg: 'radial', colours: ['#20305a', '#101830', '#3050a0'], run: spJoseph },
     explore: { pose: 'punch' }, grunt: 'grunt_joseph',
   };

@@ -2707,6 +2707,26 @@ kYYYYYYYYYYk
       dotA(P,x+Math.cos(a)*dist,y+Math.sin(a)*dist-u*size,ember,fade);
     }
   };
+  // Patch pixelfx（MIT，见 vendor/pixelfx-LICENSE.txt）。以爪痕中心对准命中点，而不是素材的脚点。
+  const RAKE_PAL = ['#492013','#763515','#b76322','#e28e24','#ffbe3f','#ffdf82','#fff4ca','#ffffff'];
+  FX.sand_rake = function (P,x,y,t,t0,kw) {
+    const dt = t-t0, end = kw.index === 2, scale = end ? 1.15 : .88;
+    const dir = kw.dir * (kw.index === 1 ? -1 : 1);
+    const key = 'rake:' + rnd(t0 * 60) + ':' + kw.index;
+    const age = dt*(end ? 1.72 : 2.6);
+    const ok = jfxBlit(P,key,'melee/claw-swipe',age,x-dir*39*scale,y-17+22*scale,{
+      scale, flip:dir<0, seed:kw.index+7, palette:RAKE_PAL,
+    });
+    if (end) jfxBlit(P,key+':cross','melee/double-slash',dt*1.58,x-dir*38,y+5,{
+      scale:.9, flip:dir<0, seed:11, palette:RAKE_PAL.slice(1),
+    });
+    // 测试场和裁剪包未加载特效库时也保留三条清晰的爪痕。
+    if (!ok) for (let j=-1; j<=1; ++j) {
+      const tx = x+j*7, alpha = clamp(1-age/.8);
+      px.line(P,tx+dir*11,y-33,tx-dir*9,y-3,'#ffc34a',alpha,3);
+      px.line(P,tx+dir*11,y-33,tx-dir*9,y-3,'#fff9da',alpha,1);
+    }
+  };
 
   // =================================================================== 实例系统 G.fx（技术约定 §4.6.3）
   // 每个函数的位置参数名（不含 P、kw）。't' = 当前时刻；'t0' = 生成时刻；其余从 kw 里按名字取。
@@ -2731,6 +2751,7 @@ kYYYYYYYYYYk
     cap_shadow: ['x', 'y', 't', 't0'], clash_sparks: ['t', 't0', 't1', 'cx', 'cy'], zone_warn: ['x0', 'y0', 'x1', 'y1', 't', 't0'],
     warn_line: ['pts', 't', 't0'], draw_route: ['stops', 't', 't0', 't1'], flame_pointer: ['x', 'y', 't', 't0'], scent_line: ['pts', 't', 't0'],
     inhale_stream: ['x','y','t','t0'], fire_burst: ['x','y','t','t0'], blood: ['x','y','t','t0'], meteor: ['x','y','t','t0'],
+    sand_rake: ['x','y','t','t0'],
   };
   FX._SIG = SIG;
   const XK = new Set(['x', 'x0', 'x1', 'cx', 'X']);           // space 'world' 时减 G.cam.x

@@ -9,38 +9,39 @@
   M.AV_J1 = {
     slot: 'J1', body: 'cmd', stand: 'punch', standDx: 14, dur: f(20), active: [f(6), f(10)], from: 'body',
     reach: [6, 42], depth: 8, dmg: 10, push: 6, energy: 2, poiseDmg: 10, stop: f(3), link: f(10), cancel: f(10), step: 2,
-    sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#ff9040', shake: [1, f(6)], fire: true, cuttable: true,
-    hitFx: [{ name: 'fire', kw: { w: 8, h: 10 }, life: 0.2 }], hitSfx2: { name: 'fire_burst', vol: 0.35 },
+    sfx: 'whoosh', sfxHit: 'punch', fxHit: 'light', accent: '#ff9040', shake: [1, f(6)],
+    hitFx: [{ name: 'fire_burst', kw: { size: 15, dur: 0.28 }, life: 0.28 }, { name: 'fire_chunks', kw: { n: 4, speed: 42 }, life: 0.4 }],
   };
   M.AV_J2 = Object.assign({}, M.AV_J1, { slot: 'J2', sfxSeed: 1 });
-  // J3 火球：9 / — / 16，速度 200、半径 6，18 + 燃烧 2 × 4，击退 24，6f 全局，ゴオッ
-  //   2026-10-09 晚（用户截图：火从替身拳头出来，火球却从地上冒出来）：火球从红色魔术师 cast 帧的手上出
-  //   （替身身前 22 px = 本体前约 34 px、离替身脚底 34 px），朝面向飞 130 px 后化成一团烟和火星熄灭 = 射程约 165 px（从阿布德尔身前算，
-  //   规划 §3.3 阿布德尔）；射程内照常碰撞、爆炸、顿帧。以前出手点是阿布德尔脚底（z 0）：火球贴地飞，|z − 20| > 18 永远打不到站着的人，
-  //   燃烧也被角色自己的 burn 字段盖掉（combat.shotOrigin）
-  //   2026-10-10：替身改摆自己的重拳帧 magred.heavy（0 蓄火 0–9f → 1 直拳，火球在第 9f 从拳头上飞出）；重拳的拳头在替身身前 27 px、
-  //   离替身脚底 34 px，出手点跟着拳头挪到 27，射程 130 → 125，从阿布德尔身前算仍是约 165 px（12 + 27 + 125 = 164）
+  // J3 近战重拳：9 / 4 / 16，判定 6–48，伤害 18，击退 24 + 小浮空，6f 全局，ゴオッ
   M.AV_J3 = {
-    slot: 'J3', body: 'cmd', stand: 'punch_heavy', standSeq: [[0, f(9)], [1, 99]], standDx: 12, dur: f(29), active: [f(9), f(13)], melee: false, from: 'stand',
-    fireAt: [f(9)], link: f(13), cancel: f(13), energy: 0, sfx: 'fire_burst', shotAhead: 27, shotZ: 34,
-    shot: { kind: 'fireball', speed: 200, life: 1.2, range: 125, fizzle: 'fire', r: 6, hitR: [7, 6, 22], dmg: 18, push: 24, energy: 2, stopAll: f(6),
-      burn: { dmg: 4, n: 2, tick: 0.5 }, cuttable: true, slot: 'J3', word: 'ゴオッ', explodeFx: 18, poiseDmg: 25,
-      sfxHit: 'fire_burst', fxHit: 'heavy', accent: '#ff9040', shake: [3, f(15)] },
+    slot: 'J3', body: 'cmd', stand: 'punch_heavy', standSeq: [[0, f(9)], [1, 99]], standDx: 16, dur: f(29), active: [f(9), f(13)],
+    from: 'body', reach: [6, 48], depth: 10, dmg: 18, push: 24, launch: { z: 10, t: f(24) }, energy: 2, poiseDmg: 25,
+    stopAll: f(6), link: f(13), cancel: f(13), step: 3, sfx: 'whoosh', sfxHit: 'punch_heavy', fxHit: 'heavy',
+    accent: '#ff9040', shake: [3, f(15)], bump: 0.06, word: 'ゴオッ', flashTarget: f(2),
+    hitFx: [{ name: 'fire_burst', kw: { size: 22, dur: 0.36 }, life: 0.36 }, { name: 'fire_chunks', kw: { n: 6, speed: 55 }, life: 0.48 }],
   };
-  // 地火柱（技能键 I）：施法 12f；目标脚下冒火星 40f → 火柱 30f，伤 20，6f 全局，冷却 90f，fromGround
-  //   替身照旧摆 cast（双手前推放火；punch_heavy 2026-10-10 起指向重拳帧，这里写明 cast，画面和以前一样）
+  // 地火柱（供测试或关卡机关复用）
   M.AV_PILLAR = {
     slot: 'guardAttack', body: 'cmd', stand: 'cast', standDx: 8, dur: f(12), active: [f(2), f(4)], melee: false,
     link: 99, cancel: f(12), energy: 0, sfx: 'fire_burst', sfxRate: 0.8, cd: f(90),
     pillar: { r: 10, warn: f(40), dur: f(30), dmg: 20, energy: 2, stopAll: f(6), front: 64, launch: { z: 14, t: f(30) }, word: 'ゴオッ' },
   };
-  // 连打 火焰洪流：每 6f 一击 4，判定 8–96 ±10，每击可被斩火
-  //   爆炎：替身重拳（0 蓄火 0–6f → 1 直拳出火球，盖住判定 6–10f）
+  // I 技能 远程火球：按一下 I 往前扔出一颗火球
+  M.AV_FIREBALL = {
+    slot: 'technique', body: 'cmd', stand: 'cast', standDx: 12, dur: f(22), active: [f(6), f(10)], melee: false, from: 'stand',
+    fireAt: [f(6)], link: 99, cancel: f(14), shotAhead: 24, shotZ: 32, cd: 1.4, energy: 0, sfx: 'fire_burst', accent: '#ff9040',
+    shot: { kind: 'fireball', speed: 230, life: 1.2, range: 175, fizzle: 'fire', r: 7, hitR: [8, 8, 22], dmg: 20, push: 18, energy: 4,
+      burn: { dmg: 4, n: 2, tick: 0.5 }, cuttable: true, slot: 'technique', word: 'ゴオッ', explodeFx: 20, poiseDmg: 20,
+      sfxHit: 'fire_burst', fxHit: 'heavy', accent: '#ff9040', shake: [2, f(10)] },
+  };
+  // 连打终结：近战爆炎重拳，去掉横向火焰条
   M.AV_FIN = {
-    slot: 'fin', body: 'cmd', stand: 'punch_heavy', standSeq: [[0, f(6)], [1, 99]], standDx: 12, dur: f(34), active: [f(6), f(10)], from: 'body',
-    reach: [8, 96], depth: 12, dmg: 16, push: 40, energy: 4, poiseDmg: 25, stopAll: f(8), link: 99, cancel: f(10),
-    sfx: null, sfxHit: 'explosion', sfxVol: 0.6, fxHit: 'finisher', accent: '#ff7a30', shake: [3, f(15)], bump: 0.08,
-    flashTarget: f(2), fire: true, cuttable: true, hitFx: [{ name: 'explosion', kw: { size: 28 } }],
+    slot: 'fin', body: 'cmd', stand: 'punch_heavy', standSeq: [[0, f(6)], [1, 99]], standDx: 16, dur: f(34), active: [f(6), f(10)], from: 'body',
+    reach: [6, 54], depth: 10, dmg: 18, push: 40, launch: { z: 20, t: f(32) }, energy: 4, poiseDmg: 25, stopAll: f(8), link: 99, cancel: f(10),
+    sfx: 'whoosh', sfxHit: 'crit', fxHit: 'finisher', accent: '#ff7a30', shake: [3, f(15)], bump: 0.08,
+    flashTarget: f(2), word: 'ゴオオッ',
+    hitFx: [{ name: 'fire_burst', kw: { size: 26, dur: 0.42 }, life: 0.42 }, { name: 'fire_chunks', kw: { n: 8, speed: 65 }, life: 0.52 }],
   };
   // U 十字火焰风暴：追踪安卡 ≤ 40f，75 + 燃烧 5 × 4 + 周围 48 px 溅射 20，击退 50，12f 全局，invert → red
   M.AV_U_ANKH = {

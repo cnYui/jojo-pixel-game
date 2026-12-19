@@ -10,7 +10,7 @@
   //   火照样被劈开，真人觉得判定不讲理；而且挨打一结束马上又举剑，J3 火球、连打总被劈开，追击打不出来
   const STANCE_OUTLINE = '#c8d8ff';
   const CHARIOT_OPEN_T = 0.7;   // 挨打（或被弹反硬直结束）以后多久不举剑：追击的空档
-  const stanceUp = (e) => !!(e.mem.stance && (e.state === 'idle' || e.state === 'walk'));
+  const stanceUp = (e) => !(e.rootT > 0) && !!(e.mem.stance && (e.state === 'idle' || e.state === 'walk'));
   // 正面的火被劈开：剑光 + 「被劈开了！」（0.4 s 最多冒一次，连打每 6f 一击不会叠成一团）
   function chariotCutFx(e, x, y) {
     const now = G.clk.world;
@@ -30,6 +30,7 @@
     },
     onHitBy(e, att, move, info) {
       if (!att || !move) return null;
+      if (e.rootT > 0) { e.mem.stance = false; return null; }
       const front = (att.x - e.x) * e.facing >= 0;
       const fire = move.cuttable && !move.fromGround;
       // 剑之结界（阶段 4）：左右来的安卡都被劈开（规划“4 个安卡全被切开”），只有地底下来的火切不到

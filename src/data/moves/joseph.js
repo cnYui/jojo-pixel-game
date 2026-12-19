@@ -23,12 +23,15 @@
   };
   M.HP_VINE = {
     slot: 'technique', body: 'cmd2', stand: 'punch_heavy', dur: f(26), active: [f(6), f(12)], from: 'body',
-    reach: [0, 96], depth: 10, dmg: 16, push: 0, root: 0.8, rootBoss: 0.8, rootImmune: 2.0,
-    energy: 4, poiseDmg: 20, guard: 'pierce', cd: 1.6, stop: f(4), link: 99, cancel: f(18),
-    sfx: 'vine', sfxHit: 'hamon', fxHit: 'heavy', accent: '#ffd83c', word: 'ギュルッ', vineLen: 84, vineHold: f(10), flashTarget: f(2),
+    reach: [0, 156], depth: 12, dmg: 24, push: 14, energy: 5, poiseDmg: 25, guard: 'pierce', cd: 1.8, stop: f(4), link: 99, cancel: f(16),
+    sfx: 'hamon', sfxHit: 'hamon', fxHit: 'heavy', accent: '#ffd83c', word: 'バチバチッ',
+    vineLen: 146, vineHold: f(10), vineColour: 'hamon', hamon: true, flashTarget: f(2),
+    onStart(a) {
+      G.combat.fxAt('sparkles', { x: a.x + (a.facing || 1) * 14, y: a.y - (a.z || 0) - 30, n: 6, radius: 10, colour: '#ffd83c', period: 0.28 }, a, 0.28);
+    },
     onHit(a, t) {
-      G.combat.fxAt('hamon', { x0: a.x + a.facing * 12, y0: a.y - (a.z || 0) - 30, x1: t.x, y1: G.combat.midY(t), strands: 3, colour: '#ffd83c' }, a, 0.25);
-      G.combat.fxAt('wrap', { h: Math.round(t.topPx() * (t.scale || 1) * 0.9), w: 14, n: 4, kind: 'vine' }, a, Math.max(0.3, t.rootT || 0), { follow: t });
+      G.combat.fxAt('hamon', { x0: a.x + a.facing * 12, y0: a.y - (a.z || 0) - 30, x1: t.x, y1: G.combat.midY(t), strands: 4, colour: '#ffd83c' }, a, 0.3);
+      G.combat.fxAt('hit_spark', { x: t.x, y: G.combat.midY(t), size: 18, colour: '#fff8c0', accent: '#ffb020' }, a, 0.22);
     },
   };
   M.JS_FIN = {
