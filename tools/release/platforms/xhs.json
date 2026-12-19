@@ -10,8 +10,8 @@
   ],
   "packaging": {
     "platform_dir": "tools/xhs",
-    "title_kbps": 40,
-    "audio_kbps": 32
+    "title_kbps": 32,
+    "audio_kbps": 24
   },
   "ads": {
     "provider": "小红书 miniTool",

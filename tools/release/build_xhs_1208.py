@@ -101,7 +101,7 @@ def compact_images(data, cache, background=False):
     cache.mkdir(parents=True, exist_ok=True)
     def convert(encoded):
         raw = base64.b64decode(encoded)
-        target = cache / (digest(raw) + ('-bg80' if background else '') + '.txt')
+        target = cache / (digest(raw) + ('-bg70' if background else '') + '.txt')
         if target.exists():
             try:
                 Image.open(io.BytesIO(base64.b64decode(target.read_text('ascii').split(',', 1)[1]))).verify()
@@ -111,7 +111,7 @@ def compact_images(data, cache, background=False):
             original = Image.open(io.BytesIO(raw)).convert('RGBA')
             buffer = io.BytesIO()
             if background:
-                original.save(buffer, 'WEBP', quality=80, method=4, alpha_quality=100, use_sharp_yuv=True)
+                original.save(buffer, 'WEBP', quality=70, method=4, alpha_quality=100, use_sharp_yuv=True)
             else:
                 original.save(buffer, 'WEBP', lossless=True, quality=100, method=4, exact=True)
             webp = buffer.getvalue()
@@ -521,6 +521,16 @@ def common_part(part, args, esbuild):
         if name.startswith('data/themes/') and name != 'data/themes/continued.js':
             continue
         data = path.read_bytes()
+        if name == 'data/themes/continued.js':
+            m_b64 = re.search(rb'([A-Za-z0-9+/=]{200,})', data)
+            if m_b64:
+                tdir = args.work_dir / 'themes'
+                tdir.mkdir(parents=True, exist_ok=True)
+                src_mp3, dst_mp3 = tdir / 'cont_in.mp3', tdir / 'cont_out.mp3'
+                src_mp3.write_bytes(base64.b64decode(m_b64[1]))
+                subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(src_mp3), '-ar', '32000', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '32k', '-map_metadata', '-1', str(dst_mp3)], check=True)
+                new_b64 = base64.b64encode(dst_mp3.read_bytes())
+                data = data[:m_b64.start(1)] + new_b64 + data[m_b64.end(1):]
         if name == 'engine/battle-score.js':
             data = re.sub(r'^(\s*[3-6]\s*:\s*)\[[^\]]*\]', r'\1[]', data.decode('utf-8'), flags=re.M).encode('utf-8')
         if name == 'engine/audio.js':
