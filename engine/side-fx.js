@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const G = window.G, bind = window.SideFxBind;
-  const part = Number(document.currentScript?.dataset.part);
+  const part = Number(document.documentElement.dataset.part);
   const art = part === 5 ? window.JOJO_FX_F24 : window.JOJO_FX_A;
   if (!bind || !art?.parts || !art.image || !G?.px || !G.D?.img) return;
   const imageKey = 'episode-fx/' + art.format;
