@@ -518,7 +518,11 @@ def common_part(part, args, esbuild):
     for index, (name, path) in enumerate(selected.items()):
         if name.startswith('data/music/') or re.fullmatch(r'data/sfx(?:_\d+)?\.js', name):
             continue
+        if name.startswith('data/themes/') and name != 'data/themes/continued.js':
+            continue
         data = path.read_bytes()
+        if name == 'engine/battle-score.js':
+            data = re.sub(r'^(\s*[3-6]\s*:\s*)\[[^\]]*\]', r'\1[]', data.decode('utf-8'), flags=re.M).encode('utf-8')
         if name == 'engine/audio.js':
             data = patch_audio(data.decode('utf-8')).encode('utf-8')
         if b'data:image/png;base64,' in data:

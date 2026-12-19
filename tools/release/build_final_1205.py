@@ -171,7 +171,7 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     for name,path in selected.items():
         if name=='data/music/title_song.js' or name.startswith('data/_'):
             continue
-        if platform == 'iqiyi' and name.startswith('data/themes/') and name != 'data/themes/continued.js':
+        if platform in ('iqiyi', '233', 'xhs') and name.startswith('data/themes/') and name != 'data/themes/continued.js':
             continue
         raw = path.read_bytes()
         proof[name] = digest(raw)
@@ -181,6 +181,9 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
             import iqiyi_sanitize
             raw_text = raw.decode('utf-8') if isinstance(raw, bytes) else raw
             raw = iqiyi_sanitize.sanitize_source_file(name, raw_text, part).encode('utf-8')
+        elif platform in ('233', 'xhs') and name == 'engine/battle-score.js':
+            raw_text = raw.decode('utf-8') if isinstance(raw, bytes) else raw
+            raw = re.sub(r'^(\s*[3-6]\s*:\s*)\[[^\]]*\]', r'\1[]', raw_text, flags=re.M).encode('utf-8')
         files[name] = compile_js(raw, esbuild).encode('utf-8')
     for name in list(files):
         if name.startswith('data/music/') or re.fullmatch(r'data/sfx(?:_\d+)?\.js',name):

@@ -159,11 +159,29 @@ def export_main(output, part, source_ref=SOURCE_REF):
     paths = [(game / name).as_posix() for name in files if name in tracked]
     if not set(files[:4]) <= tracked:
         raise ValueError('远程分支缺少游戏入口或引擎目录')
+    shared_root_refs = []
+    if game != Path('.'):
+        index_html = git('show', f'{commit}:{(game / "index.html").as_posix()}').decode('utf-8')
+        shared_root_refs = list(dict.fromkeys(
+            re.findall(r'<script\b[^>]*\bsrc="\.\./\.\./((?:data|engine)/[^"]+)"', index_html)
+        ))
+        paths.extend(ref for ref in shared_root_refs if ref not in paths)
     archive = output / 'source.zip'
     git('archive', '--format=zip', '--output=' + str(archive), commit, '--', *paths)
     source = output / 'source'
     with zipfile.ZipFile(archive) as package:
         package.extractall(source)
+    if game != Path('.') and shared_root_refs:
+        html_path = source / game / 'index.html'
+        html_text = html_path.read_text(encoding='utf-8')
+        for ref in shared_root_refs:
+            dst = source / game / ref
+            if dst.exists():
+                raise ValueError('共享根目录脚本与子工程路径冲突：' + ref)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source / ref, dst)
+            html_text = html_text.replace(f'src="../../{ref}"', f'src="{ref}"')
+        html_path.write_text(html_text, encoding='utf-8')
     return commit, source / game
 
 

@@ -10,7 +10,7 @@
   ],
   "packaging": {
     "platform_dir": "tools/xhs",
-    "title_kbps": 64,
+    "title_kbps": 40,
     "audio_kbps": 32
   },
   "ads": {
