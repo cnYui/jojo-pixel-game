@@ -1,6 +1,7 @@
 """在已确认的第三部 Q 版身体上绑定手臂，生成战斗和过场帧。"""
 
 import base64
+import hashlib
 import io
 import json
 import math
@@ -176,7 +177,10 @@ class Body:
                     (self.near[0][0] + round(near[0] * q), self.near[0][1] + round(near[1] * q)),
                     (self.far[0][0] + round(far[0] * q), self.far[0][1] + round(far[1] * q)))
                     for x, y, near, far in entries]
-            bound['poses']['sit'] = bound['poses']['seated']
+            # 共享坐姿的髋点在第 55 行；按本人的腰线下移上身及两臂，避免躯干和腿片断开。
+            drop = rig.get('seated_drop', 0)
+            bound['poses']['sit'] = [((x, y + drop), (nx, ny + drop), (fx, fy + drop))
+                for (x, y), (nx, ny), (fx, fy) in bound['poses']['seated']]
             bound['pose_modes'] = {'down': 'down'}
             self.q_body = q4.Body(spec, bound, image)
 
@@ -352,10 +356,56 @@ LEGACY_VARIANT_RIGS = {
 }
 
 
-def compile_poses():
+# 该批使用交付包校准帧自身的色板，不强塞旧版描边色，按源文件摘要防止串图。
+REDESIGN = frozenset("""
+    alessi cameo chaka devo dio fake_tennille holhorse holly jgeil kennyg khan
+    mariah midler_back ndoul nena nukesaku polnareff_possessed rubbersoul steelydan telence vanilla
+""".split())
+
+
+def load_p3_overrides(q4):
+    folder = ROOT / 'tools/art/q_chars'
+
+    class OriginalFolders:
+        # 其余角色仍交回原加载器，第四部的合同与文件完全不变。
+        def exists(self):
+            return folder.exists()
+
+        def iterdir(self):
+            return (path for path in folder.iterdir() if path.name not in REDESIGN)
+
+    result = q4.load_overrides(OriginalFolders())
+    records = json.loads(folder.with_name('q34_sources.json').read_text('utf-8'))
+    hashes = {entry['target']: entry['sha256'] for entry in records if entry['part'] == 3}
+    for actor in sorted(REDESIGN):
+        path = folder / actor
+        file = path / 'source.png'
+        raw = file.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != hashes[file.relative_to(ROOT).as_posix()]:
+            raise ValueError(f'{actor} 与第三部交付源帧不符')
+        image = Image.open(io.BytesIO(raw)).convert('RGBA')
+        box = image.getbbox()
+        rig = json.loads((path / 'rig.json').read_text('utf-8'))
+        if (image.size != SIZE or not box or box[3] != PIVOT[1] or
+                box[3] - box[1] not in rig.get('native_heights', (52, 53, 54)) or
+                len({p for p in image.getdata() if p[3]}) > 18 or
+                not set(image.getchannel('A').getdata()) <= {0, 255}):
+            raise ValueError(f'{actor} 格子、脚点、身高、色板或透明度不符')
+        for part in ('near', 'far', 'fore', 'rear'):
+            if len(rig[part]) != 3 or len(rig[part + '_mask']) < 3:
+                raise ValueError(f'{actor} 的 {part} 缺关节或蒙版')
+        for key in ('near', 'far', 'fore', 'rear', 'near_mask', 'far_mask', 'fore_mask', 'rear_mask', 'seam'):
+            rig[key] = [tuple(point) for point in rig[key]]
+            if any(not (0 <= x < SIZE[0] and 0 <= y < SIZE[1]) for x, y in rig[key]):
+                raise ValueError(f'{actor} 的 {key} 坐标越界')
+        result[actor] = rig, image
+    return result
+
+
+def compile_poses(selected=None):
     sys.path.insert(0, str(ROOT / '第四部/tools/art2'))
     import build_body_action_remaster as q4
-    overrides = q4.load_overrides(Path(__file__).with_name('q_chars'))
+    overrides = load_p3_overrides(q4)
     # 所有人共用帧号，运行时只要读角色的 PNG 和动作映射。
     index = 0
     poses = {}
@@ -363,7 +413,14 @@ def compile_poses():
         poses[name] = list(range(index, index + len(frames)))
         index += len(frames)
     images = {}
+    if selected is not None:
+        current = q4.read_js(ROOT / 'data/body-combat-poses.js')
+        if poses != current['poses'] or not selected <= current['images'].keys():
+            raise ValueError('局部烘焙不能改变动作表或角色集合')
+        images = current['images']
     for actor, spec in load_actors().items():
+        if selected is not None and actor not in selected:
+            continue
         raw = base64.b64decode(spec['image'].split(',', 1)[1])
         source = Image.open(io.BytesIO(raw)).convert('RGBA').crop((0, 0, *SIZE))
         rig = overrides[actor][0] if actor in overrides else LEGACY_VARIANT_RIGS.get(actor)
@@ -381,7 +438,7 @@ def compile_poses():
     data = {'poses': poses, 'images': images}
     (ROOT / 'data/body-combat-poses.js').write_text(
         '// 由 tools/art/build_p3_body_poses.py 从已确认的 Q 版身体生成。\n'
-        'window.JOJO_BODY_COMBAT = ' + json.dumps(data, separators=(',', ':')) + ';\n', encoding='utf-8')
+        'window.JOJO_BODY_COMBAT = ' + json.dumps(data, separators=(',', ':')) + ';\n', encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

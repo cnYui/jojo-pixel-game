@@ -2,9 +2,9 @@
   {
     "part": 3,
     "id": "alessi",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/alessi/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/alessi_80x64.png",
     "target": "tools/art/q_chars/alessi/source.png",
-    "sha256": "95b32f7e10c1d67d05d6b8c08a9f28571fe0eda004474a21a529fbb56ca66d87"
+    "sha256": "b4da1ede94eeea2afad4de984614886c8f87cb2737d59b56a4755f245c345741"
   },
   {
     "part": 3,
@@ -16,16 +16,16 @@
   {
     "part": 3,
     "id": "chaka",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/chaka/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/chaka_80x64.png",
     "target": "tools/art/q_chars/chaka/source.png",
-    "sha256": "a592acff131c80b6950e867e863004156a8bdfc5ba8b4fcf6e6d8766761f1603"
+    "sha256": "4406b8394788aa0df21448608e169ecec8ccd1b9f712fc69116c40554f8a4464"
   },
   {
     "part": 3,
     "id": "dio",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/dio/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/dio_80x64.png",
     "target": "tools/art/q_chars/dio/source.png",
-    "sha256": "73b3003ebe46527cba74762c3cb3278818457156ad7d26ca6bb4c9632d4837e1"
+    "sha256": "ab410ee9b1d164c01aea1abb96b559d4c04df0531868316b52832acc361c6f53"
   },
   {
     "part": 3,
@@ -51,30 +51,30 @@
   {
     "part": 3,
     "id": "khan",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/khan/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/khan_80x64.png",
     "target": "tools/art/q_chars/khan/source.png",
-    "sha256": "c874b45d415ded650ab0924fe09d7253414c9cc849792ab86fa44844d5fbfdd3"
+    "sha256": "fd203838e6cfea3ad08e6668281d4d8be2d597b4f2795d0b9a39f034cbefb037"
   },
   {
     "part": 3,
     "id": "mariah",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/mariah/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/mariah_80x64.png",
     "target": "tools/art/q_chars/mariah/source.png",
-    "sha256": "8dd760c380eb20b614fa58704168cf8e9b087249ddf01e53405d63486103d006"
+    "sha256": "9a589798d2537568060b78d11380a01dafc313391923882118e2de06884c5b51"
   },
   {
     "part": 3,
     "id": "midler",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/midler/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/midler_back_80x64.png",
     "target": "tools/art/q_chars/midler_back/source.png",
-    "sha256": "545425b3be2662d679048326b4f31e057b08c46cd85fef88604362e57090c144"
+    "sha256": "2889ff6f1cd6f3b3f630b9ea76b5affbf707c88bea04cf692439559372bce7f0"
   },
   {
     "part": 3,
     "id": "nukesaku",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/nukesaku/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/nukesaku_80x64.png",
     "target": "tools/art/q_chars/nukesaku/source.png",
-    "sha256": "41d52da73ddba13036f920449e30b2f9f15dbc2cf01bf01f3fb9309a0854571d"
+    "sha256": "7a40c1f5ecc7f455b40b80e1f25c992a0d3245157a76ff12db3a6178a785058f"
   },
   {
     "part": 3,
@@ -86,86 +86,100 @@
   {
     "part": 3,
     "id": "rubbersoul",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/rubbersoul/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/rubbersoul_80x64.png",
     "target": "tools/art/q_chars/rubbersoul/source.png",
-    "sha256": "fdb02f4b955e719673e87375cbd9743247542a598b056bcf839018745a500a15"
+    "sha256": "b78a7c5c8e1d3d16707a068840ce5ee7bfb4e04bbc906a9638344127eb17f504"
   },
   {
     "part": 3,
     "id": "vanilla",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3a/vanilla/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/vanilla_80x64.png",
     "target": "tools/art/q_chars/vanilla/source.png",
-    "sha256": "4735eac3beab3eea5314e8dd7b78f75c234724d7b8a8f7270b506b0dbf46b6b0"
+    "sha256": "c95cfd640181da5bf3f3945957b7f2cde416c96964f69e5f7c00bae776f9ccbb"
   },
   {
     "part": 3,
     "id": "cameo",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/cameo/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/cameo_80x64.png",
     "target": "tools/art/q_chars/cameo/source.png",
-    "sha256": "af799511268e3e2d91923a7a7b2c348bc8ffe984ca0747eee0161f0ed078d72a"
+    "sha256": "36e0372c75a68f75de6b82d9a2d59fea36851caf1b4546219670a52741be6f69"
   },
   {
     "part": 3,
     "id": "devo",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/devo/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/devo_80x64.png",
     "target": "tools/art/q_chars/devo/source.png",
-    "sha256": "7853ba6493afaa377862c29441103f24581e3d38f16f47160a69aba6fd6b8023"
+    "sha256": "72e22391d293177fb3eff513325d621e5ec9985fb570328a3daf1183c020a65f"
   },
   {
     "part": 3,
     "id": "fake_tennille",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/fake_tennille/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/fake_tennille_80x64.png",
     "target": "tools/art/q_chars/fake_tennille/source.png",
-    "sha256": "20762c03d68910952995392d2e9113d0706b0317269a4c186cb965af3847639c"
+    "sha256": "af8d24fb4b3c01a97bd1cd212a7c80771bada31cc4c25cdc0c6918d094118a8b"
   },
   {
     "part": 3,
     "id": "holhorse",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/holhorse/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/holhorse_80x64.png",
     "target": "tools/art/q_chars/holhorse/source.png",
-    "sha256": "f52fdd3288b54da2508398ea8a31bfaa69dfe00efce373761a11798431f6ca31"
+    "sha256": "0a9255f02d3fc9d23ea429634a270ddb1fde6e256f164006178ab9a82c64f0dd"
   },
   {
     "part": 3,
     "id": "jgeil",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/jgeil/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/jgeil_80x64.png",
     "target": "tools/art/q_chars/jgeil/source.png",
-    "sha256": "ace9cfcecd2de1bc881f50be8a594a3b37e02c06a8ebc31383271bfca0aeed96"
+    "sha256": "38e43df7681b0e9f5a579a5192ed68160d53525ce65294aa94121e16dd8ac8af"
   },
   {
     "part": 3,
     "id": "kennyg",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/kennyg/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/kennyg_80x64.png",
     "target": "tools/art/q_chars/kennyg/source.png",
-    "sha256": "3ccc6980a086f84e30a4230497fcf48ba2c52cede2f3ee4c6bad60b2f1794877"
+    "sha256": "d924468845b8f64feb846a18b8f2caaacc7d1827c173ba6acd3f018d087bddcd"
   },
   {
     "part": 3,
     "id": "ndoul",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/ndoul/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/ndoul_80x64.png",
     "target": "tools/art/q_chars/ndoul/source.png",
-    "sha256": "26f3a99e15a0be28e05f54273d216294aa80abed09922e306e4e162efc93351a"
+    "sha256": "bbf87b12e1dc038e045012b9e04e944790cd87a4aceffb5704a1f339891cb029"
   },
   {
     "part": 3,
     "id": "nena",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/nena/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/nena_80x64.png",
     "target": "tools/art/q_chars/nena/source.png",
-    "sha256": "12842f209639a7a1b375ba5d6778df09208632296fbf9f6d53402ba03e71ef95"
+    "sha256": "29fdf13ce261c615c8dad23ca025bbbfdb8f41308831fad17549e064231c9807"
   },
   {
     "part": 3,
     "id": "steelydan",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/steelydan/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/steelydan_80x64.png",
     "target": "tools/art/q_chars/steelydan/source.png",
-    "sha256": "d72d34c2a635a15c963003322e69b438c501ef3585c054190543d0187449b7d2"
+    "sha256": "d58f940832644a1bd5c2636f370d52fb505b622856fbe9dfe848a820a352a288"
   },
   {
     "part": 3,
     "id": "telence",
-    "source": "D:/CodeWorkSpace/jojo-final-1205/art/p3b/telence/source.png",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/telence_80x64.png",
     "target": "tools/art/q_chars/telence/source.png",
-    "sha256": "fb5e84c2be4984e3acd20fd1145ba4dea2853f45c6b05f56514e95d15f37ea33"
+    "sha256": "5d578273dc440dc81be947f420b2726d6d6a652f788069087d1d24f59c8f18fb"
+  },
+  {
+    "part": 3,
+    "id": "polnareff_possessed",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/polnareff_possessed_80x64.png",
+    "target": "tools/art/q_chars/polnareff_possessed/source.png",
+    "sha256": "d2eb2bbd809d8dcfcbbd179fb680484807f829a609e640d99b3d8b4aeb1e819e"
+  },
+  {
+    "part": 3,
+    "id": "holly",
+    "source": "jojo_p3_21chars_redesign_v1.zip!/calibrated_80x64/holly_80x64.png",
+    "target": "tools/art/q_chars/holly/source.png",
+    "sha256": "ff704d9d5543b70a0d8ca3f9e3bd81a7e92d03cb05646b8fac4360d557a4661e"
   },
   {
     "part": 4,
