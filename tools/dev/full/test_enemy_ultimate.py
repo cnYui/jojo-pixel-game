@@ -306,9 +306,9 @@ def main():
     parser.add_argument("--case", action="append", choices=["enya", "dio", "knives", "blue", "fifth", "sixth"])
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    shared = (ROOT / "engine/enemy-ultimate.js").read_bytes()
+    assert (ROOT / "engine/shared/enemy-ultimate.js").is_file()
     for part in ("第四部", "第五部"):
-        assert (ROOT / part / "游戏/engine/enemy-ultimate.js").read_bytes() == shared
+        assert "engine/shared/enemy-ultimate.js" in (ROOT / part / "游戏/index.html").read_text("utf-8"), part
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
     Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"

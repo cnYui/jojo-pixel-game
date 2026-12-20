@@ -42,8 +42,10 @@ HIT = """({push, side, launch}) => {
 
 
 def main():
-    rig = (ROOT / 'engine/hit-reactions.js').read_bytes()
-    assert all((ROOT / path / 'engine/hit-reactions.js').read_bytes() == rig for path, _ in GAMES)
+    assert (ROOT / 'engine/shared/hit-reactions.js').is_file()
+    for path, _ in GAMES:
+        html = (ROOT / path / 'index.html').read_text('utf-8')
+        assert 'engine/shared/hit-reactions.js' in html, path
     url = playtest.serve_pkg(str(ROOT))
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
