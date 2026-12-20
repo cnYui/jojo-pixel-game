@@ -203,7 +203,7 @@ def export_main(output, part, source_ref=SOURCE_REF):
                 (source / ref).rename(dst)
             html_text = html_text.replace(f'src="{prefix}{ref}"', f'src="{target}"')
         if refs:
-            html_path.write_text(html_text, encoding='utf-8')
+            html_path.write_text(html_text.replace('\r\n', '\n'), encoding='utf-8', newline='\n')
     return commit, source / game
 
 

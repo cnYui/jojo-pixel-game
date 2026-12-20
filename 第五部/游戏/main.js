@@ -64,9 +64,21 @@
   G.curChapter = null;
   // 设置及附属状态先由 core 恢复，再读取进度与成就。
   if (window.XHSStore && window.XHSStore.ready && typeof window.XHSStore.ready.then === 'function') await G.store.hydrate();
-  const KEY = episode ? 'campaign-progress-v1' : 'p5-progress';
-  const saved = G.store.get(KEY, null);
-  const valid = saved && saved.v === 1 && Number.isInteger(saved.max) && saved.max >= 0 && saved.max <= LAST;
+  const KEY = episode ? 'campaign-progress-v1' : part6 ? 'p6-progress' : 'p5-progress';
+  const validSave = s => !!(s && s.v === 1 && Number.isInteger(s.max) && s.max >= 0 && s.max <= LAST);
+  let saved = G.store.get(KEY, null);
+  // 第六部独立存档键：仅当旧 p5-progress 明确属于第六部（max > 9 或存在 p6-heavy-weather）时才备份并迁移，
+  // 绝不改写或删除原 p5-progress，来源不明的旧档保持原样不动。
+  if (part6 && !validSave(saved)) {
+    const legacy = G.store.get('p5-progress', null);
+    const isP6Legacy = validSave(legacy) && (legacy.max > 9 || !!G.store.get('p6-heavy-weather', false));
+    if (isP6Legacy) {
+      if (!G.store.get('p5-progress-backup-p6', null)) G.store.set('p5-progress-backup-p6', legacy);
+      saved = { v: 1, max: legacy.max, last: Number.isInteger(legacy.last) ? G.clamp(legacy.last, 0, LAST) : 0, clear: !!legacy.clear };
+      G.store.set(KEY, saved);
+    }
+  }
+  const valid = validSave(saved);
   const progress = valid ? { v: 1, max: saved.max, last: Number.isInteger(saved.last) ? G.clamp(saved.last, 0, LAST) : 0, clear: !!saved.clear } : { v: 1, max: 0, last: 0, clear: false };
   G.ach.init(G.CHAPTERS, valid ? progress : null);
   G.progress = {

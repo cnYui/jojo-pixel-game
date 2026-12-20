@@ -325,6 +325,8 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     target.parent.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         for name,value in sorted(files.items()):
+            if isinstance(value,(bytes,bytearray)) and name.endswith(('.js','.html','.css','.json')):
+                value=bytes(value).replace(b'\r\n',b'\n')
             z.writestr(zipfile.ZipInfo(name,date_time=(2026,12,5,0,0,0)),value,
                        compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
     # 最后一次修改 ZIP 必须经过统一横屏门禁；此后只读验收。

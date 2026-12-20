@@ -10,7 +10,7 @@
     unique(id,key){const F=G.flags,s=F[id]||(F[id]={});s[key]=true;return Object.keys(s).length;},
     valid(c){return G.world.fight===c;},
     harm(c,n){c.player.hp=Math.max(0,c.player.hp-n);if(!c.player.hp)c.fail();},
-    async qte(c,fn){if(c.data.qteBusy)return false;c.data.qteBusy=true;const w=G.world,old=w.cine;w.cine={by:'mechanic-qte'};try{return await fn();}finally{if(this.valid(c)){w.cine=old;c.data.qteBusy=false;}}},
+    async qte(c,fn){if(c.data.qteBusy)return false;c.data.qteBusy=true;const w=G.world,old=w.cine;w.cine={by:'mechanic-qte'};for(const a of (w.stage?.actors||[]))G.combat?.stopRush?.(a);try{return await fn();}finally{if(this.valid(c)){w.cine=old;c.data.qteBusy=false;}}},
     anne(S){if(!G.flags.anneJoined||G.flags.anneLeft)return;const a=S.actor('anne')||S.spawn('anne',S.player.x-34,S.player.y,{id:'anne',team:'npc',label:'安妮'});S.follow(a,S.player);a.followSlot=6;a.leadable=false;},
     async end(S,mark){await S.tbc();S.mark(mark);},
     special(need,prompt,window,run,cd=8){return {need,prompt,window,run,cd};},
@@ -22,7 +22,7 @@
     //   这一战 bench:'hide' 的人再藏一次，只留操作角色和 AI 同伴（第3章黄色节制跳海时，板凳上的同伴原来会出现在海里）
     rehide(c){const b=c.spec.bench,mode=b&&typeof b==='object'?b.mode:b;if(mode!=='hide')return;const al=c.spec.allies||[];for(const a of G.party.members)if(a!==G.world.player&&!al.includes(a.cid)){a.visible=false;a.follow=null;if(a.stand)a.stand.hide();}},
     ui(c,text){G.ui.hint(text);},
-    async inputTask(c,o){const run=G.runId,w=G.world,old=w.cine,start=G.clk.ui;let done=false,ok=false;w.cine={by:'mechanic-input'};const tick=()=>{if(run!==G.runId||w.fight!==c||c.data.joHp===0){done=true;return true;}const t=G.clk.ui-start;if(o.tick(c,t)){ok=true;done=true;return true;}if(t>=o.time||o.fail&&o.fail(c,t)){done=true;return true;}return false;};w.ticks.push(tick);try{await G.until(()=>done||run!==G.runId);return ok;}finally{const i=w.ticks.indexOf(tick);if(i>=0)w.ticks.splice(i,1);if(this.valid(c))w.cine=old;}},
+    async inputTask(c,o){const run=G.runId,w=G.world,old=w.cine,start=G.clk.ui;let done=false,ok=false;w.cine={by:'mechanic-input'};for(const a of (w.stage?.actors||[]))G.combat?.stopRush?.(a);const tick=()=>{if(run!==G.runId||w.fight!==c||c.data.joHp===0){done=true;return true;}const t=G.clk.ui-start;if(o.tick(c,t)){ok=true;done=true;return true;}if(t>=o.time||o.fail&&o.fail(c,t)){done=true;return true;}return false;};w.ticks.push(tick);try{await G.until(()=>done||run!==G.runId);return ok;}finally{const i=w.ticks.indexOf(tick);if(i>=0)w.ticks.splice(i,1);if(this.valid(c))w.cine=old;}},
   };
   J.drawPixel=function(P,layer){if(layer!=='mid'||!G.world.fight||G.world.insert)return;const c=G.world.fight,d=c.data,px=G.px,cx=G.cam.x||0;
     if(d.draw)d.draw(P,c);

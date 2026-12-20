@@ -86,7 +86,8 @@ def distribute_images(files, part, meta, individual):
     openings = set(OPENINGS[part].values())
     images = {}
     for name, data in sorted(files.items()):
-        if name.startswith(('data/', 'engine/')) and name.endswith('.js'):
+        # data/status-icons.js 由 engine/status-view.js 直接赋给 Image.src，不经 MobileAssets 解析，必须保留内联 data URI。
+        if name.startswith(('data/', 'engine/')) and name.endswith('.js') and name != 'data/status-icons.js':
             for match in URI.finditer(data):
                 uri = match[0]
                 group = image_group(name, match, data, chapters, openings)
@@ -121,7 +122,7 @@ def distribute_images(files, part, meta, individual):
         if bank:
             files['chunks/' + name + '.js'] = bank_js(name, bank)
     for name in list(files):
-        if name.startswith(('data/', 'engine/')) and name.endswith('.js'):
+        if name.startswith(('data/', 'engine/')) and name.endswith('.js') and name != 'data/status-icons.js':
             files[name] = URI.sub(lambda m: replacements[m[0]], files[name])
 
 
