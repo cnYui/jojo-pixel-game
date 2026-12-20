@@ -126,7 +126,10 @@ def combat():
     for name in ['arena.html', 'specials.html']:
         def resolve(match):
             relative = match[1]
-            file = GAME / 'engine' / Path(relative).name if relative.startswith('../../../engine/') else (source / relative).resolve()
+            file = (source / relative).resolve()
+            # shared 必须从根取，不能被同名的第四部本地脚本遮蔽。
+            if relative.startswith('../../../engine/') and not relative.startswith('../../../engine/shared/'):
+                file = GAME / relative.removeprefix('../../../')
             # 第四部的招式表和第三部按同一套 src/ 文件名拆分。
             if relative.startswith('../../../src/'):
                 file = GAME / relative.removeprefix('../../../')

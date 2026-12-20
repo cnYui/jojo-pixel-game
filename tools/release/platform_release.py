@@ -142,6 +142,15 @@ def git(*args):
     return subprocess.check_output(['git', *args], cwd=ROOT)
 
 
+def shared_engine_target(ref):
+    """共享源和包内逻辑名分开，不能用 basename 猜测任意子目录。"""
+    if not ref.startswith('engine/shared/'):
+        return ref
+    if not re.fullmatch(r'engine/shared/[\w-]+\.js', ref):
+        raise ValueError('非法共享引擎路径：' + ref)
+    return 'engine/' + ref.removeprefix('engine/shared/')
+
+
 def export_main(output, part, source_ref=SOURCE_REF):
     if not source_ref.startswith('refs/heads/') or not source_ref.isascii():
         raise ValueError('源码必须来自远程 Git 分支')
@@ -162,26 +171,39 @@ def export_main(output, part, source_ref=SOURCE_REF):
     shared_root_refs = []
     if game != Path('.'):
         index_html = git('show', f'{commit}:{(game / "index.html").as_posix()}').decode('utf-8')
-        shared_root_refs = list(dict.fromkeys(
+        shared_root_refs = (
             re.findall(r'<script\b[^>]*\bsrc="\.\./\.\./((?:data|engine)/[^"]+)"', index_html)
-        ))
+        )
+        if len(set(shared_root_refs)) != len(shared_root_refs):
+            raise ValueError('共享脚本重复加载')
+        for ref in shared_root_refs:
+            if not re.fullmatch(r'(?:data|engine)/(?:[\w-]+/)*[\w-]+\.js', ref):
+                raise ValueError('非法共享脚本路径：' + ref)
         paths.extend(ref for ref in shared_root_refs if ref not in paths)
     archive = output / 'source.zip'
     git('archive', '--format=zip', '--output=' + str(archive), commit, '--', *paths)
     source = output / 'source'
     with zipfile.ZipFile(archive) as package:
         package.extractall(source)
-    if game != Path('.') and shared_root_refs:
+    if game == Path('.') or shared_root_refs:
         html_path = source / game / 'index.html'
         html_text = html_path.read_text(encoding='utf-8')
-        for ref in shared_root_refs:
-            dst = source / game / ref
+        prefix = '' if game == Path('.') else '../../'
+        refs = shared_root_refs if prefix else re.findall(r'<script\b[^>]*\bsrc="(engine/shared/[^"]+)"', html_text)
+        for ref in refs:
+            target = shared_engine_target(ref)
+            dst = source / game / target
             if dst.exists():
                 raise ValueError('共享根目录脚本与子工程路径冲突：' + ref)
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source / ref, dst)
-            html_text = html_text.replace(f'src="../../{ref}"', f'src="{ref}"')
-        html_path.write_text(html_text, encoding='utf-8')
+            if prefix:
+                shutil.copyfile(source / ref, dst)
+            else:
+                # 只在本次导出的临时树中改名，防止递归收集器重复入包。
+                (source / ref).rename(dst)
+            html_text = html_text.replace(f'src="{prefix}{ref}"', f'src="{target}"')
+        if refs:
+            html_path.write_text(html_text, encoding='utf-8')
     return commit, source / game
 
 
