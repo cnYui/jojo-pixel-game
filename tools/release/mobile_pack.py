@@ -94,7 +94,7 @@ def distribute_images(files, part, meta, individual):
                 if uri not in images or group == 'title':
                     images[uri] = group
     # 大图独立参与平台分发；小图保持原压缩字节，按章节和用途合并索引。
-    separate = set(sorted(images, key=len, reverse=True)[:60])
+    separate = set(sorted(images, key=len, reverse=True)[:50])
     replacements, banks = {}, defaultdict(list)
     for uri, group in images.items():
         match = URI.fullmatch(uri)
@@ -110,7 +110,7 @@ def distribute_images(files, part, meta, individual):
     for group, values in sorted(banks.items()):
         bank, size = [], 0
         for uri in values:
-            if not bank or size + len(uri) > 192 * 1024:
+            if not bank or size + len(uri) > 256 * 1024:
                 if bank:
                     files['chunks/' + name + '.js'] = bank_js(name, bank)
                 count += 1
