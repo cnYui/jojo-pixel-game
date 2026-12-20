@@ -16,8 +16,11 @@
   const snd = (name, o) => (name && G.audio && G.audio.sfx ? G.audio.sfx(name, o) : null);
   const box = (g, x0, y0, x1, y1, o) => (G.ui && G.ui.box ? G.ui.box(g, x0, y0, x1, y1, o) : null);
   const W = () => G.world || null;
+  function practiceOffset() {
+    return W()?.fight?.spec?.practice ? 40 : 0;
+  }
   function tagOffset() {
-    return G.uifx?.tagKey && !W()?.combat ? TAG_DY : 0;
+    return Math.max(G.uifx?.tagKey && !W()?.combat ? TAG_DY : 0, practiceOffset());
   }
   function partyRows(w) {
     const list = w?.fight?.spec.singleActive ? G.party.members : w?.allies?.() || [];
@@ -148,7 +151,8 @@
       const n = partyRows(W()).length;
       const playerBottom = (n ? FIRST_ALLY_Y + ALLY_ROW * (n - 1) + 28 : 8 + LEADER_HEIGHT) + tagOffset();
       const boss = centerBoss(this);
-      const centerBottom = this.steps ? (boss ? 86 : 39) : boss ? 44 : 0;
+      const po = practiceOffset();
+      const centerBottom = this.steps ? (boss ? 86 : 39) + po : boss ? 44 + po : po;
       return Math.max(playerBottom, centerBottom);
     },
 
@@ -184,8 +188,9 @@
       if (p) this.drawLeader(g, p, dy);
       this.drawAllies(g, dy);
       const boss = centerBoss(this);
-      if (boss) this.drawBoss(g, boss);
-      if (this.steps) this.drawSteps(g, boss ? 45 : 0);
+      const po = practiceOffset();
+      if (boss) this.drawBoss(g, boss, po);
+      if (this.steps) this.drawSteps(g, (boss ? 45 : 0) + po);
       this.drawTimerGauge(g);
       this.drawCombo(g);
       G.enemyUltimate?.banner(g);

@@ -570,11 +570,13 @@
       g.globalAlpha = a;
       const im = imgOf(c.m);
       if (im) g.drawImage(im, 0, 0, UW, UH);
-      else {      // 缺图兜底：黑底 + 宋体字
+      else {      // 缺图兜底：黑底 + 宋体字（按章节表解析标题，不直接露出内部 key）
         g.fillStyle = '#140820'; g.fillRect(0, 0, UW, UH);
-        const ch = (G.D && G.D.chapters) || null;
-        f16().draw(g, c.key, UW / 2, UH / 2 - 8, '#ffe040', { align: 'center', outline: '#000' });
-        void ch;
+        const ch = (G.CHAPTERS || []).find(x => x && x.key === c.key) || null;
+        const title = c.title || (ch && ch.title) || c.key;
+        const sub = c.sub || (ch && ch.sub) || '';
+        f16().draw(g, title, UW / 2, UH / 2 - (sub ? 16 : 8), '#ffe040', { align: 'center', outline: '#000' });
+        if (sub) f12().draw(g, sub, UW / 2, UH / 2 + 8, '#f0e2ff', { align: 'center', outline: '#000' });
       }
       g.restore();
     },

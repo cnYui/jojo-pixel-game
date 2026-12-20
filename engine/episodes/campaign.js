@@ -337,6 +337,8 @@
     g.font='bold 42px "Microsoft YaHei",sans-serif';g.fillStyle='#fff2cc';g.fillText(title,320,177);
     g.font='bold 17px "Microsoft YaHei",sans-serif';g.fillStyle=m.color;g.fillText(sub,320,227);g.restore();
   };
+  // 为对决入口键（p1_ch01 / p2_ch01 / p7_ch01）也注册中文章卡，避免触发缺图兜底时显示内部 key。
+  cards['p'+part+'_ch01']={episode:true,image:'trial/scene',title:m.level,num:1,sub:m.name+'    /    '+m.foe};
   E.names=story.map(([title,id,name,ult,rule,hp,task,scene,challenge,response,ending],idx)=>{
     const num=idx+1,key='ep'+part+'_story'+num,cid=register(id,name),loc=road?window.SBRRoad.locations[idx]:null;
     const ground=loc?Math.min(156,loc.floor):137,low=ground-12,high=Math.min(175,ground+12);
