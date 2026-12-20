@@ -13,6 +13,7 @@ SHARED = {
         'data/episode-fx-p5.js', 'engine/bind-P5.js', 'engine/field-layer.js', 'engine/field-p5.js',
         'engine/shared/fx_mid.js', 'engine/shared/post.js', 'engine/shared/stage-depth.js',
         'engine/shared/px.js', 'engine/shared/hit-reactions.js', 'engine/shared/enemy-ultimate.js', 'engine/shared/jojo-pixelfx.js',
+        'engine/shared/battle-score.js', 'engine/shared/stand-attack-fx.js',
         'engine/status-core.js', 'data/status-icons.js', 'engine/status-view.js', 'engine/status-runtime.js',
     )
 }
