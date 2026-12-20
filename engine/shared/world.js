@@ -86,8 +86,9 @@
       this.energyMax = 100;
       this.minHp = o.minHp || 0;
       this.dmgMul = option('dmgMul', null);
-      this.dmgIn = 1;
-      this.dmgOut = o.dmgOut || 1;
+      this.dmgIn = option('dmgIn', 1);
+      this.dmgOut = option('dmgOut', 1);
+      this.atkSpeed = option('atkSpeed', 1);
       this.invuln = 0;
       this.iframe = 0;
       this.stopT = 0;
@@ -187,6 +188,11 @@
     frameIndex() {
       const at = this.atlasFor(this.anim);
       if (this.frozen != null) return Math.max(0, Math.min(at.frames(this.anim, this.skin) - 1, this.frozen | 0));
+      if (this.atk?.bodySeq && this.anim === this.atk.body) {
+        const frame = this.atk.bodySeq.find(([, until]) => this.atkT < until);
+        return frame ? frame[0] : 0;
+      }
+      if (this.tele && G.MOVES[this.tele.move]?.bodySeq) return 0;
       return at.frameAt(this.anim, this.animT, this.animSpeed, this.skin);
     }
     animDone() { return this.atlasFor(this.anim).done(this.anim, this.animT, this.animSpeed, this.skin); }
@@ -534,7 +540,8 @@
       // 4
       const p = this.player, C = G.combat || {}, paused = new Set();
       for (const a of st.actors) {
-        if (a.remove) continue;
+        if (a.remove) { if (a.rush && C.stopRush) C.stopRush(a); continue; }
+        if (a.rush && C.settleRush) C.settleRush(a);
         // 时停和局部顿帧暂停个人计时，避免恢复时无敌或控制效果已经耗尽。
         if (frozenOf(a) || this.fight?.data.tech?.trance?.e === a) { this._holdBurn(a, dt); paused.add(a); continue; }
         if (a.stopT > 0) { a.stopT = Math.max(0, a.stopT - dt); this._holdBurn(a, dt); paused.add(a); continue; }
@@ -861,15 +868,14 @@
       if (!st) return;
       const camX = G.cam ? G.cam.x | 0 : Math.round(st.camX), camY = G.cam ? G.cam.y | 0 : 0, t = st.t;
       st.bg.draw(g, camX, t, st);
-      // 机关贴合背景绘制，避免镜面和地面光斑盖住人物。
       if (st.p5Backdrop) st.p5Backdrop(g, camX, camY, t);
-      if (this.fight) G.P5?.drawSkillGround?.(g,this.fight,camX,camY);
+      if (this.fight) G.P5?.drawSkillGround?.(g, this.fight, camX, camY);
       const imm = overOn() ? G.time.immune : null;
       // 影子
       const op = g.globalCompositeOperation;
       g.globalCompositeOperation = 'multiply';
       for (const a of st.actors) {
-        if (a.remove || !a.visible || !a.shadow || a.rot || a.alpha <= 0.3 || a.z >= 40) continue;
+        if (st.def.hideShadows || a.remove || !a.visible || !a.shadow || a.rot || a.alpha <= 0.3 || a.z >= 40) continue;
         if (imm && imm.has(a)) continue;
         const c = shadowCanvas(a.shadowW);
         g.drawImage(c, Math.round(a.x - camX - c.width / 2), Math.round(a.y - camY - c.height / 2));
@@ -879,7 +885,7 @@
       const f = imm ? (a) => !imm.has(a) : () => true;
       this._collect(g, camX, camY, f, false);
       if (st.def.fgDepth == null) st.bg.drawFg(g, camX, t, st);
-      if(this.fight) G.P5?.drawSkills?.(g,this.fight,camX,camY);
+      if (this.fight) G.P5?.drawSkills?.(g, this.fight, camX, camY);
     },
     hasPixel() { return !!(this.stage || this.insert); },
     drawPixel(P, layer) {

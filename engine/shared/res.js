@@ -76,13 +76,20 @@
     const im = G.image(key);
     if (!im) return Promise.resolve(false);
     if (G.ready(im)) return Promise.resolve(true);
-    if (typeof im.decode === 'function') {
-      return im.decode().then(() => true, () => { G.dbg.missingImg.add(String(key)); return false; });
-    }
-    return new Promise((res) => {
-      im.addEventListener('load', () => res(true), { once: true });
-      im.addEventListener('error', () => { G.dbg.missingImg.add(String(key)); res(false); }, { once: true });
+    // 并发解码拒绝不等于网络加载失败；等资源完成再判断能否绘制，坏图仍要报错。
+    const checkLoaded = () => new Promise(resolve => {
+      const finish = () => {
+        im.removeEventListener('load', finish);
+        im.removeEventListener('error', finish);
+        const ready = G.ready(im);
+        if (!ready) G.dbg.missingImg.add(String(key));
+        resolve(ready);
+      };
+      if (im.complete) return finish();
+      im.addEventListener('load', finish);
+      im.addEventListener('error', finish);
     });
+    return typeof im.decode === 'function' ? im.decode().then(() => true, checkLoaded) : checkLoaded();
   }
 
   G.res = {
@@ -116,14 +123,22 @@
       const D = G.D;
       return this.preloadKeys(D && D.packKeys ? D.packKeys[name] : null, onProgress);
     },
-    // 按需加载图片包。传入 keys 时只解码当前要显示的图片。
+    loadBg(key) {
+      const bg = G.D && G.D.bg && G.D.bg[key];
+      return bg ? this.loadPack(bg.scenePack || 'bg_' + bg.pack) : Promise.resolve();
+    },
+    loadChapterCard(key) {
+      const packs = G.D && G.D.packs, name = 'card_' + key, legacy = 'bg_' + key;
+      return packs && packs[name] ? this.loadPack(name) : packs && packs[legacy] ? this.loadPack(legacy) : Promise.resolve();
+    },
     loadPack(name, keys) {
       const D = G.D;
       if (!D) return Promise.reject(new Error('GAME_DATA 没加载'));
       const preload = () => this.preloadKeys(keys || (D.packKeys ? D.packKeys[name] : null));
       if (D.packsLoaded && D.packsLoaded[name]) return preload();
       const p = D.packs && D.packs[name];
-      if (!p || !p.file) { G.dbg.ev('pack_missing', { name }); return Promise.resolve(); }
+      if (!p) { G.dbg.ev('pack_missing', { name }); return Promise.resolve(); }
+      if (!p.file) { D.packsLoaded[name] = true; return Promise.resolve(); }
       return this.loadScript(p.file).then(preload);
     },
     loaded(name) { const D = G.D; return !!(D && D.packsLoaded && D.packsLoaded[name]); },

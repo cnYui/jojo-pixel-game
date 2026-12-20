@@ -18,6 +18,7 @@
     return o[k](...args);
   }
   const P = (v) => Promise.resolve(v);
+  const asset = (promise) => task((resolve, reject) => { P(promise).then(resolve, reject); });
   const clk = () => (G.clk ? G.clk : { ui: 0, world: 0, flow: 0 });
   const touchOn = () => !!(G.touch && G.touch.on);
 
@@ -25,7 +26,7 @@
   function hasHeads(cid) {
     if (typeof cid !== 'string' || cid.indexOf(':') >= 0) return false;
     const c = G.D && G.D.chars && G.D.chars[cid];
-    return !!(c && c.heads && Object.keys(c.heads).length);
+    return G.p5Portraits?.has(cid, 'dialogue') || !!(c && c.heads && Object.keys(c.heads).length);
   }
   // 资源是否存在：cid / 'scene:xxx' / 'prop:xxx'
   function resExists(c) {
@@ -196,10 +197,8 @@
     location(key, o = {}) { return call('uifx', 'location', [key, o], undefined); },
     title(key, o = {}) { return P(call('uifx', 'title', [key, o], undefined)); },
     async chapterCard(key, o = {}) {
-      // 章节是从「G.fadeA = 1」的黑幕里开始的（main.js 进章先盖黑），而黑幕画在 UI 层之上：
-      //   篇章卡在第一次 setStage 之前放的话，整张卡都会被黑幕盖住（画面上只有一片黑）。
-      //   放卡前先把黑幕淡开，卡才看得见；已经淡开过就没有影响。
-      if (G.fadeA > 0.01) await G.fade(0, 0.4);
+      if ((Number(typeof document !== 'undefined' && document.documentElement?.dataset?.part) || 3) === 3 && G.fadeA > 0.01) await G.fade(0, 0.4);
+      if (fn(G.res, 'loadChapterCard')) await asset(G.res.loadChapterCard(key));
       this.cardOn = true;
       try { await P(call('uifx', 'chapterCard', [key, o], undefined)); } finally { this.cardOn = false; }
     },
@@ -250,15 +249,13 @@
       await call('ui', 'say', [who, text, o], P());
       if (talked && !a.remove && a.anim === 'talk') a.play(a.idleAnim || 'idle');
     },
-    // 战斗 / 操作中的小对白（第7章泥偶低语、第11章波鲁纳雷夫“这里刚才是不是来过？”、终章楼梯上 DIO 的话）：
-    //   不等确认键、不设 W.cine、不锁操作，dur 秒后自己消失；同一时间只留最新一条（旧的被换掉）。
-    //   战斗里说的话仍然走 say(..., { pos: 'bottom' })；bark 只给“不能让玩家停下来按确认”的句子。
     bark(who, text, o = {}) {
       const a = o.actor ? this.actor(o.actor) : (typeof who === 'string' ? this.actor(who) : null);
       const name = o.name != null ? o.name : (a && a.name) || (who ? this.nameOf(who) : null);
       return call('ui', 'bark', [who, text, Object.assign({}, o, { name })], undefined);
     },
     narrate(text, o = {}) {
+      o = Object.assign({}, o);
       if (o.top) { o.pos = 'top'; delete o.top; }
       return P(call('ui', 'narrate', [text, o], undefined));
     },
@@ -378,17 +375,13 @@
       await G.until(() => a.remove || (fn(a, 'animDone') && a.animDone()) || clk().world - t0 > (o.max || 3));
       if (!o.keep && !a.remove) { a.hold = false; a.play(a.idleAnim || 'idle'); }
     },
-    loadBg(key) {
-      if (!G.res || !fn(G.res, 'loadBg')) return P();
-      return G.runPromise((resolve, reject) => { G.res.loadBg(key).then(resolve, reject); });
-    },
+    loadBg(key) { return fn(G.res, 'loadBg') ? asset(G.res.loadBg(key)) : P(); },
     // 换地图：自动带上队伍（G.party.carryList()）；o = { x, y, facing, fade, music, bg（同一张地图换背景变体）, ambient }
     async setStage(id, o = {}) {
       let def = typeof id === 'string' ? G.STAGES[id] : id;
       if (!def) { missing('STAGES.' + id); return; }
       if (o.bg) def = Object.assign({}, def, { bg: o.bg });
       if (o.fade !== false) await G.fade(1, o.fadeDur || 0.35);
-      // 进图前只解码该场景，避免提前载入同章其他地图。
       if (def.bg) await this.loadBg(def.bg);
       const W = G.world;
       W.zoom = null; W._zoomTok = (W._zoomTok || 0) + 1;   // 换图时还在跑的推拉镜作废
@@ -436,13 +429,14 @@
         W.free = false;
         props.forEach((pr) => pr && this.unprop(pr));
         if (finished) break;
+        if (o.singleAttempt) { st.camTarget = null; return false; }
         await G.wait(0.8);
         const r = await P(call('ui', 'openMenu', [`${p.name || ''}倒下了……`, ['再来一次', '回到标题'], { note: '输了就从这一段重新开始' }], 0));
         if (r === 1) { await G.goTitle(); const e = new Error('已返回标题'); e.name = 'RunCancelled'; throw e; }
         await G.fade(1, 0.3);
       }
       st.camTarget = null;
-      p.hp = p.maxHp;
+      p.hp = p.maxHp; return true;
     },
 
     // ================================================================ 队伍 / 替身 / 战斗外机制

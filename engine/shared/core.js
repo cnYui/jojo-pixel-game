@@ -144,7 +144,9 @@
   let storeReady = !(platformReady && typeof platformReady.then === 'function');
   const ready = storeReady ? Promise.resolve() : platformReady.then(() => { storeReady = true; });
   ready.catch(() => {}); // 启动入口负责显示恢复失败，不能偷偷改用另一份存档。
+  const PART = Number(typeof document !== 'undefined' && document.documentElement?.dataset?.part) || 3;
   const PFX = 'jojo-', loadHooks = [];
+  const savePrefix = () => window.JOJO_TRIAL_PART ? 'jojo-p' + window.JOJO_TRIAL_PART + '-' : PFX;
   let stamp = 0;
   const st = { local: null, xhs: null };
   const storage = () => window.XHSStore || localStorage;
@@ -153,7 +155,7 @@
     get(key, def) {
       if (!storeReady) return def;
       try {
-        const store = storage(), value = typeof store.getItem === 'function' ? store.getItem(PFX + key) : null;
+        const store = storage(), value = typeof store.getItem === 'function' ? store.getItem(savePrefix() + key) : null;
         return value == null ? def : JSON.parse(value);
       } catch (e) { return def; }
     },
@@ -162,7 +164,7 @@
       try {
         const json = JSON.stringify(val), store = storage();
         if (json === undefined || typeof store.setItem !== 'function') return;
-        store.setItem(PFX + key, json); stamp = Date.now();
+        store.setItem(savePrefix() + key, json); stamp = Date.now();
         st[window.XHSStore ? 'xhs' : 'local'] = true;
       } catch (e) { st[window.XHSStore ? 'xhs' : 'local'] = false; }
     },
@@ -171,7 +173,7 @@
       try {
         const store = storage();
         if (typeof store.removeItem !== 'function') return;
-        store.removeItem(PFX + key); stamp = Date.now();
+        store.removeItem(savePrefix() + key); stamp = Date.now();
         st[window.XHSStore ? 'xhs' : 'local'] = true;
       } catch (e) { st[window.XHSStore ? 'xhs' : 'local'] = false; }
     },
@@ -217,9 +219,9 @@
     fps: { avg: 60, min: 60 },
     autotest: /[?&]autotest=1/.test(location.search),
     hold: false,                       // 测试用：true 时主循环只画不走，由 tick() 手动推进
-    tick(n = 1, dt = 1 / 60) {         // 测试用：同步推进 n 个逻辑步，再画一帧
+    tick(n = 1, dt = 1 / 60, draw = true) {
       for (let i = 0; i < n; i++) safeStep(dt);
-      safeRender();
+      if (draw) safeRender();
     },
   };
 
@@ -303,6 +305,8 @@
   G.flashA = 0;
   G.flashColor = '#fff';
   G.hitStopAll_t = 0;
+  G.hitStopAll_total = 0;
+  G.hitStopAll_ui = -1;
   G.slowAllK = 1;
   G.slowAllT = 0;
   let fadeTw = null, flashTw = null;
@@ -327,7 +331,20 @@
       c.shakeDecay = o.decay !== false;
     }
   };
-  G.hitStopAll = (sec) => { G.hitStopAll_t = Math.max(G.hitStopAll_t, Math.min(sec, 0.5)); };
+  G.HITSTOP = { freeze: PART === 3 ? 1 : 0.6, floor: 0.15 };
+  G.hitStopAll = (sec) => {
+    const v = Math.min(sec, 0.5);
+    if (v > G.hitStopAll_t) { G.hitStopAll_t = v; G.hitStopAll_total = v; G.hitStopAll_ui = G.clk.ui; }
+  };
+  function hitStopMul(dt) {
+    const left = G.hitStopAll_t;
+    if (!(left > 0)) return 1;
+    const total = Math.max(G.hitStopAll_total || 0, left), H = G.HITSTOP;
+    const p = (total - left + dt / 2) / total;
+    if (p < H.freeze) return 0;
+    const v = Math.min(1, (p - H.freeze) / (1 - H.freeze));
+    return H.floor + (1 - H.floor) * v * v;
+  }
   G.slowAll = (k, sec) => {
     G.slowAllK = Math.min(G.slowAllK, k);
     G.slowAllT = Math.max(G.slowAllT, sec);
@@ -513,10 +530,11 @@
     try {
       if (G.audio) G.audio.update(dt);
       const sc = G.scene;
-      const worldAdv = G.hitStopAll_t <= 0 && !(sc && sc.frozen);
+      const hm = hitStopMul(dt);
+      const worldAdv = hm > 0 && !(sc && sc.frozen);
       if (G.hitStopAll_t > 0) { G.hitStopAll_t -= dt; if (G.hitStopAll_t < 1e-9) G.hitStopAll_t = 0; }
-      if (G.slowAllT > 0) { G.slowAllT -= dt; if (G.slowAllT <= 1e-9) { G.slowAllT = 0; G.slowAllK = 1; } }   // 慢放时长按 ui 时钟
-      const wdt = dt * G.slowAllK;
+      if (G.slowAllT > 0) { G.slowAllT -= dt; if (G.slowAllT <= 1e-9) { G.slowAllT = 0; G.slowAllK = 1; } }
+      const wdt = dt * G.slowAllK * hm;
       if (sc && sc.update) sc.update(dt, worldAdv, wdt);
       if (worldAdv) {
         G.clk.world += wdt;

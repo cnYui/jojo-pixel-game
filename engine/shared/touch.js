@@ -4,7 +4,7 @@
 // 点菜单 / 选项靠 G.input.tap（UI 坐标；ui.js / main.js 判断点中了哪一项）。
 'use strict';
 (async function () {
-  const G = window.G;
+  const G = window.G, PART = Number(typeof document !== 'undefined' && document.documentElement?.dataset?.part) || 3;
   if (window.XHSStore && window.XHSStore.ready && typeof window.XHSStore.ready.then === 'function') await G.store.hydrate();
   const I = G.input;
   const root = document.getElementById('tc');
@@ -44,7 +44,7 @@
   const upHooks = [];       // document 上兜底收到的抬起 / 取消，交给各按钮和方向盘自己认领
 
   // 每个按钮自己记着哪几根手指按着它：方向盘 + 出拳 + 闪避同时按没问题
-  [el.j, el.k, el.l, el.i, el.e, el.u, el.swap, el.pause].forEach((b) => {
+  [el.j, el.k, el.l, el.e, el.i, el.u, el.swap, el.pause].forEach((b) => {
     if (!b) return;
     const a = b.dataset.key, ids = new Set(), src = 'tc:' + a;
     b.addEventListener('pointerdown', (e) => {
@@ -150,8 +150,9 @@
     late:    { pad: 1, j: 1, k: 1, l: 1, u: 1, e: 1, swap: 0, pause: 1 },
     menu:    { pad: 1, j: 0, k: 0, l: 0, u: 0, e: 1, swap: 0, pause: 1 },
     qte:     { pad: 0, j: 1, k: 0, l: 0, u: 0, e: 1, swap: 0, pause: 1 },
-    story:   { pad: 0, j: 0, k: 0, l: 0, u: 0, e: 0.4, swap: 0, pause: 1 },
+    story:   { pad: 0, j: 0, k: 0, l: 0, u: 0, e: PART === 4 ? 0 : 0.4, swap: 0, pause: 1 },
     title:   { pad: 1, j: 0, k: 0, l: 0, u: 0, e: 1, swap: 0, pause: 0 },
+    achievements: { pad: 0, j: 0, k: 0, l: 0, u: 0, e: 0, swap: 0, pause: 0 },
     end:     { pad: 0, j: 0, k: 0, l: 0, u: 0, e: 0, swap: 0, pause: 0 },
   };
   let probeErr = false;
@@ -163,18 +164,18 @@
   };
   function context() {
     const sc = G.scene && G.scene.name, U = G.ui;
-    if (sc === 'title' || sc === 'end') return sc;
+    if (sc === 'title' || sc === 'end' || sc === 'achievements') return sc;
     if (sc === 'video') return 'story';
     if (U) {
       if (U.menu || U.choiceBox) return 'menu';
       if (U.qte) return 'qte';
       if (typeof U.blocking === 'function' ? probe(() => U.blocking()) : U.dlg || U.narr || U.notice) return 'story';
     }
-    if (G.lateGame) return 'late';
+    if (G.lateGame || G.P5?.gameHint?.touch) return 'late';
     return G.world && G.world.combat ? 'combat' : 'explore';
   }
   // qte 场景按当前小游戏的玩法决定亮哪些钮：拔 / 瞄准要方向盘 + J（按住）；press 类要的是剧情指定的那个键（J / K / L / U）；其余连按 / 看时机只要 J
-  const KEY_BTN = { attack: 'j', dodge: 'k', guard: 'l', special: 'u' };
+  const KEY_BTN = { attack: 'j', dodge: 'k', guard: 'l', special: 'u', technique: 'i' };
   function qteShow(q) {
     const show = { pad: 0, j: 0, k: 0, l: 0, u: 0, e: 1, swap: 0, pause: 1 };
     const t = q && q.type;
@@ -203,15 +204,12 @@
     const show = c === 'qte' ? qteShow(G.ui.qte) : Object.assign({}, SHOW[c]);
     // 标题横排直接点选，隐藏会遮住首尾菜单项的方向盘和确认钮；竖排页仍用原控件。
     if (c === 'title' && G.ui.menu && G.ui.menu.horizontal) { show.pad = 0; show.e = 0; }
-    const lateTouch = c === 'late' && G.lateGame.touch;
+    const lateTouch = c === 'late' && (G.P5?.gameHint?.touch || G.lateGame?.touch);
     // 机关各自声明操作，避免探索层把格挡、闪避或小游戏专用 U 藏起来。
     if (lateTouch && Array.isArray(lateTouch.buttons)) {
       for (const n of ['pad', 'j', 'k', 'l', 'u', 'e', 'swap']) show[n] = lateTouch.buttons.includes(n) ? 1 : 0;
     }
     const W = G.world;
-    const skill = W?.player && G.combat.kitOf(W.player).technique;
-    show.i = c === 'combat' && skill ? 1 : 0;
-    el.i.querySelector('i').textContent = skill?.name || '技能';
     let uReady = false, uGold = false;
     if (c === 'title' && G.scene.mode && G.scene.mode !== 'main') show.pause = 1;      // 选章节 / 说明页里，暂停钮 = 返回
     if (c === 'explore') {
@@ -227,6 +225,17 @@
       if (!uReady) show.u = 0.4;
       if (!(W && W.fight && W.fight.swap)) show.swap = 0;
     }
+    const ball = c === 'combat' && W?.fight?.data?.catch;
+    if (ball) show.e = 1;
+    const skills = W?.fight?.spec.skills || G.P5;
+    if (skills) {
+      show.i = c === 'combat' && skills.roster?.[W?.player?.cid] ? 1 : 0;
+    } else {
+      const skillName = c === 'combat' && W?.player && (G.P4?.chapterSkill?.(W.fight, W.player.cid) || G.combat?.kitOf?.(W.player)?.technique?.name);
+      if (c !== 'qte') show.i = skillName ? 1 : 0;
+      const qi = el.i?.querySelector?.('i');
+      if (qi) qi.textContent = skillName || '技能';
+    }
     T.ctx = c;
     for (const n in show) apply(n, show[n]);
     if (c !== lastCtx || c === 'late') {
@@ -241,7 +250,13 @@
     }
     el.u.classList.toggle('ready', uReady && show.u > 0);
     el.u.classList.toggle('gold', uGold);
-    el.e.classList.toggle('pulse', c === 'explore' && !!(W && W.near));       // 附近有人 / 东西可以调查：E 钮跳动
+    if (c === 'combat') {
+      const caption = ball ? '接球' : capDefault.e;
+      if (caps.e.textContent !== caption) caps.e.textContent = caption;
+    }
+    // 球落入可接范围再点亮，和键盘的时机、距离判定一致。
+    const catchable = ball && ball.time >= .85 && Math.abs(W.player.x - ball.x) <= 17;
+    el.e.classList.toggle('pulse', !!catchable || (c === 'explore' && !!W?.near));
   }
 
   // 选菜单时按住上 / 下：过一会儿开始连着走
@@ -380,7 +395,7 @@
       timer = setInterval(loop, 50);
       keepAwake();
       whenBooted(() => {        // 等标题出来了再弹，载入时弹的提示没人看得见
-        if (once('touch-tip')) toast('左手方向盘；右手 J 出拳（连点＝连打）/ K 闪避 / L 格挡 / U 必杀（走动时 U＝替身调查）；右边的“换”换队长', 6500);
+        if (!window.JOJO_TRIAL_PART && once('touch-tip')) toast('左手方向盘；右手 J 出拳（连点＝连打）/ K 闪避 / L 格挡 / U 必杀（走动时 U＝替身调查）；右边的“换”换队长', 6500);
         if (!inXhs && T.ios && !navigator.standalone && once('touch-ios-tip')) toast('iPhone 想全屏玩：点浏览器的“分享”→“添加到主屏幕”，再从桌面图标打开', 7000);
       });
     } else {

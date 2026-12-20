@@ -16,8 +16,11 @@
   const snd = (name, o) => (name && G.audio && G.audio.sfx ? G.audio.sfx(name, o) : null);
   const box = (g, x0, y0, x1, y1, o) => (G.ui && G.ui.box ? G.ui.box(g, x0, y0, x1, y1, o) : null);
   const W = () => G.world || null;
+  function practiceOffset() {
+    return W()?.fight?.spec?.practice ? 40 : 0;
+  }
   function tagOffset() {
-    return G.uifx?.tagKey && !W()?.combat ? TAG_DY : 0;
+    return Math.max(G.uifx?.tagKey && !W()?.combat ? TAG_DY : 0, practiceOffset());
   }
   function partyRows(w) {
     const list = w?.fight?.spec.singleActive ? G.party.members : w?.allies?.() || [];
@@ -49,18 +52,33 @@
     const c = G.D && G.D.chars && G.D.chars[cid];
     return !!(c && c.heads && (c.heads[expr] || (c.headAlias && c.headAlias[expr] && c.heads[c.headAlias[expr]])));
   }
-  function headImg(cid) {
-    const face = G.D?.hudFaces?.[cid];
-    if (!face?.front || !face.image) return null;
-    const im = G.image(face.image);
-    return G.ready(im) ? im : null;
+  const PART = Number(typeof document !== 'undefined' && document.documentElement?.dataset?.part) || 3;
+  function headImg(cid, expr = 'normal') {
+    if (PART !== 4) {
+      const face = G.D?.hudFaces?.[cid];
+      if (!face?.front || !face.image) return null;
+      const im = G.image(face.image);
+      return G.ready(im) ? im : null;
+    }
+    const portrait = G.D?.hudPortraits?.[cid];
+    if (portrait) {
+      const image = G.image(portrait.image);
+      if (image && G.ready(image)) return image;
+    }
+    if (!G.head || !(G.D && G.D.chars && G.D.chars[cid])) return null;
+    if (expr !== 'normal' && !hasHead(cid, expr)) expr = 'normal';
+    const h = G.head(cid, expr);
+    const im = Array.isArray(h) ? h[0] : h;
+    return im && G.ready(im) ? im : null;
   }
   function faceFrame(g, cid, x, y, size, colour = '#d5bb70') {
-    g.fillStyle = '#090713'; g.fillRect(x-2,y-2,size+4,size+4);
-    g.fillStyle = colour; g.fillRect(x-1,y-1,size+2,size+2);
-    g.fillStyle = '#282446'; g.fillRect(x,y,size,size);
+    g.fillStyle = '#090713'; g.fillRect(x - 2, y - 2, size + 4, size + 4);
+    g.fillStyle = colour; g.fillRect(x - 1, y - 1, size + 2, size + 2);
+    g.fillStyle = '#282446'; g.fillRect(x, y, size, size);
     const im = headImg(cid);
-    G.drawPortrait(g, im, x, y, size);
+    if (!im) return;
+    if (PART === 3 && G.drawPortrait) G.drawPortrait(g, im, x, y, size);
+    else g.drawImage(im, x, y, size, size);
   }
   function auraOf(a) {
     const D = G.D || {};
@@ -150,7 +168,8 @@
       const n = partyRows(W()).length;
       const playerBottom = (n ? FIRST_ALLY_Y + ALLY_ROW * (n - 1) + 28 : 8 + LEADER_HEIGHT) + tagOffset();
       const boss = centerBoss(this);
-      const centerBottom = this.steps ? (boss ? 86 : 39) : boss ? 44 : 0;
+      const po = practiceOffset();
+      const centerBottom = this.steps ? (boss ? 86 : 39) + po : boss ? 44 + po : po;
       return Math.max(playerBottom, centerBottom);
     },
 
@@ -186,11 +205,13 @@
       if (p) this.drawLeader(g, p, dy);
       this.drawAllies(g, dy);
       const boss = centerBoss(this);
-      if (boss) this.drawBoss(g, boss);
-      if (this.steps) this.drawSteps(g, boss ? 45 : 0);
+      const po = practiceOffset();
+      if (boss) this.drawBoss(g, boss, po);
+      if (this.steps) this.drawSteps(g, (boss ? 45 : 0) + po);
       this.drawTimerGauge(g);
       this.drawCombo(g);
       G.enemyUltimate?.banner(g);
+      if (Wd?.combat) Wd.fight?.spec.skills?.drawHud?.(g, Wd.fight);
     },
 
     // ------------------------------------------------------------ 队长面板
@@ -201,7 +222,14 @@
       const k = p.maxHp ? clamp01(p.hp / p.maxHp) : 0;
       const low = k < LOW;
       const sh = low ? Math.round(Math.sin(G.clk.ui * 40)) : 0;
-      faceFrame(g, p.cid, 13 + sh, y0 + 4, 21);
+      if (PART !== 4) {
+        faceFrame(g, p.cid, 13 + sh, y0 + 4, 21);
+      } else {
+        const im = headImg(p.cid, low && hasHead(p.cid, 'hurt') ? 'hurt' : 'normal');
+        g.fillStyle = '#c8b070'; g.fillRect(12, y0 + 3, 23, 23);
+        g.fillStyle = '#282446'; g.fillRect(13, y0 + 4, 21, 21);
+        if (im) { g.save(); g.beginPath(); g.rect(13, y0 + 4, 21, 21); g.clip(); g.drawImage(im, 0, 0, 32, 32, 13 + sh, y0 + 4, 21, 21); g.restore(); }
+      }
       const amount = Math.max(0, Math.ceil(p.hp)) + '/' + p.maxHp;
       const nameWidth = w - F.width(amount) - 6;
       g.save();
@@ -238,21 +266,23 @@
       }
       // 剧情专用 U 的提示窗口开着：能量条右边写「按 U！」（f12 金字）
       const fight = W() && W().fight;
-      if (fight && (fight.storyU || p.energy >= 100)) {
+      if (PART === 3 && fight && fight.assist && G.combat?.CFG) {
+        const pct = Math.round((1 - G.combat.assistTotal(Math.max(1, fight.assistLevel || 1))) * 100);
+        f12().draw(g, '放水 -' + pct + '%', 262, 52, '#ffd83c', { outline: '#3a0a00' });
+      }
+      if (fight && (fight.storyU || (PART <= 4 && p.energy >= 100))) {
         const sp = fight.spec?.kitOverride?.[p.cid]?.special || p.kit?.special || G.KITS[p.cid]?.special;
         const prompt = G.jpFx?.prompt(sp, p) || (sp && sp.prompt) || '按 U！';
         const font = G.jpFx?.font(f12(), prompt) || f12();
+        // 提示放在右侧血条和环境槽下方，避免 ACT3 长招式名被 HUD 遮住。
+        const safe = tsafe(), oy = safe && safe.sys < UW - 2 ? 34 : 0;
+        const rightBottom = this.gauge ? (this.timer ? 66 : 34) + oy : this.timer ? 34 + oy : 0;
+        const promptY = Math.max(y0 + 30, this.boss ? 48 : 0, rightBottom + 6);
         g.save();
-        g.translate(262, y0 + 30);
+        g.translate(262, promptY);
         g.scale(Math.min(1, 365 / Math.max(1, font.width(prompt))), 1);
         font.draw(g, prompt, 0, 0, Math.floor(G.clk.ui * 4) % 2 ? '#ffd040' : '#fff4c0', { outline: '#3a1a00' });
         g.restore();
-      }
-      // 放水是输两次后的隐藏救济，玩家需要知道自己正在放水（敌方伤害已降低），也方便测试器 / 截图核对。
-      // 画在队长面板右边、Boss 条下方（x262 / y52），避开面板阴影、剧情 U 提示和下方系统提示。
-      if (fight && fight.assist && G.combat && G.combat.CFG) {
-        const pct = Math.round((1 - G.combat.assistTotal(Math.max(1, fight.assistLevel || 1))) * 100);
-        f12().draw(g, '放水 -' + pct + '%', 262, 52, '#ffd83c', { outline: '#3a0a00' });
       }
     },
     // ------------------------------------------------------------ 队伍行（战斗参战的其他人）
@@ -270,9 +300,14 @@
         const x = 8, y = FIRST_ALLY_Y + ALLY_ROW * i + dy;
         box(g, x, y, x + 172, y + 28, { fill: 'rgba(14,12,30,0.82)' });
         const down = a.state === 'down';
-        g.save(); if (down) g.globalAlpha = .45;
-        faceFrame(g, a.cid, x+4, y+3, 22, '#7ac8ff');
-        g.restore();
+        if (PART !== 4) {
+          g.save(); if (down) g.globalAlpha = .45; faceFrame(g, a.cid, x + 4, y + 3, 22, '#7ac8ff'); g.restore();
+        } else {
+          const im = headImg(a.cid, 'normal');
+          g.fillStyle = '#c8b070'; g.fillRect(x + 3, y + 2, 25, 25);
+          g.fillStyle = '#282446'; g.fillRect(x + 4, y + 3, 23, 23);
+          if (im) g.drawImage(down ? variant(im, 'gray') : im, x + 4, y + 3, 23, 23);
+        }
         f12().draw(g, nameOf(a), x + 30, y + 3, down ? '#8a8498' : '#cfe8ff', { outline: '#000' });
         if (down) f12().draw(g, '倒地', x + 140, y + 3, '#ff9a8a', { outline: '#000', align: 'right' });
         else bar(g, x + 30, y + 18, 100, 3, a.maxHp ? a.hp / a.maxHp : 0, '#7ac8ff');
@@ -396,11 +431,13 @@
         g.fillStyle = isL ? '#ffd83c' : '#0c0a14'; g.fillRect(x - 2, y - 2, 32, 32);
         g.fillStyle = isL ? '#3a2a00' : '#3a3450'; g.fillRect(x - 1, y - 1, 30, 30);
         g.fillStyle = '#1c1830'; g.fillRect(x, y, 28, 28);
-        const im = headImg(a.cid);
+        const im = headImg(a.cid, 'normal');
         const look = a.look || (a.leadable === false ? 'gray' : null);
         if (im) {
           const src = look === 'gray' ? variant(im, 'gray') : look === 'unknown' ? variant(im, 'sil') : im;
-          G.drawPortrait(g, src, x, y, 28);
+          if (PART === 3 && G.drawPortrait) G.drawPortrait(g, src, x, y, 28);
+          else if (PART === 4) g.drawImage(src, 2, 2, 28, 28, x, y, 28, 28);
+          else g.drawImage(src, x, y, 28, 28);
         }
         if (look === 'unknown') f16().draw(g, '？', x + 14, y + 6, '#fff', { align: 'center', outline: '#000' });
         if (a.mem && a.mem.bandage && a.mem.away) {

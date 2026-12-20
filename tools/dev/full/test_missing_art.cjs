@@ -56,7 +56,7 @@ async function test(folder) {
     dbg: {missingImg: new Set(), missingHead: new Set(), animFallbacks: new Set()}, mkCanvas: canvas};
   for (const [key, oldSize] of Object.entries(sizes)) G.D.missingArt[key] = {oldSize};
   const ctx = vm.createContext({window: {G}, Image, console});
-  for (const file of ['engine/res.js', 'engine/atlas.js']) {
+  for (const file of ['engine/shared/res.js', 'engine/shared/atlas.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, folder, file), 'utf8'), ctx, {filename: file});
   }
   for (const [key, size] of Object.entries(sizes)) {

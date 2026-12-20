@@ -157,7 +157,7 @@ def main():
     html = open(os.path.join(out, 'index.html'), encoding='utf-8').read()
     if 'window.JOJO_DEMO = { last: %d }' % a.last not in html:
         bad.append('index.html 没打上 JOJO_DEMO')
-    for rel in ('main.js', 'data/data_meta.js', 'data/img_core.js', 'data/sfx.js', 'data/music/title.js', 'engine/core.js', 'story/prologue.js', 'story/ch01.js'):
+    for rel in ('main.js', 'data/data_meta.js', 'data/img_core.js', 'data/sfx.js', 'data/music/title.js', 'engine/shared/core.js', 'story/prologue.js', 'story/ch01.js'):
         if not os.path.exists(os.path.join(out, *rel.split('/'))):
             bad.append('缺 ' + rel)
     for p in (gd.get('packs') or {}).values():

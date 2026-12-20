@@ -68,7 +68,7 @@
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
       cv.g = cv.getContext('2d', { willReadFrequently: !!read }); return cv;
     }};
-    await loadScript(GAME_ROOT + 'engine/res.js');
+    await loadScript(GAME_ROOT + 'engine/shared/res.js');
     const FIELDS = ['v', 'built', 'img', 'packsLoaded', 'packKeys', 'packs', 'chars', 'heroes', 'speakers', 'stands',
       'props', 'scene', 'bg', 'ui', 'font', 'fxtex', 'audio', 'video'];
     for (const f of FIELDS) if (!(f in D)) err('GAME_DATA 缺字段 ' + f);

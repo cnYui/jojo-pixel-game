@@ -53,6 +53,7 @@
       this._gl = -1;
     }
     get visible() { return this.mode !== 'hidden'; }
+    get artPose() { return this._act?.artPose || this.pose; }
     // 本体离地高度：this.z 是“替身离本体脚底多高”，画面 / 判定 / 特效要再加上本体自己的 z
     //   （序-8 石阶上人的 z = 台阶高度，最高 80；飞的敌人 z = fly.z）。以前没加，人在坡顶时替身掉在地面那一层（2026-10-10 用户截图）
     oz() { return (this.owner && this.owner.z) || 0; }
@@ -119,12 +120,21 @@
       // 值为 undefined 的键不覆盖默认值：combat 出招时传 { dx: m.standDx }，招式没写 standDx 就是 undefined，
       // 以前会让替身 x 变成 NaN 且再也回不来（火柱之后红色魔术师消失、法皇射出的宝石 x 为 NaN）
       for (const k in o) if (o[k] !== undefined) p[k] = o[k];
+      // 旧替身图集只有普攻和连打行，仍按招式的命中时间取对应动作帧。
+      const legacyPose = pose === 'box_rush' ? 'rush' : ['box_jab', 'box_cross'].includes(pose) ? 'punch' : null;
+      if ((legacyPose || pose?.startsWith('box_')) && !this.atlas?.has(pose, this.skin)) {
+        const fb = p.legacyStand || legacyPose || (pose === 'box_rush' ? 'rush' : 'punch');
+        if (this.atlas?.has(fb, this.skin)) {
+          p.artPose = fb;
+          if (p.legacySeq !== undefined) p.seq = p.legacySeq;
+          p.lastArtFrame = this.atlas.frames(fb, this.skin) - 1;
+        }
+      } else if (legacyPose && this.atlas?.key === 'stand-remaster/thehand') {
+        // 新轰炸空间接管旧连段时，旧序列的末帧哨兵仍需限制到当前图集边界。
+        p.lastArtFrame = this.atlas.frames(pose, this.skin) - 1;
+      }
       p.dx *= ck(); p.z *= ck();
       this.mode = 'act'; this.modeT = 0;
-      if (pose?.startsWith('box_') && !this.atlas?.has(pose, this.skin)) {
-        pose = p.legacyStand || (pose === 'box_rush' ? 'rush' : 'punch');
-        p.seq = p.legacySeq;
-      }
       this.pose = pose; this.poseT = 0; this.seq = p.seq || null; this.frameOverride = null;
       this._act = p; this.dx = p.dx; this.depth = p.depth === 'back' ? -0.5 : 0.5; this.holdT = 0; this.idleT = 0;
       const ow = this.owner;
@@ -155,10 +165,10 @@
         const attack = this.owner.atk;
         // 白金之星与出招判定共用时钟，预警已消耗的时间和命中顿帧不会错开拳帧。
         const t = (this.id === 'starplat' || this.pose?.startsWith('box_')) && this.seq === attack?.standSeq ? this.owner.atkT : this.poseT;
-        for (const [fr, until] of this.seq) if (t < until) return fr;
-        return this.seq[this.seq.length - 1][0];
+        const [fr] = this.seq.find(([, until]) => t < until) || this.seq[this.seq.length - 1];
+        return Math.min(fr, this._act?.lastArtFrame ?? fr);
       }
-      return this.atlas ? this.atlas.frameAt(this.pose, this.poseT, 1, this.skin) : 0;
+      return this.atlas ? this.atlas.frameAt(this.artPose, this.poseT, 1, this.skin) : 0;
     }
     update(dt) {
       const ow = this.owner;
@@ -178,7 +188,7 @@
         let end = false;
         if (a.dur != null) end = this.poseT >= a.dur;
         else if (this.seq && this.seq.length) { const last = this.seq[this.seq.length - 1][1]; end = last < 50 && this.poseT >= last; }
-        else if (this.atlas) end = this.atlas.done(this.pose, this.poseT, 1, this.skin);
+        else if (this.atlas) end = this.atlas.done(this.artPose, this.poseT, 1, this.skin);
         else end = this.poseT >= 0.3;
         if (end) { if (a.hold) this.holdT += k; else this.idle(); }
       }
@@ -218,7 +228,7 @@
       if (this.ghostOn && this.mode !== 'hidden' && this.atlas) {
         if (this._gl < 0 || this._clk - this._gl >= 1 / 30) {
           this._gl = this._clk;
-          this.ghosts.push({ x: this.x, z: this.z, oz: this.oz(), pose: this.pose, frame: this.frame(), facing: this.owner.facing, t: this._clk });
+          this.ghosts.push({ x: this.x, z: this.z, oz: this.oz(), pose: this.artPose, frame: this.frame(), facing: this.owner.facing, t: this._clk });
           if (this.ghosts.length > 4) this.ghosts.shift();
         }
       }
@@ -231,7 +241,6 @@
     // ---------------- 画（canvas pass；纵深排序项：owner.y ± 0.5）
     draw(g, camX, camY, o = {}) {
       const ow = this.owner;
-      // 机关只隐藏绘制；残留出招重新召唤时也不能暴露潜地位置。
       if (this.mode === 'hidden' || this.renderHidden || !ow.visible || !this.atlas || this.kind === 'vine') return;
       if (this.id === 'sexpistols' && G.P5?.drawPistols?.(g, ow, camX, camY)) return;
       const flip = (ow.facing || 1) < 0, sy0 = ow.y - this.oz() - camY, scale = ow.scale || 1;
@@ -244,7 +253,7 @@
           this.atlas.draw(g, gh.pose, gh.frame, gh.x - camX, ow.y - camY - (gh.oz || 0) - gh.z, { flip: gh.facing < 0, scale, skin: this.skin, tint: { color: col, k: 0.45 }, dither: dth });
         });
       }
-      let pose = this.pose;
+      let pose = this.artPose;
       const fallbackBlock = pose === 'block' && !this.atlas.has('block', this.skin);
       if (fallbackBlock) pose = 'idle';
       const frame = fallbackBlock ? this.atlas.frameAt('idle', this.poseT, 1, this.skin) : this.frame();
@@ -317,13 +326,11 @@
     move(move, pose, body = false) {
       const [first, last] = move.active;
       const frames = [[0, first], [1, last + 1 / 60], [2, Math.min(move.dur, last + .09)], [3, 99]];
-      return { ...move, ...(body ? { body: pose, bodySeq: frames } : {
-        stand: pose, standSeq: frames, standPre: undefined, standSeqs: undefined,
-        legacyStand: move.stand, legacySeq: move.standSeq,
-      }) };
+      const part4 = (Number(typeof document !== 'undefined' && document.documentElement?.dataset?.part) || 3) === 4;
+      return { ...move, ...(body ? { body: pose, bodySeq: frames } : { stand: pose, standSeq: frames, standPre: undefined, standSeqs: undefined, ...(part4 ? {} : { legacyStand: move.stand, legacySeq: move.standSeq }) }) };
     },
     rushHit(stand, beat, pose = 'box_rush') {
-      if (stand?.pose === pose) stand.poseT = ((beat % 2 ? 4 : 1) + .01) / 24;
+      if (stand?.artPose === pose) stand.poseT = ((beat % 2 ? 4 : 1) + .01) / 24;
     },
   };
   G.Stand = Stand;

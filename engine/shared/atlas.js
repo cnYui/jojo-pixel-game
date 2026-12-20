@@ -119,6 +119,16 @@
   });
 
   // ------------------------------------------------------------------ Atlas
+  const detailedAtlases = new WeakMap();
+  function detailedAtlas(original) {
+    const art = G.D?.p3NpcArt, key = art?.sources[original.key];
+    if (!key) return null;
+    if (detailedAtlases.has(original)) return detailedAtlases.get(original);
+    const s = art.scale;
+    const atlas = new Atlas(original.id, { ...original.m, image: key, cell: [original.cw * s, original.ch * s], size: [original.cw * s, original.ch * s], pivot: [original.px * s, original.py * s] }, original.type);
+    detailedAtlases.set(original, atlas);
+    return atlas;
+  }
   const remasteredAtlases = new WeakMap();
   function visualAtlas(source) {
     const art = G.D?.sideRemaster;
@@ -199,9 +209,23 @@
         return mk(this.anims.idle ? 'idle' : this._first, a, { f: +logical });
       }
       let r = null;
-      if (skin) { r = this._try(skin + '_' + logical); if (r) return r; }
+      if (skin) {
+        r = this._try(skin + '_' + logical);
+        if (r) return r;
+        // 别名也要继承变装，例如格挡映射到 cmd，实际应取 white_cmd。
+        const base = this._try(logical);
+        const variant = base && this._try(skin + '_' + base.name);
+        if (variant) return { ...base, name: variant.name, a: variant.a };
+      }
       r = this._try(logical);
       if (r) return r;
+      // 旧替身图集没有 BOX 专用行；格斗拳动作沿用原本拳击行，不记为缺动作回退。
+      const legacyBox = logical === 'box_jab' || logical === 'box_cross' ? 'punch'
+        : logical === 'box_rush' ? 'rush' : null;
+      if (legacyBox) {
+        r = this._try(legacyBox);
+        if (r) return r;
+      }
       const fb = G.FALLBACK[logical];
       if (fb) for (const it of fb) { r = this._try(it); if (r) { r.fell = true; this._note(logical, r); return r; } }
       r = this._real('idle') || mk(this._first, this.anims[this._first]);
@@ -405,6 +429,13 @@
     // (x, y) = 脚点 pivot 在画布上的位置（调用方已减过镜头）；o 见技术约定 §4.8
     draw(g, logical, frame, x, y, o = EMPTY) {
       if (this.missing) { this._drawMissing(g, x, y); return; }
+      const detailed = detailedAtlas(this);
+      if (detailed?.ready()) {
+        const scale = o.scale || 1, visualScale = scale / G.D.p3NpcArt.scale;
+        const { dy } = this.resolve(logical, o.skin || null);
+        detailed.draw(g, logical, frame, x, y + dy * (scale - visualScale), { ...o, scale: visualScale });
+        return;
+      }
       const visual = visualAtlas(this);
       if (visual?.ready() && o.dither == null) {
         // 高精度绘制仍使用原脚点和动作位移；逻辑像素采样继续读取同一新画的兼容帧。
@@ -539,14 +570,44 @@
     dbgSet('missingHead', cid + ':' + e);
     return H.normal ? 'normal' : keys[0];
   }
+  const isStand = cid => G.D?.chars?.[cid]?.kind === 'stand' || !!G.D?.stands?.[cid];
+  const blockedPortrait = cid => isStand(cid) && !G.D?.hudFaces?.[cid]?.qPortrait;
+  G.loadQPortrait = (cid) => {
+    const name = typeof cid === 'string' && !blockedPortrait(cid) ? 'portrait_' + cid : null;
+    return name && G.D?.packs?.[name] ? G.runPromise((res, rej) => G.res.loadPack(name).then(res, rej)) : Promise.resolve();
+  };
+  G.qPortrait = (cid, pose) => {
+    if (blockedPortrait(cid)) return null;
+    const key = `ui/q_portraits/${cid}/${pose}`;
+    return G.D?.img?.[key] ? G.image(key) : null;
+  };
+  G.drawPortrait = (g, im, x, y, w, h = w) => {
+    if (!im || ('naturalWidth' in im && !G.ready(im))) return;
+    const sw = im.naturalWidth || im.width, sh = im.naturalHeight || im.height;
+    if (!sw || !sh) return;
+    const scale = Math.min(w / sw, h / sh), dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
+    g.drawImage(im, 0, 0, sw, sh, x + Math.round((w - dw) / 2), y + Math.round((h - dh) / 2), dw, dh);
+  };
   G.head = (cid, expr = 'normal') => {
+    if (G.D?.hudFaces?.[cid]?.qPortrait && expr === 'normal') {
+      const first = G.qPortrait(cid, 'dialogue0');
+      if (G.ready(first)) return [first, G.qPortrait(cid, 'dialogue1') || first];
+    }
     const m = headMeta(cid);
     if (!m) return null;
     const emo = headEmotion(m, cid, expr);
     if (!emo) return null;
+    if (emo === 'normal') {
+      const first = G.qPortrait(cid, 'dialogue0');
+      if (G.ready(first)) return [first, G.qPortrait(cid, 'dialogue1') || first];
+    }
     return m.heads[emo].map((k) => G.image(k));
   };
   G.headSize = (cid, expr = 'normal') => {
+    if (G.D?.hudFaces?.[cid]?.qPortrait && expr === 'normal') {
+      const image = G.qPortrait(cid, 'dialogue0');
+      if (G.ready(image)) return [image.naturalWidth, image.naturalHeight];
+    }
     const m = headMeta(cid);
     if (!m) return [32, 32];
     const emo = headEmotion(m, cid, expr);
@@ -554,5 +615,44 @@
     if (m.headSize && m.headSize[emo]) return m.headSize[emo];
     const im = G.image(m.heads[emo][0]);
     return im && G.ready(im) ? [im.naturalWidth, im.naturalHeight] : [32, 32];
+  };
+
+  // 各个人像入口使用独立尺寸，缺角色或专用表情时仍由现有场景素材处理。
+  function portraitSpec(cid, usage, expr = 'normal') {
+    const remaster = G.D && G.D.portraitRemaster;
+    if (!cid || !remaster) return null;
+    const id = remaster.actors[cid] ? cid : remaster.aliases[cid] || cid;
+    const actor = remaster.actors[id];
+    if (!actor) return null;
+    // 只有明确交接并内嵌的新正脸才开放替身入口，其他替身继续使用原头像。
+    if ((G.D.chars[cid]?.kind === 'stand' || G.D.stands[cid]) && !actor.inline) return null;
+    const meta = headMeta(cid);
+    const emotion = meta?.headAlias?.[expr] || expr;
+    const spec = usage === 'dialogue' || usage === 'closeup' ? actor[usage]?.[emotion] : actor[usage];
+    return spec ? { id, spec, inline: !!actor.inline } : null;
+  }
+
+  const portraitLoads = new Map();
+  G.loadRemasteredPortrait = (cid, usage, expr) => {
+    const match = portraitSpec(cid, usage, expr);
+    if (!match) return null;
+    if (match.inline) return G.res.preloadKeys(match.spec.images);
+    const pack = 'portrait_' + match.id;
+    if (!portraitLoads.has(pack)) {
+      const loading = G.res.loadPack(pack).catch(() => {
+        // 资源包缺失时让当前演出回退，下次使用允许重试。
+        portraitLoads.delete(pack);
+        G.dbg.ev('pack_missing', { name: pack });
+      });
+      portraitLoads.set(pack, loading);
+    }
+    return portraitLoads.get(pack);
+  };
+  G.remasteredPortrait = (cid, usage, expr) => {
+    const match = portraitSpec(cid, usage, expr);
+    if (!match || (!match.inline && !G.res.loaded('portrait_' + match.id))) return null;
+    const spec = match.spec;
+    const imgs = spec.images.map(G.image).filter(Boolean);
+    return imgs.some(G.ready) ? { imgs, w: spec.w, h: spec.h, remastered: true } : null;
   };
 })();
