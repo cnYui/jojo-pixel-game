@@ -33,8 +33,8 @@ def runtime_page():
     scripts = [
         '../_fixture/data_meta.js', '../_fixture/img_core.js', '../_fixture/img_bg_fixture.js',
         '../../../../engine/core.js', '../../../../engine/res.js', '../../../../engine/shared/input.js',
-        '../../../../engine/shared/px.js', '../stub_fx.js', '../../../../engine/atlas.js', '../../../../engine/bg.js',
-        '../../../../engine/world.js', '../../../../engine/stand.js', '../../../../engine/party.js',
+        '../../../../engine/shared/px.js', '../stub_fx.js', '../../../../engine/atlas.js', '../../../../engine/shared/bg.js',
+        '../../../../engine/world.js', '../../../../engine/stand.js', '../../../../engine/shared/party.js',
         '../stub_game.js', '../runtime_adapter.js', '../demo.js',
     ]
     target.write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>包4真底座联接</title>'

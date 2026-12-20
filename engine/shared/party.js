@@ -147,10 +147,12 @@
       if (Wd.fight?.spec.singleActive && (!this.members.includes(next) || next.hp <= 0)) return false;
       const singleActive = Wd.fight?.spec.singleActive;
       if (old) {
+        // 连打中按 Q：下面直接写 state，不经过 combat 的 state()，旧队长的连打（拳声循环）就没人收了，先收掉
+        if (G.combat && G.combat.stopRush) G.combat.stopRush(old);
+        else if (singleActive && G.combat && G.combat.cancelRush) G.combat.cancelRush(old);
         old.team = Wd.combat && !singleActive ? 'ally' : 'npc';
         old.state = 'idle'; old.atk = null; old.focus = null;
         if (singleActive) {
-          G.combat.cancelRush(old);
           old.script = null;
           old.hold = false;
           Object.assign(next, { x: old.x, y: old.y, z: 0, facing: old.facing });

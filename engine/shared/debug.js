@@ -144,9 +144,12 @@
     out.fightId = f && f.spec ? f.spec.id || null : null;
     out.fightSwap = f ? !!(f.swap != null ? f.swap : f.spec && f.spec.swap) : false;
     out.fightT = r1(W.fightT || 0);
+    out.fightWave = f ? f.wave || 0 : null;
+    out.fightAttempt = f ? f.attempt || 0 : null;
     out.fightLosable = f && f.spec ? (f.spec.losable != null ? !!f.spec.losable : !(f.spec.playerMinHp > 0)) : null;
     out.fightCoverage = f && f.spec ? f.spec.coverage !== false : null;
     out.assist = f ? !!f.assist : false;
+    out.assistLevel = f ? (f.assistLevel || 0) : 0;
     out.storyU = f ? !!f.storyU : false;
     out.fightHint = safe(() => (f && f.spec && typeof f.spec.testHint === 'function' ? f.spec.testHint(f) : null));
     // 调试数据只保留小游戏的值，避免 Actor / Canvas 的循环引用污染快照。
@@ -159,6 +162,12 @@
     out.lateGame = safe(() => primitive(G.lateGame)); out.midGame = safe(() => primitive(G.midGame));
     out.steps = safe(() => (G.hud && G.hud.steps ? { n: G.hud.steps.n, done: G.hud.steps.done, label: G.hud.steps.label } : null));
     out.enemies = safe(() => W.enemies().map(enemyRow), []);
+    // 波次配置复用 Boss，剧情临时召出的敌人可以在每次重试时重新生成。
+    const waveEntries = f?.spec?.waves?.[f.wave] || [];
+    out.retryBosses = safe(() => (f?.enemies?.() || []).flatMap(a => {
+      const slot = waveEntries.indexOf(a._enemySpec);
+      return a.boss && slot >= 0 ? [[slot, a.id, a.uid]] : [];
+    }), []);
     out.warns = safe(() => warnRows(W), []);
     out.shots = safe(() => (W.shots || []).map((s) => [ri(s.x - (p ? p.x : 0)), ri(s.y - (p ? p.y : 0)), r1(s.vx || 0), s.side || (s.owner && s.owner.side ? s.owner.side() : null),
       s.reflect !== false, !!s.cuttable]), []);
@@ -204,6 +213,19 @@
     out.lookStats = safe(() => (G.LOOK && G.LOOK.stats ? JSON.parse(JSON.stringify(G.LOOK.stats)) : null));
     return out;
   };
+
+  // ?autotest=1 时才认 autowin=...：按战斗 id 列表让 fight.js 在开场后自动判胜，直达后面的战斗调试（不是通关证据）。
+  // debug.js 虽然在 fight.js 之后加载，但两边都只是定义函数；这里在游戏跑起来前挂好集合，战斗开始时就读得到。
+  try {
+    const q = (location && location.search) || '';
+    if (G.dbg.autotest || /[?&]autotest=1/.test(q)) {
+      const m = q.match(/[?&]autowin=([^&]*)/);
+      if (m) {
+        const ids = m[1].split(',').map((s) => decodeURIComponent(s.trim())).filter(Boolean);
+        if (ids.length) G.dbg.autowin = new Set(ids);
+      }
+    }
+  } catch (e) { /* 没有 location 或 URL 编码坏了：当作没开 autowin */ }
 
   // 调试快捷键（?debug=1）：F2 跳到下一个战斗结束（赢）、F4 存档跳章（只在调试时挂，正常游玩不加任何监听）
   try {

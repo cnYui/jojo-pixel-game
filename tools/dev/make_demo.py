@@ -67,6 +67,8 @@ def collect():
     files = [('index.html', os.path.join(GAME, 'index.html')), ('main.js', os.path.join(GAME, 'main.js'))]
     for sub in ('engine', 'story'):
         for root, dirs, names in os.walk(os.path.join(GAME, sub)):
+            if 'p45' in dirs:
+                dirs.remove('p45')
             dirs.sort()
             for n in sorted(names):
                 if n.endswith('.js'):
@@ -78,6 +80,8 @@ def collect():
         if os.path.isfile(p) and n.endswith('.js'):
             files.append(('data/' + n, p))
     for root, dirs, names in os.walk(os.path.join(GAME, 'src')):
+        if 'p45' in dirs:
+            dirs.remove('p45')
         dirs.sort()
         for n in sorted(names):
             if n.endswith('.js'):

@@ -143,14 +143,17 @@ def git(*args):
 
 
 def shared_engine_target(ref):
-    """共享源和包内逻辑名分开，不能用 basename 猜测任意子目录。"""
-    if not ref.startswith('engine/shared/'):
-        return ref
-    if re.fullmatch(r'engine/shared/p45/[\w-]+\.js', ref):
-        return 'engine/' + ref.removeprefix('engine/shared/p45/')
-    if not re.fullmatch(r'engine/shared/[\w-]+\.js', ref):
-        raise ValueError('非法共享引擎路径：' + ref)
-    return 'engine/' + ref.removeprefix('engine/shared/')
+    """共享源和包内逻辑名分开，支持 engine/shared、src/shared、story/shared（含 p45 子目录）。"""
+    for root_dir in ('engine', 'src', 'story'):
+        prefix = root_dir + '/shared/'
+        if ref.startswith(prefix):
+            rest = ref.removeprefix(prefix)
+            if rest.startswith('p45/'):
+                rest = rest.removeprefix('p45/')
+            if not re.fullmatch(r'(?:[\w-]+/)*[\w-]+\.js', rest):
+                raise ValueError('非法共享引擎路径：' + ref)
+            return f'{root_dir}/{rest}'
+    return ref
 
 
 def export_main(output, part, source_ref=SOURCE_REF):
@@ -174,12 +177,12 @@ def export_main(output, part, source_ref=SOURCE_REF):
     if game != Path('.'):
         index_html = git('show', f'{commit}:{(game / "index.html").as_posix()}').decode('utf-8')
         shared_root_refs = (
-            re.findall(r'<script\b[^>]*\bsrc="\.\./\.\./((?:data|engine)/[^"]+)"', index_html)
+            re.findall(r'<script\b[^>]*\bsrc="\.\./\.\./((?:data|engine|src|story)/[^"]+)"', index_html)
         )
         if len(set(shared_root_refs)) != len(shared_root_refs):
             raise ValueError('共享脚本重复加载')
         for ref in shared_root_refs:
-            if not re.fullmatch(r'(?:data|engine)/(?:[\w-]+/)*[\w-]+\.js', ref):
+            if not re.fullmatch(r'(?:data|engine|src|story)/(?:[\w-]+/)*[\w-]+\.js', ref):
                 raise ValueError('非法共享脚本路径：' + ref)
         paths.extend(ref for ref in shared_root_refs if ref not in paths)
     archive = output / 'source.zip'
@@ -191,7 +194,7 @@ def export_main(output, part, source_ref=SOURCE_REF):
         html_path = source / game / 'index.html'
         html_text = html_path.read_text(encoding='utf-8')
         prefix = '' if game == Path('.') else '../../'
-        refs = shared_root_refs if prefix else re.findall(r'<script\b[^>]*\bsrc="(engine/shared/[^"]+)"', html_text)
+        refs = shared_root_refs if prefix else re.findall(r'<script\b[^>]*\bsrc="((?:engine|src|story)/shared/[^"]+)"', html_text)
         for ref in refs:
             target = shared_engine_target(ref)
             dst = source / game / target
@@ -204,6 +207,9 @@ def export_main(output, part, source_ref=SOURCE_REF):
                 # 只在本次导出的临时树中改名，防止递归收集器重复入包。
                 (source / ref).rename(dst)
             html_text = html_text.replace(f'src="{prefix}{ref}"', f'src="{target}"')
+        if not prefix:
+            for shared_dir in ('engine/shared', 'src/shared', 'story/shared'):
+                shutil.rmtree(source / shared_dir, ignore_errors=True)
         if refs:
             html_path.write_text(html_text.replace('\r\n', '\n'), encoding='utf-8', newline='\n')
     return commit, source / game

@@ -24,7 +24,13 @@
   const T=G.time={active:false,phase:null,by:null,t:0,o:null,immune:new Set(),queue:new Map(),
     get settling(){return queued.length>0;},
     stop(by,o={}){
-      this.clear();generation=G.runId;this.active=true;this.by=by;this.o=Object.assign({dur:2,burst:.6,resume:.36,tint:'yellow',prewarn:true,sfx:'timestop',music:'tape',ticks:true,words:true},o);
+      this.clear();generation=G.runId;
+      // 剧情直接时停没有 combat.special 的切入，用同一名条覆盖释放前段。
+      if((Number(typeof document!=='undefined'&&document.documentElement?.dataset?.part)||3)===3){
+        G.jpFx?.showSkill({title:o.lines?.start || (by?.cid === 'dio' ? 'dio_ts' : 'jotaro_ts')}, by);
+        if(G.ach&&G.ach.emit)G.ach.emit('timestop',{by:by&&by.cid});
+      }
+      this.active=true;this.by=by;this.o=Object.assign({dur:2,burst:.6,resume:.36,tint:'yellow',prewarn:true,sfx:'timestop',music:'tape',ticks:true,words:true},o);
       this.o.dur=Math.max(resumeLead,this.o.dur);this.immune=new Set(o.immune||[by]);cuePlayed=false;forceResume=false;resumeAt=Infinity;
       const promise=new Promise(r=>{resolveStop=r;});
       if(this.o.prewarn){const h=cue(this.o.sfx);change('warn',h.hitIn|| (this.o.sfx==='timestop_sp'?.924:.85));}else change('burst',this.o.burst);

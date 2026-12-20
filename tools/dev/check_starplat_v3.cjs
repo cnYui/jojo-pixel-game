@@ -120,7 +120,7 @@ async function game(relative,part) {
     return images.get(key);
   };
   G.ready=image=>!!image?.complete;G.pix=key=>G.image(key);
-  run('engine/atlas.js');run('engine/stand.js');run('engine/shared/px.js');run('engine/fx.js');
+  run('engine/atlas.js');run('engine/stand.js');run('engine/shared/px.js');run('engine/shared/fx.js');
   // 使用正式招式和大招函数，核对换图前后没有改动战斗数值。
   run('src/data/moves/jotaro.js');run('src/data/heroes/jotaro.js');
   const moves=JSON.stringify(G.MOVES),kits=JSON.stringify(G.KITS,(_,v)=>typeof v==='function'?v.toString():v);

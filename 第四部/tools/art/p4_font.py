@@ -20,6 +20,8 @@ def charset():
     game = os.path.join(L.P4, '游戏')
     files = [os.path.join(game, 'main.js')] + glob.glob(os.path.join(game, 'engine', '*.js')) + glob.glob(os.path.join(game, 'story', '*.js'))
     files += glob.glob(os.path.join(L.REPO, 'engine', 'shared', '**', '*.js'), recursive=True)
+    files += glob.glob(os.path.join(L.REPO, 'story', 'shared', '**', '*.js'), recursive=True)
+    files += glob.glob(os.path.join(L.REPO, 'src', 'shared', '**', '*.js'), recursive=True)
     files += glob.glob(os.path.join(game, 'src', '**', '*.js'), recursive=True)
     for fp in files:
         with open(fp, encoding='utf-8') as fh:

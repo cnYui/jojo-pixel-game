@@ -54,8 +54,13 @@
     const samples = m && m.samples;
     if (!samples) return { s: 0, e: buf.duration };
     const k = buf.sampleRate / SR, want = Math.round(samples * k), delay = m.encDelay || 1105;
-    if (buf.length - want >= (delay * k) / 2) { const s = delay / SR; return { s, e: Math.min(buf.duration, s + samples / SR) }; }
-    return { s: 0, e: Math.min(buf.duration, samples / SR) };
+    const s0 = buf.length - want >= (delay * k) / 2 ? delay / SR : 0;
+    const e0 = Math.min(buf.duration, s0 + samples / SR);
+    if (m.loopStart > 0 && m.loopEnd > m.loopStart) {
+      const e = Math.min(e0, s0 + m.loopEnd);
+      if (e > s0 + m.loopStart) return { s: s0 + m.loopStart, e, a: s0 };
+    }
+    return { s: s0, e: e0 };
   }
   function buildGroups() {
     groups = Object.create(null);
@@ -231,7 +236,7 @@
     src.connect(g);
     g.connect(A.duckGain);
     const len = Math.max(0.01, lp.e - lp.s);
-    const off = lp.s + G.mod(o.from || 0, len);
+    const off = lp.a != null && !o.from ? lp.a : lp.s + G.mod(o.from || 0, len);
     src.start(n0, off);
     cur = { name, kind: 'buf', src, g, vol: o.vol, meta: m, lp, pos: off - lp.s, lastCtx: n0 };
     touchTrack(name);

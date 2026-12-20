@@ -251,6 +251,19 @@
     g.globalAlpha = ga;
   };
 
+  T.tall = (g, L, camX, t, st) => {
+    const cy = G.cam && G.cam.y != null ? G.cam.y : (st && st.camY) || 0;
+    const ky = L.ky == null ? 1 : L.ky;
+    g.save();
+    g.translate(0, -Math.round(cy * ky));
+    for (const S of L.layers || []) {
+      if (S.key && S.type !== 'pick' && S.type !== 'tint' && !(st && st.state && st.state[S.key])) continue;
+      const fn = T[S.type];
+      if (fn) fn(g, S, camX, t, st);
+    }
+    g.restore();
+  };
+
   // ------------------------------------------------------------------ Background
   const badTypes = new Set();
   class Background {

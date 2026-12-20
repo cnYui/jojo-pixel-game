@@ -192,7 +192,7 @@ def main():
         if args.audit:
             # 基线从提交内容读取，保证修复后仍可复现修复前的实际切入。
             for relative in ['data/jp_words.js', 'engine/jp_battle_fx.js', 'engine/ui_cards.js',
-                             'engine/timestop.js', 'story/ch06_a.js']:
+                             'engine/shared/timestop.js', 'story/ch06_a.js']:
                 original = subprocess.check_output(['git', 'show', 'HEAD:' + relative], cwd=ROOT)
                 page.route('**/' + relative, lambda route, request, body=original: route.fulfill(
                     status=200, content_type='application/javascript', body=body))

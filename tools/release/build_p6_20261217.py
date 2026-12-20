@@ -255,9 +255,9 @@ def compile_p6_scripts(cache_dir: pathlib.Path, *, strip_inline_sfx: bool = True
     seen = set()
     for raw_src in raw_srcs:
         # 共享引擎从本提交的根读取，但仍占原第五部脚本的插槽和逻辑名。
-        if raw_src.startswith(('../../engine/', '../../data/')):
+        if raw_src.startswith(('../../engine/', '../../data/', '../../src/', '../../story/')):
             ref = raw_src.removeprefix('../../')
-            if not re.fullmatch(r'(?:data|engine)/(?:[\w-]+/)*[\w-]+\.js', ref):
+            if not re.fullmatch(r'(?:data|engine|src|story)/(?:[\w-]+/)*[\w-]+\.js', ref):
                 raise ValueError('非法共享脚本路径：' + ref)
             p = ROOT / ref
             src = shared_engine_target(ref)
