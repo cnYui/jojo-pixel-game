@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
             ready: im => im.complete && im.naturalWidth > 0,
             dbg: { ev: (type, data) => { throw new Error(type + JSON.stringify(data)); } } });
         }, item.images[side]);
-        await page.addScriptTag({ path: path.resolve(__dirname, '../../游戏/engine/bg.js') });
+        await page.addScriptTag({ path: path.resolve(__dirname, '../../../engine/shared/p45/bg.js') });
         const captures = await page.evaluate(({ spec, rows }) => rows.map(row => {
           const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180;
           const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;

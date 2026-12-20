@@ -146,6 +146,8 @@ def shared_engine_target(ref):
     """共享源和包内逻辑名分开，不能用 basename 猜测任意子目录。"""
     if not ref.startswith('engine/shared/'):
         return ref
+    if re.fullmatch(r'engine/shared/p45/[\w-]+\.js', ref):
+        return 'engine/' + ref.removeprefix('engine/shared/p45/')
     if not re.fullmatch(r'engine/shared/[\w-]+\.js', ref):
         raise ValueError('非法共享引擎路径：' + ref)
     return 'engine/' + ref.removeprefix('engine/shared/')

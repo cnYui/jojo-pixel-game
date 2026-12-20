@@ -14,6 +14,8 @@ SHARED = {
         'engine/shared/fx_mid.js', 'engine/shared/post.js', 'engine/shared/stage-depth.js',
         'engine/shared/px.js', 'engine/shared/hit-reactions.js', 'engine/shared/enemy-ultimate.js', 'engine/shared/jojo-pixelfx.js',
         'engine/shared/battle-score.js', 'engine/shared/stand-attack-fx.js',
+        'engine/shared/p45/fx.js', 'engine/shared/p45/audio.js', 'engine/shared/p45/party.js',
+        'engine/shared/p45/bg.js', 'engine/shared/p45/debug.js', 'engine/shared/p45/timestop.js',
         'engine/status-core.js', 'data/status-icons.js', 'engine/status-view.js', 'engine/status-runtime.js',
     )
 }
