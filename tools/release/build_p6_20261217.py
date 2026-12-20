@@ -13,7 +13,7 @@ import tempfile
 import zipfile
 from PIL import Image
 
-ROOT = pathlib.Path(r'd:\GameWorkSpace\jojo\projects\jojo-pixel-game')
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 P6_SRC = ROOT / '第六部' / '游戏'
 P5_SHARED = ROOT / '第五部' / '游戏'
 OUT = ROOT / '发布/release-20261218/p6'
@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / 'tools/release'))
 import force_landscape
 import audit_xhs_1208
 import iqiyi_sanitize
+from platform_release import shared_engine_target
 
 TPL_XHS = ROOT / '发布/release-20261218/builds/xhs/p5/full/1.0.8/jojo-p5-xhs-full-1.0.8.zip'
 TPL_233 = ROOT / '发布/release-20261218/builds/233/p5/standard/1.0.12/jojo-p5-233-standard-1.0.12.zip'
@@ -251,11 +252,28 @@ def compile_p6_scripts(cache_dir: pathlib.Path, *, strip_inline_sfx: bool = True
         '_shared_p5/engine/fight.js',
         '_shared_p5/main.js',
     }
+    seen = set()
     for raw_src in raw_srcs:
-        src = raw_src.replace('../../第五部/游戏/', '_shared_p5/')
+        # 共享引擎从本提交的根读取，但仍占原第五部脚本的插槽和逻辑名。
+        if raw_src.startswith(('../../engine/', '../../data/')):
+            ref = raw_src.removeprefix('../../')
+            if not re.fullmatch(r'(?:data|engine)/(?:[\w-]+/)*[\w-]+\.js', ref):
+                raise ValueError('非法共享脚本路径：' + ref)
+            p = ROOT / ref
+            src = shared_engine_target(ref)
+            if src != ref:
+                if (P5_SHARED / src).exists():
+                    raise ValueError('共享引擎与第五部脚本冲突：' + src)
+                src = '_shared_p5/' + src
+        else:
+            src = raw_src.replace('../../第五部/游戏/', '_shared_p5/')
+            p = (P5_SHARED / src[len('_shared_p5/'):]) if src.startswith('_shared_p5/') else (P6_SRC / src)
+        logical = src.removeprefix('_shared_p5/').casefold()
+        if '..' in src.split('/') or logical in seen:
+            raise ValueError('脚本路径越界或重名：' + src)
+        seen.add(logical)
         if src == '_shared_p5/data/sfx.js':
             continue
-        p = (P5_SHARED / src[len('_shared_p5/'):]) if src.startswith('_shared_p5/') else (P6_SRC / src)
         txt = p.read_text('utf-8')
         if iqiyi:
             if src == '_shared_p5/data/data_meta.js':
@@ -445,12 +463,11 @@ def build_platform(platform: str, cache_dir: pathlib.Path, manifest: dict, base_
         'version': '1.0.1', 'date': '2026-12-18'
     }, ensure_ascii=False, indent=2).encode('utf-8')
 
-    # Apply force_landscape verification/patching
-    changes = force_landscape.patch_files(file_map)
-    file_map.update(changes)
-
     if platform == 'iqiyi':
         file_map = apply_iqiyi_text_replacements(file_map)
+
+    # 净化完成后才做最后一次横屏处理，之后只压缩与校验。
+    file_map.update(force_landscape.patch_files(file_map))
 
     out_path = OUT / platform / out_name
     out_path.parent.mkdir(parents=True, exist_ok=True)
