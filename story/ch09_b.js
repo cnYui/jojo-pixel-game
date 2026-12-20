@@ -156,6 +156,7 @@
         assistScale(c);
         failLine(c, '……这把刀……还在学……');
         const base = e.speed; let hits = 0;
+        G.combatStatus?.speedBase(c,e,base);
         e.mem.counterAt = 0;
         c.player.x = chair[0] - 40; c.player.y = footY('nile_ch9', chair[1]); c.player.facing = 1;
         // 越打越快：每被打中一次速度 +5%（放水时上限 +25%，否则 +50%）

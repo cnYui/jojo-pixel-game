@@ -70,8 +70,12 @@
     }
     if(d.mechanism==='ghiaccio'){
       const axis=(I.isDown('right')?1:0)-(I.isDown('left')?1:0);
-      d.slide=(d.slide||0)*Math.pow(.08,dt)+axis*dt*65;
-      G.world.move(p,(d.slide||0)*dt,0);
+      // 冰面另读方向键；禁走时不能从这里积攒横移，受击产生的原击退仍由引擎处理。
+      if(G.combatStatus?.frozen(p))d.slide=0;
+      else{
+        d.slide=(d.slide||0)*Math.pow(.08,dt)+axis*dt*65;
+        G.world.move(p,(d.slide||0)*dt,0);
+      }
       if(c.t>=d.nextMechanism&&!(c.t<d.ventUntil)&&!d.skate){
         const edge=p.x<(c.spec.arena[0]+c.spec.arena[1])/2?c.spec.arena[0]+10:c.spec.arena[1]-10;
         d.skate={at:c.t+1.05,x:Math.abs(p.x-edge)<58?edge:p.x,y:p.y};d.dash=null;

@@ -220,8 +220,9 @@
     name: 'world', frozen: false,
     update(dt, advancing, wdt) {
       G.ui.update(dt);
+      G.combatStatus?.advance(advancing ? wdt : 0, dt * 1000);
       if (G.input.hit('pause') && !G.ui.menu && !G.ui.qte) { G.input.consume('pause'); pause().catch(showError); }
-      if (advancing) G.world.update(wdt);
+      if (advancing) { G.world.update(wdt); G.combatStatus?.sync(); }
     },
     drawWorld: g => G.world.draw(g), drawUI: g => G.ui.draw(g), drawTop: g => G.ui.drawTop(g),
     hasPixel: () => G.world.hasPixel(), drawPixel: (P, layer) => G.world.drawPixel(P, layer),

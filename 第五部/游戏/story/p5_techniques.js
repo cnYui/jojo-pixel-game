@@ -32,9 +32,9 @@
   const bound = (c,x) => G.clamp(x,c.spec.arena[0]+4,c.spec.arena[1]-4);
   function label(c,text) { const a=art(c); a.label=text; a.labelUntil=c.t+1.6; }
   function mark(c,type,x,y,dur,opt={}) { art(c).marks.push({type,x,y,start:c.t,dur,...opt}); }
-  function hit(c,e,dmg,extra={}) {
+  function hit(c,e,dmg,extra={},caster=c.player) {
     if (!e || e.dead || e.untargetable) return;
-    return G.combat.hit(c.player,e,{slot:'special',dmg,guard:'none',push:0,stop:0,stopAll:0,energy:0,sfxHit:'punch',...extra});
+    return G.combat.hit(caster,e,{slot:'special',dmg,guard:'none',push:0,stop:0,stopAll:0,energy:0,sfxHit:'punch',...extra});
   }
   function nearby(c,x,y,rx,ry,fn) {
     for(const e of c.enemies()) if(!e.dead && !e.untargetable && ((e.x-x)/rx)**2+((e.y-y)/ry)**2<=1) fn(e);
@@ -210,7 +210,8 @@
   };
   function cloud(c,follow) {
     const p=c.player;
-    art(c).clouds.push({x:p.x,y:p.y,dir:p.facing,follow,start:c.t,end:c.t+(follow?5:2.8),next:c.t});
+    art(c).clouds.push({x:p.x,y:p.y,dir:p.facing,follow,start:c.t,end:c.t+(follow?5:2.8),next:c.t,
+      caster:p,status:!follow && c.status && Number(document.documentElement.dataset.part)===5 ? c.status : null});
   }
   P.technique = c => {
     // 不在第五部替身表里的角色（如承太郎的流星指刺）直接按招式组里的 technique 出招。
@@ -378,22 +379,28 @@
     if(!a)return false;
     tickRounds(c,a);
     tickVolleys(c,a);
-    if(!roster[id]||!e)return false;
+    // 换成客串角色也要推进原施放者留下的 I 云，不让新人接管跟随技。
+    const guest=!roster[id];
+    if(!e || guest && !a.clouds.some(q=>q.status))return false;
     if(id==='abbacchio') {
       if(!a.trail.length||c.t-a.trail[a.trail.length-1].t>=.048)a.trail.push({t:c.t,x:p.x,y:p.y,f:p.facing});
       while(a.trail.length>1&&a.trail[1].t<c.t-2.08)a.trail.shift();
     }
-    if(a.copy&&c.t>=a.copy.end)restore(c);
+    if(!guest&&a.copy&&c.t>=a.copy.end)restore(c);
     for(const q of a.clouds){
+      if(guest && !q.status)continue;
       if(c.t>=q.end)continue;
       if(q.follow){q.x=p.x;q.y=p.y;}else if(c.t-q.start<1.45)q.x=bound(c,q.x+q.dir*dt*80);
       nearby(c,q.x,q.y,q.follow?52:32,q.follow?30:21,t=>{
-        if(c.t>=q.next)hit(c,t,q.follow?8:4);
+        // 首击和离云后的六跳都归原施放者。跟随云仍走原有的范围伤害与束缚。
+        if(!q.follow && q.status)G.combatStatus.poison(c,q,t,()=>hit(c,t,4,{},q.caster));
+        else if(c.t>=q.next)hit(c,t,q.follow?8:4,{periodic:true});
         if(q.follow){const side=Math.sign(t.x-p.x)||p.facing;G.world.move(t,side*100*dt,0);t.rootT=Math.max(t.rootT,.09);}
       });
       if(c.t>=q.next)q.next=c.t+.4;
     }
     a.clouds=a.clouds.filter(q=>q.end>c.t);
+    if(guest)return false;
     P.flyRaid(c,a,dt,(x,y)=>{
       nearby(c,x,y,24,15,t=>hit(c,t,18,{airBomb:true,sfxHit:'thud'}));
       G.shake?.(2.2,.16);

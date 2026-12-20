@@ -541,8 +541,8 @@
       for (const a of st.actors) {
         if (a.remove) continue;
         // 时停和局部顿帧暂停个人计时，避免恢复时无敌或控制效果已经耗尽。
-        if (frozenOf(a)) { paused.add(a); continue; }
-        if (a.stopT > 0) { a.stopT = Math.max(0, a.stopT - dt); paused.add(a); continue; }
+        if (frozenOf(a)) { this._holdBurn(a, dt); paused.add(a); continue; }
+        if (a.stopT > 0) { a.stopT = Math.max(0, a.stopT - dt); this._holdBurn(a, dt); paused.add(a); continue; }
         if (a.flash > 0) a.flash = Math.max(0, a.flash - dt * 7);
         if (a.invuln > 0) a.invuln = Math.max(0, a.invuln - dt);
         if (a.iframe > 0) a.iframe = Math.max(0, a.iframe - dt);
@@ -553,7 +553,8 @@
         if (a.rootImmuneT > 0) a.rootImmuneT = Math.max(0, a.rootImmuneT - dt);
         if (a.breakT > 0) a.breakT = Math.max(0, a.breakT - dt);
         if (a.nextMulT > 0) { a.nextMulT = Math.max(0, a.nextMulT - dt); if (a.nextMulT <= 0) a.nextMul = 1; }
-        this._burn(a);
+        if (a.burn && (this.cine || uiBlocking())) this._holdBurn(a, dt);
+        else this._burn(a);
         const da = dt * a.slowK * (a.team === 'enemy' ? this.slow : 1);
         a.animT += da; a.stateT += da; a.ownT += da;
         if (a.fly && a.state !== 'launched' && a.state !== 'down' && a.state !== 'dead' && !a.script) {
@@ -639,29 +640,48 @@
         while (a.ghosts.length && a.ownT - a.ghosts[0].t >= GHOST_LIFE) a.ghosts.shift();
       }
     },
-    // 燃烧：按 world 时钟每 tick 秒掉一次（combat 有 burnTick 就交给它），身上挂一个 fire 实例
+    // 世界时钟可能继续走，个人时停或剧情锁定不能在恢复时补扣。只平移已有的两个期限。
+    _holdBurn(a, dt) {
+      const b = a.burn;
+      if (!b || !(dt > 0)) return;
+      if (Number.isFinite(b._next)) b._next += dt;
+      if (Number.isFinite(b.until)) b.until += dt;
+    },
+
+    // 先逐跳结算，再移除过期燃烧。保留原归属、伤害、间隔和世界时钟，不另建跳伤器。
     _burn(a) {
       const b = a.burn, t = now();
       let inst = burnFx.get(a);
       if (b) {
-        if (t >= (b.until == null ? Infinity : b.until)) a.burn = null;
-        else {
-          const tick = b.tick || 0.5;
-          if (b._next == null) b._next = t + tick;
-          if (t >= b._next) {
-            b._next += tick;
-            const dmg = Math.max(1, Math.round((b.dps || 4) * tick));
-            if (G.combat && G.combat.burnTick) G.combat.burnTick(a, dmg);
-            else if (!a.dead) {
-              a.hp = Math.max(a.minHp || 0, a.hp - dmg);
-              a.flash = Math.max(a.flash, 0.5);
-              if (a.hp <= 0 && G.combat && G.combat.ko) G.combat.ko(a, null);
+        const until = b.until == null ? Infinity : b.until;
+        const tick = b.tick > 0 && Number.isFinite(b.tick) ? b.tick : 0.5;
+        if (b._next == null) b._next = t + tick;
+        const fight = this.fight;
+        const alive = () => !a.remove && !a.dead && a.hp > 0 && this.fight === fight;
+        while (a.burn === b && alive() && b._next <= Math.min(t, until) + 1e-9) {
+          const next = b._next + tick;
+          if (!(next > b._next)) { a.burn = null; break; }
+          b._next = next;
+          const raw = Math.max(1, Math.round((b.dps || 4) * tick));
+          const floor = Math.max(a.minHp || 0, a === this.player ? fight?.spec?.playerMinHp || 0 : 0);
+          if (a.hp <= floor) continue;
+          const dmg = fight?.status?.absorb(a, raw, 'dot') ?? raw;
+          if (!(dmg > 0)) continue;
+          if (G.combat?.burnTick) G.combat.burnTick(a, dmg, b.owner);
+          else {
+            a.hp = Math.max(floor, a.hp - dmg);
+            a.flash = Math.max(a.flash, 0.5);
+            if (a.hp <= 0) {
+              a.burn = null;
+              G.combat?.ko?.(a, b.owner || null);
+              break;
             }
           }
-          if (!inst && G.fx && G.fx.spawn) {
-            inst = G.fx.spawn('fire', { x: a.x, y: a.y, w: 8, h: 10 }, { follow: a, dy: -Math.round(a.topPx() * a.scale * 0.35), tag: 'burn' });
-            if (inst) burnFx.set(a, inst);
-          }
+        }
+        if (a.burn === b && (t >= until || !alive())) a.burn = null;
+        if (a.burn === b && !inst && G.fx && G.fx.spawn) {
+          inst = G.fx.spawn('fire', { x: a.x, y: a.y, w: 8, h: 10 }, { follow: a, dy: -Math.round(a.topPx() * a.scale * 0.35), tag: 'burn' });
+          if (inst) burnFx.set(a, inst);
         }
       }
       if (!a.burn && inst) { if (G.fx && G.fx.kill) G.fx.kill(inst); burnFx.delete(a); }

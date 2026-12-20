@@ -16,6 +16,7 @@
     await C.wait(0.15);
     const hit = C.hitArea(C.front(-10, 76, 16), 'HW_U_FIN');
     p.hp = Math.min(p.maxHp, p.hp + 25);
+    G.combatStatus?.healed(C.shieldKey,p);
     C.fx('burst', { x: p.x, y: p.y - 20, n: 14, speed: 70, life: 0.5, colours: ['#ff70a0', '#ffd0e4'], gravity: 60, size: 2 });
     C.fx('shockwave', { x: p.x, y: p.y - 12, r_max: 48, dur: 0.4, colour: '#ff70a0' });
     C.word('吸干！', p);

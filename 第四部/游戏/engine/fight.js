@@ -60,6 +60,7 @@
     }
     function setupHud(){G.hud.reset();G.hud.on=true;if(spec.steps)G.hud.steps=Object.assign({done:0},spec.steps);if(spec.timer||spec.survive){const timer=spec.timer||{};G.hud.timer={label:timer.label||'坚持',until:timer.until||spec.survive,t:0,left:timer.until||spec.survive};}if(spec.gauge){const q=Object.assign({max:100},spec.gauge);q.value=q.value==null?q.max:q.value;q.add=n=>{q.value=G.clamp(q.value+n,0,q.max);};c.gauge=q;G.hud.gauge=q;}}
     function resetAttempt(){
+      G.combatStatus?.begin(c);
       listeners.clear();outcome=null;c.attempt=attempt;c.assist=assist;c.storyU=false;storyWas=false;eventDone=new Set();hazardTicks=(spec.hazards||[]).map(()=>0);reinforceT=0;reinforceN=0;phaseBusy=false;c.data={};
       W.fightT=0;W.shots=[];W.hazards=[];W.slow=1;W.cine=null;G.time.clear();G.fx.killTag('fight');for(const a of managed){a.remove=true;if(a.stand)a.stand.hide();}prepareParty();setupHud();
       if(checkpoint){W.player.x=checkpoint.px;W.player.y=checkpoint.py;W.player.energy=checkpoint.energy;}
@@ -105,6 +106,7 @@
         if(!attempt&&spec.vs)await paused(()=>G.uifx.vs({key:spec.vs,hero:W.player.cid,enemy:spec.waves[0]&&spec.waves[0][0]&&(spec.waves[0][0].cid||spec.waves[0][0].actor),attempt:0}));if(!active())break;if(spec.vs)G.uifx.vsTag(spec.vs);
         let lost=false;
         for(let wi=checkpoint?checkpoint.wave:0;wi<spec.waves.length&&active();wi++){
+          G.combatStatus?.begin(c);
           c.wave=wi;W.combat=false;const spawned=spec.waves[wi].map(e=>c.spawn(e));
           if(checkpoint&&wi===checkpoint.wave){const e=checkpoint.boss;e.hp=checkpoint.hp;e.phaseI=checkpoint.i+1;for(let i=0;i<=checkpoint.i;i++){e._phaseDone.add(i);Object.assign(e,e.phases[i].set||{});} }
           if(spec.onWave)await paused(()=>spec.onWave(S,wi,spawned,attempt,c));if(!active())break;W.combat=true;G.hud.boss=c.boss;G.battleScore?.update(c);
@@ -118,6 +120,7 @@
         result='win';if(typeof spec.after==='function')await guard(spec.after(S,c.enemies(),attempt,c));else if(spec.after)G.audio.music(spec.after,.5);break;
       }
     }finally{
+      G.combatStatus?.end(c);
       if(active()){
         W.combat=false;W.free=previous.free;W.cine=null;W.stage.x0=previous.x0;W.stage.x1=previous.x1;W.shots=[];W.hazards=[];W.slow=1;G.time.clear();
         for(const a of managed){if(a.stand)a.stand.recall({instant:true});if(a.mem&&a.mem.buzz&&a.mem.buzz.stop)a.mem.buzz.stop(.05);}

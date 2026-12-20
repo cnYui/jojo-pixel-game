@@ -219,6 +219,7 @@
       g.fillRect(x, hpY, Math.round(w * k), 4);
       g.fillStyle = 'rgba(255,255,255,0.35)';
       g.fillRect(x, hpY, Math.round(w * k), 1);
+      G.combatStatus?.shield(g,p,x,hpY,w,4);
 
       const aura = auraOf(p);
       const ek = p.energyMax ? (p.energy || 0) / p.energyMax : 0;
@@ -275,6 +276,7 @@
         f12().draw(g, nameOf(a), x + 30, y + 3, down ? '#8a8498' : '#cfe8ff', { outline: '#000' });
         if (down) f12().draw(g, '倒地', x + 140, y + 3, '#ff9a8a', { outline: '#000', align: 'right' });
         else bar(g, x + 30, y + 18, 100, 3, a.maxHp ? a.hp / a.maxHp : 0, '#7ac8ff');
+        if (!down) G.combatStatus?.shield(g,a,x+30,y+18,100,3);
         if (trial && !down) bar(g, x + 30, y + 22, 100, 2, a.energy / (a.energyMax || 100), auraOf(a));
         if (a.energyMax && a.energy >= a.energyMax) { g.fillStyle = Math.floor(G.clk.ui * 4) % 2 ? auraOf(a) : '#fff'; g.fillRect(x + 134, y + 17, 4, 4); }
         if (swap && !down && !qMarked && a.leadable !== false) {
@@ -299,6 +301,7 @@
       g.fillRect(x, y, Math.round(w * k), h);
       g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(x, y, Math.round(w * k), 2);
       g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x, y + h - 2, Math.round(w * k), 2);
+      G.combatStatus?.shield(g,b,x,y,w,h);
       G.enemyUltimate?.gauge(g, b, x, y + h + 7, w);
       const phases = b.phases || [];
       for (const ph of phases) {
@@ -414,9 +417,11 @@
     },
 
     // ================================================================ 头顶标记（世界坐标 → UI；插入画面时不画）
+    drawStatus(g) { G.combatStatus?.icons(g, a => w2u(a.x,headY(a),0)); },
     drawMarks(g) {
       const Wd = W();
       if (!Wd || !Wd.stage || Wd.insert) return;
+      this.drawStatus(g);
       const st = Wd.stage;
       const t = G.clk.ui;
       const boss = centerBoss(this);
@@ -440,6 +445,7 @@
           if (rec && t - rec.t < 2 && a.hp > 0) show = true;
         }
         if (show) bar(g, Math.round(hp.x - 16), Math.round(hp.y - 10), 32, 3, a.hp / a.maxHp, '#ff5050');
+        if (show) G.combatStatus?.shield(g,a,Math.round(hp.x-16),Math.round(hp.y-10),32,3);
       }
       // 互动提示（W.near：{ actor | hot, label, x, top }）
       const busy = G.S && G.S.busy;

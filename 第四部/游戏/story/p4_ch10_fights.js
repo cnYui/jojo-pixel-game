@@ -350,7 +350,9 @@
   // 裕也的 U：吸养分（能量 100）——自己和仗助各回 30，紧张 −40
   function yuyaHeal(S, c, p) {
     if (p.energy < 100) { S.emote(p, '能量还不够……', 0.8); return; }
+    const energyBefore = p.energy;
     p.energy = 0;
+    const shieldKey = G.combatStatus?.ticket(c,p,energyBefore-p.energy);
     // 训练和剧情共用此入口，显示名称不增加治疗前的等待。
     G.jpFx.showSkill({title:'yuya'}, p);
     return cine(c, async () => {
@@ -358,7 +360,11 @@
       if (hs) S.standAct(p, 'reach', { dx: 18, z: 4, dur: 0.8 });
       S.sfx('sparkle', 0.8);
       S.sfxText('吸养分', p, { dur: 0.8 });
-      for (const a of [p, member('josuke')]) if (a && a.visible !== false) { a.hp = Math.min(a.maxHp, a.hp + 30); P4().fixGlow(S, a.x, a.y - 16, { n: 4 }); }
+      for (const a of [p, member('josuke')]) if (a && a.visible !== false) {
+        a.hp = Math.min(a.maxHp, a.hp + 30);
+        if (a === p) G.combatStatus?.healed(shieldKey,p);
+        P4().fixGlow(S, a.x, a.y - 16, { n: 4 });
+      }
       if (c.gauge) c.gauge.add(-40);
       await S.wait(0.6);
     });
