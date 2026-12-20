@@ -67,6 +67,7 @@
     }
     async function paused(fn,by){
       if(!active())return;const old=W.cine;W.cine={by:by||'fight-event'};
+      for(const a of W.stage.actors)G.combat.stopRush?.(a);
       try{await guard(fn());}finally{if(active())W.cine=old||null;}
     }
     async function phase(e,i,q){
@@ -122,7 +123,7 @@
     }finally{
       G.combatStatus?.end(c);
       if(active()){
-        W.combat=false;W.free=previous.free;W.cine=null;W.stage.x0=previous.x0;W.stage.x1=previous.x1;W.shots=[];W.hazards=[];W.slow=1;G.time.clear();
+        W.combat=false;W.free=false;for(const a of W.stage.actors)G.combat.stopRush?.(a);W.free=previous.free;W.cine=null;W.stage.x0=previous.x0;W.stage.x1=previous.x1;W.shots=[];W.hazards=[];W.slow=1;G.time.clear();
         for(const a of managed){if(a.stand)a.stand.recall({instant:true});if(a.mem&&a.mem.buzz&&a.mem.buzz.stop)a.mem.buzz.stop(.05);}
         for(const a of managed)if(a.team==='object'||a.team==='npc')a.remove=true;
         for(const s of saved){for(const k of stateKeys)if(k!=='x'&&k!=='y')s.a[k]=s.values[k];s.a.team=s.a===W.player?'player':s.values.team;if(s.a.stand)s.a.stand.recall();}

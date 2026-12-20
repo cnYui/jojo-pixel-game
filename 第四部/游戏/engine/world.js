@@ -539,7 +539,8 @@
       // 4
       const p = this.player, C = G.combat || {}, paused = new Set();
       for (const a of st.actors) {
-        if (a.remove) continue;
+        if (a.remove) { if (a.rush && C.stopRush) C.stopRush(a); continue; }
+        if (a.rush && C.settleRush) C.settleRush(a);
         // 时停和局部顿帧暂停个人计时，避免恢复时无敌或控制效果已经耗尽。
         if (frozenOf(a)) { this._holdBurn(a, dt); paused.add(a); continue; }
         if (a.stopT > 0) { a.stopT = Math.max(0, a.stopT - dt); this._holdBurn(a, dt); paused.add(a); continue; }
