@@ -176,9 +176,9 @@ def run():
         if not m.get('heads', {}).get(target):
             issue('头像', cid + ':' + expression, location)
 
-    sources = [(p, strip_comments(p.read_text(encoding='utf-8'))) for folder in ('story', 'engine', 'engine/shared')
-               for p in sorted((GAME / folder).glob('*.js'))]
-    sources += [(p, strip_comments(p.read_text(encoding='utf-8'))) for p in sorted((GAME / 'src').rglob('*.js'))]
+    sources = [(p, strip_comments(p.read_text(encoding='utf-8'))) for folder in ('story', 'story/shared', 'engine', 'engine/shared')
+               if (GAME / folder).exists() for p in sorted((GAME / folder).glob('*.js'))]
+    sources += [(p, strip_comments(p.read_text(encoding='utf-8'))) for p in sorted((GAME / 'src').rglob('*.js')) if 'p45' not in p.parts]
     sources += [(GAME / 'main.js', strip_comments((GAME / 'main.js').read_text(encoding='utf-8')))]
     fx_names = set()
     for p, s in sources:

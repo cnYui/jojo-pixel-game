@@ -67,6 +67,8 @@ def collect():
     files = [('index.html', os.path.join(GAME, 'index.html')), ('main.js', os.path.join(GAME, 'main.js'))]
     for sub in ('engine', 'story'):
         for root, dirs, names in os.walk(os.path.join(GAME, sub)):
+            if 'p45' in dirs:
+                dirs.remove('p45')
             dirs.sort()
             for n in sorted(names):
                 if n.endswith('.js'):
@@ -78,6 +80,8 @@ def collect():
         if os.path.isfile(p) and n.endswith('.js'):
             files.append(('data/' + n, p))
     for root, dirs, names in os.walk(os.path.join(GAME, 'src')):
+        if 'p45' in dirs:
+            dirs.remove('p45')
         dirs.sort()
         for n in sorted(names):
             if n.endswith('.js'):
@@ -153,7 +157,7 @@ def main():
     html = open(os.path.join(out, 'index.html'), encoding='utf-8').read()
     if 'window.JOJO_DEMO = { last: %d }' % a.last not in html:
         bad.append('index.html 没打上 JOJO_DEMO')
-    for rel in ('main.js', 'data/data_meta.js', 'data/img_core.js', 'data/sfx.js', 'data/music/title.js', 'engine/core.js', 'story/prologue.js', 'story/ch01.js'):
+    for rel in ('main.js', 'data/data_meta.js', 'data/img_core.js', 'data/sfx.js', 'data/music/title.js', 'engine/shared/core.js', 'story/prologue.js', 'story/ch01.js'):
         if not os.path.exists(os.path.join(out, *rel.split('/'))):
             bad.append('缺 ' + rel)
     for p in (gd.get('packs') or {}).values():

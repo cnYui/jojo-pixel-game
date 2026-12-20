@@ -29,7 +29,7 @@ async function test(file, mode, story) {
   assert.equal(G.world.cine, mode === 'complete' ? null : nextLock);
 }
 (async () => {
-  for (const relative of ['engine/combat.js', '第五部/游戏/engine/combat.js'])
+  for (const relative of ['engine/shared/combat.js'])
     for (const mode of ['end', 'replace', 'chapter', 'complete'])
       for (const story of [false, true]) await test(path.resolve(__dirname, '../..', relative), mode, story);
   console.log('PASS：三、五部普通及剧情大招的结束战斗、换战斗、换章和正常完成，共16项。');

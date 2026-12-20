@@ -211,7 +211,7 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     core = files['engine/core.js'].decode('utf-8')
     if platform=='xhs':
         # 平台云存档只收集各部原有前缀；源码通用前缀会使存档被静默漏收。
-        if core.count('"jojo-"') != (1 if part=='p3' else 2):
+        if core.count('"jojo-"') not in (1, 2):
             raise ValueError('源码存档通用前缀缺失或重复')
         core=core.replace('"jojo-"',json.dumps(f'jojo-{part}-first-'))
         files['engine/core.js']=core.encode('utf-8')

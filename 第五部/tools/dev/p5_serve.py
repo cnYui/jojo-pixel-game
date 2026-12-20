@@ -5,19 +5,14 @@ import json
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import re
+
 GAME = Path(__file__).resolve().parents[2] / '游戏'
-# 从子目录启动时，浏览器会把入口的 ../../ 解析到站点根。仅映射已核对的公共脚本，不开放仓库目录。
+# 从子目录启动时，浏览器会把入口的 ../../ 解析到站点根。仅映射入口 index.html 明确声明的公共脚本，不开放仓库目录。
 SHARED = {
-    '/' + key: GAME.parents[1] / key for key in (
-        'data/episode-fx-f24.js', 'engine/side-fx-bind.js', 'engine/side-fx.js',
-        'data/episode-fx-p5.js', 'engine/bind-P5.js', 'engine/field-layer.js', 'engine/field-p5.js',
-        'engine/shared/fx_mid.js', 'engine/shared/post.js', 'engine/shared/stage-depth.js',
-        'engine/shared/px.js', 'engine/shared/hit-reactions.js', 'engine/shared/enemy-ultimate.js', 'engine/shared/jojo-pixelfx.js',
-        'engine/shared/battle-score.js', 'engine/shared/stand-attack-fx.js',
-        'engine/shared/p45/fx.js', 'engine/shared/p45/audio.js', 'engine/shared/p45/party.js',
-        'engine/shared/p45/bg.js', 'engine/shared/p45/debug.js', 'engine/shared/p45/timestop.js',
-        'engine/status-core.js', 'data/status-icons.js', 'engine/status-view.js', 'engine/status-runtime.js',
-    )
+    '/' + key: GAME.parents[1] / key
+    for key in re.findall(r'<script\b[^>]*\bsrc="\.\./\.\./((?:data|engine|src|story)/[^"]+)"', (GAME / 'index.html').read_text('utf-8'))
+    if re.fullmatch(r'(?:data|engine|src|story)/(?:[\w-]+/)*[\w-]+\.js', key)
 }
 
 

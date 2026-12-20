@@ -19,8 +19,12 @@ function fixture(name) {
     // 第五部的战斗夹具包含连打音效中断用例。
     if (name === 'arena' && relative === 'demo.js') return `src="${route(path.join(__dirname, 'fixtures/combat.js'))}"`;
     // 引擎和招式表换成第五部自己的那份；src/ 按和第三部相同的文件名拆分。
+    const rel = relative.slice('../../../'.length);
+    const p5File = path.join(root, '第五部/游戏', rel);
+    const p45File = path.join(root, rel.replace(/^src\//, 'src/shared/p45/'));
     const target = /^\.\.\/\.\.\/\.\.\/(engine|src)\//.test(relative)
-      ? path.join(root, '第五部/游戏', relative.slice('../../../'.length)) : path.resolve(source, relative);
+      ? (fs.existsSync(p5File) ? p5File : fs.existsSync(p45File) ? p45File : path.join(root, rel))
+      : path.resolve(source, relative);
     return `src="${route(target)}"`;
   });
   const target = path.join(out, name + '.html');

@@ -623,7 +623,7 @@ def test_touch(browser, shots):
 def test_real(browser, shots):
     """集成后用真的 index.html 跑：触屏 DOM、标题场景的显隐、按钮写进 G.input。"""
     print('[real] 真 index.html 的触屏检查')
-    need = [GAME / 'data' / 'data_meta.js', GAME / 'main.js', GAME / 'engine' / 'ui.js']
+    need = [GAME / 'data' / 'data_meta.js', GAME / 'main.js', GAME / 'engine' / 'shared' / 'ui.js']
     miss = [str(p.relative_to(GAME)) for p in need if not p.exists()]
     if miss:
         check('真 index.html：缺文件，跳过（并行阶段正常）', True, miss)

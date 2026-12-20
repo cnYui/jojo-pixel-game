@@ -2,7 +2,7 @@
 // 每个文件的加载结果记进 window.__load = [[文件, 'ok' | 'missing' | 'error: …'], …]，test_ui.py 读它。
 'use strict';
 (function () {
-  const ENGINE = '../../../engine/';
+  const ENGINE = '../../../engine/shared/';
   const LIST = [
     [ENGINE + 'core.js', true], [ENGINE + 'res.js', true], [ENGINE + 'input.js', true], [ENGINE + 'audio.js', false],
     [ENGINE + 'px.js', true], [ENGINE + 'fx.js', false], [ENGINE + 'post.js', false], [ENGINE + 'atlas.js', true], [ENGINE + 'bg.js', false],

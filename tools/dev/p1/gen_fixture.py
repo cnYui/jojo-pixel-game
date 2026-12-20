@@ -50,8 +50,8 @@ def write(path, text):
 
 TEST_SCRIPTS = [
     'tools/dev/p1/_gen/meta.js', 'tools/dev/p1/_gen/img_core.js', 'data/sfx.js',
-    'engine/core.js', 'engine/res.js', 'engine/shared/input.js', 'engine/audio.js',
-    'tools/dev/p1/stubs.js', 'engine/touch.js', 'tools/dev/p1/boot.js',
+    'engine/shared/core.js', 'engine/shared/res.js', 'engine/shared/input.js', 'engine/shared/audio.js',
+    'tools/dev/p1/stubs.js', 'engine/shared/touch.js', 'tools/dev/p1/boot.js',
 ]
 
 

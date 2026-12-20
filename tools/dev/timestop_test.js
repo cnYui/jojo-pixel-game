@@ -10,7 +10,7 @@ const G = { runId: 1, world: { player }, input: { isDown: () => false },
     sfx: name => events.push({ name, phase: G.time.phase, t: G.time.t }), timeStop: () => {} },
   uifx: { title: () => {}, sfx: text => words.push(text) }, dbg: { ev: () => {} },
   cam: { w2s: (x,y) => ({x,y}) }, combat: { hit: () => {} } };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../engine/timestop.js'), 'utf8'), { window: { G } });
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../engine/shared/timestop.js'), 'utf8'), { window: { G } });
 const T = G.time;
 T.stop(boss, { prewarn: false, burst: .6, dur: 3.2, resume: .36, ticks: true, words: true, grant: { actor: player, sec: .5 } });
 let sawGrant = false, sawFrozen = false;

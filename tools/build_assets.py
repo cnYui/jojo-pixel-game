@@ -1101,8 +1101,10 @@ def collect_font_chars(B, extra_text=""):
             if ch not in src:
                 src[ch] = where
 
-    for pat in ("story/*.js", "engine/*.js", "engine/shared/*.js", "src/**/*.js", "main.js"):
+    for pat in ("story/*.js", "story/shared/*.js", "engine/*.js", "engine/shared/*.js", "src/**/*.js", "main.js"):
         for f in sorted(glob.glob(os.path.join(B.game, pat), recursive=True)):
+            if os.sep + 'p45' + os.sep in f or '/p45/' in f:
+                continue
             try:
                 txt = strip_js_comments(open(f, encoding="utf-8").read())
             except Exception as e:

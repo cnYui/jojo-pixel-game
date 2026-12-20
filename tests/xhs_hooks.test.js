@@ -6,7 +6,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 let checks = 0;
 for (const root of ['.', '第四部/游戏', '第五部/游戏']) {
-  const file = path.resolve(__dirname, '..', root, 'engine/touch.js');
+  let file = path.resolve(__dirname, '..', root, 'engine/touch.js');
+  if (!fs.existsSync(file)) file = path.resolve(__dirname, '../engine/shared/touch.js');
   const source = fs.readFileSync(file, 'utf8');
   const buzz = source.match(/  const buzz = [\s\S]*?\n  };/)[0];
   function tap({ platform, vibrate = true, active = true, haptic = true } = {}) {

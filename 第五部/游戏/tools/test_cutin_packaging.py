@@ -26,17 +26,20 @@ def expression(script, function, name):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     selected = eval(expression(REPO / 'tools/release/build_final_1205.py', 'build', 'selected'), {'source': GAME})
+    for shared in (REPO / 'engine/shared').glob('*.js'):
+        selected.setdefault('engine/' + shared.name, shared)
     # 派生器输入是已收集的 JS 基础包；隔离它，避免把测试报告目录也当作待发布文件。
     with tempfile.TemporaryDirectory(dir=OUT, prefix='derived-') as temp:
         base = Path(temp)
         for name in NAMES:
             path = base / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes((GAME / name).read_bytes())
+            src = GAME / name if (GAME / name).exists() else selected[name]
+            path.write_bytes(src.read_bytes())
         derived = eval(expression(REPO / '第五部/tools/release/build_platforms.py', 'build', 'files'), {'base': base})
         assert NAMES <= selected.keys() and NAMES <= derived.keys(), '正式打包器漏收立绘代码或数据'
     html = (GAME / 'index.html').read_text('utf-8')
-    scripts = re.findall(r'<script\b[^>]*src="([^"]+)"[^>]*></script>', html)
+    scripts = [s.removeprefix('../../').replace('engine/shared/', 'engine/') for s in re.findall(r'<script\b[^>]*src="([^"]+)"[^>]*></script>', html)]
     assert all(scripts.count(name) == 1 for name in NAMES)
     # ZIP 仅为正式收集器探针，不包含平台适配，不作为发布包提交。
     probe = OUT / 'p5-cutin-collector-probe.zip'
@@ -45,14 +48,14 @@ def main():
             archive.write(selected[name], name)
     with zipfile.ZipFile(probe) as archive:
         assert archive.testzip() is None
-        assert all(archive.read(name) == (GAME / name).read_bytes() for name in NAMES)
+        assert all(archive.read(name) == selected[name].read_bytes() for name in NAMES)
     extra = sorted(p.relative_to(GAME).as_posix() for p in (GAME / 'data').rglob('*.js')
                    if p.relative_to(GAME).as_posix() not in scripts and p.name != 'title_song.js')
 
     def inline(match):
         name = match[1]
         names = [name] + extra if name == 'data/img_core.js' else [name]
-        return '\n'.join('<script>\n' + (GAME / item).read_text('utf-8').replace('</script', '<\\/script') + '\n</script>' for item in names)
+        return '\n'.join('<script>\n' + (GAME / item).resolve().read_text('utf-8').replace('</script', '<\\/script') + '\n</script>' for item in names)
 
     single = re.sub(r'<script\b[^>]*src="([^"]+)"[^>]*></script>', inline, html)
     assert not re.search(r'<script\b[^>]*\bsrc=', single)

@@ -9,7 +9,7 @@ import zipfile
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
-REQUIRED = {'engine/pixel_cutins.js', 'data/img_pixel_cutins.js'}
+REQUIRED = {'engine/shared/pixel-cutins.js', 'data/img_pixel_cutins.js'}
 sys.path.insert(0, str(ROOT / 'tools'))
 from missing_art import read_meta, validate
 

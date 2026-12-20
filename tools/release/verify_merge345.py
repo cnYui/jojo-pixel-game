@@ -82,7 +82,9 @@ def contract():
     failures = list(runtime.pop('failures'))
     checks = runtime.pop('checks')
     # 招式和敌人搬到 src/ 后，里面的静态引用同样要查。
-    for path in [*sorted((GAME / 'story').glob('p4_*.js')), *sorted((GAME / 'src').rglob('*.js'))]:
+    p4_html = (GAME / 'index.html').read_text('utf-8')
+    p4_shared = [ROOT / m for m in re.findall(r'<script\b[^>]*\bsrc="\.\./\.\./((?:src|story)/shared/[^"]+)"', p4_html)]
+    for path in [*sorted((GAME / 'story').glob('p4_*.js')), *sorted((GAME / 'src').rglob('*.js')), *p4_shared]:
         source = module.strip_comments(path.read_text('utf-8'))
         for method, keys in [('setStage', 'stages'), ('fx', 'fx'), ('sfx', 'sfx'), ('music', 'music')]:
             for match in re.finditer(r'\.' + method + r'\(\s*(' + module.STR + ')', source):
@@ -131,8 +133,14 @@ def combat():
             if relative.startswith('../../../engine/') and not relative.startswith('../../../engine/shared/'):
                 file = GAME / relative.removeprefix('../../../')
             # 第四部的招式表和第三部按同一套 src/ 文件名拆分。
-            if relative.startswith('../../../src/'):
-                file = GAME / relative.removeprefix('../../../')
+            if relative.startswith('../../../src/') and not relative.startswith('../../../src/shared/'):
+                cand = GAME / relative.removeprefix('../../../')
+                if cand.exists():
+                    file = cand
+                else:
+                    sh_p45 = ROOT / 'src/shared/p45' / relative.removeprefix('../../../src/')
+                    sh_all = ROOT / 'src/shared' / relative.removeprefix('../../../src/')
+                    file = sh_p45 if sh_p45.exists() else sh_all
             # 本地断言脚本须用隔离副本，才能补齐第四部专有的事件观察器。
             if relative in ['stubs.js', 'demo.js', 'specials.js']:
                 file = OUT / relative

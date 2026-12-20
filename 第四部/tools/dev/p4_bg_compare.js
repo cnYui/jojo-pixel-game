@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
         // 每侧独立页面，避免反射图层的内部缓存沿用上一侧贴图。
         const page = await browser.newPage();
         page.on('pageerror', e => errors.push(String(e)));
-        await page.addScriptTag({ path: path.resolve(__dirname, '../../游戏/engine/core.js') });
+        await page.addScriptTag({ path: path.resolve(__dirname, '../../../engine/shared/core.js') });
         await page.evaluate(async images => {
           const loaded = {};
           for (const [key, uri] of Object.entries(images)) {
@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
             ready: im => im.complete && im.naturalWidth > 0,
             dbg: { ev: (type, data) => { throw new Error(type + JSON.stringify(data)); } } });
         }, item.images[side]);
-        await page.addScriptTag({ path: path.resolve(__dirname, '../../../engine/shared/p45/bg.js') });
+        await page.addScriptTag({ path: path.resolve(__dirname, '../../../engine/shared/bg.js') });
         const captures = await page.evaluate(({ spec, rows }) => rows.map(row => {
           const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180;
           const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;

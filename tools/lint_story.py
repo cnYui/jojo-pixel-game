@@ -77,7 +77,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=GAME / 'tools/_playtest/lint_story.json')
     args = parser.parse_args()
-    errors, files = [], sorted((GAME / 'engine').glob('*.js')) + sorted((GAME / 'engine/shared').glob('*.js')) + sorted((GAME / 'story').glob('*.js')) + sorted((GAME / 'src').rglob('*.js')) + [GAME / 'main.js']
+    story_shared = sorted((GAME / 'story/shared').glob('*.js')) if (GAME / 'story/shared').exists() else []
+    src_files = [p for p in sorted((GAME / 'src').rglob('*.js')) if 'p45' not in p.parts]
+    errors, files = [], sorted((GAME / 'engine').glob('*.js')) + sorted((GAME / 'engine/shared').glob('*.js')) + sorted((GAME / 'story').glob('*.js')) + story_shared + src_files + [GAME / 'main.js']
     def fail(path, line, kind, detail):
         errors.append({'file': str(path.relative_to(GAME)), 'line': line, 'kind': kind, 'detail': detail})
     meta = {}
