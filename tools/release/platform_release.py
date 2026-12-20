@@ -181,7 +181,7 @@ def export_main(output, part, source_ref=SOURCE_REF):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / ref, dst)
             html_text = html_text.replace(f'src="../../{ref}"', f'src="{ref}"')
-        html_path.write_text(html_text, encoding='utf-8')
+        html_path.write_text(html_text.replace('\r\n', '\n'), encoding='utf-8', newline='\n')
     return commit, source / game
 
 

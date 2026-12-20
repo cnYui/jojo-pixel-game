@@ -43,11 +43,13 @@ def main():
         archive = out / (part + '-collector-probe.zip')
         with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as output:
             for name in NAMES:
-                output.write(files[name], name)
+                # 统一按 LF 写入，避免 Windows 默认检出 CRLF 导致脚本字节校验分叉。
+                raw = files[name].read_bytes().replace(b'\r\n', b'\n')
+                output.writestr(zipfile.ZipInfo(name, date_time=(2026, 12, 20, 0, 0, 0)), raw)
         with zipfile.ZipFile(archive) as output:
             assert output.testzip() is None
             for name in NAMES:
-                assert output.read(name) == (source / name).read_bytes()
+                assert output.read(name) == (source / name).read_bytes().replace(b'\r\n', b'\n')
         report[part] = {'selectedJs': len(files), 'newScripts': NAMES,
                         'collectorProbeSha256': hashlib.sha256(archive.read_bytes()).hexdigest()}
     # 第五部平台派生器会遍历基础包所有文件，不额外限制 engine 文件名。
@@ -60,7 +62,7 @@ def main():
     scope = {'os': os, 'GAME': str(ROOT), 'EXCLUDE_MUSIC': {'title_song.js'}}
     exec(compile(ast.Module(body=[collect], type_ignores=[]), '<现有体验版收集器>', 'exec'), scope)
     assert set(NAMES) <= dict(scope['collect']()).keys()
-    (out / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', 'utf-8')
+    (out / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', 'utf-8', newline='\n')
     print('PASS：三部最终打包收集器、第三部体验版、第五部平台派生器均带上新增脚本；ZIP 探针逐字节一致。')
 
 

@@ -492,6 +492,8 @@ def write_zip(files, target):
     try:
         with zipfile.ZipFile(temporary, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as package:
             for name, value in sorted(files.items()):
+                if isinstance(value, (bytes, bytearray)) and name.endswith(('.js', '.html', '.css', '.json')):
+                    value = bytes(value).replace(b'\r\n', b'\n')
                 package.writestr(zipfile.ZipInfo(name, date_time=(2026, 12, 8, 0, 0, 0)), value,
                                  compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
         os.replace(temporary, target)
