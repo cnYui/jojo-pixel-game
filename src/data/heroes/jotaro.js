@@ -43,8 +43,8 @@
     await C.wait(.45);
   };
   function spJotaro(p, C) {
-    // 第三部通关后（或已觉醒白金之星·世界），承太郎大招统一改为纯时间暂停：不再自动欧拉，由玩家自由普攻，结束后统一结算累积伤害。
-    if (G.progress?.clear && G.SPTW?.kitSpecial) return G.SPTW.kitSpecial.run(p, C);
+    // 训练场第一格固定为欧拉；觉醒格自带独立大招。场外仍沿用通关后的时停。
+    if (G.world?.fight?.spec?.practice !== 'jotaro' && G.progress?.clear && G.SPTW?.kitSpecial) return G.SPTW.kitSpecial.run(p, C);
     return G.runPunchUltimate(C, {
       fist: 'starplat', word: 'ORA', hitMove: 'SP_U_FIN', colour: '#d8c8ff', impact: 'purple',
     });

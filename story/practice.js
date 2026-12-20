@@ -11,10 +11,12 @@
     ['avdol', '阿布德尔', '红色魔术师', '#fbaa8a', true],
     ['iggy', '伊奇', '愚者', '#e3cd8e', false],
   ];
-  const awakened = ['jotaro_sptw', '承太郎', '白金之星·世界', '#9bd4ff', false];
-  const entries = () => G.progress.clear && !G.DEMO ? [awakened, ...normal] : normal;
+  const awakened = ['jotaro_sptw', '承太郎·觉醒', '白金之星·世界', '#9bd4ff', false];
+  // 固定第七格，旧存档通关后前六格不移位。体验版不展示终章奖励。
+  const entries = () => G.DEMO ? normal : [...normal, awakened];
+  const locked = key => key === awakened[0] && (G.DEMO || !G.progress?.clear || !G.SPTW?.practiceSpecial);
   const actorId = key => key === 'jotaro_sptw' ? 'jotaro' : key;
-  const kitFor = key => (key === 'jotaro_sptw' || (key === 'jotaro' && G.progress?.clear)) && G.SPTW?.kitSpecial ? { ...G.KITS.jotaro, special: G.SPTW.kitSpecial } : G.KITS[key];
+  const kitFor = key => key === awakened[0] ? { ...G.KITS.jotaro, special: G.SPTW.practiceSpecial } : G.KITS[key];
   const practiceKit = key => key === 'polnareff' ?
     { ...kitFor(key), technique: { name: '踢沙', move: 'PO_SAND_KICK' } } : kitFor(key);
   const dark = '#18132b', muted = '#c8bfd6', paper = '#fff0d3';
@@ -32,6 +34,11 @@
   P.select = key => {
     const options = entries();
     let cursor = Math.max(0, options.findIndex(row => row[0] === key));
+    const select = i => {
+      cursor = i;
+      const id = options[i][0];
+      if (!locked(id)) G.startPractice(id);
+    };
     G.audio.music('title', { fade: .35 });
     G.setScene({
       name: 'title',
@@ -45,13 +52,14 @@
             const { x, y, w, h } = tile(i);
             return tap.x >= x && tap.x < x + w && tap.y >= y && tap.y < y + h;
           });
-          if (i >= 0) G.startPractice(options[i][0]);
+          if (i >= 0) select(i);
           return;
         }
         const direction = I.hit('left') ? -1 : I.hit('right') ? 1 : 0;
         const row = I.hit('up') || I.hit('down') ? (cursor < 4 ? 4 : -4) : 0;
-        if (direction || row) cursor = (cursor + direction + row + options.length) % options.length;
-        if (I.okHit()) G.startPractice(options[cursor][0]);
+        if (direction) cursor = (cursor + direction + options.length) % options.length;
+        else if (row) cursor = Math.min(cursor + row, options.length - 1);
+        if (I.okHit()) select(cursor);
       },
       drawUI(g) {
         box(g, 0, 0, 640, 360, dark);
@@ -61,22 +69,36 @@
           const { x, y, w, h } = tile(i), selected = i === cursor;
           box(g, x, y, w, h, selected ? accent : '#574b68');
           box(g, x + 1, y + 1, w - 2, h - 2, selected ? '#393050' : '#242037');
+          if (locked(id)) {
+            box(g, x + 65, y + 25, 15, 14, muted);
+            box(g, x + 68, y + 28, 9, 11, selected ? '#393050' : '#242037');
+            box(g, x + 61, y + 36, 23, 16, muted);
+            box(g, x + 71, y + 41, 3, 6, dark);
+            text(g, name, x + 10, y + 79, muted, G.f16);
+            text(g, '通关后解锁', x + 10, y + 97, accent);
+            return;
+          }
           portrait(g, kitFor(id).standId, x + 88, y + 77, 1.4, true);
           portrait(g, actorId(id), x + 51, y + 79, 1.25);
           text(g, name, x + 10, y + 79, paper, G.f16);
           text(g, stand, x + 10, y + 97, accent);
         });
         const entry = options[cursor];
-        const kit = practiceKit(entry[0]);
-        text(g, 'J 普攻与连打　 ' + (kit.technique ? 'I ' + kit.technique.name + '　 ' : '') + 'U ' + kit.special.name,
-          18, 304, entry[3], G.f16);
+        if (locked(entry[0])) {
+          text(g, '通关终章后解锁　白金之星·世界', 18, 304, entry[3], G.f16);
+        } else {
+          const kit = practiceKit(entry[0]);
+          const duration = kit.special.timeStopSec ? '　时停 ' + kit.special.timeStopSec + ' 秒' : '';
+          text(g, 'J 普攻与连打　 ' + (kit.technique ? 'I ' + kit.technique.name + '　 ' : '') + 'U ' + kit.special.name + duration,
+            18, 304, entry[3], G.f16);
+        }
         text(g, G.touch?.on ? '点按角色试招' : '方向键选人　 Enter 确认　 Esc 返回', 18, 329, muted);
       },
     });
   };
   P.play = async key => {
     const entry = entries().find(row => row[0] === key);
-    if (!entry) { await G.openPractice(); return; }
+    if (!entry || locked(key)) { await G.openPractice(key); return; }
     P.active = key;
     const [id, , , , ranged] = entry, lead = actorId(id), kit = practiceKit(id), S = G.S;
     const run = G.runId;
@@ -132,6 +154,15 @@
     box(g, 0, 36, 640, 1, accent);
     text(g, name, 17, 7, paper, G.f16);
     text(g, stand, 140, 10, accent);
+    if (id === awakened[0]) {
+      const t = G.time;
+      let left = G.SPTW.practiceSpecial.timeStopSec;
+      if (t?.by === fight.player) {
+        if (t.phase === 'stopped') left = Math.ceil(Math.max(0, t.o.dur - t.t));
+        if (t.phase === 'resume' || t.settling) left = 0;
+      }
+      text(g, '时停 ' + left + ' 秒', 252, 10, accent);
+    }
     text(g, 'Q 换人', 363, 11, muted);
     text(g, fight.data.moving ? 'T 对练中' : 'T 固定靶', 440, 11, muted);
     text(g, 'R 复位', 550, 11, muted);

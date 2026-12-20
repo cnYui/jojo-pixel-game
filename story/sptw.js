@@ -22,11 +22,13 @@
 
   // kit 级 special：K.jotaro.special 的结构（name / title / bg / colours / run / pose），
   //   run 签名 (p, C)。承太郎当 AI 队友时 combat.updateAlly 也会走这里，所以不能依赖 C。
-  const kitSpecial = {
+  // 训练场使用独立的时长参数，不改剧情和试炼共享的 STOP。
+  const makeSpecial = stop => ({
     name: '白金之星·世界', need: 100, title: 'jotaro_ts', bg: 'radial', pose: 'cmd',
     colours: ['#1e3f8a', '#0a1a3c', '#3a6ac8'],
+    timeStopSec: stop.dur,
     async run(p) {
-      const done = G.time.stop(p, STOP);
+      const done = G.time.stop(p, stop);
       // 等整段时停结束时，combat.special 还挂着 special-run 的 cine 和 special 状态，
       //   updatePlayer 会被这两项挡住；先放开，承太郎才能在停止的时间里行动，结束再由 finally 收尾。
       const w = G.world;
@@ -34,9 +36,6 @@
       if (p.state === 'special') { p.state = 'idle'; p.hold = false; if (p.play) p.play('idle'); }
       await done;
     },
-  };
-  // 试炼的 HUD 倒数用：和 STOP 的时长同源，改 STOP.dur 不用再改 HUD。
-  kitSpecial.timeStopSec = STOP.dur;
-
-  G.SPTW = { STOP, storyU, kitSpecial };
+  });
+  G.SPTW = { STOP, storyU, kitSpecial: makeSpecial(STOP), practiceSpecial: makeSpecial({ ...STOP, dur: 5 }) };
 })();
