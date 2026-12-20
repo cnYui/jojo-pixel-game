@@ -52,9 +52,11 @@
     if (!fn(G, 'atlas')) return;
     const A = G.atlas(ref);
     if (!A || !fn(A, 'draw')) return;
+    const ax = Math.round(x), ay = Math.round(y);
+    if (Number.isFinite(o.bodyTime) && G.drawRemasteredBody?.(wg, ref, A, anim || 'idle', ax, ay, o)) return;
     let f = frame;
     if (f == null && fn(A, 'frameAt')) f = A.frameAt(anim || 'idle', o.t || 0);
-    A.draw(wg, anim || 'idle', f || 0, Math.round(x), Math.round(y), o);
+    A.draw(wg, anim || 'idle', f || 0, ax, ay, o);
   }
   const bgCache = {};
   function bgObj(key) {
@@ -94,15 +96,22 @@
     const jy = p.jitter ? Math.round(Math.cos(t * 17 + (p.seed || 0)) * p.jitter) : 0;
     const x = (p.x || 0) + jx, y = (p.y || 0) + jy, sc = p.scale || 1;
     if (p.kind === 'head') {
-      const im = headImg(p.cid, p.expr, p.talk, t);
+      const portrait = G.remasteredPortrait?.(p.cid, 'closeup', p.expr);
+      const hi = portrait?.imgs[0];
+      const hd = hi && G.ready(hi) ? portrait : null;
+      const qHi = !hd && p.portrait ? G.qPortrait?.(p.cid, p.portrait) : null;
+      const useQ = !hd && qHi && G.ready?.(qHi);
+      const im = hd ? hi : useQ ? qHi : headImg(p.cid, p.expr, p.talk, t);
       if (!im) return;
-      const [w, h] = headSize(p.cid, p.expr, im);
-      const dx = Math.round(x - w * sc / 2), dy = Math.round(y - h * sc / 2);
+      const [w, h] = useQ ? [32 * im.naturalWidth / im.naturalHeight, 32] : headSize(p.cid, p.expr, im);
+      const fit = hd ? Math.min(w * sc / hd.w, h * sc / hd.h) : sc;
+      const dw = Math.round((hd ? hd.w : w) * fit), dh = Math.round((hd ? hd.h : h) * fit);
+      const dx = Math.round(x - dw / 2), dy = Math.round(y - dh / 2);
       wg.save();
       wg.imageSmoothingEnabled = false;
       if (p.alpha != null) wg.globalAlpha = p.alpha;
-      if (p.flip) { wg.translate(dx + w * sc, dy); wg.scale(-1, 1); wg.drawImage(im, 0, 0, w * sc, h * sc); }
-      else wg.drawImage(im, dx, dy, w * sc, h * sc);
+      if (p.flip) { wg.translate(dx + dw, dy); wg.scale(-1, 1); wg.drawImage(im, 0, 0, dw, dh); }
+      else wg.drawImage(im, dx, dy, dw, dh);
       wg.restore();
     } else if (p.kind === 'image') {
       const im = fn(G, 'image') ? G.image(p.image) : null;
@@ -301,8 +310,10 @@
     //         draw(wg, t) 额外画, shake, letterbox }
     // 插入画面里自己控制画的顺序时用（o.draw 里先画背景件、再画前景件）：零件格式同 parts
     part(wg, p, t) { drawPart(wg, p, t); },
+    async showScene(S, o) { await S.loadBg?.(o.bg); return this.show(S, o); },
     show(S, o = {}) {
       const parts = o.parts || [];
+      for (const p of parts) if (p.kind === 'head') G.loadRemasteredPortrait?.(p.cid, 'closeup', p.expr);
       const h = {
         parts, o, closed: false,
         close() { if (!h.closed) { h.closed = true; S.insert(null); if (o.letterbox) S.letterbox(false); } },
@@ -323,8 +334,11 @@
       o = Object.assign({ bg: 'menace', lines: true, dur: 1.2, impact: true, scale: 4 }, o);
       const parts = (o.heads || [{ cid: o.cid, expr: o.expr }]).map((hd, i, all) => ({
         kind: 'head', cid: hd.cid, expr: hd.expr, talk: hd.talk, scale: o.scale, jitter: 1.5, seed: i * 3,
+        portrait: !hd.expr || hd.expr === 'normal' || hd.expr === 'glare' ? 'versus' : ['angry', 'rage', 'shock'].includes(hd.expr) ? 'cutin' : null,
         x: all.length > 1 ? 80 + i * 160 : 160, y: o.y || 92, flip: hd.flip,
       }));
+      const loads = parts.map(p => G.loadRemasteredPortrait?.(p.cid, 'closeup', p.expr) || (p.portrait && G.loadQPortrait?.(p.cid)));
+      if (loads.some(Boolean)) await G.runPromise((res, rej) => { Promise.all(loads).then(res, rej); });
       const h = this.show(S, Object.assign({}, o, { parts }));
       if (o.impact) S.impact('invert', 1 / 24);
       S.shake(2, 0.25);
@@ -503,6 +517,7 @@
     // ---------------------------------------------------------------- 旅行地图（S.route 的实现，报告 09 §2.6）
     //   stops = ['东京', '香港']；o = { vehicle, day, dur: 2.0, history, left（右上「距离期限：还剩 N 天」）, cut（飞机只走到这个进度就切镜）, view: { k, x, y } }
     async route(S, stops, o = {}) {
+      if (S.loadBg && G.D?.bg?.world_map) await S.loadBg('world_map');
       o = Object.assign({ vehicle: 'plane', dur: 2.0, t0: 0.35, t1: 1.7 }, o);
       const W = G.world;
       const cut = o.cut != null ? o.cut : 1;
@@ -580,6 +595,7 @@
     },
     // 拔肉芽整段（含失败重来时乔瑟夫的那句）
     async pluck(S) {
+      if (S.loadBg && G.D?.bg?.tatami_top) await S.loadBg('tatami_top');
       return S.pluck({
         draw: (wg, q) => G.TPL.pluckDraw(wg, q),
         onReset: () => { S.sfx('heartbeat', 0.8); S.hint('乔瑟夫：「别慌！再来一次！」', 2.0); },
