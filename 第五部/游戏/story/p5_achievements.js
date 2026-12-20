@@ -2,7 +2,7 @@
 'use strict';
 (function () {
   const G = window.G;
-  const KEY = 'p5-achievements';
+  const KEY = window.JOJO_PART6 ? 'p6-achievements' : 'p5-achievements';
   const enabled = !G.dbg.autotest && !/[?&]debug=1(?:&|$)/.test(location.search);
   const defs = [];
   const chapterBadges = new Map(), battleBadges = new Map();
