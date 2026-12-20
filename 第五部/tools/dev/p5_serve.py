@@ -6,9 +6,23 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 GAME = Path(__file__).resolve().parents[2] / '游戏'
+# 从子目录启动时，浏览器会把入口的 ../../ 解析到站点根。仅映射已核对的公共脚本，不开放仓库目录。
+SHARED = {
+    '/' + key: GAME.parents[1] / key for key in (
+        'data/episode-fx-f24.js', 'engine/side-fx-bind.js', 'engine/side-fx.js',
+        'data/episode-fx-p5.js', 'engine/bind-P5.js', 'engine/field-layer.js', 'engine/field-p5.js',
+        'engine/status-core.js', 'data/status-icons.js', 'engine/status-view.js', 'engine/status-runtime.js',
+    )
+}
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        shared = SHARED.get(path.partition('?')[0])
+        if shared is not None:
+            return str(shared)
+        return super().translate_path(path)
+
     def log_message(self, *_):
         pass
 
