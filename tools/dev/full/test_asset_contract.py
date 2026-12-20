@@ -176,7 +176,7 @@ def run():
         if not m.get('heads', {}).get(target):
             issue('头像', cid + ':' + expression, location)
 
-    sources = [(p, strip_comments(p.read_text(encoding='utf-8'))) for folder in ('story', 'engine')
+    sources = [(p, strip_comments(p.read_text(encoding='utf-8'))) for folder in ('story', 'engine', 'engine/shared')
                for p in sorted((GAME / folder).glob('*.js'))]
     sources += [(p, strip_comments(p.read_text(encoding='utf-8'))) for p in sorted((GAME / 'src').rglob('*.js'))]
     sources += [(GAME / 'main.js', strip_comments((GAME / 'main.js').read_text(encoding='utf-8')))]
