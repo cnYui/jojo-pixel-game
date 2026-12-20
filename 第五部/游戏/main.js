@@ -64,9 +64,17 @@
   G.curChapter = null;
   // 设置及附属状态先由 core 恢复，再读取进度与成就。
   if (window.XHSStore && window.XHSStore.ready && typeof window.XHSStore.ready.then === 'function') await G.store.hydrate();
-  const KEY = episode ? 'campaign-progress-v1' : part6 ? 'p6-progress' : 'p5-progress';
+  const KEY = episode ? 'p' + episode.part + '-progress' : part6 ? 'p6-progress' : 'p5-progress';
   const validSave = s => !!(s && s.v === 1 && Number.isInteger(s.max) && s.max >= 0 && s.max <= LAST);
   let saved = G.store.get(KEY, null);
+  // 第一、二、七部独立存档键迁移：保留旧 campaign-progress-v1 不删除，仅在当前独立键为空时迁入合法进度。
+  if (episode && !validSave(saved)) {
+    const legacyEp = G.store.get('campaign-progress-v1', null);
+    if (validSave(legacyEp)) {
+      saved = { v: 1, max: legacyEp.max, last: Number.isInteger(legacyEp.last) ? G.clamp(legacyEp.last, 0, LAST) : 0, clear: !!legacyEp.clear };
+      G.store.set(KEY, saved);
+    }
+  }
   // 第六部独立存档键：仅当旧 p5-progress 明确属于第六部（max > 9 或存在 p6-heavy-weather）时才备份并迁移，
   // 绝不改写或删除原 p5-progress，来源不明的旧档保持原样不动。
   if (part6 && !validSave(saved)) {
@@ -149,21 +157,18 @@
     while (token === menuTask && G.scene === titleScene) {
       const opts = [], actions = [];
       const add = (s, f) => { opts.push(s); actions.push(f); };
-      const cp=G.P5.checkpoint.read();
-      if(episode?.tour) add(window.SBRRoad.storyLabel(),()=>G.playFrom(0,'journey'));
-      else if(cp) add('继续游戏',()=>{G.P5.resume=cp;return G.playFrom(G.CHAPTERS.findIndex(c=>c.key===cp.chapter));});
+      const cp = G.P5.checkpoint.read();
+      if (cp) add('继续游戏', () => { G.P5.resume = cp; return G.playFrom(Math.max(0, G.CHAPTERS.findIndex(c => c.key === cp.chapter))); });
       else if (G.progress.max > 0) add('继续', () => G.playFrom(G.progress.max));
-      if (episode?.tour) add(episode.tour.label(), () => G.playFrom(0,'tour'));
-      if (!episode?.tour) add(episode ? '开始冒险' : part6 ? '从第1章开始' : '从序章开始', () => {G.P5.checkpoint.clear();return G.playFrom(0);});
-      if(episode) add(episode.tour?'海岸对决':'练习战',()=>G.playFrom(0,'spar'));
-      if (episode?.tour && window.SBRRoad) add('横贯大陆', () => G.playFrom(0,'continental'));
+      add(episode || part6 ? '从第1章开始' : '从序章开始', () => { G.P5.checkpoint.clear(); return G.playFrom(0); });
       add('选择章节', async () => { const idx = await chapterMenu(); if (idx != null) await G.playFrom(idx); });
-      if (!episode) add('训练场', () => G.openPractice());
+      add('训练场', () => G.openPractice());
+      if (episode?.tour && window.SBRRoad) add('大陆赛季', () => G.playFrom(0, 'continental'));
       if (!part6 && !episode) {
         add('黄金试炼', async () => { const squad = await G.P5.trial.menu(); if (squad) await G.playTrial(squad); });
       }
       add('操作说明', controls); add('设置', settings);
-      if (!episode) add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
+      add('成就 ' + G.ach.count() + ' / ' + G.ach.list().length, () => G.uiAch.open());
       const i = await G.ui.openMenu('', opts, { horizontal: true, hit: titleMenuHit });
       if (token !== menuTask) return;
       await actions[i]();
@@ -186,17 +191,18 @@
     return items.findIndex(({ x, w }, i) => t.x >= (i ? (items[i - 1].x + items[i - 1].w + x) / 2 : x - 17) &&
       t.x < (i + 1 < items.length ? (x + w + items[i + 1].x) / 2 : x + w + 9));
   }
+  const titleRoot = episode ? episode.titleRoot : (part6 ? 'ui/title6/' : 'ui/title5/');
   function titleImage(g, name, x, y, scale = 1, alpha = 1, centered = false) {
     // 整数倍保留原图笔画粗细，描边避免亮背景吞掉浅色标题，无需暗底衬。
-    const im = G.image((part6 ? 'ui/title6/' : 'ui/title5/') + name);
+    const im = G.image(titleRoot + name);
     if (!G.ready(im)) return false;
     g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= alpha;
     g.drawImage(im, Math.round(x - (centered ? im.width * scale / 2 : 0)), Math.round(y), im.width * scale, im.height * scale);
     g.restore(); return true;
   }
   const titleBayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  // 两部在不同页面初始化各自缓存，青蓝光束不会改变第五部的紫色调色盘。
-  const titleColors = (part6
+  // 各部独立调色盘：幻影紫红 / 潮流琥珀 / 黄金暗紫 / 石海青蓝 / 飙马深海青。
+  const titleColors = (episode ? episode.titleColors : part6
     ? ['06151d', '09232e', '0d3442', '12495a', '1b6374', '328598']
     : ['140a24', '1c0e32', '261440', '321a52', '432366', '5a2d78']).map(hex => {
     const n = parseInt(hex, 16); return (0xff000000 | (n & 255) << 16 | (n & 0xff00) | n >>> 16) >>> 0;
@@ -219,13 +225,16 @@
     }
     const b = titleRays;
     // 光带转得慢，每秒重画 10 次就够；其余帧直接贴缓存（含半透明的罗马远景），低端机才跟得上。
-    const step = Math.floor(t * 10), rome = G.ready(G.image(part6 ? 'p6/background/01' : 'ui/title5/rome'));
+    const step = Math.floor(t * 10);
+    const rome = episode ? G.ready(G.image('trial/scene')) : G.ready(G.image(part6 ? 'p6/background/01' : 'ui/title5/rome'));
     if (step !== b.step || rome !== b.rome) {
       b.step = step; b.rome = rome;
       const off = step / 10 * .12 / (Math.PI / 10), { angle, lit, dim, colors } = b;
       for (let i = 0; i < colors.length; i++) colors[i] = ((angle[i] + off) | 0) & 1 ? dim[i] : lit[i];
       b.c.g.putImageData(b.pixels, 0, 0);
-      if (part6 && rome) {
+      if (episode && rome) {
+        episode.drawTitleBackdrop(b.c.g, step, t);
+      } else if (part6 && rome) {
         // 标题沿用监狱第一章的分层原画，慢速移镜保留原有标题光带。
         const scene = b.prison ||= new G.Background(G.D.bg.p6_bg_01);
         const camera = 80 + Math.round(68 * Math.sin(step / 94));
@@ -240,45 +249,46 @@
   }
   function drawTitleMenu(g, m) {
     const items = titleMenuLayout(m);
-    g.fillStyle = part6 ? '#06151d' : '#0e0618'; g.fillRect(0, 312, 640, 30);
-    g.fillStyle = part6 ? '#48aabd' : '#c88a2a'; g.fillRect(0, 312, 640, 2); g.fillRect(0, 340, 640, 2);
-    g.fillStyle = part6 ? '#174452' : '#5a3018'; g.fillRect(0, 314, 640, 1); g.fillRect(0, 339, 640, 1);
+    const th = episode?.theme;
+    g.fillStyle = th ? th.barBg : part6 ? '#06151d' : '#0e0618'; g.fillRect(0, 312, 640, 30);
+    g.fillStyle = th ? th.barLine : part6 ? '#48aabd' : '#c88a2a'; g.fillRect(0, 312, 640, 2); g.fillRect(0, 340, 640, 2);
+    g.fillStyle = th ? th.barSub : part6 ? '#174452' : '#5a3018'; g.fillRect(0, 314, 640, 1); g.fillRect(0, 339, 640, 1);
     items.forEach(({ x, w, size }, i) => {
       const on = i === m.idx;
       if (on) {
-        titleImage(g, part6 ? 'emblem' : 'ladybug', x - 9, 320, 1, 1, true);
-        g.fillStyle = part6 ? '#9be7f5' : '#f2c94c'; g.fillRect(x, 335, w, 2);
+        titleImage(g, episode || part6 ? 'emblem' : 'ladybug', x - 9, 320, 1, 1, true);
+        g.fillStyle = th ? th.menuOn : part6 ? '#9be7f5' : '#f2c94c'; g.fillRect(x, 335, w, 2);
       }
-      text(g, m.options[i], x, size === 12 ? 320 : 318, on ? (part6 ? '#d9f5ff' : '#ffe070') : '#cbb8e8', size);
+      text(g, m.options[i], x, size === 12 ? 320 : 318, on ? (th ? th.menuOn : part6 ? '#d9f5ff' : '#ffe070') : '#cbb8e8', size);
     });
   }
-  // 平台后缀按当前部名提取，防止第六部继承第五部的提审名称。
-  const listed = ((part6 ? /^石之海(像素剧场.*)$/ : /^黄金之风(像素剧场.*)$/).exec(document.title) || [])[1] || null;
+  // 平台后缀按当前部名提取，防止各部继承其他部的提审名称。
+  const partTitleName = episode ? episode.title : part6 ? '石之海' : '黄金之风';
+  const listed = (new RegExp('^' + partTitleName + '(像素剧场.*)$').exec(document.title) || [])[1] || null;
+  const titleAccent = episode ? episode.theme.menuOn : part6 ? '#d9f5ff' : '#ffe070';
   const titleScene = {
     name: 'title', frozen: false,
     update(dt) { G.ui.update(dt); },
     drawWorld(g) {
       const t = G.clk.ui;
-      if (episode) return episode.drawWorld(g, t);
       drawTitleRays(g, t);
       for (let i = 0; i < 46; i++) {
         const x = (i * 53 + Math.floor(Math.sin(i * 7.3 + t) * 3)) % 320;
         const y = 180 - ((t * (8 + i % 5 * 3) + i * 37) % 190);
-        g.fillStyle = part6 ? (i % 3 ? '#58b5d7' : '#d9f5ff') : (i % 3 ? '#f2c94c' : '#fff6d0');
+        g.fillStyle = episode ? (i % 3 ? episode.theme.spark1 : episode.theme.spark2)
+          : part6 ? (i % 3 ? '#58b5d7' : '#d9f5ff') : (i % 3 ? '#f2c94c' : '#fff6d0');
         g.fillRect(Math.round(x), Math.round(y), 1, 1);
       }
       const frame = Math.floor(t * 2) % 2;
-      // 替身是静态悬浮的待机姿态（idle 首帧，不出拳），只做 1 像素上下浮动，周期约 2 秒。
       const bob = Math.round(Math.sin(t * Math.PI));
-      if (part6) {
-        // 战斗里的石之自由是 96×80 源图缩半后的 48×40 图集，标题放大后发糊；
-        // 标题用源图的待机首帧（第六部/游戏/tools/build_title_assets.py 随标题素材登记），整数 1 倍不放大。
+      if (episode) {
+        episode.drawTitleActors(g, t, frame, bob);
+      } else if (part6) {
         const sf = G.image('ui/title6/stone_free_idle');
         if (G.ready(sf)) {
           const k = 1.25, w = Math.round(sf.width * k), h = Math.round(sf.height * k);
           g.drawImage(sf, 144 - Math.round(w / 2), 148 + bob - h, w, h);
         }
-        // 徐伦没有独立 pose，idle 的前两帧最接近第四部的站立展示。
         G.atlas('jolyne').draw(g, 'idle', frame, 173, 155, { scale: 2.37 });
       } else {
         G.atlas('goldexp').draw(g, 'idle', 0, 142, 146 + bob, { scale: 2.12, aura: { color: '#ffd860', t, alpha: .45 } });
@@ -286,31 +296,24 @@
       }
     },
     drawUI(g) {
-      if (episode) {
-        episode.drawTitle(g);
-        if (G.ui.menu?.horizontal) drawTitleMenu(g, G.ui.menu);
-        G.ui.draw(g);
-        return;
-      }
       const t = G.clk.ui;
+      if (episode) episode.ensureTitleGo();
       for (const [x, y, k] of [[70, 150, 0], [96, 196, 1], [60, 236, 2], [548, 150, 1], [574, 196, 2], [540, 236, 0]]) {
         titleImage(g, 'go', x, y + Math.round(Math.sin(t * 3 + k) * 3), 1, .55 + .45 * Math.abs(Math.sin(t * 2 + k)));
       }
-      const titleRoot = part6 ? 'ui/title6/' : 'ui/title5/';
-      if (['logo_sub', 'logo_main', 'logo_en'].every(name => G.ready(G.image(titleRoot + name)))) {
-        // 平台包要求游戏内名字和提审名一字不差：网页标题带平台名时，主标题下接它的后半截，不再显示别的名字
+      if (['logo_main', 'logo_en'].every(name => G.ready(G.image(titleRoot + name)))) {
         const y = listed ? 10 : 40;
         if (!listed) titleImage(g, 'logo_sub', 320, 14, 1, 1, true);
         titleImage(g, 'logo_main', 320, y, 1, 1, true);
         const half = G.image(titleRoot + 'logo_main').width / 2;
-        const emblem = part6 ? 'emblem' : 'ladybug';
-        titleImage(g, emblem, 320 - half - 34, y + (part6 ? 16 : 12), 3, 1, true);
-        titleImage(g, emblem, 320 + half + 34, y + (part6 ? 16 : 12), 3, 1, true);
+        const emblem = episode || part6 ? 'emblem' : 'ladybug';
+        titleImage(g, emblem, 320 - half - 34, y + (episode || part6 ? 16 : 12), 3, 1, true);
+        titleImage(g, emblem, 320 + half + 34, y + (episode || part6 ? 16 : 12), 3, 1, true);
         if (listed) {
-          const c = G.f16.bake(listed, part6 ? '#d9f5ff' : '#ffe070', { outline: '#130b20', shadow: '#130b20' });
+          const c = G.f16.bake(listed, titleAccent, { outline: '#130b20', shadow: '#130b20' });
           g.drawImage(c, Math.round(320 - c.width), 82, c.width * 2, c.height * 2);
         } else titleImage(g, 'logo_en', 320, 114, 1, 1, true);
-      } else text(g, (listed ? '' : 'JoJo的奇妙冒险　') + (part6 ? '石之海' : '黄金之风') + (listed || ''), 320, 55, part6 ? '#d9f5ff' : '#ffe070', 16, 'center');
+      } else text(g, (listed ? '' : 'JoJo的奇妙冒险　') + partTitleName + (listed || ''), 320, 55, titleAccent, 16, 'center');
       if (G.ui.menu && G.ui.menu.horizontal) drawTitleMenu(g, G.ui.menu);
       G.f12.draw(g, '同人游戏，免费体验。角色版权归原作者。', 320, 345, '#8a78a8', { align: 'center' });
       if (progress.clear) text(g, '★', 610, 14, '#ffe040');
@@ -334,7 +337,7 @@
     hasOver: () => G.world.hasOver(), drawOver: g => G.world.drawOver(g),
   };
   async function pause() {
-    if(G.world.fight?.spec.practice){const r=part6&&G.P6_ROSTER?G.P6_ROSTER:G.P5.roster;const ks=Object.keys(r).filter(k=>!(part6&&k==='emporio'));await G.openPractice(ks.indexOf(G.world.fight.spec.practice));return;}
+    if(G.world.fight?.spec.practice){const r=episode?.roster||(part6&&G.P6_ROSTER?G.P6_ROSTER:G.P5.roster);const ks=Object.keys(r).filter(k=>!(part6&&k==='emporio'));await G.openPractice(ks.indexOf(G.world.fight.spec.practice));return;}
     // 暂停后世界不再更新，连打停在半空、拳声循环却照响（暂停菜单里一直是连打声）：先把主控的连打收掉
     if (G.world.player && G.combat && G.combat.stopRush) G.combat.stopRush(G.world.player);
     gameScene.frozen = true;
@@ -372,8 +375,8 @@
     menuTask++; reset(); G.curChapter=null; G.P5.selectPractice(index);
   };
   G.startPractice = async id => {
-    const roster = part6 && G.P6_ROSTER ? G.P6_ROSTER : G.P5.roster;
-    if (!roster[id] || (!part6 && id==='requiem' && !G.P5.arrowFound())) return;
+    const roster = episode?.roster || (part6 && G.P6_ROSTER ? G.P6_ROSTER : G.P5.roster);
+    if (!roster[id] || (!episode && !part6 && id==='requiem' && !G.P5.arrowFound())) return;
     menuTask++; reset(); G.curChapter=null; G.setScene(gameScene);
     try { await G.P5.playPractice(id); } catch(e){showError(e);}
   };
@@ -433,9 +436,9 @@
       }
       if (id !== G.runId) return;
       G.ach.chapterDone(c.key); G.P5.checkpoint.clear();
-      if (!episode?.tour) { if (idx === LAST) G.progress.finish(); else G.progress.reach(idx + 1); }
+      if (idx === LAST) G.progress.finish(); else G.progress.reach(idx + 1);
       G.ui.hints = []; G.post.clear(); G.cam.zoom = null; G.world.zoom = null;
-      const next = episode?.tour && idx >= G.progress.max ? null : G.CHAPTERS[idx + 1];
+      const next = G.CHAPTERS[idx + 1];
       if (next && !next.run) {
         G.fadeA = 0;   // 黑幕画在 UI 层上面，会把提示框整个盖住
         await G.ui.notice({ title: c.title + '　完', text: '感谢游玩！\n' + next.title + '「' + next.sub + '」还在制作中，敬请期待。' });

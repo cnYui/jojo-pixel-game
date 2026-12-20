@@ -2,7 +2,8 @@
 'use strict';
 (function () {
   const G = window.G;
-  const KEY = window.JOJO_PART6 ? 'p6-achievements' : 'p5-achievements';
+  const epPart = window.Chapter?.part;
+  const KEY = epPart ? 'p' + epPart + '-achievements' : window.JOJO_PART6 ? 'p6-achievements' : 'p5-achievements';
   const enabled = !G.dbg.autotest && !/[?&]debug=1(?:&|$)/.test(location.search);
   const defs = [];
   const chapterBadges = new Map(), battleBadges = new Map();
@@ -70,40 +71,55 @@
         const def = define('chapter_' + chapter.key, 'story', chapter.sub, '完成' + chapter.title + '。', tier, i >= 7);
         chapterBadges.set(chapter.key, def);
       }
-      for (const [id, name, desc] of [
-        ['b_pro1_taxi', '别想开走', '拦下出租车，追回行李。'],
-        ['b_ch1_1', '车厢里的拉链', '撑过布加拉提在车厢中的攻击。'],
-        ['b_ch1_2', '街头对决', '在站前广场战胜布加拉提。'],
-      ]) battleBadges.set(id, define(id, 'battle', name, desc, 'bronze'));
-      for (const [key, ep] of Object.entries(G.P5_EPISODES)) {
-        for (const [i, scene] of ep.scenes.entries()) {
-          const sceneId = scene.id;
-          if (scene.explore) for (let n=0;n<(scene.investigations?.length||1);n++) clues.add(sceneId+'_clue'+n);
-          if (scene.fight) {
-            const id = scene.fight.id, name = scene.fight.name;
-            const hidden = (key === 'ch7' && scene.fight.enemy === 'diavolo') || key === 'ch8' || key === 'final';
-            battleBadges.set(id, define(id, 'battle', name, '在战斗中击败' + name + '。', key === 'final' ? 'gold' : 'silver', hidden));
+      const ep = window.JOJO_EPISODE;
+      if (ep) {
+        for (const cId of ep.clues || []) clues.add(cId);
+        for (const b of ep.battles || []) {
+          const tier = b.num <= 3 ? 'bronze' : b.num === chapters.length ? 'gold' : 'silver';
+          battleBadges.set(b.id, define(b.id, 'battle', b.name, '在「' + b.title + '」中战胜' + b.name + '。', tier, b.num >= 8));
+        }
+        define(EVIDENCE, 'explore', '沿途的线索', '主动调查三处不同的场景线索。', 'bronze');
+        define('all_clues', 'explore', '全部调查', '调查所有章节中的场景线索。', 'silver');
+        define('parry_win', 'skill', '正中时机', '在获胜的一次尝试中成功弹反。', 'bronze');
+        define('no_damage', 'skill', '无伤制胜', '在可战败的战斗中，无伤且未用放水获胜。', 'gold');
+        define('retry_win', 'skill', '再来一次', '选择重试并赢下一场战斗。', 'silver');
+        define(ALL_CHAPTERS, 'story', '黄金精神', '完成从第1章到终章的全部章节。', 'gold');
+      } else {
+        for (const [id, name, desc] of [
+          ['b_pro1_taxi', '别想开走', '拦下出租车，追回行李。'],
+          ['b_ch1_1', '车厢里的拉链', '撑过布加拉提在车厢中的攻击。'],
+          ['b_ch1_2', '街头对决', '在站前广场战胜布加拉提。'],
+        ]) battleBadges.set(id, define(id, 'battle', name, desc, 'bronze'));
+        for (const [key, p5ep] of Object.entries(G.P5_EPISODES)) {
+          for (const [, scene] of p5ep.scenes.entries()) {
+            const sceneId = scene.id;
+            if (scene.explore) for (let n=0;n<(scene.investigations?.length||1);n++) clues.add(sceneId+'_clue'+n);
+            if (scene.fight) {
+              const id = scene.fight.id, name = scene.fight.name;
+              const hidden = (key === 'ch7' && scene.fight.enemy === 'diavolo') || key === 'ch8' || key === 'final';
+              battleBadges.set(id, define(id, 'battle', name, '在战斗中击败' + name + '。', key === 'final' ? 'gold' : 'silver', hidden));
+            }
           }
         }
+        for (const [key, p5ep] of Object.entries(G.P5_EPISODES)) define('games_'+key,'skill','一气呵成·'+p5ep.title.split('　')[0],'本章小游戏全部一次通过。','bronze');
+        define('all_clues','explore','全部调查','调查所有章节的线索。','silver');
+        define('taxi_freeze', 'skill', '原地停住', '用回音 ACT 3 压住出租车并赢下追车战。', 'bronze');
+        define('parry_win', 'skill', '正中时机', '在获胜的一次尝试中成功弹反。', 'bronze');
+        define('no_damage', 'skill', '无伤制胜', '在可战败的战斗中，无伤且未用放水获胜。', 'gold');
+        define('retry_win', 'skill', '再来一次', '选择重试并赢下一场战斗。', 'silver');
+        define(LIFE, 'explore', '生命的形状', '在第1章用黄金体验赋予藤蔓和蝴蝶生命。', 'silver');
+        define(EVIDENCE, 'explore', '沿途的线索', '主动调查三处不同的后续章节线索。', 'silver');
+        define(ALL_CHAPTERS, 'story', '黄金精神', '完成从序章到终章的全部章节。', 'gold');
       }
-      for (const [key, ep] of Object.entries(G.P5_EPISODES)) define('games_'+key,'skill','一气呵成·'+ep.title.split('　')[0],'本章小游戏全部一次通过。','bronze');
-      define('all_clues','explore','全部调查','调查所有章节的线索。','silver');
-      define('taxi_freeze', 'skill', '原地停住', '用回音 ACT 3 压住出租车并赢下追车战。', 'bronze');
-      define('parry_win', 'skill', '正中时机', '在获胜的一次尝试中成功弹反。', 'bronze');
-      define('no_damage', 'skill', '无伤制胜', '在可战败的战斗中，无伤且未用放水获胜。', 'gold');
-      define('retry_win', 'skill', '再来一次', '选择重试并赢下一场战斗。', 'silver');
-      define(LIFE, 'explore', '生命的形状', '在第1章用黄金体验赋予藤蔓和蝴蝶生命。', 'silver');
-      define(EVIDENCE, 'explore', '沿途的线索', '主动调查三处不同的后续章节线索。', 'silver');
-      define(ALL_CHAPTERS, 'story', '黄金精神', '完成从序章到终章的全部章节。', 'gold');
 
       state = read();
       if (state) return;
       state = { v: 1, got: Object.create(null), life: [], evidence: [] };
       update(() => {
         if (oldProgress) {
-          // 第1章本来就可单独进入，因此 max 无法证明玩家打完序章。
-          for (const chapter of chapters.slice(1, oldProgress.max)) unlock(chapterBadges.get(chapter.key), false, 0);
-          if (oldProgress.clear) unlock(chapterBadges.get('final'), false, 0);
+          const startIdx = ep ? 0 : 1;
+          for (const chapter of chapters.slice(startIdx, oldProgress.max)) unlock(chapterBadges.get(chapter.key), false, 0);
+          if (oldProgress.clear) unlock(chapterBadges.get(chapters[chapters.length - 1]?.key), false, 0);
         }
         checkJourney(false);
         // 新玩家打开标题时不建立空存档，以免容器把它当作已有本机进度。
