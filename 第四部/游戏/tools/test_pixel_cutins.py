@@ -25,11 +25,15 @@ def packaging_contract(out):
     expression = next(n.value for n in ast.walk(function) if isinstance(n, ast.Assign)
                       and any(isinstance(t, ast.Name) and t.id == 'selected' for t in n.targets))
     files = eval(compile(ast.Expression(expression), '<生产打包器收集表达式>', 'eval'), {'source': GAME})
+    for shared in (root / 'engine/shared').glob('*.js'):
+        files.setdefault('engine/' + shared.name, shared)
     required = ['engine/pixel-cutins.js', 'data/pixel-cutins.js'] + [p.relative_to(GAME).as_posix() for p in (GAME / 'data').glob('img_pixel_cutin_*.js')]
     assert set(required) <= files.keys()
     html = (GAME / 'index.html').read_text('utf-8')
-    assert html.count('src="data/pixel-cutins.js"') == html.count('src="engine/pixel-cutins.js"') == 1
-    assert html.index('data/pixel-cutins.js') < html.index('engine/pixel-cutins.js') < html.index('engine/ui_cards.js')
+    cutin_tag = 'src="../../engine/shared/pixel-cutins.js"' if 'src="../../engine/shared/pixel-cutins.js"' in html else 'src="engine/pixel-cutins.js"'
+    cards_tag = 'src="../../engine/shared/ui_cards.js"' if 'src="../../engine/shared/ui_cards.js"' in html else 'src="engine/ui_cards.js"'
+    assert html.count('src="data/pixel-cutins.js"') == html.count(cutin_tag) == 1
+    assert html.index('data/pixel-cutins.js') < html.index(cutin_tag) < html.index(cards_tag)
     # 单文件先内联图集，res.loadPack 会走 packsLoaded 解码路径，不再请求外部 PNG 或 JS。
     names = ['data/pixel-cutins.js', *required[2:], 'engine/core.js', 'engine/res.js', 'engine/pixel-cutins.js']
     scripts = ['window.GAME_DATA={img:{},packs:{},packsLoaded:{},packKeys:{},heroes:{}};']

@@ -5,7 +5,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const game = path.resolve(__dirname, '../../游戏');
-const source = file => fs.readFileSync(path.join(game, file), 'utf8');
+const source = file => {
+  const local = path.join(game, file);
+  return fs.readFileSync(fs.existsSync(local) ? local : path.resolve(game, '../..', file.replace(/^engine\//, 'engine/shared/')), 'utf8');
+};
 let checks = 0;
 function check(name, fn) { if (process.argv.includes('--browser-only')) return; fn(); checks++; console.log('通过：' + name); }
 
@@ -276,7 +279,7 @@ check('原AI仍每2.5秒一次cast，每第四次替换，其他pattern不调用
   s.G.P4.modes.__cast(s.c, s.e, s.p, { moves: ['TEST'] }); assert.equal(calls, 4);
 });
 check('pixelfx依赖顺序、MIT原文和第四部发行登记', () => {
-  const html = source('index.html'), files = ['engine/vendor/pixelfx-jojo.js', 'engine/jojo-pixelfx.js', 'engine/stand-trial-fx.js'];
+  const html = source('index.html'), files = ['engine/vendor/pixelfx-jojo.js', '../../engine/shared/jojo-pixelfx.js', 'engine/stand-trial-fx.js'];
   files.forEach(file => assert.equal(html.split('src="' + file + '"').length - 1, 1));
   assert(html.indexOf(files[0]) < html.indexOf(files[1]) && html.indexOf(files[1]) < html.indexOf(files[2]));
   const license = source('engine/vendor/pixelfx-LICENSE.txt');
