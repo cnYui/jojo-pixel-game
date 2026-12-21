@@ -16,6 +16,17 @@
   const run = (fn) => { if (G.S && G.S.run) G.S.run(fn).catch(G.cancelIgnore); };
   const FROZEN_OUTLINE = '#f0e8c0';
   const GHOST_LIFE = 0.25;
+  // 以第六部（石之海）远景人景比例为全七部统一基准：第六部保持 1.0 不变，其余六部按角色像素体积与场景门窗比例缩放世界内人物与替身显示尺寸，保留 UI 立绘、场景道具对位与注册表判定契约。
+  const PART_CHAR_SCALE = { 1: 0.75, 2: 0.75, 3: 0.76, 4: 0.75, 5: 0.78, 6: 1, 7: 0.75 };
+  const currentPartId = () => Number(typeof document !== 'undefined' && document.documentElement?.dataset?.part) || 0;
+  function isWorldCharActor(a) {
+    if (!a || a.breakable || a.team === 'object') return false;
+    const cid = a.cid;
+    if (typeof cid === 'string' && (cid.indexOf('prop:') === 0 || cid.indexOf('scene:') === 0)) return false;
+    return true;
+  }
+  G.partCharScale = (a) => (a !== undefined && !isWorldCharActor(a)) ? 1 : (PART_CHAR_SCALE[currentPartId()] || 1);
+  G.actorScale = (a) => ((a && a.scale) || 1) * G.partCharScale(a);
 
   let uidN = 0;
 
@@ -63,7 +74,8 @@
       this.alpha = o.alpha == null ? 1 : o.alpha;
       this.visible = o.visible !== false;
       this.shadow = o.shadow == null ? !(typeof cid === 'string' && cid.indexOf('prop:') === 0) : !!o.shadow;
-      this.shadowW = o.shadowW || 14 * this.scale;
+      this._customShadowW = o.shadowW || 0;
+      this.shadowW = o.shadowW || 14 * G.actorScale(this);
       this.flash = 0;
       this.tint = o.tint || null;
       this.outline = null;
@@ -197,7 +209,7 @@
     }
     animDone() { return this.atlasFor(this.anim).done(this.anim, this.animT, this.animSpeed, this.skin); }
     topPx() { return this.top != null ? this.top : this.atlas.topPx(); }
-    headY() { return this.y - this.z - this.topPx() * this.scale; }
+    headY() { return this.y - this.z - this.topPx() * G.actorScale(this); }
     side() { return this.team === 'player' || this.team === 'ally' ? 'good' : this.team; }
     ghostCol() {
       if (this.ghostColor) return this.ghostColor;
@@ -206,7 +218,7 @@
       const h = G.D && G.D.heroes && G.D.heroes[this.cid];
       return (h && S[h.stand] && S[h.stand].aura) || '#ffffff';
     }
-    _pivotDy() { return this.pivotMode === 'center' ? -(this.atlas.ch - this.atlas.py) * this.scale : 0; }
+    _pivotDy() { return this.pivotMode === 'center' ? -(this.atlas.ch - this.atlas.py) * G.actorScale(this) : 0; }
     // 残影（旧 → 新）：tint {ghostColor, 0.45} + dither 0.2 → 0.55，每个 0.25 s 淡掉
     drawGhosts(g, camX, camY) {
       const gs = this.ghosts, n = gs.length;
@@ -236,13 +248,13 @@
       //   相位改按界面时钟走（以前重击用全局顿帧，目标站着不抖）
       const gst = G.hitStopAll_t > 0 && Math.abs(this._hitUi - G.hitStopAll_ui) <= 0.1;      // 这一下全局顿帧开始前后 6 帧内被打中的人（必杀的顿帧是打完几下以后才调的）
       if ((this.stopT > 0 && this.state === 'hurt') || (gst && (this.state === 'hurt' || this.state === 'launched'))) sx += Math.floor((gst ? G.clk.ui : wt) * 30) % 2 ? 1 : -1;
-      const at = this.atlasFor(this.anim), fr = this.frameIndex(), flip = this.facing < 0;
+      const at = this.atlasFor(this.anim), fr = this.frameIndex(), flip = this.facing < 0, sc = G.actorScale(this);
       if (this.auraFlame && G.fx && G.fx.auraFlame) {
-        const r = G.fx.auraFlame(this.cid, this.anim, fr, flip, this.scale, this.ownT, this.auraFlame);
+        const r = G.fx.auraFlame(this.cid, this.anim, fr, flip, sc, this.ownT, this.auraFlame);
         if (r && r.canvas) g.drawImage(r.canvas, Math.round(sx) - r.ox, Math.round(sy) - r.oy);
       }
       const dopt = {
-        flip, scale: this.scale, rot: this.rot, alpha, flash: this.flashNow(), tint: this.tint,
+        flip, scale: sc, rot: this.rot, alpha, flash: this.flashNow(), tint: this.tint,
         outline: o.outline || this.outline, skin: this.skin, sil: o.sil, backlit: o.backlit, rim: o.rim, dither: o.dither,
       };
       if (window.JOJO_HIT_REACTIONS?.drawCombatActor(g, this, sx, sy, dopt)) return;
@@ -634,7 +646,7 @@
         const last = ghostLast.get(a);
         if (last == null || a.ownT - last >= 1 / 30 || a.ownT < last) {
           ghostLast.set(a, a.ownT);
-          a.ghosts.push({ x: a.x, y: a.y, z: a.z, anim: a.anim, frame: a.frameIndex(), facing: a.facing, skin: a.skin, scale: a.scale, t: a.ownT });
+          a.ghosts.push({ x: a.x, y: a.y, z: a.z, anim: a.anim, frame: a.frameIndex(), facing: a.facing, skin: a.skin, scale: G.actorScale(a), t: a.ownT });
           if (a.ghosts.length > 4) a.ghosts.shift();
         }
       }
@@ -682,7 +694,7 @@
         }
         if (a.burn === b && (t >= until || !alive())) a.burn = null;
         if (a.burn === b && !inst && G.fx && G.fx.spawn) {
-          inst = G.fx.spawn('fire', { x: a.x, y: a.y, w: 8, h: 10 }, { follow: a, dy: -Math.round(a.topPx() * a.scale * 0.35), tag: 'burn' });
+          inst = G.fx.spawn('fire', { x: a.x, y: a.y, w: 8, h: 10 }, { follow: a, dy: -Math.round(a.topPx() * G.actorScale(a) * 0.35), tag: 'burn' });
           if (inst) burnFx.set(a, inst);
         }
       }
@@ -815,7 +827,7 @@
         }
       }
       const az = this._az || (this._az = { k: 1, x: 160, y: 90 });
-      if (want) { az.x = want.x; az.y = want.y - want.z - want.topPx() * want.scale * 0.6; }
+      if (want) { az.x = want.x; az.y = want.y - want.z - want.topPx() * G.actorScale(want) * 0.6; }
       const kt = want ? 1.3 : 1, step = (snap ? 1 : dt) * 1.5;
       az.k += clamp(kt - az.k, -step, step);
       if (G.cam) {
@@ -877,7 +889,7 @@
       for (const a of st.actors) {
         if (st.def.hideShadows || a.remove || !a.visible || !a.shadow || a.rot || a.alpha <= 0.3 || a.z >= 40) continue;
         if (imm && imm.has(a)) continue;
-        const c = shadowCanvas(a.shadowW);
+        const c = shadowCanvas(a._customShadowW || 14 * G.actorScale(a));
         g.drawImage(c, Math.round(a.x - camX - c.width / 2), Math.round(a.y - camY - c.height / 2));
       }
       g.globalCompositeOperation = op;

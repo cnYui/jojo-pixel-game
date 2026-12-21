@@ -30,7 +30,10 @@
     };
   }
 
-  const fromHand = a => ({ x: a.x + a.facing * 15, y: a.y, z: 16 });
+  const fromHand = a => {
+    const sc = G.actorScale ? G.actorScale(a) : 1;
+    return { x: a.x + a.facing * Math.round(15 * sc), y: a.y, z: 16 };
+  };
 
   function ultimate(m) {
     const word = m.word || (m.part === 1 ? 'OVERDRIVE' : m.part === 7 ? 'CHUMIMIN' : 'HAMON');
@@ -242,15 +245,19 @@
         }
       },
       drawPixel(P, cx, cy, c) {
-        const a = c.player, t = c.t, x = a.x - cx, y = a.y - cy;
+        const a = c.player, t = c.t, x = a.x - cx, y = a.y - cy, sc = G.actorScale ? G.actorScale(a) : 1;
         const pColor = this.roster[a.cid]?.[4] || color;
         if (a.atk?.breath || a.nextMul > 1 || a.state === 'special' || (ranged && a.atk?.slot === 'technique')) {
-          spin(P, x, y - 16, 17 + Math.sin(t * 9) * 3, t * 6, pColor);
+          spin(P, x, y - Math.round(16 * sc), (17 + Math.sin(t * 9) * 3) * sc, t * 6, pColor);
         }
-        if (c.boss?.tele && ranged) spin(P, c.boss.x - cx, c.boss.y - cy - 17, 10, t * 13, rivalColor);
+        if (c.boss?.tele && ranged) {
+          const bsc = G.actorScale ? G.actorScale(c.boss) : 1;
+          spin(P, c.boss.x - cx, c.boss.y - cy - Math.round(17 * bsc), 10 * bsc, t * 13, rivalColor);
+        }
         if (c.data.cool > 0) {
-          G.px.rect(P, x - 9, y + 2, 18, 2, '#20132f');
-          G.px.rect(P, x - 9, y + 2, Math.round(18 * (1 - Math.min(1, c.data.cool / (ranged ? 2.15 : 1.55)))), 1, pColor);
+          const bw = Math.max(12, Math.round(18 * sc)), half = bw >> 1;
+          G.px.rect(P, x - half, y + 2, bw, 2, '#20132f');
+          G.px.rect(P, x - half, y + 2, Math.round(bw * (1 - Math.min(1, c.data.cool / (ranged ? 2.15 : 1.55)))), 1, pColor);
         }
       },
     };

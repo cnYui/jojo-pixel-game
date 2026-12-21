@@ -80,6 +80,7 @@
     const action = striking ? 'attack' : 'pose';
     const frame = Math.min(atlas.frames(action) - 1, Math.floor(progress * atlas.frames(action)));
     const visualY = y - actor.z + actor._pivotDy();
+    const asc = G.actorScale ? G.actorScale(actor) : actor.scale;
     if (options.ghosts !== false) actor.drawGhosts(g, cx, cy);
     if (striking) {
       for (let i = wake; i > 0; i--) {
@@ -87,7 +88,7 @@
         ripple(g, trailX - cx, trailY - cy, 4 + i + progress * 5, (.32 + i * .03) * actor.alpha);
         if (i <= 2 && hazard.p5Clash.move === 'dash' && progress > .28) {
           atlas.draw(g, action, frame, trailX - cx, visualY - cy + i * 2, {
-            flip: direction < 0, scale: actor.scale * (1 - i * .1), alpha: actor.alpha * (.34 - i * .085),
+            flip: direction < 0, scale: asc * (1 - i * .1), alpha: actor.alpha * (.34 - i * .085),
             tint: { color: water[2], k: .32 },
           });
         }
@@ -102,11 +103,11 @@
       // 跳到别处的攻击画面跟随危险区，原水洼的可击中位置仍有实体和水圈。
       ripple(g, actor.x - cx, actor.y - cy, 9 + 5 * progress, actor.alpha * .6);
       atlas.draw(g, 'idle', 0, actor.x - cx, actor.y - cy - actor.z + actor._pivotDy(), {
-        flip: actor.facing < 0, scale: actor.scale, alpha: actor.alpha * .8,
+        flip: actor.facing < 0, scale: asc, alpha: actor.alpha * .8,
       });
     }
     atlas.draw(g, action, frame, x - cx, visualY - cy, {
-      flip: direction < 0, scale: actor.scale, rot: angle, alpha: actor.alpha * alpha,
+      flip: direction < 0, scale: asc, rot: angle, alpha: actor.alpha * alpha,
       flash: actor.flashNow(), tint: actor.tint, outline: options.outline || actor.outline,
       sil: options.sil, backlit: options.backlit, rim: options.rim, dither: options.dither,
     });
@@ -134,9 +135,9 @@
     if (attached && reverseAnimation.target !== c.player.uid) return;
     const ended = attached && c.player.controlReverseUntil <= G.clk.world;
     if (ended && c.t >= reverseEnd + .22) return;
-    const target = c.player;
-    const mX = target.x + target.facing * 4 * target.scale;
-    const mY = target.headY() + target.topPx() * target.scale * .25;
+    const target = c.player, tsc = G.actorScale ? G.actorScale(target) : target.scale, psc = G.partCharScale ? G.partCharScale() : 1;
+    const mX = target.x + target.facing * 4 * tsc;
+    const mY = target.headY() + target.topPx() * tsc * .25;
     const progress = attached ? 1 : ease(clamp(1 - remaining / .65));
     const fromX = reverseAnimation.x, fromY = reverseAnimation.y;
     const x = mix(fromX, mX, progress);
@@ -153,7 +154,7 @@
         if (t < .8) dot(g, tongue[2 + i % 2], dx + dir, dy - 1);
       }
       atlas.draw(g, name, atlas.frameAt(name, age), 0, attached ? 7 : 5, {
-        flip: attached ? target.facing < 0 : fromX > mX, alpha, scale: attached ? .7 : 1,
+        flip: attached ? target.facing < 0 : fromX > mX, alpha, scale: (attached ? .7 : 1) * psc,
         rot: attached ? .5 * target.facing : Math.atan2(mY - fromY, Math.abs(mX - fromX)) * .35,
       });
     });
@@ -214,9 +215,9 @@
   function drawMetallica(at, c) {
     const { grab, bladeVisual } = c.data;
     if (!bladeVisual) return;
-    const player = c.player;
-    const x = player.x + player.facing * 4 * player.scale;
-    const y = player.headY() + player.topPx() * player.scale * .31;
+    const player = c.player, psc = G.actorScale ? G.actorScale(player) : player.scale;
+    const x = player.x + player.facing * 4 * psc;
+    const y = player.headY() + player.topPx() * psc * .31;
     const age = grab ? Math.max(0, G.ui.qte?.t ?? c.t - bladeVisual.at) : c.t - bladeVisual.at;
     if (!grab && age >= .26) return;
     const build = ease(clamp(age / .25));
@@ -256,7 +257,7 @@
       g.scale(1 + (1 - phase) * .25, striking ? 1 : .4 + .6 * ease(phase));
       atlas.draw(g, striking ? 'punch' : 'pose', striking ? Math.floor(phase * 3) : 0,
         direction * (striking ? 5 * Math.sin(phase * Math.PI) : 0), -height, {
-          flip: direction < 0, alpha: striking ? .9 - phase * .5 : .4 + phase * .36,
+          flip: direction < 0, scale: G.partCharScale ? G.partCharScale() : 1, alpha: striking ? .9 - phase * .5 : .4 + phase * .36,
           tint: { color: '#523568', k: .28 },
         });
     });
@@ -327,17 +328,17 @@
       const jump = Math.sin(leap * Math.PI);
       const x = this.x - cx + direction * distance * (leap - fall);
       const y = this.y - cy - 17 * jump - 4 * (1 - fall) * leap;
-      const name = age < .14 ? 'idle' : 'cast';
+      const name = age < .14 ? 'idle' : 'cast', asc = G.actorScale ? G.actorScale(this) : this.scale;
       for (let i = 2; i >= 1; i--) {
         if (age < .20 || age >= .54) continue;
         const t = i * 6;
         this.atlas.draw(g, name, this.atlas.frameAt(name, age), x - direction * t, y + i * 2, {
-          alpha: this.alpha * (.26 / i), scale: this.scale * (1 - i * .11), flip: direction < 0,
+          alpha: this.alpha * (.26 / i), scale: asc * (1 - i * .11), flip: direction < 0,
           tint: { color: '#ce81b8', k: .35 },
         });
       }
       this.atlas.draw(g, name, this.atlas.frameAt(name, age), x, y, {
-        flip: direction < 0, scale: this.scale * (1 + leap * .17 - fall * .08),
+        flip: direction < 0, scale: asc * (1 + leap * .17 - fall * .08),
         alpha: this.alpha, rot: -direction * jump * .2,
       });
     };

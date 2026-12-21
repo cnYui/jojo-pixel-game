@@ -239,9 +239,11 @@
     const hasJaw = !!(G.D && G.D.bg && G.D.bg.seabed_mouth && G.D.bg.seabed_mouth.anchors && G.D.bg.seabed_mouth.anchors.upper);
     if (!hasJaw) M.pixel('mouth_ceiling', P => { px.rect(P, 0, 64, 320, 10, '#795353'); });
     M.pixel('dive_helmets', P => {
-      for (const a of W.stage.actors) if (CREW5.includes(a.cid) && !a.remove && a.visible !== false)
-        // 波鲁纳雷夫的头顶是高发，按头顶挂面罩会扣在头发上，往下挪到脸上
-        px.blitFrame(P, 'prop:dive_helmet', 'idle', 0, a.x - G.cam.x, a.headY() + 14 + (a.cid === 'polnareff' ? 5 : 0) - G.cam.y);
+      for (const a of W.stage.actors) if (CREW5.includes(a.cid) && !a.remove && a.visible !== false) {
+        // 波鲁纳雷夫的头顶是高发，按头顶挂面罩会扣在头发上，往下挪到脸上；面罩尺寸与下移量随人物人景比例同步缩放
+        const sc = G.actorScale ? G.actorScale(a) : 1;
+        px.blitFrame(P, 'prop:dive_helmet', 'idle', 0, a.x - G.cam.x, a.headY() + Math.round((14 + (a.cid === 'polnareff' ? 5 : 0)) * sc) - G.cam.y, { scale: sc });
+      }
     });
   }
   async function mouth(S, penalty) {

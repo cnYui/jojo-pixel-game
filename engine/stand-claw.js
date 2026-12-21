@@ -220,17 +220,17 @@
   }
   const actorDraw = G.Actor.prototype.draw;
   G.Actor.prototype.draw = function (g, cx, cy, options = {}) {
-    const warning = this.tele && G.MOVES[this.tele.move];
+    const warning = this.tele && G.MOVES[this.tele.move], asc = G.actorScale ? G.actorScale(this) : this.scale;
     if (warning?.claw && this.visible && this.alpha > 0) {
       const id = warning.claw.id, u = .3 * clamp(this.tele.t / this.tele.dur);
       if (draw(g, id, 0, u, this.x - cx, this.y - this.z - cy + this._pivotDy(),
-        { flip: this.facing < 0, scale: this.scale, alpha: this.alpha, row: warning.claw.row, center: this.pivotMode === 'center' })) return;
+        { flip: this.facing < 0, scale: asc, alpha: this.alpha, row: warning.claw.row, center: this.pivotMode === 'center' })) return;
     }
     if (valid(this) && this.visible && this.alpha > 0) {
       const m = this.atk, ph = phase(m, this.atkT), hit = this._claw.contacts.get(ph.index);
       const contact = hit && { x: hit.x - cx, y: hit.y - cy };
       if (draw(g, m.claw.id, ph.index, ph.u, this.x - cx, this.y - this.z - cy + this._pivotDy(),
-        { flip: this.facing < 0, scale: this.scale, alpha: this.alpha, row: m.claw.row, center: this.pivotMode === 'center', contact })) return;
+        { flip: this.facing < 0, scale: asc, alpha: this.alpha, row: m.claw.row, center: this.pivotMode === 'center', contact })) return;
     }
     return actorDraw.call(this, g, cx, cy, options);
   };

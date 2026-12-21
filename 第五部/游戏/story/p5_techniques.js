@@ -42,12 +42,12 @@
   function act(c,pose='punch',dur=.32) { c.player.play('cmd'); c.player.stand?.act(pose,{dx:13,dur}); }
   function pistolPosition(p, slot) {
     const angle = slot * Math.PI / 3 + p.ownT * 1.6;
-    const scale = p.scale || 1;
+    const scale = G.actorScale ? G.actorScale(p) : (p.scale || 1);
     return {x:p.x+Math.cos(angle)*23*scale, y:p.y-(p.z||0)+(-20+Math.sin(angle)*15)*scale};
   }
   function drawPistol(g, source, p, slot, point, flip = p.facing < 0, angle = 0) {
     const [sx,sy] = pistolCrops[slot];
-    const scale = p.scale || 1;
+    const scale = G.actorScale ? G.actorScale(p) : (p.scale || 1);
     const w = Math.max(3, Math.round(5*scale)), h = Math.max(4, Math.round(8*scale));
     g.save();
     g.imageSmoothingEnabled = false;
