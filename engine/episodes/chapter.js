@@ -55,11 +55,12 @@
     G.Actor.prototype.draw = function (g, cx, cy, opts) {
       if (this.cid === hero && this.visible && this.alpha > 0 &&
         (this.atk || this.state === 'special' || this.anim === 'rush' || this.anim === 'skill')) {
-        const t = this.ownT || 0;
+        // 牙在世界场景中跟随第七部与第六部统一后的人景比例缩放，标题页立绘仍走原尺寸。
+        const t = this.ownT || 0, sc = G.actorScale ? G.actorScale(this) : (this.scale || 1);
         g.save();
         g.globalAlpha *= this.alpha;
-        g.translate(Math.round(this.x - cx - this.facing * 13), Math.round(this.y - this.z - cy - 10 + Math.sin(t * 7) * 1.5));
-        g.scale(this.facing, 1); g.imageSmoothingEnabled = false;
+        g.translate(Math.round(this.x - cx - this.facing * 13 * sc), Math.round(this.y - this.z - cy - 10 * sc + Math.sin(t * 7) * 1.5 * sc));
+        g.scale(this.facing * sc, sc); g.imageSmoothingEnabled = false;
         g.drawImage(G.image(tuskKey), -19, -23, 40, 32);
         g.restore();
       }

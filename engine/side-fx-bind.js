@@ -31,7 +31,8 @@
     const n=s.px.length, f=Math.floor(a.animT*s.fps*a.animSpeed+1e-6);
     const col=a.frozen!=null ? Math.max(0,Math.min(n-1,a.frozen|0)) :
       s.loop ? ((f%n)+n)%n : Math.max(0,Math.min(n-1,f));
-    const [u,v]=s.px[col], scale=a.scale*(id==='F13' ? a.top/54 : 29/53);
+    const asc = (root.G && root.G.actorScale) ? root.G.actorScale(a) : a.scale;
+    const [u,v]=s.px[col], scale=asc*(id==='F13' ? a.top/54 : 29/53);
     if (!Number.isFinite(scale) || scale<=0) return null;
     const rot=a.rot||0, c=Math.cos(rot), r=Math.sin(rot);
     const dx=(u+.5-38)*a.facing*scale, dy=(v+.5-59)*scale;

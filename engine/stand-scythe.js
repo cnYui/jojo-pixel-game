@@ -122,7 +122,7 @@
     if (layers.size >= 96) layers.delete(layers.keys().next().value);
     layers.set(key, buf);
     }
-    const scale = e.scale, mirrored = px.variant(buf, 0, 0, buf.w, buf.h,
+    const scale = G.actorScale ? G.actorScale(e) : e.scale, mirrored = px.variant(buf, 0, 0, buf.w, buf.h,
       { ax: hx, ay: hy, flip: e.facing < 0, scale });
     px.stamp(P, mirrored, x - 10 * scale * e.facing, y - 27 * scale, oAlpha(e));
   }
@@ -174,7 +174,7 @@
     // 在透明临时层调用原身体绘制，原帧、受伤闪色和描边继续生效，不能擦到已经画好的背景。
     draw.call(e, bg, e.x - 160, e.y - e.z + e._pivotDy() - 160, { ...options, ghosts: false });
     session(mg, P => px.stamp(P, px.variant(mask, 0, 0, mask.w, mask.h,
-      { ax: pixels.ox, ay: pixels.oy, flip: e.facing < 0, scale: e.scale, rotDeg: e.rot * 180 / Math.PI }), 160, 160));
+      { ax: pixels.ox, ay: pixels.oy, flip: e.facing < 0, scale: G.actorScale ? G.actorScale(e) : e.scale, rotDeg: e.rot * 180 / Math.PI }), 160, 160));
     bg.globalCompositeOperation = 'destination-out'; bg.drawImage(eraseLayer, 0, 0); bg.globalCompositeOperation = 'source-over';
     g.drawImage(bodyLayer, Math.round(x) - 160, Math.round(y) - 160);
   }

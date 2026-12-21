@@ -9,6 +9,8 @@
   const IDLE_DEF = { dx: -6, z: 6 };
   // 构建时人物 / 替身整体缩了 G.D.ck 倍：所有以像素写的“替身离本体多远 / 多高 / 藤蔓多长”都在这里统一乘回去
   const ck = () => (G.D && G.D.ck) || 1;
+  // 世界内替身跟随第六部人景比例与本体动态缩放同步变化
+  const scOf = (ow) => (G.actorScale ? G.actorScale(ow) : (ow && ow.scale) || 1);
   const SAND = ['#f0c878', '#d8a050', '#fbe0a0'];
   const AUTO_RECALL = 2.5;          // 自由走动：亮出来以后多久没动作就收回
   const VINE_GROW = 0.1;
@@ -74,7 +76,7 @@
       const was = this.mode;
       this._rc = null;
       if (was === 'hidden' || was === 'recall') {
-        const ip = this.idleSpot(), sc = ow.scale || 1;
+        const ip = this.idleSpot(), sc = scOf(ow);
         if (was === 'hidden') { this.x = ow.x + f * ip.dx * sc; this.z = ip.z * sc; }
         this.mode = 'summon'; this.modeT = 0;
         this.pose = 'idle'; this.poseT = 0; this.seq = null; this._act = null; this.frameOverride = null; this.depth = -0.5;
@@ -195,7 +197,7 @@
       if (this.mode === 'recall') {
         const r = this._rc, u = Math.min(1, (r.t += k) / r.dur), e = easeIn(u);
         this.x = lerp(r.x0, ow.x, e);
-        this.z = lerp(r.z0, ow.topPx() * ow.scale * 0.55, e);
+        this.z = lerp(r.z0, ow.topPx() * scOf(ow) * 0.55, e);
         this._jx = 0;
         if (u >= 1) this.hide();
         this._ghostTick();
@@ -203,7 +205,7 @@
       }
       // 替身跟本体一起缩放（第5章脑内战本体缩到 0.5）：站位偏移、浮起高度、召唤上升量都乘本体的 scale，画的时候 draw() 也按 scale 画
       let tx, tz;
-      const sc = ow.scale || 1;
+      const sc = scOf(ow);
       if (this.mode === 'act') { tx = ow.x + f * this._act.dx * sc; tz = this._act.z * sc; }
       else {
         const ip = this.idleSpot();
@@ -236,14 +238,14 @@
     }
     // 判定原点（= 替身当前位置）、拳影 / 连打特效中心（世界坐标）
     origin() { return { x: this.x, y: this.owner.y, z: this.oz() + this.z }; }
-    chest() { const f = this.owner.facing || 1, sc = this.owner.scale || 1; return { x: this.x + f * 8 * sc, y: this.owner.y, z: this.oz() + this.z + 30 * sc }; }
+    chest() { const f = this.owner.facing || 1, sc = scOf(this.owner); return { x: this.x + f * 8 * sc, y: this.owner.y, z: this.oz() + this.z + 30 * sc }; }
 
     // ---------------- 画（canvas pass；纵深排序项：owner.y ± 0.5）
     draw(g, camX, camY, o = {}) {
       const ow = this.owner;
       if (this.mode === 'hidden' || this.renderHidden || !ow.visible || !this.atlas || this.kind === 'vine') return;
       if (this.id === 'sexpistols' && G.P5?.drawPistols?.(g, ow, camX, camY)) return;
-      const flip = (ow.facing || 1) < 0, sy0 = ow.y - this.oz() - camY, scale = ow.scale || 1;
+      const flip = (ow.facing || 1) < 0, sy0 = ow.y - this.oz() - camY, scale = scOf(ow);
       if (this.ghosts.length) {
         const col = light(this.ghost || this.color, 0.3), n = this.ghosts.length;
         this.ghosts.forEach((gh, i) => {
@@ -289,8 +291,9 @@
       const ow = this.owner, f = ow.facing || 1;
       if (this.kind === 'vine') { this._drawVine(P, camX, camY); return; }
       if (this.mode === 'hidden' || this.link() !== 'tendril') return;
-      const ax = Math.round(ow.x + f * 3 - camX), ay = Math.round(ow.y - ow.z - ow.topPx() * ow.scale * 0.6 - camY);
-      const c = this.chest(), bx = Math.round(this.x - f * 2 * (ow.scale || 1) - camX), by = Math.round(c.y - c.z - camY);
+      const oSc = scOf(ow);
+      const ax = Math.round(ow.x + f * 3 - camX), ay = Math.round(ow.y - ow.z - ow.topPx() * oSc * 0.6 - camY);
+      const c = this.chest(), bx = Math.round(this.x - f * 2 * oSc - camX), by = Math.round(c.y - c.z - camY);
       let grow = 1;
       if (this._ap) grow = Math.min(1, this._ap.t / this._ap.dur);
       else if (this.mode === 'recall') grow = 1 - Math.min(1, this._rc.t / this._rc.dur);
@@ -314,7 +317,7 @@
       if (u <= 0) return;
       // 从乔瑟夫伸出去的手上长（point 帧的手在身前 ≈ 12 px、离脚底 30 px；以前从胸口 6 px 处长）
       // 12 / 30 / len / dy 都是原尺寸的像素，人物缩了 ck 倍，手的位置和藤蔓长度一起缩
-      const k = ow.scale * ck();
+      const k = scOf(ow) * ck();
       const x0 = Math.round(ow.x + f * 12 * k - camX), y0 = Math.round(ow.y - ow.z - 30 * k - camY);
       const x1 = Math.round(x0 + f * v.len * k * u), y1 = Math.round(y0 + v.dy * k * u);
       if (G.FX && G.FX.vines) G.FX.vines(P, x0, y0, x1, y1, t, v.t0 - 1, v.t0 - 1, { colour: 'purple', strands: v.thorns ? 3 : 2, seed: ow.uid % 97, wiggle: 2 });
