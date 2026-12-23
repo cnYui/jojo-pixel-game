@@ -133,7 +133,7 @@
     },
     loadPack(name, keys) {
       const D = G.D;
-      if (!D) return Promise.reject(new Error('GAME_DATA 没加载'));
+      if (!D) return Promise.reject(new Error('数据没加载'));
       const preload = () => this.preloadKeys(keys || (D.packKeys ? D.packKeys[name] : null));
       if (D.packsLoaded && D.packsLoaded[name]) return preload();
       const p = D.packs && D.packs[name];

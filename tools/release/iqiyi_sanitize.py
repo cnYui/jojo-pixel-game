@@ -1,4 +1,4 @@
-"""Shared iQIYI (creator.iqiyi.com) content-compliance sanitizer for P3-P6 builds."""
+"""仅在爱奇艺打包时净化各部共用资源及界面文案。"""
 from __future__ import annotations
 
 import base64
@@ -7,6 +7,11 @@ import json
 import re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+
+if __package__:
+    from .audit_xhs_1208 import js_tokens
+else:
+    from audit_xhs_1208 import js_tokens
 
 KANA_RE = re.compile(r'[\u3040-\u30ff\u31f0-\u31ff]')
 UESC_KANA_RE = re.compile(r'\\u30[4-9a-fA-F][0-9a-fA-F]')
@@ -140,12 +145,14 @@ KANA_REPLACEMENTS: list[tuple[str, str]] = [
 
 # Sensitive review wording sanitized for iQIYI packages only (applied post-esbuild).
 TEXT_REPLACEMENTS: list[tuple[str, str]] = [
+    ('GAME_DATA 没加载', '数据没加载'),
+    ('奖金高达五千万美元', '奖金丰厚'),
     ('继续游戏', '继续游玩'),
     ('同人游戏', '同人作品'),
     ('传接球游戏', '传接球挑战'),
     ('游戏', '互动'),
-    ('￥', '人民币'),
-    ('¥', '人民币'),
+    ('￥', '零钱 '),
+    ('¥', '零钱 '),
     ('第2章　监狱面试', '第2章　高墙面试'),
     ('绿海豚街监狱', '绿海豚街重管所'),
     ('JAIL HOUSE LOCK · 监狱枷锁', 'JAIL HOUSE LOCK · 重管枷锁'),
@@ -185,6 +192,72 @@ P4_BG_KEYS_TO_PATCH = {
 }
 
 
+# 按界面上下文逐条匹配，避免误改模板插值、正则及其他平台共用的源码。
+P7_SOURCE_REPLACEMENTS: dict[str, tuple[tuple[str, str], ...]] = {
+    'src/tour-ui.js': (
+        ("text('$ '+s.money,619,25,24,gold,'right');",
+         "text('旅费 '+s.money,619,25,24,gold,'right',100);"),
+        ("text('水袋 '+s.water+'     饲料 '+s.feed+'     马力 '+s.stamina+'     耐久 '+s.gear,264,27,14,cream);",
+         "text('水袋 '+s.water+'     饲料 '+s.feed+'     马力 '+s.stamina+'     耐久 '+s.gear,264,27,14,cream,'left',245);"),
+        ("'    风险 '+r.risk+'    $'+r.money", "'    风险 '+r.risk+'  旅费 '+r.money"),
+        ("feedback(o.name+'已补充，花费 $'+o.price)", "feedback(o.name+'已补充，旅费 −'+o.price)"),
+        ("text(can.ok?'$'+o.price:can.reason,611,y+17,13,c,'right')",
+         "text(can.ok?'旅费 '+o.price:can.reason,611,y+17,13,c,'right',96)"),
+        ("['赛段奖金','+$'+history.reward]", "['赛段奖金','+'+history.reward]"),
+        ("['剩余现金','$'+s.money]", "['剩余旅费',s.money]"),
+    ),
+    'src/ui/continental.js': (
+        ("button('带上盘缠   +$14'", "button('带上盘缠   +14'"),
+        ("const stats=['$ '+s.money,", "const stats=['旅费 '+s.money,"),
+        ("stats.forEach((v,i)=>text(v,[20,104,178,264,365,474][i],176,15,i===0?gold:i===5?blue:paper));",
+         "stats.forEach((v,i)=>text(v,[20,104,178,264,365,474][i],176,15,i===0?gold:i===5?blue:paper,'left',i===0?76:620));"),
+        ("(i?'同行 +1   ':'$4   ')", "(i?'同行 +1   ':'旅费4  ')"),
+        ("right('旅费   $ '+s.money,", "right('旅费   '+s.money,"),
+        ("'补 '+Math.min(q,cap-s[k])+'     $'+price",
+         "'补 '+Math.min(q,cap-s[k])+'  旅费 '+price"),
+        ("labels=['$ 7','$ 11','$ 16'];prompt='树给了 $'+(cost+paid)+'，已经用去 $'+paid+'，还应付多少？';",
+         "labels=['7 枚','11 枚','16 枚'];prompt='树给了 '+(cost+paid)+' 枚，用去 '+paid+' 枚，还应付多少枚？';"),
+        ("' 分     奖金 $'+h.reward", "' 分     奖金 '+h.reward"),
+        ("'     旅费 $'+s.money", "'     旅费 '+s.money"),
+    ),
+    'src/data/stages/continental.js': (
+        ('// 赛段按戏剧冲突归并。价格与耗时是游戏数值，现金单位是旅费美元。',
+         '// 赛段按戏剧冲突归并。价格统一以旅费表示，避免与现实金额混淆。'),
+    ),
+}
+
+
+def _remove_currency_glyphs(text: str) -> str:
+    """删除旧货币字形，避免两个符号被替成同一个多字键而覆盖宽度记录。"""
+    pattern = re.compile(
+        r'''([,{]\s*)["'](?:¥|￥|\\u00a5|\\uffe5)["']\s*:\s*'''
+        r'\[\s*-?\d+(?:\s*,\s*-?\d+)*\s*\]\s*(,?)', re.IGNORECASE
+    )
+
+    def remove(match):
+        # 保留相邻成员间的逗号；末尾成员则连同前置逗号一起移除。
+        return match[1] if match[2] or match[1].lstrip().startswith('{') else ''
+
+    # 相邻两个字形会共用分隔符，重复扫描才能把两者都删除。
+    while True:
+        text, count = pattern.subn(remove, text)
+        if not count:
+            return text
+
+
+def _patch_p7_source(name: str, text: str) -> str:
+    for source, replacements in P7_SOURCE_REPLACEMENTS.items():
+        if name != source and not name.endswith('/' + source):
+            continue
+        for old, new in replacements:
+            count = text.count(old)
+            if count != 1:
+                raise ValueError(f'第七部净化锚点不符：{name}，预期 1 次，实际 {count} 次：{old!r}')
+            text = text.replace(old, new, 1)
+        break
+    return text
+
+
 def translate_kana(text: str) -> str:
     for old, new in KANA_REPLACEMENTS:
         if old in text:
@@ -193,6 +266,7 @@ def translate_kana(text: str) -> str:
 
 
 def apply_text_replacements(text: str, extra_replacements: dict[str, str] | None = None) -> str:
+    text = _remove_currency_glyphs(text)
     text = translate_kana(text)
     pairs = list(TEXT_REPLACEMENTS)
     if extra_replacements:
@@ -203,9 +277,13 @@ def apply_text_replacements(text: str, extra_replacements: dict[str, str] | None
     for original, revised in pairs:
         if original in text:
             text = text.replace(original, revised)
-        escaped = ''.join(r'\u%04x' % ord(ch) for ch in original)
-        if escaped.lower() in text.lower():
-            text = re.sub(re.escape(escaped), revised, text, flags=re.IGNORECASE)
+        if '\\u' in text:
+            # JSON 常保留英文而只转义中文，逐字兼容两种表示才不会漏掉旧报错。
+            pattern = ''.join(
+                '(?:' + re.escape(ch) + '|(?i:' + re.escape(r'\u%04x' % ord(ch)) + '))'
+                for ch in original
+            )
+            text = re.sub(pattern, lambda _match: revised, text)
     return text
 
 
@@ -505,7 +583,11 @@ def patch_battle_score_js(text: str) -> str:
 
 
 def sanitize_source_file(name: str, text: str, part: str) -> str:
-    """Sanitize one uncompiled JS source file for iQIYI before esbuild & image packing."""
+    """在编译前按来源净化，防止压缩后丢失界面锚点。"""
+    text = text.replace('\r\n', '\n').replace('\r', '\n')
+    name = name.replace('\\', '/')
+    if part == 'p7':
+        text = _patch_p7_source(name, text)
     if name == 'data/jp_words.js' or name == '_shared_p5/data/jp_words.js':
         return JP_WORDS_STUB
     if name == 'data/img_core.js' or name == '_shared_p5/data/img_core.js':
@@ -523,8 +605,46 @@ def sanitize_source_file(name: str, text: str, part: str) -> str:
     return patch_menace_calls_js(text)
 
 
+def _currency_dollar_strings(text: str) -> list[str]:
+    """用已有词法器区分文案与代码，避免把压缩变量和正则锚点当成金额。"""
+    tokens = js_tokens(text)
+    frames: list[list] = []
+    amounts = []
+    closing = {')': '(', ']': '[', '}': '{'}
+    for index, (kind, value) in enumerate(tokens):
+        if kind == 'string' and '$' in value:
+            following = [v for _, v in tokens[index + 1:index + 3]]
+            if value == '$' and following == [':', '[']:
+                continue
+            call = frames[-1] if frames else None
+            if call and call[1] == 'RegExp' and call[2] == 0:
+                continue
+            # 正则源也可能先存进常量；明确的通配结尾与金额前缀不会混用。
+            if value.endswith('$') and (value.startswith('^') or re.search(r'\.\*[^$]*\$$', value)):
+                continue
+            if call and call[1] in ('replace', 'replaceAll') and call[2] == 1:
+                # 仅跳过替换参数中的合法引用，普通界面里的 "$7" 仍须报错。
+                value = re.sub(r"\$(?:[0-9]{1,2}|[$&`']|<[^>]+>)", '', value)
+            if re.search(r'\$(?:\s*$|\s*\d)', value):
+                amounts.append(value)
+        elif kind == 'op' and value in ('(', '[', '{'):
+            previous = tokens[index - 1] if index else None
+            method = tokens[index - 2][1] if index > 1 else None
+            call_name = ''
+            if value == '(' and previous and previous[0] == 'id':
+                if previous[1] == 'RegExp' or (method in ('.', '?.') and previous[1] in ('replace', 'replaceAll')):
+                    call_name = previous[1]
+            frames.append([value, call_name, 0])
+        elif kind == 'op' and value in closing:
+            if frames and frames[-1][0] == closing[value]:
+                frames.pop()
+        elif kind == 'op' and value == ',' and frames:
+            frames[-1][2] += 1
+    return amounts
+
+
 def audit_iqiyi_zip_clean(files: dict[str, bytes]) -> list[str]:
-    """Return list of compliance failures if any prohibited kana, font sheet, or wording remains."""
+    """检查最终包中的敏感文案，以免源码或编译流程变化后静默漏净化。"""
     failures: list[str] = []
     for name, raw in sorted(files.items()):
         if Path(name).suffix in ('.js', '.html', '.json', '.css', '.txt'):
@@ -542,4 +662,14 @@ def audit_iqiyi_zip_clean(files: dict[str, bytes]) -> list[str]:
             for bad in ('越狱', '监狱', '抽烟', '吸烟'):
                 if bad in txt:
                     failures.append(f'{name}: {bad} x{txt.count(bad)}')
+            # 审计视图解码转义，避免编译器换一种表示方式后绕过门禁。
+            decoded = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m[1], 16)), txt)
+            for match in re.finditer(r'(?<![A-Za-z0-9_$])GAME[A-Z0-9_$]*\s*[\u3400-\u9fff]', decoded):
+                failures.append(f'{name}: 大写标识紧接中文 {match[0]!r}')
+            for bad in ('¥', '￥', '人民币', '美元', '现金'):
+                if bad in decoded:
+                    failures.append(f'{name}: 禁用货币文案 {bad} x{decoded.count(bad)}')
+            if '$' in txt or re.search(r'\\(?:u0024|x24)', txt, re.IGNORECASE):
+                for value in _currency_dollar_strings(txt):
+                    failures.append(f'{name}: 货币符号 $ {value[:80]!r}')
     return failures
