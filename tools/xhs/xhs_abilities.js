@@ -118,6 +118,50 @@
     w.addEventListener('resize', schedule);
     if (w.visualViewport) w.visualViewport.addEventListener('resize', schedule);
   }
+  var gestureFallbackArmed = false;
+  function armGestureRewardFallback() {
+    if (gestureFallbackArmed || !api.reward.available() || typeof d.addEventListener !== 'function') return;
+    gestureFallbackArmed = true;
+    var armedAt = Date.now();
+    function onFirstGesture(event) {
+      var group = d.getElementById('xhs-platform-actions');
+      if (group && event && event.target && typeof group.contains === 'function' && group.contains(event.target)) return;
+      // 遵守 reward.open 800ms 防连点窗口；若容器拦截了非手势自动弹窗，则在玩家首次点按画面时主动拉起原生赞赏面板。
+      if (Date.now() - armedAt < 820) return;
+      ['touchend', 'click'].forEach(function (name) {
+        if (typeof d.removeEventListener === 'function') d.removeEventListener(name, onFirstGesture, true);
+      });
+      api.reward.open();
+    }
+    ['touchend', 'click'].forEach(function (name) { d.addEventListener(name, onFirstGesture, true); });
+  }
+  function promptRewardWhenReady() {
+    if (!api.reward.available()) return;
+    var loading = d.getElementById('loading');
+    // 无 #loading 遮罩（如单测）保持立即触发；真实运行等待资源加载遮罩消失、标题页渲染完成后主动弹出赞赏页面。
+    if (!loading || (w.G && w.G.booted)) {
+      api.reward.autoPromptOnce().then(function (opened) {
+        if (!opened) armGestureRewardFallback();
+      });
+      return;
+    }
+    var started = Date.now(), fired = false;
+    function poll() {
+      if (fired) return;
+      if (!d.getElementById('loading') || (w.G && w.G.booted) || Date.now() - started >= 4500) {
+        fired = true;
+        setTimeout(function () {
+          api.reward.autoPromptOnce().then(function (opened) {
+            if (!opened) armGestureRewardFallback();
+          });
+        }, 220);
+        return;
+      }
+      if (typeof w.requestAnimationFrame === 'function') w.requestAnimationFrame(poll);
+      else setTimeout(poll, 100);
+    }
+    poll();
+  }
   function mount() {
     if (!host() || d.getElementById('xhs-platform-actions')) return;
     // 跟随游戏宿主旋转，顶部两侧留给两种持机方向的原生胶囊。
@@ -130,7 +174,7 @@
     if (api.ranking && api.ranking.available()) { var rankButton = button('排行榜', ranking, true); rankButton.id = 'xhs-rank-btn'; group.appendChild(rankButton); }
     host().appendChild(group);
     if (group.children.length) reserveTopSpace(group);
-    api.enableRetention(); api.reward.autoPromptOnce();
+    api.enableRetention(); promptRewardWhenReady();
     if (api.cloudSave) api.cloudSave.start().then(function () {
       var snapshot = api.cloudSave.state().conflict;
       if (snapshot) conflict(snapshot);

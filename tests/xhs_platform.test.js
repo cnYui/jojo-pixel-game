@@ -290,7 +290,7 @@ test('不同云档与不完整分片不自动覆盖，重复分片不能冒充�
 });
 
 test('各部配置隔离前缀和图片，完整版只换展示配置，损坏业务 JSON 锁住写入', async () => {
-  for (const part of ['p3', 'p4', 'p5']) {
+  for (const part of ['p3', 'p4', 'p5', 'p6']) {
     const window = { XHS_PART: part, XHS_VARIANT: 'full' };
     vm.runInNewContext(fs.readFileSync(path.join(root, 'xhs_abil_cfg.js'), 'utf8'), { window });
     const cfg = window.__XHS_ABIL, businessKey = cfg.prefix + 'progress';
@@ -409,6 +409,41 @@ test('批量部分失败再次提交只重试 FAILED 项，不重发已成功项
   const retry = await f.api.cloud.add(params);
   assert.strictEqual(retry.status, 'SUCCESS'); assert.deepStrictEqual(plain(retry.data.map(item => item.id)), ['first', 'second']);
   await f.api.cloud.add(params); assert.strictEqual(f.count('addCloudStorage'), 2);
+});
+
+test('真实游戏存在 #loading 遮罩时，等标题页就绪再主动弹出赞赏，容器拦截非手势调用时首次点按兜底拉起', async () => {
+  function node(tag) {
+    return { tagName: tag, children: [], style: {}, listeners: {}, textContent: '',
+      appendChild(child) { this.children.push(child); child.parentNode = this; return child; },
+      removeChild(child) { this.children.splice(this.children.indexOf(child), 1); child.parentNode = null; },
+      contains(target) { return target === this || this.children.some(c => c.contains && c.contains(target)); },
+      setAttribute(name, value) { this[name] = value; },
+      addEventListener(name, callback) { (this.listeners[name] || (this.listeners[name] = [])).push(callback); }
+    };
+  }
+  const body = node('body'), loading = node('div'); loading.id = 'loading'; body.appendChild(loading);
+  const docListeners = new Map();
+  function all(el) { return [el].concat(...el.children.map(all)); }
+  const document = { body, readyState: 'complete', createElement: node,
+    addEventListener(name, fn) { (docListeners.get(name) || (docListeners.set(name, []), docListeners.get(name))).push(fn); },
+    removeEventListener(name, fn) { const list = docListeners.get(name) || []; const i = list.indexOf(fn); if (i >= 0) list.splice(i, 1); },
+    querySelector() { return null; }, getElementById(id) { return all(body).find(el => el.id === id) || null; } };
+  let rewardTries = 0;
+  const f = fixture({ methods: { rewardAuthor: () => (++rewardTries === 1 ? Promise.reject(Error('need gesture')) : { errMsg: 'rewardAuthor:ok' }) } });
+  await f.ready; f.window.document = document; f.context.document = document; f.window.G = { booted: false };
+  f.api.cloudSave.start = async () => false;
+  f.load('xhs_abilities.js'); await settle();
+  assert.strictEqual(f.count('rewardAuthor'), 0);
+  body.removeChild(loading); f.window.G.booted = true;
+  await f.advance(120); await f.advance(250);
+  assert.strictEqual(f.count('rewardAuthor'), 1);
+  await f.advance(850);
+  (docListeners.get('click') || []).slice().forEach(fn => fn({ target: body }));
+  await settle();
+  assert.strictEqual(f.count('rewardAuthor'), 2);
+  (docListeners.get('click') || []).slice().forEach(fn => fn({ target: body }));
+  await settle();
+  assert.strictEqual(f.count('rewardAuthor'), 2);
 });
 
 const deadline = setTimeout(() => { console.error('自测未在十秒内全部完成'); process.exitCode = 1; }, 10000);

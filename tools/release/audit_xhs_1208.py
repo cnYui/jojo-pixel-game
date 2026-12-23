@@ -24,7 +24,7 @@ ENTRY_BUDGET = 180
 SFX_SCRIPT = re.compile(r'data/sfx(?:_\d+)?\.js')
 TITLE_FILE = 'data/music/title_song.js'
 TARGET = 'chrome61,es2017'  # 同时取两个目标的兼容交集，ES2017 不是替代 Chrome 61 的运行期保证。
-TITLES = {'p3': '星尘斗士像素剧场', 'p4': '不灭钻石像素剧场', 'p5': '黄金之风像素剧场'}
+TITLES = {'p3': '星尘斗士像素剧场', 'p4': '不灭钻石像素剧场', 'p5': '黄金之风像素剧场', 'p6': '石之海像素剧场'}
 ALLOWED = {'.html', '.css', '.js', '.json', '.png', '.jpg', '.jpeg', '.gif', '.webp',
            '.svg', '.woff', '.woff2', '.mp3', '.m4a', '.aac', '.wav', '.mp4'}
 OLD_ADAPTERS = {'xhs_abilities.js', 'xhs_storage.js', 'xhs_abil_cfg.js'}
@@ -479,7 +479,7 @@ def main():
         esbuild = find_esbuild(args.esbuild)
         records = []
         for archive in args.archives:
-            match = re.fullmatch(r'(p[345])-xhs-(demo|full)', archive.stem)
+            match = re.fullmatch(r'(p[3456])-xhs-(demo|full)', archive.stem)
             part = args.part or (match[1] if match else None)
             variant = args.variant or (match[2] if match else None)
             if not part or not variant:

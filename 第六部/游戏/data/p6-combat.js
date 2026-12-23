@@ -959,13 +959,14 @@
     const label = seal ? 'DISC ' + (cooldown - c.t).toFixed(1) : 'I ' + skillText +
       (cooldown > c.t && !data.diver?.active ? ' ' + (cooldown - c.t).toFixed(1) : '');
     const text = data.catch ? 'E 接球 ' + data.catch.count + ' / ' + data.catch.goal : label;
-    const stamp = G.f12.bake(text, seal ? '#f4b9cc' : color, { outline: '#161425' });
+    // 直接按字库图集绘制技能倒计时，避免每 0.1 秒调用 bake 分配离屏画布造成中低端安卓释放技能掉帧。
+    const tw = Math.max(1, Math.ceil(G.f12.width(text)) + 2), th = G.f12.lh + 2;
     // 触屏右上角预留暂停和全屏按钮，窄屏把技能倒计时放在血条下方。
     const right = G.touch?.on ? Math.floor(G.touch.safe.sys) - 9 : 629;
-    const fits = right - stamp.width >= 434;
-    const x = (fits ? right : 629) - stamp.width, y = (c.spec.practice ? 46 : 12) + (fits ? 0 : 31);
-    g.fillStyle = 'rgba(12,16,34,.83)'; g.fillRect(x - 5, y - 3, stamp.width + 10, stamp.height + 6);
-    g.drawImage(stamp, x, y);
+    const fits = right - tw >= 434;
+    const x = (fits ? right : 629) - tw, y = (c.spec.practice ? 46 : 12) + (fits ? 0 : 31);
+    g.fillStyle = 'rgba(12,16,34,.83)'; g.fillRect(x - 5, y - 3, tw + 10, th + 6);
+    G.f12.draw(g, text, x + 1, y + 1, seal ? '#f4b9cc' : color, { outline: '#161425' });
     if (b?.cid === 'p6_rikiel' && data.cold > 0) {
       const glass = g.createRadialGradient(320, 214, 80, 320, 214, 334);
       glass.addColorStop(0, 'rgba(80,146,195,0)');
