@@ -39,6 +39,8 @@ jobs:
           python -m playwright install chromium
       - name: 发行台账
         run: python -B tools/release/platform_release.py check
+      - name: 爱奇艺净化规则
+        run: python -B tools/release/test_iqiyi_sanitize.py
       - name: 打包已有资源并检查
         run: python -B tools/dev/full/locked_build.py data check
       - name: 资源合同
