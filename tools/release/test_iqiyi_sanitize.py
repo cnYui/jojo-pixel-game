@@ -69,7 +69,7 @@ class SanitizeTests(unittest.TestCase):
     def test_shared_error_and_text_replacements(self):
         """旧包报错、奖金和两种货币符号都能被兜底。"""
         pairs = (
-            ('GAME_DATA 没加载', '资源数据没加载'),
+            ('GAME_DATA 没加载', '数据没加载'),
             ('奖金高达五千万美元', '奖金丰厚'),
             ('￥', '零钱 '), ('¥', '零钱 '),
         )
@@ -81,7 +81,7 @@ class SanitizeTests(unittest.TestCase):
                     self.assertEqual(json.loads(result), new)
                     self.assertEqual(audit(result, '.json'), [])
         source = (ROOT / 'engine/shared/res.js').read_text('utf-8')
-        self.assertIn("new Error('资源数据没加载')", source)
+        self.assertIn("new Error('数据没加载')", source)
         self.assertNotIn('GAME_DATA 没加载', source)
         self.check_js('engine/shared/res.js', source)
 

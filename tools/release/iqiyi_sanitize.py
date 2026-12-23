@@ -145,7 +145,7 @@ KANA_REPLACEMENTS: list[tuple[str, str]] = [
 
 # Sensitive review wording sanitized for iQIYI packages only (applied post-esbuild).
 TEXT_REPLACEMENTS: list[tuple[str, str]] = [
-    ('GAME_DATA 没加载', '资源数据没加载'),
+    ('GAME_DATA 没加载', '数据没加载'),
     ('奖金高达五千万美元', '奖金丰厚'),
     ('继续游戏', '继续游玩'),
     ('同人游戏', '同人作品'),
