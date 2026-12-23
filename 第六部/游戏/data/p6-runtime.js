@@ -10,11 +10,11 @@
   for (const pack of Object.values(G.D.packs || {})) {
     if (pack.file && !/^(?:[a-z]+:|\/)/i.test(pack.file)) pack.file = SHARED_ROOT + pack.file;
   }
-  for (const music of Object.values(G.D.audio?.music || {})) {
-    if (music.file && !/^(?:[a-z]+:|\/)/i.test(music.file)) music.file = SHARED_ROOT + music.file;
+  for (const [k, music] of Object.entries(G.D.audio?.music || {})) {
+    if (k !== 'title_song' && music.file && !/^(?:[a-z]+:|\/)/i.test(music.file)) music.file = SHARED_ROOT + music.file;
   }
-  // 第六部首页及训练选人默认播放徐伦官方处刑曲（从原版第32秒开始，流式整首循环），不影响其他部。
-  if (G.D.audio?.music) {
+  // 第六部首页及训练选人默认播放徐伦官方处刑曲；小红书容器禁用 Blob 流式，由构建阶段注入静态 WebAudio 循环 title_song。
+  if (G.D.audio?.music && !window.XHS_VARIANT) {
     G.D.audio.music.title = {
       file: 'data/music/title_p6.js',
       stream: true,

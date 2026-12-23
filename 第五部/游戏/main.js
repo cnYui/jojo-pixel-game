@@ -5,7 +5,7 @@
   const episode = window.JOJO_EPISODE;
   const part6 = window.JOJO_PART6 || null;
   if (part6) part6.activate();
-  const names = episode ? episode.names : part6 ? part6.names : [
+  const rawNames = episode ? episode.names : part6 ? part6.names : [
     [
         "prologue",
         "序章　那不勒斯",
@@ -57,6 +57,7 @@
         "镇魂曲"
     ]
 ];
+  const names = part6 && window.XHS_VARIANT === 'demo' ? rawNames.slice(0, 1) : rawNames;
   const LAST = names.length - 1;
   G.CHAPTERS = names.map(([key, title, sub], i) => ({ key, title, sub, run: G.STORY[key] || null,
     music: ['daily', 'tension', 'battle', 'sad', 'victory'], next: i + 1 }));
@@ -135,7 +136,8 @@
     const pages = Math.ceil(G.CHAPTERS.length / 5);
     for (;;) {
       const start = page * 5, cs = G.CHAPTERS.slice(start, start + 5);
-      const allowed = window.XHS_VARIANT === 'full' || G.dbg.autotest ? LAST : episode ? G.progress.max : Math.max(1, G.progress.max);
+      const freeMax = episode || part6 ? 0 : 1;
+      const allowed = window.XHS_VARIANT === 'full' || window.__ArkSupport || G.dbg.autotest ? LAST : Math.max(freeMax, G.progress.max);
       const disabled = cs.map((c, i) => !c.run || start + i > allowed ? i : -1).filter(i => i >= 0);
       const opts = cs.map((c, i) => c.title + (!c.run ? '（制作中）' : disabled.includes(i) ? '（未解锁）' : ''));
       const prev = opts.length; opts.push('上一页'); const next = opts.length; opts.push('下一页'); const back = opts.length; opts.push('返回');
@@ -145,12 +147,13 @@
       if (i === next) { page = (page + 1) % pages; continue; }
       if (disabled.includes(i) && cs[i].run) continue;
       if (!cs[i].run) { await G.ui.notice({ title: cs[i].title, text: '这一章还在制作中。' }); continue; }
+      if (start + i > freeMax && G.arkRequireChapter && !(await G.arkRequireChapter(start + i))) return null;
       G.P5.checkpoint.clear(); return start + i;
     }
   }
   async function titleMenu(token, route) {
     if (route === 'chapters') { const idx = await chapterMenu(); if (idx != null) { await G.playFrom(idx); return; } }
-    if (!part6 && route === 'trial' && G.P5.trial.unlocked()) {
+    if (!part6 && route === 'trial' && G.P5.trial?.unlocked?.()) {
       const squad = await G.P5.trial.select();
       if (squad) { await G.playTrial(squad); return; }
     }
@@ -342,7 +345,7 @@
     if (G.world.player && G.combat && G.combat.stopRush) G.combat.stopRush(G.world.player);
     gameScene.frozen = true;
     for (;;) {
-      const trial = !!G.P5.trial.run;
+      const trial = !!G.P5.trial?.run;
       const i = await G.ui.openMenu('暂停', ['继续', '操作说明', '设置', trial ? '放弃试炼（本轮作废）' : '返回标题'], { escIndex: 0 });
       if (i === 0) break;
       if (i === 1) await controls();
@@ -355,7 +358,7 @@
     gameScene.frozen = false;
   }
   function reset() {
-    G.P5.trial.run = null;
+    if (G.P5.trial) G.P5.trial.run = null;
     G.P5.finishSkills(G.world.fight);
     // 回标题 / 换章会把整个世界丢掉：谁身上还挂着连打，拳声循环的句柄跟着丢，就在标题画面里一直响。先记下场景，世界清空后再收
     const oldStage = G.world.stage;
@@ -382,11 +385,11 @@
   };
   G.goTitle = async route => {
     reset(); G.curChapter = null; G.setScene(titleScene);
-    G.audio.music(!episode && !part6 && G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
+    G.audio.music(!episode && G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
     const token = ++menuTask; titleMenu(token, route).catch(showError);
   };
   G.playTrial = async squad => {
-    if (transitioning || !G.P5.trial.unlocked()) return;
+    if (transitioning || !G.P5.trial?.unlocked?.()) return;
     for (;;) {
       transitioning = true; menuTask++; reset(); G.curChapter = null; G.setScene(gameScene);
       const id = G.runId;
@@ -435,6 +438,9 @@
         await G.S.tbc();
       }
       if (id !== G.runId) return;
+      if (part6 && window.XHS_VARIANT === 'demo' && window.__XHS_FIRST_CHAPTER_END && typeof window.__XHS_FIRST_CHAPTER_END.show === 'function') {
+        window.__XHS_FIRST_CHAPTER_END.show();
+      }
       G.ach.chapterDone(c.key); G.P5.checkpoint.clear();
       if (idx === LAST) G.progress.finish(); else G.progress.reach(idx + 1);
       G.ui.hints = []; G.post.clear(); G.cam.zoom = null; G.world.zoom = null;

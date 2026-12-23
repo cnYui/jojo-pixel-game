@@ -1,13 +1,14 @@
-/* 三部共用适配代码，差异留在配置中，防止构建时混用存档与海报。 */
+/* 三至六部共用适配代码，差异留在配置中，防止构建时混用存档与海报。 */
 (function (w) {
   'use strict';
   var part = String(w.XHS_PART || (w.__XHS_ABIL && w.__XHS_ABIL.id) || 'p3').replace(/^jojo/, '').replace(/^p/, '');
   var presets = {
     '3': ['星尘斗士像素剧场', 'stardust', '#171d37', '#fcf0d5', '#d6c6ac', '#e5a26f', '#837b82', '星尘斗士'],
     '4': ['不灭钻石像素剧场', 'diamond', '#152f31', '#fff3db', '#d0ded0', '#e0b869', '#82968b', '不灭钻石'],
-    '5': ['黄金之风像素剧场', 'gold', '#291b34', '#fff0cb', '#e2c59e', '#deb052', '#987d78', '黄金之风']
+    '5': ['黄金之风像素剧场', 'gold', '#291b34', '#fff0cb', '#e2c59e', '#deb052', '#987d78', '黄金之风'],
+    '6': ['石之海像素剧场', 'stone', '#0b202a', '#e9f8ff', '#b8dce8', '#58b8d8', '#608392', '石之海']
   };
-  if (!presets[part]) throw new Error('XHS_PART 只支持 p3、p4、p5');
+  if (!presets[part]) throw new Error('XHS_PART 只支持 p3、p4、p5、p6');
   var p = presets[part], prefix = 'jojo-p' + part + '-first-';
   w.__XHS_ABIL = Object.assign({
     id: 'jojo' + part, part: part, name: p[0], title: p[0], prefix: prefix,

@@ -151,7 +151,8 @@
         entry.simT += skip;
         delta = goal - entry.simT;
       }
-      const maxSteps = 45;
+      // 限制单帧粒子追帧步数上限，防止移动设备偶发慢帧引发雪崩式补步卡顿。
+      const maxSteps = 12;
       if (delta > 1e-4) {
         const step = delta > maxSteps / 30 ? delta / maxSteps : 1 / 30;
         let guard = 0;

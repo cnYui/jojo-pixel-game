@@ -1,10 +1,10 @@
 # 小红书平台适配源码
 
-三、四、五部共用本目录。第三部根目录、第四部与第五部的游戏源码和构建脚本不由此目录自动修改，第六部不接入。试玩版和完整版使用同一平台能力；完整版六元由小红书平台收费，适配层没有支付、支付结果判断或内容解锁逻辑。
+三、四、五、六部共用本目录。第三部根目录、第四部、第五部与第六部的游戏源码不由此目录自动修改。试玩版和完整版使用同一平台能力；完整版六元由小红书平台收费，适配层没有支付、支付结果判断或内容解锁逻辑。
 
 ## 配置与加载
 
-构建生成包内独立的 `xhs_build_config.js`，在其中设置 `window.XHS_PART = 'p3' | 'p4' | 'p5'`、`window.XHS_VARIANT = 'demo' | 'full'` 和 `window.XHS_REWARD = true | false`。未设置时默认 p3、demo、开启赞赏。`XHS_VARIANT` 在本目录仅用于海报展示；首章限制与完整版全章节入口由游戏构建接线实现，不能把赞赏回调当作解锁条件。
+构建生成包内独立的 `xhs_build_config.js`（或拼装头部），在其中设置 `window.XHS_PART = 'p3' | 'p4' | 'p5' | 'p6'`、`window.XHS_VARIANT = 'demo' | 'full'` 和 `window.XHS_REWARD = true | false`。未设置时默认 p3、demo、开启赞赏。`XHS_VARIANT` 在本目录仅用于海报展示；首章限制与完整版全章节入口由游戏构建接线实现，不能把赞赏回调当作解锁条件。
 
 必须按以下顺序使用包内普通外部脚本，不能使用内联脚本、行内事件或 CDN：
 
@@ -67,7 +67,7 @@
 
 `autoPromptOnce()` 每次容器打开只主动尝试一次，调用前即记下，失败或超时也不重复。当前页面用内存去重，当前窗口的 `window.name` 用于恢复刷新后的去重，保留其原内容，不使用 sessionStorage 或 localStorage 存会话标记。Android／iOS 仍需验证容器关闭后销毁窗口，以及恢复刷新保留窗口名的实际行为。
 
-`reward.enableRetention()` 与顶层 `enableRetention()` 调用 `setCloseRetentionEnabled({enabled:true})`；失败静默。`xhs_abilities.js` 在首次界面挂载后启用挽留并调用一次主动赞赏，重复 mount 不重复。显式赞赏按钮仍可再次使用。所有赞赏路径均不修改业务存档、进度或章节。
+`reward.enableRetention()` 与顶层 `enableRetention()` 调用 `setCloseRetentionEnabled({enabled:true})`；失败静默。`xhs_abilities.js` 在首次界面挂载后启用挽留，并在 `#loading` 加载遮罩移除（标题画面 `G.booted` 就绪）后主动调用一次赞赏面板；若客户端容器拦截非手势自动调用，则在玩家首次点按画面（避开顶部平台按钮且满 820ms 防连点窗口）时主动拉起一次原生赞赏面板，重复 mount 不重复。显式赞赏按钮仍可再次使用。所有赞赏路径均不修改业务存档、进度或章节。
 
 ## 云存储、排行榜与分享入口
 

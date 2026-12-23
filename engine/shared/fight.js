@@ -23,7 +23,7 @@
     const saved = members.map(capture);
     const previous = { combat: W.combat, free: W.free, x0: W.stage.x0, x1: W.stage.x1, locked: G.party.locked };
     const managed = [], listeners = new Map(), defaults = new Map();
-    let attempt = 0, assist = false, assistLevel = 0, outcome = null, checkpoint = null, phaseBusy = false, storyWas = false;
+    let attempt = 0, assist = false, assistLevel = 0, adRevived = false, outcome = null, checkpoint = null, phaseBusy = false, storyWas = false;
     let eventDone = new Set(), hazardTicks = [], reinforceT = 0, reinforceN = 0, hurt = false, parry = 0;
 
     const c = {
@@ -110,6 +110,7 @@
       for (const a of managed) { a.remove = true; if (a.stand) a.stand.hide(); }
       prepareParty(); setupHud();
       if (checkpoint) { W.player.x = checkpoint.px; W.player.y = checkpoint.py; W.player.energy = checkpoint.energy; }
+      if (adRevived) { adRevived = false; G.combat.gainEnergy(W.player, 100, 'story'); }
       if (G.EXTRA && G.EXTRA.track) G.EXTRA.track(c);
     }
 
@@ -160,19 +161,34 @@
       if (G.ui.notice) await guard(G.ui.notice({ text: c.failText || names(W.player) + '倒下了……', minT: 1.2, auto: true })); else await guard(G.wait(1.2, 'ui'));
       if (!active()) return false;
       const adGuard = async p => { try { return await Promise.race([p, G.until(() => !active()).then(() => null)]); } finally { if (!active() && G.ads && G.ads.cancel) G.ads.cancel(); } };
+      const p6Revive = PART === 6 || !!(window.JOJO_PART6 && window.JOJO_PART6.active);
+      const arkAdFree = !!(window.__ArkSupport && typeof window.__ArkSupport.adFree === 'function' && window.__ArkSupport.adFree());
       let ad = false;
-      if (attempt + 1 >= G.combat.CFG.assistAfter && G.ads && typeof G.ads.supported === 'function') {
+      if ((p6Revive || attempt + 1 >= G.combat.CFG.assistAfter) && !arkAdFree && G.ads && typeof G.ads.supported === 'function') {
         try { ad = !!(await adGuard(G.ads.supported())); } catch (_) { ad = false; }
         if (!active()) return false;
       }
       for (;;) {
         const opts = ['再来一次', '回到标题'];
-        if (attempt + 1 >= G.combat.CFG.assistAfter) opts.push(ad ? '看广告·放水再来' : '放水再来');
+        if (p6Revive && (ad || arkAdFree)) opts.push(arkAdFree ? '免广告·全员复活' : '看广告·全员复活');
+        else if (attempt + 1 >= G.combat.CFG.assistAfter) opts.push(ad ? '看广告·放水再来' : '放水再来');
         let choice = 1;
         try { choice = await Promise.race([G.ui.openMenu(null, opts), G.until(() => !active()).then(() => 1)]); } catch (e) { if (!G.cancelled(e)) throw e; }
         if (!active() || choice === 1) return false;
         if (choice === 2) {
-          if (ad) {
+          if (p6Revive && (ad || arkAdFree)) {
+            if (!arkAdFree) {
+              let r; try { r = await adGuard(G.ads.watch('trial_revive')); } catch (_) { r = { success: false, reason: 'exception', technical: true }; }
+              if (!active()) return false;
+              if (!r || !r.success) {
+                const msg = r && r.technical ? '本次广告未完成，队伍未复活。' : '广告没有看完，队伍未复活。';
+                if (G.ui.notice) await guard(G.ui.notice({ text: msg, minT: 1.2, auto: true }));
+                if (!active()) return false;
+                continue;
+              }
+            }
+            assist = true; assistLevel++; adRevived = true;
+          } else if (ad) {
             let r; try { r = await adGuard(G.ads.watch('assist')); } catch (_) { r = { success: false, reason: 'exception', technical: true }; }
             if (!active()) return false;
             if (r && r.success) { assist = true; assistLevel++; }
