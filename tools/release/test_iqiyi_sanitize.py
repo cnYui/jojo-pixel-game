@@ -3,10 +3,12 @@ from __future__ import annotations
 
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import unittest
+from unittest.mock import patch
 
 import iqiyi_sanitize as sanitize
 
@@ -16,6 +18,9 @@ P7 = ROOT / '第七部/游戏'
 P4 = ROOT / '第四部/游戏'
 P5 = ROOT / '第五部/游戏'
 NODE = shutil.which('node')
+ESBUILD = os.environ.get('ESBUILD_BINARY_PATH') or shutil.which('esbuild')
+if ESBUILD and not Path(ESBUILD).is_file():
+    ESBUILD = shutil.which(ESBUILD)
 
 
 class Scripts(HTMLParser):
@@ -96,7 +101,7 @@ class SanitizeTests(unittest.TestCase):
                     cleaned = sanitize.apply_text_replacements(text)
                     actual = json.loads(cleaned, object_pairs_hook=no_duplicate_keys)
                     self.assertEqual(actual, {k: v for k, v in original.items() if k not in ('¥', '￥')})
-                    self.assertEqual(audit(cleaned, '.json'), [])
+                    self.assertEqual(bool(audit(cleaned, '.json')), '$' in cleaned)
 
     def test_audit_rejects_sensitive_wording(self):
         """门禁覆盖字面量、转义金额及大写标识紧接中文。"""
@@ -104,7 +109,7 @@ class SanitizeTests(unittest.TestCase):
             'GAME_DATA 没加载', 'GAME_DATA没加载', 'GAME 未加载',
             'GAME2_STATE\t资源缺失', 'GAME$STATE资源缺失', r'GAME_DATA \u6ca1加载',
             '¥', '￥', r'\u00a5', r'\u00A5', r'\uffe5', r'\uFFE5',
-            '人民币', '美元', '现金', r'\u73b0\u91d1',
+            '人民币', '美元', '现金', r'\u73b0\u91d1', '日元', '大钞', r'\u65e5\u5143',
             '游戏', '监狱', '吸烟',
         )
         for text in examples:
@@ -126,8 +131,8 @@ class SanitizeTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertTrue(audit(text))
 
-    def test_audit_allows_non_currency_dollars(self):
-        """字形、正则、替换引用、模板插值及桥接名不能误报。"""
+    def test_audit_rejects_non_currency_dollars(self):
+        """最终包门禁禁止所有美元字符，不能沿用金额白名单。"""
         examples = (
             '{"$": [52,0,6]}', '{"\\\"": [1,0,6], "$": [52,0,6]}',
             "new RegExp('^'+partTitleName+'(像素剧场.*)$')",
@@ -140,12 +145,11 @@ class SanitizeTests(unittest.TestCase):
             'window.__$$$_qy_native_bridge_={};',
             'const bridge="__$$$_qy_native_bridge_";',
             '// "$7" 只是注释\nconst a="旅费 7";',
-            'const d=window.GAME_DATA;const s="GAME_DATA.ready";',
-            'const s="game_data 没加载，允许日元";',
         )
         for text in examples:
             with self.subTest(text=text):
-                self.assertEqual(audit(text), [])
+                for suffix in ('.js', '.html', '.json', '.css', '.txt'):
+                    self.assertTrue(audit(text, suffix))
                 if not text.startswith('{'):
                     self.check_js('误报边界', text)
 
@@ -190,6 +194,7 @@ class SanitizeTests(unittest.TestCase):
         self.assertLess(20 + 76, 104)
         self.assertLess(406 + 14 * 7, 611 - 96)
 
+    @unittest.skipUnless(ESBUILD, '未安装 esbuild，跳过源码降级集成测试')
     def test_real_p7_entry_and_sources(self):
         """实读第七部入口、全部源码及目录外引用，再审计并检查语法。"""
         html = (P7 / 'index.html').read_text('utf-8')
@@ -222,6 +227,7 @@ class SanitizeTests(unittest.TestCase):
             cleaned = sanitize.apply_text_replacements(sanitize.sanitize_source_file(name, text, 'p7'))
             files[name] = cleaned.encode('utf-8')
             self.check_js(name, cleaned)
+        files = sanitize.strip_dollar_signs(files, ESBUILD)
         self.assertEqual(sanitize.audit_iqiyi_zip_clean(files), [])
         print(f'第七部真实源码：{len(paths)} 个脚本、{len(entry.inline)} 段内联，审计为空；'
               + ('node --check 通过' if NODE else '未安装 node，跳过语法检查'), flush=True)
@@ -234,6 +240,7 @@ class SanitizeTests(unittest.TestCase):
         cleaned = sanitize.apply_text_replacements(sanitize.sanitize_source_file(name, source, 'p4'))
         for expected in ("'时间到了……只捡到 零钱 '", "'+零钱 '", "'约 零钱 '", "'零钱 '"):
             self.assertIn(expected, cleaned)
+        cleaned = sanitize.remove_dollar_glyphs(cleaned)
         self.assertEqual(audit(cleaned), [])
         self.check_js(name, cleaned)
         original = (P4 / 'data/data_meta.js').read_text('utf-8')
@@ -242,14 +249,280 @@ class SanitizeTests(unittest.TestCase):
         self.assertTrue(any('¥' in spec.get('glyphs', {}) for spec in meta['font'].values()))
         source = 'window.GAME_DATA=' + json.dumps(meta, ensure_ascii=False) + ';'
         cleaned = sanitize.apply_text_replacements(sanitize.sanitize_source_file('data/data_meta.js', source, 'p4'))
+        cleaned = sanitize.remove_dollar_glyphs(cleaned)
         actual = json.loads(cleaned.split('=', 1)[1].removesuffix(';'), object_pairs_hook=no_duplicate_keys)
         for key, spec in meta['font'].items():
             self.assertEqual(actual['font'][key]['glyphs'],
-                             {k: v for k, v in spec['glyphs'].items() if k not in ('¥', '￥')})
+                             {k: v for k, v in spec['glyphs'].items() if k not in ('¥', '￥', '$')})
         self.assertEqual(audit(cleaned), [])
         self.check_js('data/data_meta.js', cleaned)
         print('第四部第六章及真实字库：审计为空、JSON 无重复键；'
               + ('node --check 通过' if NODE else '未安装 node，跳过语法检查'), flush=True)
+
+
+class DollarRewriteTests(unittest.TestCase):
+    def rewrite(self, text):
+        return sanitize.rewrite_js_dollars(text, sanitize.choose_dollar_placeholder([text]))
+
+    def same_result(self, original, revised=None):
+        if not NODE:
+            self.skipTest('未安装 node，跳过执行结果比较')
+        if revised is None:
+            revised = self.rewrite(original)
+        results = []
+        for text in (original, revised):
+            run = subprocess.run([NODE], input=text, encoding='utf-8', capture_output=True, timeout=30)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            results.append(run.stdout)
+        self.assertEqual(*results)
+        self.assertNotIn('$', revised)
+        self.assertIsNone(sanitize.DOLLAR_ESCAPE_RE.search(revised))
+
+    def test_scanner_positions_and_context(self):
+        source = (r'let $n=12; const s="escaped \" quote $"; /* $ */'
+                  r'if ($n) /a[\/]$|b$/m.test(s); $n=$n/2;'
+                  r'function f(){return /end$/;} if(s){} /z$/.test(s);'
+                  r'const o={n:1}; o.n/2; // $')
+        tokens = sanitize.scan_js(source)
+        for token in tokens:
+            self.assertEqual(source[token.start:token.end], token.value)
+        self.assertEqual([t.value for t in tokens if t.kind == 'regex'],
+                         [r'/a[\/]$|b$/m', '/end$/', '/z$/'])
+        self.assertEqual(sum(t.kind == 'comment' for t in tokens), 2)
+        self.assertEqual(sum(t.kind == 'op' and t.value == '/' for t in tokens), 2)
+        self.assertTrue(any(t.kind == 'string' and '$' in t.value for t in tokens))
+
+    def test_identifier_rename_and_collision(self):
+        source = ('const _d_=50, _d1_=7; var $value=2;'
+                  'function $add($arg){const obj={$key:$arg}; return obj.$key+$value;}'
+                  'console.log(JSON.stringify([$add(3),_d_,_d1_]));')
+        self.assertEqual(sanitize.choose_dollar_placeholder([source]), '_d2_')
+        self.same_result(source)
+
+    def test_scanner_keyword_properties_and_declarations(self):
+        source = ('const o={if(){return 4}}; o.if() / 2;'
+                  'async function f(){} /end$/.test("end");'
+                  'class A{} /tail$/.test("tail");'
+                  'const B=class {}; 4/2; const f2=function(){}; 4/2;')
+        tokens = sanitize.scan_js(source)
+        self.assertEqual([t.value for t in tokens if t.kind == 'regex'], ['/end$/', '/tail$/'])
+        self.assertEqual(sum(t.kind == 'op' and t.value == '/' for t in tokens), 3)
+        self.same_result(source + 'console.log("ok");')
+
+    def test_unicode_identifier_collision(self):
+        source = r'var \u005fd_=8; var \u0061$=3; console.log(\u0061$+\u005fd_);'
+        self.assertEqual(sanitize.choose_dollar_placeholder([source]), '_d1_')
+        self.same_result(source)
+
+    def test_cross_file_names_and_quoted_collision(self):
+        parts = ['var $shared=9; function $get(){return $shared;}',
+                 'const obj={"_d_existing":1}; var _d1_=3; console.log($get()+_d1_);']
+        placeholder = sanitize.choose_dollar_placeholder(parts)
+        self.assertEqual(placeholder, '_d2_')
+        self.same_result('\n'.join(parts),
+                         '\n'.join(sanitize.rewrite_js_dollars(t, placeholder) for t in parts))
+        for placeholder in ('0bad', '$', 'x-y', ''):
+            with self.subTest(placeholder=placeholder), self.assertRaises(ValueError):
+                sanitize.rewrite_js_dollars('var $a=1;', placeholder)
+
+    def test_regex_rewrite_pure_python(self):
+        self.assertEqual(sanitize.rewrite_regex_dollars(r'^(a$|b$)$'),
+                         '^(a' + sanitize.END_ANCHOR + '|b' + sanitize.END_ANCHOR + ')' + sanitize.END_ANCHOR)
+        self.assertEqual(sanitize.rewrite_regex_dollars('end$', 'gm'),
+                         'end' + sanitize.MULTILINE_END_ANCHOR)
+        for pattern in (r'[\$]', '[$]', r'\$', r'a\$|b$', 'a$b'):
+            with self.subTest(pattern=pattern), self.assertRaises(ValueError):
+                sanitize.rewrite_regex_dollars(pattern)
+
+    def test_regex_literal_runtime_with_multiline(self):
+        source = (r'const rules=[/a$/, /a$/m, /^(a$|b$)/gm, /a[\/]$/m, /\\$/];'
+                  r'const samples=["a","ba","a\n","a\r","a\r\n","a\u2028","a\u2029","b\na","a/","\\"];'
+                  r'console.log(JSON.stringify(rules.map(r=>samples.map(s=>{r.lastIndex=0;return r.exec(s)}))));')
+        self.same_result(source)
+
+    def test_regexp_constructor_strings(self):
+        source = (r'const partTitleName="不灭钻石";'
+                  r'const title=new RegExp("^"+partTitleName+"(像素剧场.*)$");'
+                  r'const rules=[new RegExp("^a$","m"),RegExp("^a$|b$","g"),new RegExp("\\w+$")];'
+                  r'console.log(JSON.stringify([title.exec("不灭钻石像素剧场作品"),'
+                  r'...rules.map(r=>["a","a\n","b","ab","\n"].map(s=>{r.lastIndex=0;return r.exec(s)}))]));')
+        revised = self.rewrite(source)
+        self.assertIn('"(像素剧场.*)"', revised)
+        self.assertIn(r'\\s', revised)
+        self.same_result(source, revised)
+
+    def test_regexp_dynamic_flags_fail(self):
+        for source in ('new RegExp("a$", flags)', 'new RegExp(choose("a$"))'):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                self.rewrite(source)
+
+    def test_rewritten_strings_keep_es2017_line_separators(self):
+        for source in (r'new RegExp("\u2028$")', r'new RegExp("\u2029$","m")',
+                       r's.replace(/(a)/,"$1\u2028\u2029")'):
+            with self.subTest(source=source):
+                revised = self.rewrite(source)
+                self.assertNotIn('\u2028', revised)
+                self.assertNotIn('\u2029', revised)
+                self.assertNotIn('$', revised)
+
+    def test_replace_callback_pure_python(self):
+        cleaned = self.rewrite(r's.replace(/(a)(b)(c)/, "$1 $2/$3")')
+        self.assertIn('(...m) => ', cleaned)
+        self.assertIn('m[1]', cleaned)
+        self.assertNotIn('$', cleaned)
+        for source in ('s.replace(/a/,"$1")', 's.replace(/(a)/,"$&")', 's.replace(/(a)/,"$7")'):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                self.rewrite(source)
+
+    def test_replace_callback_runtime(self):
+        source = (r'const values=["继续游玩：第一章","成就 2 / 30","abc","b","a"];'
+                  r'console.log(JSON.stringify(values.map(s=>['
+                  r's.replace(/^(继续游玩|继续|重温)[：:（(].*$/, "$1")'
+                  r'.replace(/^(成就)\s*(\d+)\s*\/\s*(\d+)$/, "$1 $2/$3"),'
+                  r's.replace(/(a)(b)(c)/, "$1 $2/$3"),'
+                  r's.replace(/(a)?(b)/g, "$1:$2"), s.replace(/(a)/,"$12")])));')
+        self.same_result(source)
+
+    def test_dollar_glyph_keys_and_string_boundary(self):
+        for text, expected in (
+            ('{"$":[0,0,6]}', '{}'),
+            ('{$:[0,0,6],a:[1,0,6]}', '{a:[1,0,6]}'),
+            ('{a:[1,0,6],$:[0,0,6]}', '{a:[1,0,6]}'),
+            ('{a:[1,0,6],"$":[0,0,6],b:[2,0,6]}', '{a:[1,0,6],b:[2,0,6]}'),
+            ('{$:[0,0,6],"$":[0,0,6]}', '{}'),
+            (r'{"\"":[0,0,6],"$":[0,0,6]}', r'{"\"":[0,0,6]}'),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(sanitize.remove_dollar_glyphs(text), expected)
+                self.assertEqual(self.rewrite(text), expected)
+        source = 'const example=\'{"$":[0,0,6]}\';'
+        self.assertEqual(sanitize.remove_dollar_glyphs(source), source)
+        self.same_result('const glyphs={$:[0,0,6],a:[1,0,6]}; console.log(glyphs.a);')
+
+    def test_platform_bridge_name_is_kept(self):
+        """桥接名由客户端注入，改名后广告永远不可用；只有接入文件能保留它。"""
+        bridge = b'const ok=Boolean(window.__$$$_qy_native_bridge_||window.webkit?.messageHandlers?.__$$$_qy_native_bridge_);'
+        for name in ('iq_ad.js', 'engine/iq_ad.js'):
+            with self.subTest(name=name):
+                files = {name: bridge, 'main.js': b'const a=1;'}
+                self.assertEqual(sanitize.strip_dollar_signs(files, None), files)
+                self.assertEqual(sanitize.audit_iqiyi_zip_clean(files), [])
+                for extra in (b'const $=1;', b'const s="$7";', b'const t="x__$$$_qy_native_bridge_";'):
+                    bad = {name: bridge + extra}
+                    self.assertTrue(sanitize.audit_iqiyi_zip_clean(bad))
+                    with self.assertRaisesRegex(ValueError, '桥接名外'):
+                        sanitize.strip_dollar_signs(bad, None)
+        with self.assertRaisesRegex(ValueError, '只能放在'):
+            sanitize.strip_dollar_signs({'main.js': bridge}, None)
+        self.assertTrue(sanitize.audit_iqiyi_zip_clean({'main.js': bridge}))
+
+    def test_unknown_dollar_strings_raise_with_context(self):
+        for value in ('界面 $7', '前缀$后缀', '__$$$_qy_native_bridge_', '(像素剧场.*)$'):
+            source = 'const before=1; const label=' + json.dumps(value, ensure_ascii=False) + ';'
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, '未知字符串.*位置.*const'):
+                self.rewrite(source)
+        self.assertNotIn('$', self.rewrite('// $只是说明\nconst value=1; /* $ */'))
+
+    def test_yen_dialogue_and_full_source_context(self):
+        examples = {
+            '乔瑟夫掏出一张一万日元的大钞。': '乔瑟夫掏出一张一万块的整钱。',
+            '好的，这一款三千日元。': '好的，这一款三千块钱。',
+            '捡了一年，存了五万多日元呢。': '捡了一年，存了五万多块钱呢。',
+            '赌博？我对钱没兴趣。不过——': '比骰子？我对钱没兴趣。不过——',
+            '大钞': '整钱',
+        }
+        for before, after in examples.items():
+            for escaped in (False, True):
+                with self.subTest(before=before, escaped=escaped):
+                    actual = sanitize.apply_text_replacements(json.dumps(before, ensure_ascii=escaped))
+                    self.assertEqual(json.loads(actual), after)
+                    self.assertEqual(audit(actual), [])
+        hits = 0
+        for path in (P4 / 'story').glob('*.js'):
+            source = path.read_text('utf-8')
+            hits += source.count('日元')
+            cleaned = sanitize.apply_text_replacements(source)
+            self.assertNotIn('日元', cleaned, str(path))
+            self.assertNotIn('大钞', cleaned, str(path))
+            self.assertNotIn('赌博？', cleaned, str(path))
+        self.assertGreater(hits, 20)
+
+    def test_strip_unchanged_bytes_and_non_js_failures(self):
+        files = {'plain.js': b'const a=1;\r\n', 'style.css': b'body{}', 'asset.bin': b'$'}
+        with patch.object(sanitize, '_esbuild_dollar_js', side_effect=AssertionError('不得编译未改动文件')):
+            cleaned = sanitize.strip_dollar_signs(files, None)
+        self.assertIsNot(cleaned, files)
+        for name in files:
+            self.assertIs(cleaned[name], files[name])
+        for suffix in ('.html', '.css', '.json', '.txt'):
+            for text in ('$', r'\u0024', r'\x24', r'\u0024'.upper()):
+                with self.subTest(suffix=suffix, text=text), self.assertRaises(ValueError):
+                    sanitize.strip_dollar_signs({'entry' + suffix: text.encode()}, None)
+        for escaped in (r'\u0024', r'\x24'):
+            with self.subTest(escaped=escaped), self.assertRaises(ValueError):
+                sanitize.strip_dollar_signs({'entry.js': ('let s="' + escaped + '";').encode()}, None)
+
+    @unittest.skipUnless(NODE, '未安装 node，跳过字体回退执行测试')
+    def test_new_dialogue_characters_use_system_font(self):
+        source = sanitize.patch_font_engine_js((ROOT / 'engine/shared/font.js').read_text('utf-8'))
+        before = (
+            'const window={G:{D:{font:{"12":{lh:13,asc:11,glyphs:{"块":[0,0,11]}}},jpWords:{}},'
+            'ready:()=>false,image:()=>{throw Error("不应加载已移除图集")}}};'
+        )
+        after = (
+            'const f=new window.G.Font(12), calls=[];'
+            'const canvas={fillText:(ch,x,y)=>calls.push([ch,x,y])};'
+            'f.raw(canvas,"块整骰",0,0,"black");'
+            'console.log(JSON.stringify({calls,width:f.width("块整骰"),font:canvas.font}));'
+        )
+        result = subprocess.run([NODE], input=before + source + after, encoding='utf-8',
+                                capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        actual = json.loads(result.stdout)
+        self.assertEqual(actual['calls'], [['块', 0, 0], ['整', 11, 0], ['骰', 23, 0]])
+        self.assertEqual(actual['width'], 35)
+        self.assertIn('SimSun', actual['font'])
+        self.assertIn('Microsoft YaHei', actual['font'])
+
+    def test_esbuild_flags_preserve_top_level(self):
+        self.assertTrue(sanitize._is_minified_js('var $a=1;'))
+        self.assertFalse(sanitize._is_minified_js('var $a = 1;\nconsole.log($a);\n'))
+        def fake_run(args, **kwargs):
+            self.assertIn('--target=chrome61,es2017', args)
+            self.assertIn('--supported:template-literal=false', args)
+            for flag in ('--charset=utf8', '--legal-comments=none', '--log-level=error'):
+                self.assertIn(flag, args)
+            self.assertFalse(any(arg.startswith(('--format', '--minify-identifiers', '--bundle')) for arg in args))
+            return subprocess.CompletedProcess(args, 0, kwargs['input'], b'')
+        with patch.object(sanitize.subprocess, 'run', side_effect=fake_run) as run:
+            sanitize._esbuild_dollar_js(b'var $=1;', 'esbuild', minified=True)
+            self.assertIn('--minify-whitespace', run.call_args.args[0])
+            sanitize._esbuild_dollar_js(b'var $=1;', 'esbuild', minified=False)
+            self.assertNotIn('--minify-whitespace', run.call_args.args[0])
+
+    @unittest.skipUnless(ESBUILD, '未安装 esbuild，跳过模板降级集成测试')
+    def test_template_lowering_and_global_scope(self):
+        source = ('var $global=4;\nfunction $label(o) {\n'
+                  ' return [第(o), ' + chr(96) + '还剩 ' + chr(36) + '{o.left} 天' + chr(96) + '];\n}\n'
+                  'function 第(o) {return ' + chr(96) + '第' + chr(36) + '{o.day}天' + chr(96) + ';}\n')
+        files = {'one.js': source.encode(), 'two.js': b'console.log(JSON.stringify($label({day:$global,left:2})));',
+                 'plain.js': b'var _d_=1;'}
+        actual = sanitize.strip_dollar_signs(files, ESBUILD)
+        self.assertIs(actual['plain.js'], files['plain.js'])
+        self.assertNotIn(chr(96), actual['one.js'].decode())
+        self.assertIn('var _d1_global', actual['one.js'].decode())
+        self.assertNotIn('(()', actual['one.js'].decode())
+        self.same_result('\n'.join(b.decode() for b in files.values()),
+                         '\n'.join(b.decode() for b in actual.values()))
+
+    @unittest.skipUnless(ESBUILD, '未安装 esbuild，跳过最终语法门禁测试')
+    def test_changed_files_get_final_parse(self):
+        with patch.object(sanitize, '_esbuild_dollar_js', wraps=sanitize._esbuild_dollar_js) as compile_js:
+            sanitize.strip_dollar_signs({'a.js': b'var $a=1;'}, ESBUILD)
+            self.assertEqual(compile_js.call_count, 2)
+        with patch.object(sanitize, 'rewrite_js_dollars', return_value='const = ;'):
+            with self.assertRaisesRegex(ValueError, 'esbuild'):
+                sanitize.strip_dollar_signs({'a.js': b'var $a=1;'}, ESBUILD)
 
 
 if __name__ == '__main__':
