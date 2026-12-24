@@ -297,9 +297,9 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     files['index.html']=html.encode('utf-8')
     if release_info:
         files['release-info.json'] = json.dumps(release_info, ensure_ascii=False).encode('utf-8')
-    if profile and profile['packaging'].get('text_replacements'):
+    if platform == 'iqiyi' or (profile and profile['packaging'].get('text_replacements')):
         # 平台的文字规范适用于包内各文本。替换实际措辞，包括 JS 中的 Unicode 字符串。
-        replacements = profile['packaging']['text_replacements']
+        replacements = profile['packaging'].get('text_replacements') if profile else None
         if platform == 'iqiyi':
             import iqiyi_sanitize
             for name, data in files.items():
@@ -308,6 +308,7 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
                 files[name] = iqiyi_sanitize.apply_text_replacements(
                     data.decode('utf-8'), replacements
                 ).encode('utf-8')
+            files = iqiyi_sanitize.strip_dollar_signs(files, esbuild)
             iq_failures = iqiyi_sanitize.audit_iqiyi_zip_clean(files)
             assert not iq_failures, f'iQIYI compliance failed ({key}): {iq_failures}'
         else:

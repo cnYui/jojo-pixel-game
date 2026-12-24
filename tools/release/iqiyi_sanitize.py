@@ -2,16 +2,13 @@
 from __future__ import annotations
 
 import base64
+from dataclasses import dataclass
 import io
 import json
 import re
+import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-
-if __package__:
-    from .audit_xhs_1208 import js_tokens
-else:
-    from audit_xhs_1208 import js_tokens
 
 KANA_RE = re.compile(r'[\u3040-\u30ff\u31f0-\u31ff]')
 UESC_KANA_RE = re.compile(r'\\u30[4-9a-fA-F][0-9a-fA-F]')
@@ -145,6 +142,10 @@ KANA_REPLACEMENTS: list[tuple[str, str]] = [
 
 # Sensitive review wording sanitized for iQIYI packages only (applied post-esbuild).
 TEXT_REPLACEMENTS: list[tuple[str, str]] = [
+    ('掏出一张一万日元的大钞', '掏出一张一万块的整钱'),
+    ('日元', '块钱'),
+    ('大钞', '整钱'),
+    ('赌博？', '比骰子？'),
     ('GAME_DATA 没加载', '数据没加载'),
     ('奖金高达五千万美元', '奖金丰厚'),
     ('继续游戏', '继续游玩'),
@@ -605,49 +606,481 @@ def sanitize_source_file(name: str, text: str, part: str) -> str:
     return patch_menace_calls_js(text)
 
 
-def _currency_dollar_strings(text: str) -> list[str]:
-    """用已有词法器区分文案与代码，避免把压缩变量和正则锚点当成金额。"""
-    tokens = js_tokens(text)
-    frames: list[list] = []
-    amounts = []
-    closing = {')': '(', ']': '[', '}': '{'}
-    for index, (kind, value) in enumerate(tokens):
-        if kind == 'string' and '$' in value:
-            following = [v for _, v in tokens[index + 1:index + 3]]
-            if value == '$' and following == [':', '[']:
+DOLLAR_ESCAPE_RE = re.compile(r'\\(?:u0024|x24)', re.IGNORECASE)
+# 爱奇艺客户端注入的桥接对象名，由平台规定；改名后激励视频会一直判定为不可用。
+PLATFORM_BRIDGE = '__$$$_qy_native_bridge_'
+PLATFORM_BRIDGE_FILE = 'iq_ad.js'
+END_ANCHOR = r'(?![\s\S])'
+MULTILINE_END_ANCHOR = r'(?=[\n\r\u2028\u2029]|(?![\s\S]))'
+_ID_ESCAPE = r'\\u(?:[0-9a-fA-F]{4}|\{[0-9a-fA-F]+\})'
+_IDENTIFIER_RE = re.compile(r'(?:[^\W\d]|[$_]|' + _ID_ESCAPE + r')'
+                            r'(?:\w|[$\u200c\u200d]|' + _ID_ESCAPE + r')*', re.UNICODE)
+_NUMBER_RE = re.compile(r'(?:0[xX][\da-fA-F]+|0[bB][01]+|0[oO][0-7]+|'
+                        r'(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?:n)?')
+_OPERATORS = re.compile(r'===|!==|>>>?=?|<<=?|\*\*=?|=>|==|!=|<=|>=|'
+                        r'\+\+|--|&&=?|\|\|=?|\?\?=?|\?\.|\.\.\.|[+\-*/%&|^]=|.')
+
+
+@dataclass(frozen=True)
+class JSToken:
+    kind: str
+    value: str
+    start: int
+    end: int
+
+
+def scan_js(text: str) -> list[JSToken]:
+    """保留词法位置，控制语句括号和对象括号决定斜线的含义。"""
+    tokens: list[JSToken] = []
+    significant: list[JSToken] = []
+    stack: list[tuple[str, bool]] = []
+    expression = True
+    statement = True
+    pending_function = None
+    pending_class = None
+    function_body = None
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch.isspace():
+            i += 1
+            continue
+        start = i
+        if text.startswith('//', i) or (i == 0 and text.startswith('#!', i)):
+            end = re.search(r'[\r\n\u2028\u2029]', text[i:])
+            i = i + end.start() if end else len(text)
+            tokens.append(JSToken('comment', text[start:i], start, i))
+            continue
+        if text.startswith('/*', i):
+            end = text.find('*/', i + 2)
+            if end < 0:
+                raise ValueError(f'未闭合注释：{text[start:start + 80]!r}')
+            i = end + 2
+            tokens.append(JSToken('comment', text[start:i], start, i))
+            continue
+        previous = significant[-1].value if significant else ''
+        if ch in ('"', "'", chr(96)):
+            i += 1
+            while True:
+                i = text.find(ch, i)
+                if i < 0:
+                    raise ValueError(f'未闭合字符串：{text[start:start + 80]!r}')
+                escape = i - 1
+                while escape > start and text[escape] == '\\':
+                    escape -= 1
+                i += 1
+                if (i - 2 - escape) % 2 == 0:
+                    break
+            if ch == chr(96) and '$' in text[start:i]:
+                raise ValueError('扫描前必须由 esbuild 降级模板字面量')
+            kind = 'string'
+            expression, statement = False, False
+        elif ch == '/' and expression:
+            i += 1
+            in_class = False
+            while i < len(text):
+                c = text[i]
+                if c == '\\':
+                    i += 2
+                    continue
+                if c in '\r\n\u2028\u2029':
+                    raise ValueError(f'未闭合正则：{text[start:i + 1]!r}')
+                if c == '[':
+                    in_class = True
+                elif c == ']':
+                    in_class = False
+                elif c == '/' and not in_class:
+                    i += 1
+                    while i < len(text) and text[i].isalpha():
+                        i += 1
+                    break
+                i += 1
+            else:
+                raise ValueError(f'未闭合正则：{text[start:start + 80]!r}')
+            kind = 'regex'
+            expression, statement = False, False
+        else:
+            match = _IDENTIFIER_RE.match(text, i)
+            if match:
+                i = match.end()
+                kind = 'id'
+                value = match[0]
+                if value == 'function' and previous not in ('.', '?.'):
+                    pending_function = statement
+                if value == 'class' and previous not in ('.', '?.'):
+                    pending_class = statement
+                expression = value in {
+                    'return', 'throw', 'case', 'delete', 'void', 'typeof', 'new',
+                    'in', 'instanceof', 'yield', 'await', 'else', 'do',
+                } and previous not in ('.', '?.')
+                statement = (value in ('else', 'do', 'try', 'finally', 'export', 'default')
+                             or (value == 'async' and statement))
+            else:
+                match = _NUMBER_RE.match(text, i)
+                if match:
+                    i = match.end()
+                    kind = 'number'
+                    expression, statement = False, False
+                else:
+                    match = _OPERATORS.match(text, i)
+                    if not match:
+                        raise ValueError(f'未知词法：{text[i:i + 60]!r}')
+                    value, i, kind = match[0], match.end(), 'op'
+                    if value == '(':
+                        control = (previous in ('if', 'while', 'for', 'with', 'switch', 'catch')
+                                   and (len(significant) < 2 or significant[-2].value not in ('.', '?.')))
+                        if pending_function is not None:
+                            stack.append(('function', pending_function))
+                            pending_function = None
+                        else:
+                            stack.append(('control' if control else '(', False))
+                        expression, statement = True, False
+                    elif value == ')':
+                        frame, declaration = stack.pop() if stack else ('(', False)
+                        function_body = declaration if frame == 'function' else None
+                        expression = statement = frame == 'control'
+                    elif value == '{':
+                        block = statement or previous in ('=>', ')', 'else', 'try', 'finally', ';')
+                        if pending_class is not None:
+                            block, after = True, pending_class
+                            pending_class = None
+                        elif function_body is not None:
+                            block, after = True, function_body
+                            function_body = None
+                        else:
+                            after = block and previous != '=>'
+                        stack.append(('block' if block else 'object', after))
+                        expression, statement = True, block
+                    elif value == '}':
+                        frame, after = stack.pop() if stack else ('block', True)
+                        expression = statement = frame == 'block' and after
+                    elif value == '[':
+                        stack.append(('[', False))
+                        expression, statement = True, False
+                    elif value == ']':
+                        if stack:
+                            stack.pop()
+                        expression, statement = False, False
+                    elif value in ('++', '--'):
+                        statement = False
+                    else:
+                        expression = value not in ('.', '?.')
+                        statement = value == ';'
+        token = JSToken(kind, text[start:i], start, i)
+        tokens.append(token)
+        significant.append(token)
+    return tokens
+
+
+def _decode_js_string(value: str) -> str:
+    """只解码字符串，不执行源码。"""
+    escapes = {'n': '\n', 'r': '\r', 't': '\t', 'b': '\b', 'f': '\f',
+               'v': '\v', '0': '\0'}
+
+    def decode(match):
+        code = match[0][1:]
+        if code.startswith('u{'):
+            return chr(int(code[2:-1], 16))
+        if code.startswith(('u', 'x')):
+            return chr(int(code[1:], 16))
+        if code.startswith(('\n', '\r', '\u2028', '\u2029')):
+            return ''
+        return escapes.get(code, code)
+
+    return re.sub(r'\\(?:u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|'
+                  r'\r\n|[\s\S])', decode, value[1:-1])
+
+
+def _edit_js(text: str, edits: list[tuple[int, int, str]]) -> str:
+    cursor = 0
+    pieces = []
+    for start, end, replacement in sorted(edits):
+        if start < cursor:
+            raise ValueError('净化编辑范围重叠')
+        pieces.extend((text[cursor:start], replacement))
+        cursor = end
+    pieces.append(text[cursor:])
+    return ''.join(pieces)
+
+
+def _quote_js_string(value: str) -> str:
+    # 旧版浏览器不接受字符串里未转义的两种 Unicode 行分隔符。
+    return json.dumps(value, ensure_ascii=False).replace('\u2028', r'\u2028').replace('\u2029', r'\u2029')
+
+
+def remove_dollar_glyphs(text: str) -> str:
+    """仅删除数值字形记录，保留字符串内相似的内容。"""
+    tokens = [t for t in scan_js(text) if t.kind != 'comment']
+    edits = []
+    i = 0
+    while i + 3 < len(tokens):
+        token = tokens[i]
+        is_key = token.value == '$' or (
+            token.kind == 'string' and _decode_js_string(token.value) == '$')
+        if (is_key and i and tokens[i - 1].value in ('{', ',')
+                and tokens[i + 1].value == ':' and tokens[i + 2].value == '['):
+            j = i + 3
+            while j < len(tokens) and (tokens[j].kind == 'number' or tokens[j].value in (',', '-')):
+                j += 1
+            if j < len(tokens) and tokens[j].value == ']' and j > i + 3:
+                start, end = token.start, tokens[j].end
+                if j + 1 < len(tokens) and tokens[j + 1].value == ',':
+                    end = tokens[j + 1].end
+                elif tokens[i - 1].value == ',':
+                    start = tokens[i - 1].start
+                if edits and start < edits[-1][1]:
+                    start = edits.pop()[0]
+                edits.append((start, end, ''))
+                i = j
+        i += 1
+    return _edit_js(text, edits)
+
+
+def rewrite_regex_dollars(pattern: str, flags: str = '') -> str:
+    """锚点改为零宽断言；字面货币符号必须人工处理。"""
+    output = []
+    in_class = False
+    i = 0
+    while i < len(pattern):
+        ch = pattern[i]
+        if ch == '\\':
+            if i + 1 < len(pattern) and pattern[i + 1] == '$':
+                raise ValueError(f'正则含转义的字面 $：{pattern!r}')
+            output.append(pattern[i:i + 2])
+            i += 2
+            continue
+        if ch == '[':
+            in_class = True
+        elif ch == ']':
+            in_class = False
+        if ch == '$':
+            if in_class or (i + 1 < len(pattern) and pattern[i + 1] not in ')|'):
+                raise ValueError(f'正则含未知或字符类中的 $：{pattern!r}')
+            output.append(MULTILINE_END_ANCHOR if 'm' in flags else END_ANCHOR)
+        else:
+            output.append(ch)
+        i += 1
+    return ''.join(output)
+
+
+def _call_arguments(tokens: list[JSToken], opening: int) -> list[list[JSToken]]:
+    arguments: list[list[JSToken]] = [[]]
+    depth = 0
+    for token in tokens[opening + 1:]:
+        if token.value in (')', ']', '}'):
+            if depth == 0:
+                return arguments
+            depth -= 1
+        if depth == 0 and token.value == ',':
+            arguments.append([])
+            continue
+        arguments[-1].append(token)
+        if token.value in ('(', '[', '{'):
+            depth += 1
+    raise ValueError('调用参数未闭合')
+
+
+def _capture_count(pattern: str) -> int:
+    count, in_class, escaped = 0, False, False
+    for i, ch in enumerate(pattern):
+        if escaped:
+            escaped = False
+        elif ch == '\\':
+            escaped = True
+        elif ch == '[':
+            in_class = True
+        elif ch == ']':
+            in_class = False
+        elif ch == '(' and not in_class:
+            tail = pattern[i + 1:]
+            if not tail.startswith('?') or (tail.startswith('?<') and not tail.startswith(('?<=', '?<!'))):
+                count += 1
+    return count
+
+
+def _replacement_callback(value: str, captures: int) -> str:
+    pieces = []
+    cursor = 0
+    for match in re.finditer(r'\$([1-9][0-9]?)', value):
+        literal = value[cursor:match.start()]
+        if '$' in literal:
+            raise ValueError(f'未知替换引用：{value!r}')
+        if literal:
+            pieces.append(_quote_js_string(literal))
+        number = int(match[1])
+        suffix = ''
+        if number > captures and len(match[1]) == 2:
+            number, suffix = int(match[1][0]), match[1][1]
+        if number > captures:
+            raise ValueError(f'替换引用超出捕获组：{value!r}')
+        # 未参与匹配的可选组在原字符串替换中是空串。
+        pieces.append(f'(m[{number}] || "")')
+        if suffix:
+            pieces.append(json.dumps(suffix))
+        cursor = match.end()
+    if '$' in value[cursor:]:
+        raise ValueError(f'未知替换引用：{value!r}')
+    if value[cursor:]:
+        pieces.append(_quote_js_string(value[cursor:]))
+    return '(...m) => ' + ' + '.join(pieces)
+
+
+def choose_dollar_placeholder(sources: list[str]) -> str:
+    """检查整个包，避免跨文件全局名和既有属性名发生碰撞。"""
+    names = set()
+    for text in sources:
+        for token in scan_js(text):
+            if token.kind == 'id':
+                names.add(_decode_js_string('"' + token.value + '"'))
+            elif token.kind == 'string' and len(token.value) < 256:
+                value = _decode_js_string(token.value)
+                if _IDENTIFIER_RE.fullmatch(value):
+                    names.add(value)
+    number = 0
+    while True:
+        candidate = '_d_' if number == 0 else f'_d{number}_'
+        if all(candidate not in name for name in names):
+            return candidate
+        number += 1
+
+
+def rewrite_js_dollars(text: str, placeholder: str) -> str:
+    """纯 Python 改写，未知字符串带上下文失败，供无 esbuild 的 CI 验证。"""
+    if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', placeholder):
+        raise ValueError('占位必须是合法且不含货币符号的标识符')
+    text = remove_dollar_glyphs(text)
+    all_tokens = scan_js(text)
+    tokens = [t for t in all_tokens if t.kind != 'comment']
+    strings = {}
+    for i, token in enumerate(tokens):
+        if token.value != '(' or not i:
+            continue
+        method = tokens[i - 1].value
+        if method not in ('RegExp', 'replace', 'replaceAll'):
+            continue
+        args = _call_arguments(tokens, i)
+        if method == 'RegExp' and args:
+            dollar_strings = [t for t in args[0] if t.kind == 'string' and '$' in t.value]
+            if not dollar_strings:
                 continue
-            call = frames[-1] if frames else None
-            if call and call[1] == 'RegExp' and call[2] == 0:
-                continue
-            # 正则源也可能先存进常量；明确的通配结尾与金额前缀不会混用。
-            if value.endswith('$') and (value.startswith('^') or re.search(r'\.\*[^$]*\$$', value)):
-                continue
-            if call and call[1] in ('replace', 'replaceAll') and call[2] == 1:
-                # 仅跳过替换参数中的合法引用，普通界面里的 "$7" 仍须报错。
-                value = re.sub(r"\$(?:[0-9]{1,2}|[$&`']|<[^>]+>)", '', value)
-            if re.search(r'\$(?:\s*$|\s*\d)', value):
-                amounts.append(value)
-        elif kind == 'op' and value in ('(', '[', '{'):
-            previous = tokens[index - 1] if index else None
-            method = tokens[index - 2][1] if index > 1 else None
-            call_name = ''
-            if value == '(' and previous and previous[0] == 'id':
-                if previous[1] == 'RegExp' or (method in ('.', '?.') and previous[1] in ('replace', 'replaceAll')):
-                    call_name = previous[1]
-            frames.append([value, call_name, 0])
-        elif kind == 'op' and value in closing:
-            if frames and frames[-1][0] == closing[value]:
-                frames.pop()
-        elif kind == 'op' and value == ',' and frames:
-            frames[-1][2] += 1
-    return amounts
+            flags = ''
+            if len(args) > 1:
+                if len(args[1]) != 1 or args[1][0].kind != 'string':
+                    raise ValueError('含 $ 的 RegExp 必须使用明确的标志字符串')
+                flags = _decode_js_string(args[1][0].value)
+            # 仅接受字符串拼接片段，其他表达式中的字符串不能当作正则源。
+            if any(t.kind not in ('id', 'string') and t.value not in ('+', '.', '?.') for t in args[0]):
+                raise ValueError('含 $ 的 RegExp 参数不是可识别的字符串拼接')
+            for t in dollar_strings:
+                pattern = _decode_js_string(t.value)
+                pattern = pattern.replace('(像素剧场.*)$', '(像素剧场.*)')
+                strings[t.start] = _quote_js_string(rewrite_regex_dollars(pattern, flags))
+        elif (method in ('replace', 'replaceAll') and i > 1 and tokens[i - 2].value in ('.', '?.')
+              and len(args) == 2 and len(args[0]) == len(args[1]) == 1
+              and args[0][0].kind == 'regex' and args[1][0].kind == 'string'):
+            replacement = args[1][0]
+            if '$' in replacement.value:
+                regex = args[0][0].value
+                strings[replacement.start] = _replacement_callback(
+                    _decode_js_string(replacement.value), _capture_count(regex[1:regex.rfind('/')]))
+    edits = []
+    for token in all_tokens:
+        if '$' not in token.value:
+            continue
+        value = token.value
+        if token.kind == 'id':
+            value = value.replace('$', placeholder)
+        elif token.kind == 'comment':
+            value = value.replace('$', '')
+        elif token.kind == 'regex':
+            end = value.rfind('/')
+            value = '/' + rewrite_regex_dollars(value[1:end], value[end + 1:]) + value[end:]
+        elif token.kind == 'string' and token.start in strings:
+            value = strings[token.start]
+        else:
+            context = text[max(0, token.start - 60):min(len(text), token.end + 60)]
+            raise ValueError(f'未知字符串 $，位置 {token.start}：{context!r}')
+        edits.append((token.start, token.end, value))
+    cleaned = _edit_js(text, edits)
+    if '$' in cleaned or DOLLAR_ESCAPE_RE.search(cleaned):
+        raise ValueError('改写后仍含禁用货币符号或转义')
+    return cleaned
+
+
+def _is_minified_js(text: str) -> bool:
+    lines = text.splitlines()
+    if len(lines) == 1:
+        return not re.search(r'^\s|[=,:;{}]\s|\s[=,:;{}]', lines[0])
+    return sum(len(line) for line in lines if len(line) > 500) > len(text) * .8
+
+
+def _esbuild_dollar_js(raw: bytes, esbuild, *, minified: bool) -> bytes:
+    # 不指定模块格式或标识符压缩，保留跨脚本共用的顶层名称。
+    args = [str(esbuild), '--target=chrome61,es2017', '--supported:template-literal=false',
+            '--charset=utf8', '--legal-comments=none', '--log-level=error']
+    if minified:
+        args.append('--minify-whitespace')
+    result = subprocess.run(args, input=raw, capture_output=True, timeout=120)
+    if result.returncode:
+        raise ValueError('esbuild 语法检查失败：' + result.stderr.decode('utf-8', 'replace'))
+    return result.stdout
+
+
+def _without_platform_bridge(name: str, text: str) -> str:
+    """只在广告接入文件里放行平台桥接名，别处出现仍算违规。"""
+    if Path(name).name != PLATFORM_BRIDGE_FILE:
+        return text
+    return re.sub(r'(?<![\w$])' + re.escape(PLATFORM_BRIDGE) + r'(?![\w$])', '', text)
+
+
+def strip_dollar_signs(files: dict[str, bytes], esbuild) -> dict[str, bytes]:
+    """净化最终文件表；无改动的文件复用原字节，其他文本遇到符号立即失败。"""
+    output = dict(files)
+    sources = {}
+    minified = {}
+    for name, raw in files.items():
+        suffix = Path(name).suffix.lower()
+        if suffix not in ('.js', '.html', '.css', '.json', '.txt'):
+            continue
+        text = raw.decode('utf-8')
+        if DOLLAR_ESCAPE_RE.search(text):
+            # 不接受以字符转义绕过最终包的审核规则。
+            raise ValueError(f'{name}: 含禁用货币转义')
+        if '$' not in _without_platform_bridge(name, text):
+            continue
+        if Path(name).name == PLATFORM_BRIDGE_FILE:
+            raise ValueError(f'{name}: 广告接入文件除桥接名外还有 $，请按来源处理')
+        if PLATFORM_BRIDGE in text:
+            raise ValueError(f'{name}: 平台桥接名只能放在 {PLATFORM_BRIDGE_FILE}，改名会让广告失效')
+        if suffix != '.js':
+            raise ValueError(f'{name}: 非 JS 文本含 $，请按来源处理')
+        minified[name] = _is_minified_js(text)
+        sources[name] = _esbuild_dollar_js(raw, esbuild, minified=minified[name]).decode('utf-8')
+    if sources:
+        # 也扫描未改动脚本，防止新名称撞上另一个文件的全局名。
+        all_sources = [sources.get(name, raw.decode('utf-8')) for name, raw in files.items()
+                       if Path(name).suffix.lower() == '.js']
+        placeholder = choose_dollar_placeholder(all_sources)
+        for name, text in sources.items():
+            try:
+                cleaned = rewrite_js_dollars(text, placeholder).encode('utf-8')
+                _esbuild_dollar_js(cleaned, esbuild, minified=minified[name])
+            except ValueError as exc:
+                raise ValueError(f'{name}: {exc}') from exc
+            output[name] = cleaned
+    for name, raw in output.items():
+        if Path(name).suffix.lower() in ('.js', '.html', '.css', '.json', '.txt'):
+            text = _without_platform_bridge(name, raw.decode('utf-8'))
+            if '$' in text or DOLLAR_ESCAPE_RE.search(text):
+                raise ValueError(f'{name}: 最终文件仍有禁用货币符号或转义')
+    return output
 
 
 def audit_iqiyi_zip_clean(files: dict[str, bytes]) -> list[str]:
     """检查最终包中的敏感文案，以免源码或编译流程变化后静默漏净化。"""
     failures: list[str] = []
     for name, raw in sorted(files.items()):
-        if Path(name).suffix in ('.js', '.html', '.json', '.css', '.txt'):
+        if Path(name).suffix.lower() in ('.js', '.html', '.json', '.css', '.txt'):
             txt = raw.decode('utf-8', 'replace')
             km = KANA_RE.findall(txt)
             if km:
@@ -666,10 +1099,10 @@ def audit_iqiyi_zip_clean(files: dict[str, bytes]) -> list[str]:
             decoded = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m[1], 16)), txt)
             for match in re.finditer(r'(?<![A-Za-z0-9_$])GAME[A-Z0-9_$]*\s*[\u3400-\u9fff]', decoded):
                 failures.append(f'{name}: 大写标识紧接中文 {match[0]!r}')
-            for bad in ('¥', '￥', '人民币', '美元', '现金'):
+            for bad in ('¥', '￥', '人民币', '美元', '现金', '日元', '大钞'):
                 if bad in decoded:
                     failures.append(f'{name}: 禁用货币文案 {bad} x{decoded.count(bad)}')
-            if '$' in txt or re.search(r'\\(?:u0024|x24)', txt, re.IGNORECASE):
-                for value in _currency_dollar_strings(txt):
-                    failures.append(f'{name}: 货币符号 $ {value[:80]!r}')
+            rest = _without_platform_bridge(name, txt)
+            if '$' in rest or DOLLAR_ESCAPE_RE.search(rest):
+                failures.append(f'{name}: 禁用货币符号 $ 或转义')
     return failures
