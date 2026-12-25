@@ -302,6 +302,11 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
         replacements = profile['packaging'].get('text_replacements') if profile else None
         if platform == 'iqiyi':
             import iqiyi_sanitize
+            variant = release_info.get('variant', 'standard') if release_info else 'standard'
+            # 体验包没有第六章，改写表会找不到台词，只处理完整包。
+            full_p4 = part == 'p4' and variant in ('standard', 'full')
+            if full_p4:
+                files = iqiyi_sanitize.replace_p4_story(files)
             for name, data in files.items():
                 if Path(name).suffix not in ('.js', '.html', '.json', '.css', '.txt'):
                     continue
@@ -311,6 +316,9 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
             files = iqiyi_sanitize.strip_dollar_signs(files, esbuild)
             iq_failures = iqiyi_sanitize.audit_iqiyi_zip_clean(files)
             assert not iq_failures, f'iQIYI compliance failed ({key}): {iq_failures}'
+            if full_p4:
+                p4_failures = iqiyi_sanitize.audit_p4_money_words(files)
+                assert not p4_failures, f'iQIYI P4 story compliance failed ({key}): {p4_failures}'
         else:
             for name, data in files.items():
                 if Path(name).suffix not in ('.js', '.html', '.json', '.css', '.txt'):

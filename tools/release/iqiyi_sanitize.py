@@ -192,6 +192,68 @@ P4_BG_KEYS_TO_PATCH = {
     'bg/street_crossing/near',
 }
 
+# 第四部的金额和彩票剧情连同台词逻辑一起改写；旧文字是源码原文，须在通用货币替换之前匹配。
+P4_STORY_REPLACEMENTS = (
+    ('调查序章上学路的售货机，找到 10 日元。', '调查序章上学路的售货机，找到一枚徽章。'),
+    ('找零口里……有 10 日元！', '出货口里……有一枚徽章！'),
+    ('都别动！把收银台的钱装进来！', '都别动！把柜台里的东西装进来！'),
+    ('十年前，家里欠了很多债。老爸替一个叫 DIO 的人做事，换来了钱。', '十年前，家里日子很难。老爸替一个叫 DIO 的人做事，才撑了下来。'),
+    ('这可是名种猫。赔钱，五十万日元，一分都不能少！', '这可是名种猫。你得赔，拿最贵重的东西来赔！'),
+    ('明天放学前把钱准备好。', '明天放学前把东西准备好。'),
+    ('啊！我的钱包！里面有七千日元！', '啊！我的钱包！学生证还在里面！'),
+    ('可是装着五十万日元呢。', '可是装着传家宝呢。'),
+    ('你拿了人家的钱？', '你拿了人家的东西？'),
+    ('您儿子偷了人家五十万日元哦～', '您儿子偷了人家的传家宝哦～'),
+    ('好的，这一款三千日元。', '好的，这一款是店里最贵的。'),
+    ('三千日元？！', '最贵的？！'),
+    ('乔瑟夫掏出一张一万日元的大钞。', '乔瑟夫爽快地结了账。'),
+    ('仗助，借我一百日元。我想买罐果汁。', '仗助，请我喝罐果汁吧。我走不动了。'),
+    ('老妈把我这个月的零花钱扣光了。', '老妈这个月什么都不给我买了。'),
+    ('全部家当：三百日元。', '全部家当：半罐汽水。'),
+    ('不够两个人花。', '不够两个人喝。'),
+    ('经常有人掉零钱……', '经常有人掉徽章……'),
+    ('坐车也要钱啊……', '车还要等很久啊……'),
+    ('虫……虫扛着钱在走？！', '虫……虫扛着徽章在走？！'),
+    ('别抢我的钱哦。这条街的零钱都归我。', '别抢我的徽章哦。这条街的徽章都归我。'),
+    ('镇上掉的零钱，它们都捡得到。', '镇上掉的徽章，它们都捡得到。'),
+    ('捡了一年，存了五万多日元呢。', '徽章能换点数，捡了一年，攒了五万多点呢。'),
+    ('一万三千日元……再加上这张彩票。', '一万三千点……再加上这张幸运卡。'),
+    ('……五、五、五百万日元？！', '……头、头、头等奖？！'),
+    ('中、中奖了？！', '真、真的中了？！'),
+    ('一人一百六十多万！我要买……买……我想不出来！', '奖品三个人分！我要选……选……我想不出来！'),
+    ('中奖了呢，恭喜。不过五百万日元以上要登记本人……', '是头等奖呢，恭喜。不过头等奖要登记本人……'),
+    ('这张彩票背面，写着买的人的名字和电话。', '这张幸运卡背面，写着主人的名字和电话。'),
+    ('那就要先联系这位买主了。', '那就要先联系这位主人了。'),
+    ('……完了，五百万飞了。', '……完了，头等奖飞了。'),
+    ('五百万也没了！', '头等奖也没了！'),
+    ('银行的沙发软乎乎的……五百万……', '银行的沙发软乎乎的……头等奖……'),
+    ('这是五百万日元的汇票。', '这是头等奖的领奖单。'),
+    ('汇、汇票！五百万！', '领、领奖单！头等奖！'),
+    ('这张汇票我先收着了。你们两个……一人两万日元，够了吧？', '这张领奖单我先收着了。你们两个……一人一份小奖品，够了吧？'),
+    ('啊啊啊！五百万！你、你撕了它？！', '啊啊啊！头等奖！你、你撕了它？！'),
+    ('钱是三个人一起赢的。', '奖是三个人一起赢的。'),
+    ('一人一百六十六万……那、那个零头，能不能归我？', '奖品一人一份……那、那多出来的一份，能不能归我？'),
+    ('假装道歉，说钱都给他', '假装道歉，说奖品都给他'),
+    ('……对不起。钱全都给你，行了吧？', '……对不起。奖品全都给你，行了吧？'),
+    ('嘿嘿，一百日元！钱我最喜欢了！', '嘿嘿，一枚徽章！徽章我最喜欢了！'),
+    ('……那枚硬币，杀手皇后已经碰过了。', '……那枚徽章，杀手皇后已经碰过了。'),
+    ('像是硬币掉在了地上。……是自己的钱包吗？', '像是徽章掉在了地上。……是自己的吗？'),
+    ('红框的街区底数高', '红框的街区点数高'),
+    ('时间到了……只捡到 ¥', '时间到了……只捡到点数 '),
+    ('+¥', '+'),
+    ('约 ¥', '点数约 '),
+    ('一万多日元！……还有这个，一张彩票。', '一万多点！……还有这个，一张幸运卡。'),
+    ('彩票？兑奖的号码，晚报上就有。', '幸运卡？对奖的号码，晚报上就有。'),
+    ('杀手皇后碰过的硬币就是炸弹', '杀手皇后碰过的徽章就是炸弹'),
+    ('我知道一个有钱又讨厌的漫画家。', '我知道一个有名又讨厌的漫画家。'),
+    ('三颗骰子比大小，输的人掏钱。', '三颗骰子比大小，输的人请客。'),
+    ('赌博？我对钱没兴趣。不过——', '比骰子？我对输赢没兴趣。不过——'),
+    ('行啊。我赢了，老师出十万日元。', '行啊。我赢了，老师请我吃大餐。'),
+    ('……那十万日元，我一分也没拿到。', '……那顿大餐，我一口也没吃到。'),
+    ('当作零花钱啦！', '当作见面礼啦！'),
+)
+
+P4_TERM_REPLACEMENTS = (('彩票', '幸运卡'), ('汇票', '领奖单'), ('¥', '点数 '))
 
 # 按界面上下文逐条匹配，避免误改模板插值、正则及其他平台共用的源码。
 P7_SOURCE_REPLACEMENTS: dict[str, tuple[tuple[str, str], ...]] = {
@@ -286,6 +348,40 @@ def apply_text_replacements(text: str, extra_replacements: dict[str, str] | None
             )
             text = re.sub(pattern, lambda _match: revised, text)
     return text
+
+
+def _unicode_text_pattern(text: str) -> re.Pattern[str]:
+    return re.compile(''.join(
+        '(?:' + re.escape(char) + '|(?i:' + re.escape(r'\u%04x' % ord(char)) + '))'
+        for char in text
+    ))
+
+
+def replace_p4_story(files: dict[str, bytes]) -> dict[str, bytes]:
+    """改写第四部剧情里的钱和彩票；每条台词须正好命中一次，以免源码改词后静默漏掉。"""
+    output = dict(files)
+    matched_files = set()
+    for old, revised in P4_STORY_REPLACEMENTS:
+        pattern = _unicode_text_pattern(old)
+        count = 0
+        for name, raw in tuple(output.items()):
+            if Path(name).suffix.lower() != '.js':
+                continue
+            text = raw.decode('utf-8')
+            matches = list(pattern.finditer(text))
+            count += len(matches)
+            if matches:
+                matched_files.add(name)
+                output[name] = pattern.sub(lambda _match: revised, text).encode('utf-8')
+        if count != 1:
+            raise ValueError(f'第四部故事净化锚点不符：{old!r}，预期 1 次，实际 {count} 次')
+
+    for name in matched_files:
+        text = output[name].decode('utf-8')
+        for old, revised in P4_TERM_REPLACEMENTS:
+            text = _unicode_text_pattern(old).sub(lambda _match: revised, text)
+        output[name] = text.encode('utf-8')
+    return output
 
 
 def patch_font_engine_js(code: str) -> str:
@@ -1105,4 +1201,20 @@ def audit_iqiyi_zip_clean(files: dict[str, bytes]) -> list[str]:
             rest = _without_platform_bridge(name, txt)
             if '$' in rest or DOLLAR_ESCAPE_RE.search(rest):
                 failures.append(f'{name}: 禁用货币符号 $ 或转义')
+    return failures
+
+
+def audit_p4_money_words(files: dict[str, bytes]) -> list[str]:
+    """第四部专用：别的部已带「硬币」等词过审，不把这些词放进通用审计。"""
+    failures: list[str] = []
+    banned = ('块钱', '万块', '日元', '大钞', '彩票', '汇票', '硬币', '零钱',
+              '零花钱', '五百万', '现金', '¥', '￥')
+    for name, raw in sorted(files.items()):
+        if Path(name).suffix.lower() != '.js':
+            continue
+        text = raw.decode('utf-8', 'replace')
+        decoded = re.sub(r'\\u([0-9a-fA-F]{4})', lambda match: chr(int(match[1], 16)), text)
+        for word in banned:
+            if word in decoded:
+                failures.append(f'{name}: {word} x{decoded.count(word)}')
     return failures

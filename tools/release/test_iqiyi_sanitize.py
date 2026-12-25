@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import unittest
@@ -258,6 +259,72 @@ class SanitizeTests(unittest.TestCase):
         self.check_js('data/data_meta.js', cleaned)
         print('第四部第六章及真实字库：审计为空、JSON 无重复键；'
               + ('node --check 通过' if NODE else '未安装 node，跳过语法检查'), flush=True)
+
+
+class P4StoryTests(unittest.TestCase):
+    def story_files(self, *, escaped_first=False, omit=()):
+        entries = []
+        for index, (old, _revised) in enumerate(sanitize.P4_STORY_REPLACEMENTS):
+            if index in omit:
+                continue
+            if escaped_first and index == 0:
+                old = ''.join(r'\u%04x' % ord(char) for char in old)
+            entries.append(old)
+        entries.append('余词：彩票、汇票、¥。')
+        return {'game-008.js': '\n'.join(entries).encode('utf-8')}
+
+    def test_story_replacements_and_input_is_unchanged(self):
+        files = self.story_files()
+        files['game-001.js'] = b"const glyphs={'\xc2\xa5':[0,0,4]};"
+        original = dict(files)
+        cleaned = sanitize.replace_p4_story(files)
+        self.assertIsNot(cleaned, files)
+        self.assertEqual(files, original)
+        self.assertEqual(cleaned['game-001.js'], original['game-001.js'])
+        result = cleaned['game-008.js'].decode('utf-8')
+        for _old, revised in sanitize.P4_STORY_REPLACEMENTS:
+            self.assertIn(revised, result)
+        self.assertIn('余词：幸运卡、领奖单、点数 。', result)
+        self.assertEqual(sanitize.audit_p4_money_words({'game-008.js': cleaned['game-008.js']}), [])
+
+    def test_missing_story_replacement_raises(self):
+        with self.assertRaisesRegex(ValueError, '调查序章上学路的售货机.*实际 0 次'):
+            sanitize.replace_p4_story(self.story_files(omit={0}))
+
+    def test_duplicate_story_replacement_raises(self):
+        files = self.story_files()
+        files['extra.js'] = sanitize.P4_STORY_REPLACEMENTS[0][0].encode('utf-8')
+        with self.assertRaisesRegex(ValueError, '调查序章上学路的售货机.*实际 2 次'):
+            sanitize.replace_p4_story(files)
+
+    def test_unicode_escaped_story_replacement(self):
+        cleaned = sanitize.replace_p4_story(self.story_files(escaped_first=True))
+        result = cleaned['game-008.js'].decode('utf-8')
+        self.assertIn(sanitize.P4_STORY_REPLACEMENTS[0][1], result)
+        self.assertNotIn(r'\u8c03\u67e5', result)
+
+    def test_story_source_anchors_occur_once_without_line_comments(self):
+        source = '\n'.join(
+            re.sub(r'(?m)^[ \t]*//[^\r\n]*$', '', path.read_text('utf-8'))
+            for path in (P4 / 'story').glob('*.js')
+        )
+        for old, _revised in sanitize.P4_STORY_REPLACEMENTS:
+            with self.subTest(old=old):
+                self.assertEqual(source.count(old), 1)
+
+    def test_p4_money_word_audit(self):
+        banned = ('块钱', '万块', '日元', '大钞', '彩票', '汇票', '硬币', '零钱',
+                  '零花钱', '五百万', '现金', '¥', '￥')
+        for word in banned:
+            with self.subTest(word=word):
+                failures = sanitize.audit_p4_money_words(
+                    {'story.js': ('const text=' + json.dumps(word, ensure_ascii=False) + ';').encode('utf-8')}
+                )
+                self.assertTrue(any(word in failure for failure in failures), failures)
+        escaped = r'const text="\u65e5\u5143";'
+        self.assertTrue(sanitize.audit_p4_money_words({'story.js': escaped.encode('utf-8')}))
+        clean = "const text='幸运卡和徽章';".encode('utf-8')
+        self.assertEqual(sanitize.audit_p4_money_words({'story.js': clean}), [])
 
 
 class DollarRewriteTests(unittest.TestCase):
