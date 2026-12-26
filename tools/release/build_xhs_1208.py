@@ -306,7 +306,7 @@ def variant_main(text, part, variant):
         text = re.sub(r'!DEMO\s*&&\s*(G\.D\.audio\.music\.title_song)', r'\1', text)
     if variant == 'demo':
         text = text.replace('从序章开始', '从第一章开始')
-        match = re.search(r'(\bconst names\s*=\s*(?:part6\s*\?\s*part6\.names\s*:\s*)?)(\[[\s\S]*?\n\s*\]);', text)
+        match = re.search(r'(\bconst (?:rawNames|names)\s*=\s*(?:episode\s*\?\s*episode\.names\s*:\s*)?(?:part6\s*\?\s*part6\.names\s*:\s*)?)(\[[\s\S]*?\n\s*\]);', text)
         if not match:
             raise ValueError('无法识别旧版章节表，拒绝生成未限章的试玩包')
         chapter = re.search(r'\[\s*([\'"])ch1\1\s*,[^\[\]]*\]', match[2])
