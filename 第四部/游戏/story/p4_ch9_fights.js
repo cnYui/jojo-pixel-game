@@ -39,122 +39,21 @@
   }
   R.hand = hand;
   const roll = () => 1 + Math.floor(Math.random() * 6);
-  // 露伴的牌：至少要有个点数（摇到无役重摇，最多三次，和规矩一样）
-  function rohanRoll() {
-    let ds;
-    for (let i = 0; i < 3; i++) { ds = [roll(), roll(), roll()]; if (hand(ds).v !== 0) break; }
-    return ds;
-  }
-  // 选这一面会让怀疑涨多少
-  function suspicion(d, face) {
-    const mine = hand([d.mine[0], d.mine[1], face]).v, his = hand(d.rohan).v;
-    let s = 0;
-    if (mine > his) { s = 12 + (mine - his) * 4; if (mine >= 9) s += 30; }
-    else s = -6;
-    return Math.round(s * (d.assist ? 0.6 : 1));
-  }
-  R.suspicion = suspicion;
-  function diceDraw(ctx) {
-    return P4().overlay((g) => {
-      const d = ctx.data;
-      if (!d.phase || G.world.fight !== ctx) return;
-      const x0 = 150, y0 = 120, x1 = 490, y1 = 300;
-      G.ui.box(g, x0, y0, x1, y1, { fill: 'rgba(30,18,10,0.92)' });
-      text(g, '第 ' + (d.round + 1) + ' 局　仗助 ' + d.wins + ' 胜　露伴 ' + d.losses + ' 胜', 320, y0 + 8, '#ffe9a8', 12, 'center');
-      // 碗
-      g.fillStyle = '#5a3a1e'; g.fillRect(x0 + 40, y0 + 40, 260, 70);
-      g.fillStyle = '#7a5230'; g.fillRect(x0 + 44, y0 + 44, 252, 62);
-      g.fillStyle = '#3a2410'; g.fillRect(x0 + 52, y0 + 98, 236, 6);
-      const showRohan = d.phase !== 'rohanRoll';
-      const rv = showRohan ? d.rohan : [1 + (Math.floor(G.clk.ui * 12) % 6), 1 + (Math.floor(G.clk.ui * 9 + 2) % 6), 1 + (Math.floor(G.clk.ui * 11 + 4) % 6)];
-      text(g, d.phase === 'rohanRoll' || d.phase === 'rohanShow' ? '露伴' : '仗助', x0 + 14, y0 + 34, d.phase === 'rohanRoll' || d.phase === 'rohanShow' ? '#d8c8ff' : '#ffd0e8', 12);
-      if (d.phase === 'rohanRoll' || d.phase === 'rohanShow') rv.forEach((v, i) => die(g, x0 + 110 + i * 44, y0 + 56, v, false));
-      else {
-        text(g, '露伴：' + hand(d.rohan).name, x0 + 170, y0 + 22, '#d8c8ff', 12, 'center');
-        const sp = d.phase === 'pick';
-        const mine = sp && d.t < 0.6 ? [1 + (Math.floor(G.clk.ui * 13) % 6), 1 + (Math.floor(G.clk.ui * 7 + 3) % 6)] : d.mine;
-        die(g, x0 + 110, y0 + 56, mine[0], false);
-        die(g, x0 + 154, y0 + 56, mine[1], false);
-        die(g, x0 + 198, y0 + 56, d.face, true);
-        const h = hand([d.mine[0], d.mine[1], d.face]);
-        text(g, '仗助：' + (sp && d.t < 0.6 ? '……' : h.name), x0 + 170, y0 + 116, '#ffd0e8', 16, 'center');
-        if (sp) {
-          text(g, '← → 选未起隆停在几点　J 确定', 320, y1 - 34, '#fff4d6', 12, 'center');
-          const s = suspicion(d, d.face);
-          text(g, '露伴的怀疑 ' + (s >= 0 ? '+' : '') + s + '　剩 ' + Math.max(0, d.limit - d.t).toFixed(1) + ' 秒', 320, y1 - 18, s > 25 ? '#ff8a8a' : '#c8f0c8', 12, 'center');
-        } else if (d.msg) text(g, d.msg, 320, y1 - 26, '#ffe070', 16, 'center');
-      }
-    }, { z: 2 });
-  }
-  function die(g, x, y, v, mk) {
-    const s = 32;
-    g.fillStyle = '#1a1020'; g.fillRect(x - 1, y - 1, s + 2, s + 2);
-    g.fillStyle = mk ? '#fff6dc' : '#f4f0e8'; g.fillRect(x, y, s, s);
-    if (mk) { g.fillStyle = 'rgba(200,170,90,0.5)'; g.fillRect(x, y, s, 2); g.fillRect(x, y, 2, s); }
-    const P = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]],
-      5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] }[v] || [];
-    g.fillStyle = v === 1 ? '#d02030' : '#1a1020';
-    for (const [i, j] of P) g.fillRect(x + 6 + i * 8 + (v === 1 ? -1 : 0), y + 6 + j * 8 + (v === 1 ? -1 : 0), v === 1 ? 8 : 6, v === 1 ? 8 : 6);
-  }
-  function diceNext(S, ctx) {
-    const d = ctx.data;
-    d.phase = 'rohanRoll'; d.t = 0; d.msg = null; d.rohan = rohanRoll(); d.mine = [roll(), roll()]; d.face = 1 + Math.floor(Math.random() * 6);
-    S.sfx('clang', 0.5);
-  }
-  function diceTick(S, ctx, dt) {
-    const d = ctx.data, I = G.input, rh = S.actor('rohan');
-    if (!d.init) {
-      d.init = true; d.round = 0; d.wins = 0; d.losses = 0; d.assist = ctx.assist || ctx.attempt >= 1; d.limit = 4;
-      if (d.h) d.h.close();
-      d.h = diceDraw(ctx);
-      lockPlayer();
-      diceNext(S, ctx);
-      S.hint('三颗骰子比大小，先赢 2 局。别赢太多：露伴会起疑！', 6);
-      return;
-    }
-    d.t += dt;
-    if (d.phase === 'rohanRoll' && d.t > 1.1) { d.phase = 'rohanShow'; d.t = 0; S.sfx('clang', 0.7); S.emote(rh, hand(d.rohan).name, 1.2); }
-    else if (d.phase === 'rohanShow' && d.t > 0.9) { d.phase = 'pick'; d.t = 0; d.picked = false; S.sfx('clang', 0.7); }
-    else if (d.phase === 'pick') {
-      if (d.t < 0.6) return;
-      if (I.hit('left')) { I.consume('left'); d.face = d.face === 1 ? 6 : d.face - 1; S.sfx('blip', 0.4); }
-      if (I.hit('right')) { I.consume('right'); d.face = d.face === 6 ? 1 : d.face + 1; S.sfx('blip', 0.4); }
-      const go = I.hit('attack') || I.hit('ok');
-      if (go || d.t > d.limit + 0.6) {
-        if (go) { I.consume('attack'); I.consume('ok'); }
-        const late = d.t > 3.1;
-        const s = suspicion(d, d.face) + (late ? 8 : 0);
-        const mine = hand([d.mine[0], d.mine[1], d.face]).v, his = hand(d.rohan).v;
-        if (ctx.gauge) ctx.gauge.add(s);
-        if (mine > his) { d.wins++; d.msg = '仗助赢了这一局！'; S.sfx('coin', 0.8); }
-        else if (mine < his) { d.losses++; d.msg = '露伴赢了这一局。'; S.sfx('thud', 0.5); }
-        else d.msg = '平局。';
-        if (late) S.emote(rh, '……那颗骰子刚才动了？', 1.4);
-        else if (s > 25) S.emote(rh, '……运气真好啊。', 1.4);
-        d.phase = 'result'; d.t = 0;
-      }
-    } else if (d.phase === 'result' && d.t > 1.6) {
-      if (ctx.gauge && ctx.gauge.value >= ctx.gauge.max) { ctx.fail('露伴：「……你在作弊吧，东方仗助。」'); return; }
-      if (d.losses >= 3) { ctx.fail('露伴：「输了就要守规矩。来，让我读一读。」'); return; }
-      if (d.wins >= 2) { d.done = true; return; }
-      d.round++;
-      diceNext(S, ctx);
-    }
-  }
+  // 露出破绽试探过场（无赌注、无骰子赌局界面，保留剧情推进与 marks）
+  R.hand = hand;
+  R.suspicion = () => 0;
   R.dice = async function (S) {
     S.hint(null);
     S.mark('b_dice_start');
-    let h = null;
-    try {
-      await S.fight({
-        id: 'b_ch9_dice', lead: 'josuke', swap: false, lockMsg: '这一局只能仗助来', music: 'daily', after: null, losable: true,
-        waves: [], energy: { start: 0 },
-        gauge: { max: 100, value: 0, label: '露伴的怀疑', color: '#c8a0ff' },
-        testHint: (ctx) => ({ phase: ctx.data.phase, round: ctx.data.round, wins: ctx.data.wins, losses: ctx.data.losses, sus: ctx.gauge ? ctx.gauge.value : null }),
-        tick: (c, dt) => { diceTick(S, c, dt); h = c.data.h; },
-        endWhen: (c) => !!c.data.done,
-      });
-    } finally { if (h) h.close(); unlockPlayer(); }
+    const rh = S.actor('rohan');
+    S.sfx('clang', 0.6);
+    await S.wait(0.5);
+    if (rh) S.emote(rh, '……运气真好啊。', 1.2);
+    await S.say('rohan', '……刚才这一把，点数倒是挺巧。再来一次，让我看清楚你的手法。');
+    await S.say('josuke', '（糟了……露伴老师盯得越来越紧了，别露馅啊！）', { expr: 'shock' });
+    S.sfx('clang', 0.7);
+    await S.wait(0.6);
+    if (rh) S.emote(rh, '……那颗骰子刚才动了？', 1.2);
     S.mark('b_dice_win');
   };
 

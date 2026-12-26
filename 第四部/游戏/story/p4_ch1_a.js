@@ -251,7 +251,7 @@
     const kc = S.spawn('keicho', 450, 150, { id: 'keicho', facing: -1, name: '虹村形兆' });
     focus({ x: 330 });
     await S.walk(p, 300, 158, { speed: 50 });
-    await S.say('keicho', '我叫虹村形兆。刚才那个蠢货，是我弟弟。');
+    await S.say('keicho', '我叫虹村形兆。刚才那个冲动的家伙，是我弟弟。');
     S.nameCard('keicho', { y: NAME_TOP });
     await S.say('keicho', '那个小鬼被箭射中了。被选中的人会觉醒替身，没被选中的……就那样死掉。');
     await S.say('josuke', '把他还给我！', { expr: 'rage' });

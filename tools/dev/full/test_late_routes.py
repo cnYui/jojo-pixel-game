@@ -203,13 +203,13 @@ class LateTester(playtest.Tester):
     def choose(self, s):
         opts = s['choice']
         want = 0
-        if any('我已经换过牌了' in o or '押母亲的灵魂' in o for o in opts):
+        if any('我已经换过牌了' in o or '不看牌，再进一步' in o for o in opts):
             if self.args.lose and not self.late.get('poker_lost'):
-                want = 0                       # 连续两轮看牌 = 被达比逼输（主动失败一次，验证只重来这一手）
+                want = opts.index('看牌') if '看牌' in opts else 0   # 连续两轮看牌 = 露怯判负重来这一手
             else:
                 want = next((i for i, o in enumerate(opts) if '我已经换过牌了' in o), None)
                 if want is None:
-                    want = next(i for i, o in enumerate(opts) if '押母亲的灵魂' in o)
+                    want = next(i for i, o in enumerate(opts) if '不看牌，再进一步' in o)
         elif any('发牌小哥' in o for o in opts):
             want = opts.index('发牌小哥')
         self.hold()

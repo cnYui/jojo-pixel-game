@@ -92,7 +92,7 @@
   const comicCell = (g, frame, x, y) => propAt(g, 'comic_panel', frame, x + 34, y + 56, { scale: 1 });
 
   // ---------------------------------------------------------------- 纪念品（story\extras.js）
-  X.souvenir({ id: 'ch10_empty_chip', chapter: 'ch10', name: '达比的空筹码', desc: '曾经装过一个灵魂的筹码。现在，它只是一枚普通的筹码了。', hint: '咖啡馆的牌桌（赌局之后，要会念写的人）' });
+  X.souvenir({ id: 'ch10_empty_chip', chapter: 'ch10', name: '达比的空信物', desc: '曾经封存过一个灵魂的信物。现在，它只是一枚普通的信物了。', hint: '咖啡馆的牌桌（较量之后，要会念写的人）' });
   X.souvenir({ id: 'ch10_circled_map', chapter: 'ch10', name: '画了圈的开罗地图', desc: '乔瑟夫用红笔圈出城北的那张地图。', hint: '开罗，三条线索都找到以后的推理' });
   X.souvenir({ id: 'ch10_bandage', chapter: 'ch10', name: '伊奇的绷带', desc: '尼罗河边一个孩子给伊奇包的。伊奇一直没让人拆。', hint: '剧情获得' });
 
@@ -108,9 +108,11 @@
         g.fillStyle = 'rgba(255,238,170,' + (.8 * k).toFixed(3) + ')';
         g.fillRect(160 - Math.round(30 * (1 - k)), G.lerp(96, 112, k), Math.max(1, Math.round(60 * (1 - k))), 3);
       } else {
-        // 筹码在画面中间（scale 4）浮起来，脸上带着一点点表情
+        // 金色微光封存框，替代原灵魂筹码图标
         const up = G.clamp((t - 1.0) / .5, 0, 1);
-        propAt(g, 'soul_chip', frame, 160, G.lerp(134, 116, up), { scale: 4 });
+        const y0 = Math.round(G.lerp(126, 112, up));
+        g.fillStyle = '#d8b458'; g.fillRect(152, y0, 16, 16);
+        g.fillStyle = '#fff4c8'; g.fillRect(155, y0 + 3, 10, 10);
       }
     } });
     try { await S.wait(1.6); } finally { h.close(); }
@@ -120,7 +122,7 @@
   // ================================================================ 抓出千（沿用初版：1.05–1.26 s 多抽一张牌，那一瞬按 J）
   async function catchCheat(S, sweat, round) {
     const q = { type: 'dealer', caught: false, tooEarly: false, sweat, round,
-      touch: { buttons: ['j'], captions: { j: '抓出千' } } };
+      touch: { buttons: ['j'], captions: { j: '抓破绽' } } };
     await L.game(S, q, s => {
       s.extra = s.t >= 1.05 && s.t <= 1.26;
       if (L.hit('attack')) { if (s.extra && !s.tooEarly) { s.caught = true; S.sfx('card_flip'); } else s.tooEarly = true; }
@@ -145,11 +147,6 @@
     jc.forEach(p => propAt(g, 'card', st.reveal ? 1 : 0, p[0], p[1], { scale: 1 }));
     // 达比的 5 张
     dc.forEach(p => propAt(g, 'card', st.reveal ? 1 : 0, p[0], p[1], { scale: 1 }));
-    // 底池：每押一次多叠一枚（每三枚里有一枚是装灵魂的筹码）
-    for (let n = 0; n < st.pot; n++) {
-      const x = pot[0] - 9 + (n % 3) * 9, y = pot[1] - Math.floor(n / 3) * 4;
-      propAt(g, n % 3 === 2 ? 'soul_chip' : 'chip', n % 2, x, y, { scale: 1 });
-    }
     // 右上达比的头像（冷汗 ≥ 70 换 sweat 表情）+ 汗滴 0–3 颗
     T.part(g, { kind: 'head', cid: 'darby', expr: st.sweat >= 70 ? 'sweat' : null, x: face[0], y: face[1] });
     const drops = Math.min(3, Math.floor(st.sweat / 25)), list = PK('sweat_list');
@@ -169,27 +166,24 @@
   async function poker(S) {
     const st = { sweat: 0, looks: 0, bluff: false, pot: 0, hand: 0, reveal: false, glow: 0 };
     const ins = await T.showScene(S, { bg: 'poker_table', draw(g) { drawPoker(g, st); } });
-    S.insertUI(g => L.hud(g, ['赌局 · 扑克　第 ' + (st.hand + 1) + ' 手', '冷汗 ' + st.sweat]));
+    S.insertUI(g => L.hud(g, ['牌桌较量　第 ' + (st.hand + 1) + ' 手', '冷汗 ' + st.sweat]));
     try {
       for (;;) {
-        // 选项顺序照脚本：第一个“不看牌，直接加注”是推进剧情的那个
-        const opts = ['不看牌，直接加注', '押同伴的灵魂', '押母亲的灵魂'];
+        const opts = ['不看牌，继续紧逼', '不看牌，再进一步'];
         if (!st.bluff) opts.push('「我已经换过牌了。你要看吗？」');
         opts.push('看牌');
-        const i = await S.choice(opts, '承太郎的下注');
+        const i = await S.choice(opts, '承太郎的应对');
         const what = opts[i];
         if (what === '看牌') { st.looks++; st.sweat = Math.max(0, st.sweat - 10); }
         else {
           st.looks = 0;
-          st.sweat += what === '不看牌，直接加注' ? 20 : what === '押同伴的灵魂' ? 25 : what === '押母亲的灵魂' ? 40 : 50;
+          st.sweat += what === '不看牌，继续紧逼' ? 25 : what === '不看牌，再进一步' ? 40 : 50;
           if (what.charAt(0) === '「') st.bluff = true;
-          st.pot = Math.min(12, st.pot + 1);
         }
         G.dbg.ev('poker', { sweat: st.sweat, looks: st.looks, bluffUsed: st.bluff, hand: st.hand });
         if (st.looks >= 2) {
           // 连看两手：这一手判负，冷汗清零重来（必败段不伪装成玩家失败）
-          await S.say('darby', '看牌了？……那我就加注到底！');
-          st.pot = 12;
+          await S.say('darby', '看牌了？……那你已经没底气了！');
           await S.say('jotaro', '……');
           await S.narrate('看牌反而暴露了想法。重来这一手。');
           st.sweat = 0; st.looks = 0; st.pot = 0;

@@ -63,9 +63,8 @@
     S.spawn('npc_dealer', CA('dealer')[0], CA('dealer')[1], { id: 'dealer', name: '发牌小哥', team: 'npc', facing: 1 });
     S.spawn('npc_cat', CA('cat')[0], CA('cat')[1], { id: 'bet_cat', name: '猫', team: 'npc', facing: 1 });
     S.spawn('npc_townsfolk', CA('bar')[0], CA('bar')[1], { id: 'boss', name: '老板', team: 'npc', facing: -1 });
-    // 桌上的筹码 / 牌：depth ≥ 149，不然会被前景牌桌（地图 fgDepth 148）整个盖住
+    // 桌上的纸牌：depth ≥ 149，不然会被前景牌桌（地图 fgDepth 148）整个盖住
     const chipsAt = CA('chips');
-    for (let i = 0; i < 3; i++) S.prop({ type: 'sprite', sprite: 'chip', x: chipsAt[0] + i - 1, y: chipsAt[1] + 8 - i, frame: i % 2, depth: 149 });
     S.prop({ type: 'sprite', sprite: 'card', x: chipsAt[0] - 16, y: chipsAt[1] + 12, frame: 0, depth: 149 });
     S.prop({ type: 'sprite', sprite: 'card', x: chipsAt[0] + 22, y: chipsAt[1] + 13, frame: 0, depth: 149 });
     S.location('cairo_outskirts');
@@ -103,22 +102,22 @@
       }),
       after ? H('cafe_darby', seat[0] - 30, '达比', [], async (S, h, p) => S.say('darby', '……啊……啊……'))
         : H('cafe_darby', seat[0] - 30, '坐下（达比）', ['life'], async S => { F().ch10Bet = true; },
-          async S => S.say('avdol', '……他身边的筹码，每一枚都有一点点生命的气息。')),
+          async S => S.say('avdol', '……他身边的信物，每一枚都有一点点生命的气息。')),
     ];
     if (!after) {
       st.hotspots.push(H('cafe_dealer', CA('dealer_talk')[0], '发牌小哥', [], async (S, h, p) => {
         if (p.cid === 'iggy') { await S.say(null, '（小哥往后缩了一下。）'); return S.say('npc_dealer', '……狗不能上桌。'); }
         return S.say('npc_dealer', pick('c10dealer', ['……请坐。', '……']));
       }));
-      st.hotspots.push(H('cafe_chips', chips[0], '桌上的筹码', ['nensha', 'detail'],
-        async S => S.say(null, '桌上摞着一叠筹码，每一枚都磨得发亮。'),
-        async S => { await S.say('joseph', '……照片里的筹码上，隐约有人脸？'); }));
+      st.hotspots.push(H('cafe_chips', chips[0], '桌上的信物', ['nensha', 'detail'],
+        async S => S.say(null, '桌上摞着一叠信物，每一枚都磨得发亮。'),
+        async S => { await S.say('joseph', '……照片里的信物上，隐约有人脸？'); }));
     } else {
       // 赌局之后：发牌小哥已经跑了
       const dl = S.actor('dealer'); if (dl) dl.remove = true;
       // 赌局之后：筹码变成纪念品点（要会念写的人 U 才看得见）
       st.hotspots.push(X.hot('ch10_empty_chip', chips[0], footY('cafe_ch10', 160), { look: ['nensha'],
-        found: async S => S.say('joseph', '……照片里，这枚筹码已经空了。') }));
+        found: async S => S.say('joseph', '……照片里，这枚信物已经空了。') }));
       st.hotspots.push(H('cafe_door', CA('door')[0], '门（去开罗）', null,
         async S => { F().ch10Cairo = true; }));
     }
@@ -142,16 +141,16 @@
       place(S, 'avdol', CA('door')[0] + 80, footY('cafe_ch10', CA('door')[1]), 1);
       place(S, 'iggy', CA('door')[0] + 94, footY('cafe_ch10', CA('door')[1]), 1);
       T.memberTalk({
-        joseph: async s => s.say('joseph', pick('c10tj', ['赌徒……我年轻的时候也赌过几把。', '别被他牵着鼻子走。'])),
+        joseph: async s => s.say('joseph', pick('c10tj', ['牌手……我年轻的时候也交过几回手。', '别被他牵着鼻子走。'])),
         avdol: async s => s.say('avdol', pick('c10ta', ['这个人身上……有替身的气息。', '小心他说的每一句话。'])),
-        polnareff: async s => s.say('polnareff', pick('c10tp', ['赌就赌！我可没那么容易输！', '他知道馆在哪里，那就赢下来！'])),
+        polnareff: async s => s.say('polnareff', pick('c10tp', ['比就比！我可没那么容易输！', '他知道馆在哪里，那就赢下来！'])),
         iggy: s => s.say(null, '（伊奇趴在门口，不肯进来。）'),
         jotaro: async s => s.say('jotaro', pick('c10tt', ['……', '……他在笑。'])),
       });
       S.free(true);
       S.hint('咖啡馆：E 调查、搭话；准备好了就坐到达比对面。', 8);
       T.goal(S, { x: CA('seat_right')[0] - 30, y: footY('cafe_ch10', CA('seat_right')[1]) - 44, label: '达比', delay: 40, every: 25,
-        done: () => !!F().ch10Bet, text: '那个赌徒在等你们坐下。' });
+        done: () => !!F().ch10Bet, text: '那个牌手在等你们坐下。' });
       await S.until(() => !!F().ch10Bet && !S.busy);
     } else {
       place(S, 'jotaro', CA('door')[0] + 40, footY('cafe_ch10', CA('door')[1]), 1);
@@ -188,8 +187,8 @@
     const cat = S.actor('bet_cat');
     if (cat) { cat.visible = true; cat.hold = false; cat.facing = -1; cat.x = meat[1][0] - 30; cat.y = footY('cafe_ch10', meat[1][1]); }
     await S.say('joseph', '你是九荣神的人吧。');
-    await S.say('darby', '我只是个赌徒。想知道那栋房子在哪里——就跟我赌一把。赌注嘛……灵魂。');
-    await S.say('polnareff', '灵魂？哈，有意思！那就赌——那只猫，先吃哪块肉！');
+    await S.say('darby', '我只是个牌手。想知道那栋房子在哪里——就跟我比一局。输的人……留下灵魂。');
+    await S.say('polnareff', '灵魂？哈，有意思！那就猜——那只猫，先吃哪块肉！');
     await S.say('darby', '好啊。你先选。');
     const i = await S.choice(['左边的肉', '中间的肉', '右边的肉'], '猫会先吃哪块？');
     // 猫绕过他选的那块，吃了另一块
@@ -220,8 +219,8 @@
     S.mark('ch10_joseph_cheat');
     S.setLeader('joseph', { force: true });
     sit(S, 'joseph', CA('seat_left')[0], CA('seat_left')[1], 1);
-    await S.say('joseph', '……你出千了。这一把，我一定会揭穿你。');
-    await S.say('darby', '请便。被识破的出千才叫出千。');
+    await S.say('joseph', '……你做手脚了。这一局，我一定会揭穿你。');
+    await S.say('darby', '请便。被识破的手法才叫破绽。');
     // 达比洗牌、发牌小哥发牌：两人的手各动 2 s
     const dealer = S.actor('dealer'), darby = S.actor('darby');
     await S.animate(2, k => {
@@ -229,7 +228,7 @@
       if (darby) darby.frame = Math.floor(k * 12) % 2;
     });
     if (dealer) dealer.x = CA('dealer')[0];
-    const i = await S.choice(['发牌小哥', '袖口藏牌', '洗牌手法'], '揭穿一次出千');
+    const i = await S.choice(['发牌小哥', '袖口藏牌', '洗牌手法'], '揭穿一次破绽');
     F().darbyCheatFound = i === 0;
     if (i === 0) {
       await S.say('joseph', '是你！发牌的那个小鬼！');
@@ -241,7 +240,7 @@
     } else {
       await S.say('darby', '我洗牌的时候，你一直盯着。……看到什么了吗？');
     }
-    await S.say('darby', '可惜——我在你看不到的地方，又出了一次千。');
+    await S.say('darby', '可惜——我在你看不到的地方，还藏了一手。');
     await S.say('joseph', 'OH MY GOD……承太郎……这家伙……！');
     await soul(S, 'joseph', 1);
     S.mark('ch10_soul_jo');
@@ -254,13 +253,13 @@
     S.setLeader('jotaro', { force: true });
     // 脚本 10-05 的顺序：先把“我来 / 赌什么 / 两个灵魂”说完，再放神名卡和 VS 卡
     await S.say('jotaro', '……我来。');
-    await S.say('darby', '你？好啊。这次赌什么？');
+    await S.say('darby', '你？好啊。这次比什么？');
     await S.say('jotaro', '两个灵魂。……再加上我的。');
     await S.title('god_osiris');
     // 直接放的 VS 卡退场时会自动挂左上角小标签（S.fight 结束时才摘）；赌局有自己的顶栏，放完就摘掉
     await S.vs({ key: 'osiris', hero: 'jotaro', enemy: { cid: 'darby', anim: 'sit', scale: 2 } }); G.uifx.vsTag(null);
     await poker(S);
-    await S.say('jotaro', '开牌啊。你不是赌上了一切吗？');
+    await S.say('jotaro', '开牌啊。你不是很有把握吗？');
     await S.say('darby', '啊……啊……', { expr: 'sweat' });
     await pokerReveal(S);
     S.mark('ch10_reveal');
@@ -268,9 +267,9 @@
     S.party(crew, { leader: 'jotaro' });
     await S.say('joseph', '……承太郎！你的牌……一对都没有啊！');
     await S.say('jotaro', '……他输给了他自己。');
-    await S.say('polnareff', 'Mon dieu……我还以为要在筹码里过一辈子了。');
+    await S.say('polnareff', 'Mon dieu……我还以为要在信物里过一辈子了。');
     await S.say('avdol', '那么——房子在哪里？');
-    await S.narrate('达比抱着空筹码，不回答。');
+    await S.narrate('达比抱着空信物，不回答。');
     await S.say('joseph', '……看来，只能自己去找了。');
     const darby = S.actor('darby');
     if (darby) S.pose(darby, 'sit', { freeze: 0 });

@@ -65,13 +65,13 @@
   "dice9": {
    "name": {
     "image": "ui/vs/dice9_name",
-    "w": 167,
-    "h": 47
+    "w": 159,
+    "h": 46
    },
    "en": {
     "image": "ui/vs/dice9_en",
-    "w": 114,
-    "h": 11
+    "w": 100,
+    "h": 10
    },
    "tag": {
     "image": "ui/vs/dice9_tag",
