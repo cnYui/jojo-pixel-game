@@ -22,7 +22,7 @@ def main():
         'kawajiri9': U.location('kawajiri9', '川尻家', 'KAWAJIRI RESIDENCE · 杜王町'),
     }
     vs = {
-        'dice9': U.vs_card('dice9', '骰子对决', 'CHINCHIRORIN', 'VS 岸边露伴 / 露伴宅·客厅', ('#fff4d8', '#f0c860', '#c08a20'), '#e0b040',
+        'dice9': U.vs_card('dice9', '眼力对决', 'OBSERVATION', 'VS 岸边露伴 / 露伴宅·客厅', ('#fff4d8', '#f0c860', '#c08a20'), '#e0b040',
                            ['#5a3a10', '#2a1806']),
         'highway': U.vs_card('highway', '公路之星', 'HIGHWAY STAR', 'VS 喷上裕也 / 杜王综合医院', ('#ffe8f0', '#ff90b8', '#d04a80'), '#f07a9c',
                              ['#7a1a3e', '#2a0814']),

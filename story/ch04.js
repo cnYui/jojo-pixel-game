@@ -159,7 +159,7 @@
     const pol = S.player;
     const hh = S.spawn('holhorse', pol.x + 90, 164, { id: 'holhorse_cut', team: 'npc', name: '荷尔·荷斯' });
     hh.facing = -1; hh.standReact = false; hh.talk = null;
-    await sayHH(S, '啧……J·凯尔这个废物。');
+    await sayHH(S, '啧……J·凯尔真没用。');
     await lines(S, [['polnareff', '荷尔·荷斯！下一个就是你！']]);
     const nena = S.spawn('nena', hh.x + 20, 166, { id: 'nena_cut', team: 'npc', name: '奈娜' });
     nena.facing = -1; nena.standReact = false; nena.talk = null;

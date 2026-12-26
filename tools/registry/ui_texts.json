@@ -15,7 +15,7 @@
     "zz": { "cn": "ZZ", "sub": "命运之轮的替身使者｜只有手臂很壮", "accent": "#a04a20" },
     "steelydan": { "cn": "斯蒂利·丹", "sub": "恋人的替身使者｜笑着让人受罪", "accent": "#a02a4a" },
     "enya": { "cn": "恩雅婆婆", "sub": "正义的替身使者｜雾之镇旅馆的老板娘", "accent": "#5a7a6a" },
-    "darby": { "cn": "丹尼尔·J·达比", "sub": "奥西里斯神的替身使者｜职业赌徒", "accent": "#b08a3a" },
+    "darby": { "cn": "丹尼尔·J·达比", "sub": "奥西里斯神的替身使者｜心理牌手", "accent": "#b08a3a" },
     "arabiafats": { "cn": "阿拉伯·法兹", "sub": "太阳的替身使者｜躲在镜子后面", "accent": "#c08020" },
     "mannish": { "cn": "曼尼许男孩", "sub": "死神13 的替身使者｜才一岁的婴儿", "accent": "#8a50b0" },
     "cameo": { "cn": "卡梅欧", "sub": "审判的替身使者｜实现愿望的骗子", "accent": "#b08a30" },
@@ -75,7 +75,7 @@
     "ch7": { "no": "第7章", "title": "红海", "name": "许愿与大嘴", "en": "CHAPTER 7 · RED SEA", "colours": ["#3a6a8a", "#0a2030"] },
     "ch8": { "no": "第8章", "title": "埃及沙漠", "name": "九荣神：沙与预言", "en": "CHAPTER 8 · EGYPTIAN DESERT", "colours": ["#c8a050", "#5a3a10"] },
     "ch9": { "no": "第9章", "title": "尼罗河", "name": "刀、磁铁与影子", "en": "CHAPTER 9 · THE NILE", "colours": ["#2a6a6a", "#0a2020"] },
-    "ch10": { "no": "第10章", "title": "开罗", "name": "赌局与看门鸟", "en": "CHAPTER 10 · CAIRO", "colours": ["#6a4a2a", "#201008"] },
+    "ch10": { "no": "第10章", "title": "开罗", "name": "牌桌与看门鸟", "en": "CHAPTER 10 · CAIRO", "colours": ["#6a4a2a", "#201008"] },
     "ch11": { "no": "第11章", "title": "DIO的馆", "name": "日落之前", "en": "CHAPTER 11 · DIO'S MANSION", "colours": ["#5a2a8a", "#140620"] },
     "final": { "no": "终章", "title": "DIO的世界", "name": "直到黎明", "en": "FINAL CHAPTER · DIO'S WORLD", "colours": ["#c89a20", "#3a2a08"] }
   },

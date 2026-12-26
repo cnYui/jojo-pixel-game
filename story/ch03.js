@@ -175,7 +175,7 @@
     await S.fadeIn(.6);
     await S.narrate('当天中午，一行人登上了北上去印度的火车。', { pos: 'center' });
     await lines(S, [['joseph', '花京院，伤怎么样？'], ['kakyoin', '一大早出门买樱桃，被人从背后打晕……醒过来就在酒店的储物间里了。'],
-      ['kakyoin', '……幸亏你们认出了他。'], ['polnareff', '承太郎，那个黏液混蛋都说了什么？']]);
+      ['kakyoin', '……幸亏你们认出了他。'], ['polnareff', '承太郎，那个满身黏液的家伙都说了什么？']]);
     await lines(S, [['jotaro', '下一个是荷尔·荷斯。还有一个，叫 J·凯尔。'], ['jotaro', '……J·凯尔的两只手，都是右手。']]);
     const pol = S.actor('polnareff');
     S.sfx('sting_shock');

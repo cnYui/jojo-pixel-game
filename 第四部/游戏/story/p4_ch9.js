@@ -137,10 +137,10 @@
     S.face(p, 1);
     S.mark('ch9_parlor');
     await say(S, 'rohan', '东方仗助？稀客。……来道歉的？', { expr: 'smile' });
-    await S.say('josuke', '来跟老师玩一把。三颗骰子比大小，输的人掏钱。', { expr: 'smile' });
-    await say(S, 'rohan', '赌博？我对钱没兴趣。不过——');
-    await say(S, 'rohan', '你输了，就让我把你从头到脚“读”一遍。', { expr: 'smile' });
-    await S.say('josuke', '行啊。我赢了，老师出十万日元。');
+    await S.say('josuke', '来跟老师比一下眼力。桌上有三颗骰子，看看老师能不能找出破绽。', { expr: 'smile' });
+    await say(S, 'rohan', '比眼力？我对这种小把戏没兴趣。不过——');
+    await say(S, 'rohan', '要是被我看穿了，就让我把你从头到脚“读”一遍。', { expr: 'smile' });
+    await S.say('josuke', '行啊。要是老师没看穿，就得请我吃顿大餐。');
     // 未起隆钻进仗助口袋，变成第三颗骰子
     if (mk) { smoke(S, mk.x, mk.y - 10); mk.visible = false; }
     await S.say('mikitaka', '（小声）准备好了。我是那颗有点亮的。', { name: '口袋里的声音' });
@@ -180,7 +180,7 @@
     await S.say('josuke', '我能修！……可是火太大了，先跑！', { expr: 'shock' });
     S.walk(mk, -20, 160, { speed: 110 }).catch(G.cancelIgnore);
     await S.walk(p, 10, 158, { speed: 110, anim: 'run' });
-    await S.narrate('后来，露伴老师家的客厅烧掉了一半。……那十万日元，我一分也没拿到。', { pos: 'top' });
+    await S.narrate('后来，露伴老师家的客厅烧掉了一半。……那顿大餐，我一口也没吃到。', { pos: 'top' });
     await S.fadeOut(0.6);
   }
 

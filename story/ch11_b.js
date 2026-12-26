@@ -139,7 +139,7 @@
     T.memberTalk({
       joseph: async S => S.say('joseph', '这些游戏……都是他做的？'),
       kakyoin: async S => S.say('kakyoin', '……别再玩第二局了。'),
-      polnareff: async S => S.say('polnareff', '我可不想再赌灵魂。'),
+      polnareff: async S => S.say('polnareff', '我可不想再拿灵魂冒险。'),
     });
     S.free(true);
     S.hint('游戏室：E 调查；从门口出去继续往里走。', 9);
