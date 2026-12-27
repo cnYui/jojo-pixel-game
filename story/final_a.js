@@ -214,11 +214,11 @@
     // 三层卷动：往右开（背景交付前没有这个 state 也不报错）
     S.state('scroll', 1);
     S.mark('fin_chase');
-    const q = { type: 'chase', lane: 1, hp: 100, left: 60, ramIn: 8, ramLane: 2, obstacleLane: 0,
-      nextObs: 2.5, warn: 0, warnLane: -1, ramWarn: 0, slowT: 0, cool: 0, hits: 0, ramHits: 0,
-      touch: { buttons: ['pad', 'j'], captions: { j: '绿宝石' } } };
     for (let attempt = 0; ; attempt++) {
-      q.lane = 1; q.hp = 100; q.left = 60; q.ramIn = 8; q.nextObs = 2.5; q.warn = 0; q.ramWarn = 0; q.slowT = 0; q.cool = 0;
+      // 每次重试必须新建状态对象，避免上一轮失败留下的 done/win 导致重进首帧立即判负并死循环卡在「险些失控……」
+      const q = { type: 'chase', lane: 1, hp: 100, left: 60, ramIn: 8, ramLane: 2, obstacleLane: 0,
+        nextObs: 2.5, warn: 0, warnLane: -1, ramWarn: 0, slowT: 0, cool: 0, hits: 0, ramHits: 0,
+        touch: { buttons: ['pad', 'j'], captions: { j: '绿宝石' } } };
       const r = await L.game(S, q, (s, dt) => {
         s.left -= dt; s.cool = Math.max(0, s.cool - dt); s.slowT = Math.max(0, s.slowT - dt);
         const lo = L.hit('left') || L.hit('up'), hi = L.hit('right') || L.hit('down');

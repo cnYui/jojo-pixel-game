@@ -8,7 +8,7 @@
     python -B tools/dev/full/test_late_routes.py ch10  --out tools/_playtest/late_ch10
     python -B tools/dev/full/test_late_routes.py ch11  --out tools/_playtest/late_ch11
     python -B tools/dev/full/test_late_routes.py final --out tools/_playtest/late_final
-    加 --lose：每场可失败的战斗先主动输一次（再来一次）；扑克 / 布网 / 钟面 / 迷宫也各故意失败一次，验证只重来当前机关。
+    加 --lose：每场可失败的战斗先主动输一次（再来一次）；扑克 / 追车 / 布网 / 钟面 / 迷宫也各故意失败一次，验证只重来当前机关。
 """
 from pathlib import Path
 import json
@@ -155,6 +155,9 @@ class LateTester(playtest.Tester):
         if '看牌反而暴露了想法' in text and not self.late.get('poker_lost'):
             self.late['poker_lost'] = True
             self.marks.append([self.elapsed(), 'poker_lost_retry', 'mini'])
+        if '险些失控' in text and not self.late.get('chase_lost'):
+            self.late['chase_lost'] = True
+            self.marks.append([self.elapsed(), 'chase_lost_retry', 'mini'])
         for key, name in STORY_SHOTS.items():
             if key in text and name not in self.special:
                 self.special[name] = True
@@ -411,6 +414,27 @@ class LateTester(playtest.Tester):
     def mini_chase(self, s, lg):
         q = self.late_state() or lg
         self.hold()
+        if 'ramIn' in q:
+            lane = q.get('lane', 1)
+            if self.args.lose and not self.late.get('chase_lost'):
+                # 终章追车故意失败一次：主动并入预警车道吃满路障与撞击，验证「险些失控……」后能正常重开追车
+                want = lane
+                if (q.get('warn') or 0) > 0.05 and (q.get('obstacleLane') if q.get('obstacleLane') is not None else -1) >= 0:
+                    want = q['obstacleLane']
+                elif (q.get('ramIn') or 8) <= 1.2 and q.get('ramLane') is not None:
+                    want = q['ramLane']
+                if want != lane:
+                    self.pulse('ArrowUp' if want < lane else 'ArrowDown')
+                    self.page.wait_for_timeout(60)
+                return
+            if (q.get('ramIn') or 8) <= 1.4 and (q.get('slowT') or 0) <= 0.2 and (q.get('cool') or 0) <= 0:
+                self.pulse('j')
+                return
+            if (q.get('warn') or 0) > 0.08 and lane == q.get('obstacleLane'):
+                cand = 0 if lane == 1 else 1
+                self.pulse('ArrowUp' if cand < lane else 'ArrowDown')
+                self.page.wait_for_timeout(60)
+            return
         t = q.get('t') or 0
         cyc = t % 8
         if cyc >= 6.6 and (q.get('slow') or 0) <= 0:
@@ -888,6 +912,8 @@ class LateTester(playtest.Tester):
             done = {m[1] for m in self.marks}
             for mk in ('fin_truck_crash', 'fin_holly', 'fin_airport', 'fin_farewell', 'fin_credits'):
                 self.check(mk in done, 'fin_scene_missing', scene=mk)
+            if self.args.lose:
+                self.check('chase_lost_retry' in done, 'fin_chase_lose_missing', marks=sorted(done))
             prog = self.page.evaluate('() => ({clear: !!(G.progress && G.progress.clear), max: G.progress ? G.progress.max : null})')
             self.check(bool(prog and prog.get('clear')), 'fin_progress_not_clear', progress=prog)
             # 「通关后挑战列表里有 DIO 连战」：终章的挑战要 needClear，通关前不该开、通关后必须开
