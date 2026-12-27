@@ -12,7 +12,8 @@
     async lines(S, rows) { for (const [who, words, expr] of rows) await S.say(who, words, expr ? { expr } : {}); },
     async game(S, state, tick, draw, drawUI) {
       const run = G.runId, oldFree = W.free, oldInsert = W.insert, oldUI = G.ui.insertUI;
-      W.free = false; G.lateGame = state; state.t = 0;
+      // 入口统一复位结束旗标，防止调用方复用 state 对象时在首帧直接带着旧的 done=true 退出
+      W.free = false; G.lateGame = state; state.t = 0; state.done = false; state.win = false;
       if (draw) S.insert((g, t) => draw(g, state, t));
       if (drawUI) S.insertUI(g => drawUI(g, state));
       try {
