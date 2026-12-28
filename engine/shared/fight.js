@@ -105,7 +105,8 @@
       eventDone = new Set(); hazardTicks = (spec.hazards || []).map(() => 0); reinforceT = 0; reinforceN = 0; phaseBusy = false;
       (spec.skills || G.P5)?.finishSkills?.(c); c.data = {};
       hurt = false; parry = 0;
-      if (G.ach && G.ach.enabled) { c.on('hurt', () => { hurt = true; }); c.on('parry', ev => { if (ev.who === W.player) parry++; }); }
+      // 只有第一、二、五、六、七部（p5_achievements.js）提供 battleWon；第三部使用 G.EXTRA.won → G.ach.emit
+      if (G.ach && G.ach.enabled && typeof G.ach.battleWon === 'function') { c.on('hurt', () => { hurt = true; }); c.on('parry', ev => { if (ev.who === W.player) parry++; }); }
       W.fightT = 0; W.shots = []; W.hazards = []; W.slow = 1; W.cine = null; G.time.clear(); G.fx.killTag('fight');
       for (const a of managed) { a.remove = true; if (a.stand) a.stand.hide(); }
       prepareParty(); setupHud();
@@ -264,7 +265,8 @@
       const e = new Error('战斗已经取消，剧情不能继续'); e.name = 'RunCancelled'; throw e;
     }
     if (run === G.runId && !spec.trial && !spec.practice) G.p4Ach?.fightWon(spec.id);
-    if (!spec.trial && run === G.runId && G.ach && G.ach.enabled) G.ach.battleWon(spec.id, { attempt, assist, hurt, parry, losable: spec.losable, freezes: c.data.freezes });
+    // 第三部 G.ach 来自 engine/achievements.js，无 battleWon 方法；未守卫会在真实玩家赢下每场剧情战时报错崩溃
+    if (!spec.trial && run === G.runId && G.ach && G.ach.enabled && typeof G.ach.battleWon === 'function') G.ach.battleWon(spec.id, { attempt, assist, hurt, parry, losable: spec.losable, freezes: c.data.freezes });
     if (!spec.trial && G.P5) (G.P5.battleResults ||= []).push({ id: spec.id, bossMaxHp: spec.p5MaxHp || raw.waves?.[0]?.[0]?.hp, seconds: G.clk.ui - attemptStart, totalSeconds: G.clk.ui - fightStart, retries: attempt, assist, hp: W.player.hp, result });
     return { result, attempts: attempt + 1 };
   };

@@ -24,6 +24,7 @@
         await S.run(async () => { await dioFight(S, phase, o); });
         if (phase === 2 && !o.trial && o.interlude) await S.run(bloodInterlude);
       }
+      if (!o.trial && G.EXTRA && G.EXTRA.markWon) G.EXTRA.markWon('b28d_all', 'final');
     },
   };
 

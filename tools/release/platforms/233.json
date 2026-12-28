@@ -19,7 +19,13 @@
     "chapter_purchase_guards": [
       "p3",
       "p5"
-    ]
+    ],
+    "product_names": {
+      "p3": "星尘斗士像素剧场【玩家自制】"
+    },
+    "title_suffixes": {
+      "p3": "像素剧场【玩家自制】"
+    }
   },
   "ads": {
     "provider": "MetaH5Ad",

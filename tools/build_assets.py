@@ -269,7 +269,7 @@ M1_G = ("punch punch_heavy whoosh slash stab thud fire fire_loop fire_burst emer
         "grunt_enemy grunt_dio").split()
 M1_H = ["op", "coffin"]
 
-FONT_EXTRA = "…—「」『』（）！？，。、：；“”‘’·～＋－×÷■□▼▲★☆"
+FONT_EXTRA = "…—「」『』（）！？，。、：；“”‘’·～＋－×÷■□▼▲★☆【】像素剧场玩家自制"
 
 IMG_KEY_RE = re.compile(r"^(chars|heads|props|scene|bg|ui|font|fx)/")
 

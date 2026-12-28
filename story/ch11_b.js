@@ -223,6 +223,7 @@
       });
       if (q.win) {
         if (enemy) enemy.remove = true;
+        if (G.EXTRA && G.EXTRA.markWon) G.EXTRA.markWon('b25_tenoresax', 'ch11');
         await S.title('saiki');
         await S.nameCard('kennyg');
         await S.say('kennyg', '……我的演奏，还没结束……', { name: '肯尼·G' });
