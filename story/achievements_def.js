@@ -50,6 +50,21 @@
   const inOpen = chapter => { const list = openChapters(); return !list || list.some(c => c.key === chapter); };
   // 开放章的挑战：体验版里只算开到的章（未开放的章不进包，本来也打不到）
   const openChallenges = () => challenges().filter(d => inOpen(d.chapter));
+  // 兼容老存档：b25_tenoresax 是幻觉走廊 L.game（通关 ch11 必过）；b28d_all 是三段 DIO 连战聚合入口
+  const challengeWon = (X, d) => {
+    if (!X) return false;
+    if (X.wonOnce(d.id)) return true;
+    if (d.id === 'b25_tenoresax') {
+      const P = G.progress, ci = (G.CHAPTERS || []).findIndex(c => c.key === 'ch11');
+      return !!(P && (P.clear || (ci >= 0 && ci < P.max)));
+    }
+    if (d.id === 'b28d_all') return X.wonOnce('b28d1_dio') && X.wonOnce('b28d2_dio') && X.wonOnce('b28d3_dio');
+    return false;
+  };
+  const allChallengesWon = () => {
+    const list = openChallenges(), X = E();
+    return !!(X && list.length && list.every(d => challengeWon(X, d)));
+  };
   // 战斗事件里的 autowin 一律不算（成就文档 §一：G.dbg.autowin 判胜的战斗不算）
   const ok = e => !!(e && !e.autowin);
   // 默认值：剧情类 + 铜 + 拳头图案 + 不限章，后面每条只写自己要改的（等级写错会让总点数不对，所以显式写）
@@ -65,10 +80,9 @@
     on: { fight_won: (e, a) => { if (!ok(e)) return; a.max('foes', wonCount()); if (a.count('foes') >= 15) a.unlock('foes_15'); } } });
   def({ id: 'foes_all', tier: 'gold', name: '全部击破', desc: '打赢「挑战」列表里的每一场。',
     on: { fight_won: (e, a) => {
-      if (!ok(e)) return;
-      const list = openChallenges(), X = E();
-      if (X && list.length && list.every(d => X.wonOnce(d.id))) a.unlock('foes_all');
-    } } });
+      if (ok(e) && allChallengesWon()) a.unlock('foes_all');
+    } },
+    check: a => { if (allChallengesWon()) a.unlock('foes_all'); } });
   // 单场胜利：id 是成就 id，battle 是战斗 id（也是 scope：体验版按它所属章过滤）
   const winOn = (id, name, desc, tier, battle) => def({ id, tier, name, desc, scope: battle,
     on: { fight_won: (e, a) => { if (ok(e) && e.id === battle) a.unlock(id); } } });

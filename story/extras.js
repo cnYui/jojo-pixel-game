@@ -96,6 +96,17 @@
     },
     rankOf(id) { return save.ranks[id] || null; },
     wonOnce(id) { return !!save.won[id]; },
+    // 非 S.fight 的挑战（如幻觉走廊 L.game、三段连战聚合入口）通关时记录胜利并触发成就判定。
+    markWon(id, chapter) {
+      if (!id) return;
+      save.won[id] = true;
+      persist();
+      if (G.ach && G.ach.emit) {
+        G.ach.emit('fight_won', { id, chapter: chapter || null, mode: this.mode ? 'challenge' : 'story',
+          rank: null, score: 0, time: 0, hurt: 0, hpLeft: 1, parry: 0, graze: 0, rushHits: 0, special: 0,
+          attempts: 1, assist: false, losable: false, lead: G.world && G.world.player ? G.world.player.cid : null });
+      }
+    },
 
     // ================================================================ ② 挑战
     challenge(def) {
