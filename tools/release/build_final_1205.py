@@ -116,7 +116,7 @@ def platform_entry(source, part, profile, extra):
     suffix = packaging.get('title_suffixes', {}).get(part)
     if suffix:
         anchor = "      if (DEMO) text(g, '体验版', 320, 134, '#b8c4f0', 12, 'center');"
-        draw = "      G.f12.draw(g, " + json.dumps(suffix, ensure_ascii=False) + ", 320, 94, '#ffe070', { align: 'center', outline: '#1b1540' });\n"
+        draw = "      G.f12.draw(g, " + json.dumps(suffix, ensure_ascii=False) + ", 320, 132, '#ffe070', { align: 'center', outline: '#1b1540' });\n"
         source = once(source, anchor, draw + anchor)
     return source
 
