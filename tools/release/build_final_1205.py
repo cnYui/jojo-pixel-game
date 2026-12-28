@@ -113,6 +113,11 @@ def platform_entry(source, part, profile, extra):
         source = once(source, '同人游戏，免费体验。角色版权归原作者。', '同人互动剧情，免费体验。角色版权归原作者。')
         source = once(source, "'$1').replace(", "(_match, action) => action).replace(")
         source = once(source, "'成就 $1/$2'", "(_match, done, total) => '成就 ' + done + '/' + total")
+    suffix = packaging.get('title_suffixes', {}).get(part)
+    if suffix:
+        anchor = "      if (DEMO) text(g, '体验版', 320, 134, '#b8c4f0', 12, 'center');"
+        draw = "      G.f12.draw(g, " + json.dumps(suffix, ensure_ascii=False) + ", 320, 94, '#ffe070', { align: 'center', outline: '#1b1540' });\n"
+        source = once(source, anchor, draw + anchor)
     return source
 
 
@@ -149,6 +154,23 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
         extra.update({n:legacy[n] for n in ['engine/audio_xhs.js','engine/ads.js'] if n in legacy and
                       (platform=='xhs' and n=='engine/audio_xhs.js' or platform=='233' and n=='engine/ads.js')})
     html = (source/'index.html').read_text('utf-8')
+    product_name = profile['packaging'].get('product_names', {}).get(part) if profile else None
+    if product_name:
+        html, count = re.subn(r'<title>.*?</title>', '<title>' + product_name + '</title>', html, count=1, flags=re.S)
+        if count != 1:
+            raise ValueError('平台产品名称无法写入浏览器标题')
+        html, count = re.subn(
+            r'(<meta name="apple-mobile-web-app-title" content=")[^"]*(">)',
+            lambda match: match.group(1) + product_name + match.group(2), html, count=1)
+        if count != 1:
+            raise ValueError('平台产品名称无法写入主屏幕标题')
+        cfg = (adapters or {}).get('ark_support_cfg.js', legacy.get('ark_support_cfg.js', b'')).decode('utf-8')
+        cfg, count = re.subn(
+            r'("gameName"\s*:\s*)("(?:\\.|[^"\\])*")',
+            lambda match: match.group(1) + json.dumps(product_name, ensure_ascii=False), cfg, count=1)
+        if count != 1:
+            raise ValueError('平台产品名称无法写入 ark_support_cfg.js')
+        extra['ark_support_cfg.js'] = cfg.encode('utf-8')
     meta=js_object((source/'data/data_meta.js').read_text('utf-8'),'=')
     audio=load_recipe(audio_recipe)
     audio.CACHE=str(work/'cache/audio')
@@ -290,7 +312,7 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
         scripts = prepare(files, scripts, source, part, 'full', individual=False)
         files, scripts, _ = bundle_scripts(files, scripts, preserve=extra)
         html = html.replace('<div id="loading">', '<div id="loading">' +
-                            {'p3': '星尘斗士', 'p4': '不灭钻石', 'p5': '黄金之风'}[part] + ' · ')
+                            (product_name or {'p3': '星尘斗士', 'p4': '不灭钻石', 'p5': '黄金之风'}[part]) + ' · ', 1)
     html=html.replace('</body>','\n'.join('<script defer src="'+n+'"></script>' for n in scripts)+'\n</body>')
     if 'rel="icon"' not in html:
         html=html.replace('</head>','<link rel="icon" href="data:,">\n</head>')

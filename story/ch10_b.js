@@ -187,7 +187,7 @@
     const cat = S.actor('bet_cat');
     if (cat) { cat.visible = true; cat.hold = false; cat.facing = -1; cat.x = meat[1][0] - 30; cat.y = footY('cafe_ch10', meat[1][1]); }
     await S.say('joseph', '你是九荣神的人吧。');
-    await S.say('darby', '我只是个牌手。想知道那栋房子在哪里——就跟我比一局。输的人……留下灵魂。');
+    await S.say('darby', '我只是个牌手，顺便收藏些灵魂。想知道那栋房子在哪里——就跟我比一局。');
     await S.say('polnareff', '灵魂？哈，有意思！那就猜——那只猫，先吃哪块肉！');
     await S.say('darby', '好啊。你先选。');
     const i = await S.choice(['左边的肉', '中间的肉', '右边的肉'], '猫会先吃哪块？');
