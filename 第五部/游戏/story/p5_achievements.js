@@ -3,7 +3,7 @@
 (function () {
   const G = window.G;
   const epPart = window.Chapter?.part;
-  const KEY = epPart ? 'p' + epPart + '-achievements' : window.JOJO_PART6 ? 'p6-achievements' : 'p5-achievements';
+  const getKey = () => epPart ? 'p' + epPart + '-achievements' : window.JOJO_PART6 ? 'p6-achievements' : 'p5-achievements';
   const enabled = !G.dbg.autotest && !/[?&]debug=1(?:&|$)/.test(location.search);
   const defs = [];
   const chapterBadges = new Map(), battleBadges = new Map();
@@ -18,8 +18,8 @@
     return def;
   }
 
-  function read() {
-    const saved = G.store.get(KEY, null);
+  function readFrom(key) {
+    const saved = G.store.get(key, null);
     if (!saved || saved.v !== 1 || !saved.got || typeof saved.got !== 'object' || Array.isArray(saved.got)) return null;
     const got = Object.create(null);
     for (const { id } of defs) {
@@ -31,6 +31,16 @@
       life: Array.isArray(saved.life) ? [...new Set(saved.life.filter(id => lifeForms.includes(id)))] : [],
       evidence: Array.isArray(saved.evidence) ? [...new Set(saved.evidence.filter(id => clues.has(id)))] : [],
     };
+  }
+  function read() {
+    const k = getKey();
+    const cur = readFrom(k);
+    if (cur) return cur;
+    if (window.JOJO_PART6) {
+      const legacy = readFrom('p5-achievements');
+      if (legacy && Object.keys(legacy.got).length > 0) return legacy;
+    }
+    return null;
   }
 
   const has = id => state.got[id] !== undefined;
@@ -60,7 +70,7 @@
       state.life = [...new Set([...latest.life, ...state.life])];
       state.evidence = [...new Set([...latest.evidence, ...state.evidence])];
     }
-    if (fn()) G.store.set(KEY, state);
+    if (fn()) G.store.set(getKey(), state);
   }
 
   G.ach = {
@@ -84,6 +94,35 @@
         define('no_damage', 'skill', '无伤制胜', '在可战败的战斗中，无伤且未用放水获胜。', 'gold');
         define('retry_win', 'skill', '再来一次', '选择重试并赢下一场战斗。', 'silver');
         define(ALL_CHAPTERS, 'story', '黄金精神', '完成从第1章到终章的全部章节。', 'gold');
+      } else if (window.JOJO_PART6) {
+        const p6Chapters = (window.JOJO_PART6.chapters || window.P6_CHAPTERS || []).slice().sort((a, b) => a.id - b.id);
+        const p6Battles = {
+          1: ['咕咕玩偶', '击败奎丝'],
+          2: ['曼哈顿转运站', '击败约翰格里·A'],
+          3: ['斗魂骇客', '击败麦昆与 F·F'],
+          4: ['讨债人', '击败米拉休'],
+          5: ['跳跃杰克闪电', '击败拉格·朗格勒'],
+          6: ['阴魂不散', '击败运动极限'],
+          7: ['陨石与龙之梦', '击败威斯伍德与健藏'],
+          8: ['夺回记忆 DISC', '击退 Yo-Yo Ma 与白蛇'],
+          9: ['监狱枷锁', '击败缪缪'],
+          10: ['波西米亚狂想曲', '击退狂想曲幻影'],
+          11: ['天之火', '击败里奇艾尔'],
+          12: ['地底世界', '击败凡苏斯'],
+          13: ['宿命兄弟', '迎战普奇神父（白蛇）'],
+          14: ['莫比乌斯之环', '迎战普奇神父（C-MOON）'],
+          15: ['命运的尽头', '击败普奇神父（天堂制造）'],
+        };
+        for (const ch of p6Chapters) {
+          const id = 'p6_boss_' + String(ch.id).padStart(2, '0');
+          const [bName, bDesc] = p6Battles[ch.id] || [ch.boss?.name || ch.title, '战胜本章首领'];
+          const tier = ch.id <= 3 ? 'bronze' : ch.id === p6Chapters.length ? 'gold' : 'silver';
+          battleBadges.set(id, define(id, 'battle', bName, '在「' + ch.title + '」中' + bDesc + '。', tier, ch.id >= 9));
+        }
+        define('parry_win', 'skill', '正中时机', '在获胜的一次尝试中成功弹反。', 'bronze');
+        define('no_damage', 'skill', '无伤制胜', '在可战败的战斗中，无伤且未用放水获胜。', 'gold');
+        define('retry_win', 'skill', '再来一次', '选择重试并赢下一场战斗。', 'silver');
+        define(ALL_CHAPTERS, 'story', '黄金精神', '完成从第1章到第15章的全部章节。', 'gold');
       } else {
         for (const [id, name, desc] of [
           ['b_pro1_taxi', '别想开走', '拦下出租车，追回行李。'],
@@ -113,13 +152,40 @@
       }
 
       state = read();
-      if (state) return;
+      if (state) {
+        if (window.JOJO_PART6) {
+          let backfilled = false;
+          for (const chapter of chapters) {
+            const cId = 'chapter_' + chapter.key;
+            const m = String(chapter.key || '').match(/^p6_ch(\d+)$/);
+            const bId = m ? 'p6_boss_' + m[1] : null;
+            if (bId && state.got[cId] !== undefined && state.got[bId] === undefined) {
+              if (unlockId(bId, false, state.got[cId])) backfilled = true;
+            }
+          }
+          if (backfilled) G.store.set(getKey(), state);
+        }
+        return;
+      }
       state = { v: 1, got: Object.create(null), life: [], evidence: [] };
       update(() => {
         if (oldProgress) {
-          const startIdx = ep ? 0 : 1;
-          for (const chapter of chapters.slice(startIdx, oldProgress.max)) unlock(chapterBadges.get(chapter.key), false, 0);
-          if (oldProgress.clear) unlock(chapterBadges.get(chapters[chapters.length - 1]?.key), false, 0);
+          const startIdx = (ep || window.JOJO_PART6) ? 0 : 1;
+          for (const chapter of chapters.slice(startIdx, oldProgress.max)) {
+            unlock(chapterBadges.get(chapter.key), false, 0);
+            if (window.JOJO_PART6) {
+              const m = String(chapter.key || '').match(/^p6_ch(\d+)$/);
+              if (m) unlockId('p6_boss_' + m[1], false, 0);
+            }
+          }
+          if (oldProgress.clear) {
+            const last = chapters[chapters.length - 1];
+            unlock(chapterBadges.get(last?.key), false, 0);
+            if (window.JOJO_PART6 && last) {
+              const m = String(last.key || '').match(/^p6_ch(\d+)$/);
+              if (m) unlockId('p6_boss_' + m[1], false, 0);
+            }
+          }
         }
         checkJourney(false);
         // 新玩家打开标题时不建立空存档，以免容器把它当作已有本机进度。
