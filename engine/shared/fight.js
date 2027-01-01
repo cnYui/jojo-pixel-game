@@ -28,7 +28,7 @@
 
     const c = {
       spec, id: spec.id, attempt, assist, assistLevel: 0, wave: 0, swap: !!spec.swap, lockMsg: spec.lockMsg, storyU: false, data: {},
-      get t() { return W.fightT; }, get player() { return W.player; }, get boss() { return this.enemies().find(a => a.boss) || null; },
+      get t() { return W.fightT; }, get player() { return W.player; }, get boss() { return this.enemies().find(a => a.boss && alive(a)) || this.enemies().find(a => a.boss) || null; },
       enemies() { return W.stage.actors.filter(a => a.team === 'enemy' && !a.remove && (managed.includes(a) || managed.includes(a._cloneOf))); },
       allies() { return W.stage.actors.filter(a => a === W.player || a.team === 'ally' || a.vip); },
       objects() { return W.stage.actors.filter(a => a.team === 'object' && !a.remove); },
@@ -107,7 +107,7 @@
       hurt = false; parry = 0;
       // 只有第一、二、五、六、七部（p5_achievements.js）提供 battleWon；第三部使用 G.EXTRA.won → G.ach.emit
       if (G.ach && G.ach.enabled && typeof G.ach.battleWon === 'function') { c.on('hurt', () => { hurt = true; }); c.on('parry', ev => { if (ev.who === W.player) parry++; }); }
-      W.fightT = 0; W.shots = []; W.hazards = []; W.slow = 1; W.cine = null; G.time.clear(); G.fx.killTag('fight');
+      W.fightT = 0; W.shots = []; W.hazards = []; W.slow = 1; W.cine = null; if (W._cines) W._cines.length = 0; G.time.clear(); G.fx.killTag('fight');
       for (const a of managed) { a.remove = true; if (a.stand) a.stand.hide(); }
       prepareParty(); setupHud();
       if (checkpoint) { W.player.x = checkpoint.px; W.player.y = checkpoint.py; W.player.energy = checkpoint.energy; }
@@ -116,9 +116,9 @@
     }
 
     async function paused(fn, by) {
-      if (!active()) return; const old = W.cine; W.cine = { by: by || 'fight-event' };
+      if (!active()) return; const tok = G.enterCine ? G.enterCine(W, { by: by || 'fight-event' }) : (W.cine = { by: by || 'fight-event' });
       if (PART === 4) for (const a of W.stage.actors) G.combat.stopRush?.(a);
-      try { await guard(fn()); } finally { if (active()) W.cine = old || null; }
+      try { await guard(fn()); } finally { if (active()) { if (G.leaveCine) G.leaveCine(W, tok); else if (W.cine === tok) W.cine = null; } }
     }
 
     async function phase(e, i, q) {
@@ -204,7 +204,7 @@
             }
           } else { assist = true; assistLevel++; }
         }
-        attempt++; G.post.filter('sepia', null); W.cine = null; return true;
+        attempt++; G.post.filter('sepia', null); W.cine = null; if (W._cines) W._cines.length = 0; return true;
       }
     }
 
@@ -230,6 +230,11 @@
           if (!autowinArmed && G.dbg?.autowin?.has(spec.id)) { autowinArmed = true; c.autowin = true; G.defer(1.0, () => { if (active() && outcome == null) c.end(); }); }
           await guard(G.until(() => outcome || (!phaseBusy && !W.cine && !c.enemies().some(alive)))); if (!active()) break;
           if (outcome === 'lose') { lost = true; break; } if (outcome === 'win') break;
+          const waveFinishes = spawned.map(e => e._finishing).filter(Boolean);
+          if (waveFinishes.length) { await guard(Promise.all(waveFinishes)); if (!active()) break; }
+          if (wi + 1 < spec.waves.length) {
+            for (const e of spawned) if (!alive(e)) { e.remove = true; if (e.stand) e.stand.hide(); }
+          }
         }
         if (!active()) break;
         if (!spec.waves.length) { W.combat = true; G.battleScore?.update(c); await guard(G.until(() => outcome)); if (!active()) break; lost = outcome === 'lose'; }
@@ -246,7 +251,7 @@
         W.combat = false; W.free = false;
         if (PART === 3) for (const a of W.stage.actors) G.combat.settleRush(a);
         else if (PART === 4) for (const a of W.stage.actors) G.combat.stopRush?.(a);
-        W.free = previous.free; W.cine = null; W.stage.x0 = previous.x0; W.stage.x1 = previous.x1; W.shots = []; W.hazards = []; W.slow = 1; G.time.clear();
+        W.free = previous.free; W.cine = null; if (W._cines) W._cines.length = 0; W.stage.x0 = previous.x0; W.stage.x1 = previous.x1; W.shots = []; W.hazards = []; W.slow = 1; G.time.clear();
         for (const a of managed) { if (a.stand) a.stand.recall({ instant: true }); if (a.mem?.buzz?.stop) a.mem.buzz.stop(.05); }
         for (const a of managed) if (a.team === 'object' || a.team === 'npc') a.remove = true;
         for (const s of saved) {

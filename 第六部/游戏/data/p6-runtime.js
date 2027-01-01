@@ -288,8 +288,11 @@
             prewarn: false, words: false, lines: { start: 'jotaro_ts', end: 'jotaro_resume' },
           });
           // 触发纯时间暂停后立刻交还操作权，让玩家在时停中自由移动普攻，结束后统一结算累积伤害。
-          const w = G.world;
-          if (w && w.cine && w.cine.by === 'special-run') w.cine = null;
+          if (C && C.releaseCine) C.releaseCine();
+          else {
+            const w = G.world;
+            if (w && w.cine && w.cine.by === 'special-run') w.cine = null;
+          }
           if (p.state === 'special') { p.state = 'idle'; p.hold = false; if (p.play) p.play('idle'); }
           await done;
           return;

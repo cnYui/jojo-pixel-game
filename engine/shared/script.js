@@ -406,13 +406,22 @@
         const obs = (o.obstacles || []).map((ob) => Object.assign({ done: false }, ob));
         const props = obs.map((ob) => (ob.prop ? this.prop(Object.assign({ x: ob.x, y: ob.y }, ob.prop)) : null));
         st.camX = cam0; st.camTarget = cam0; W.focus = null;
-        p.x = cam0 + (o.rx || 110); p.y = o.y || p.y; p.z = 0; p.state = 'idle'; p.hold = false; p.hp = p.maxHp; p.invuln = 0;
+        p.x = cam0 + (o.rx || 110); p.y = o.y || p.y; p.z = 0; p.facing = 1; p.state = 'idle'; p.hold = false; p.hp = p.maxHp; p.invuln = 0;
         if (attempt > 0) await G.fade(0, 0.4);
         W.free = true;
         let t = 0, lost = false, finished = false;
         W.ticks.push((dt) => {
           t += dt;
+          const prevTarget = st.camTarget;
           st.camTarget = Math.min(o.endX, st.camTarget + (o.speed || 90) * dt);
+          const dTarget = st.camTarget - prevTarget;
+          if (dTarget > 0) {
+            W.move(p, dTarget, 0, true);
+            if (!(G.input && G.input.isDown && G.input.isDown('left')) && p.state === 'idle') p.facing = 1;
+          }
+          const vw = G.W || 320, minX = st.camX + 68, maxX = Math.min((st.x1 || o.endX + vw) - 8, st.camX + vw - 28);
+          if (p.x < minX) p.x = minX;
+          else if (p.x > maxX) p.x = maxX;
           if (st.camTarget >= o.endX && st.camX >= o.endX - 2) { finished = true; return true; }
           if (o.onTick) o.onTick(dt, t, obs);
           for (const ob of obs) {

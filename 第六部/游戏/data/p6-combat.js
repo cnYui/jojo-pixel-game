@@ -351,11 +351,13 @@
       // 浓雾伪装：覆盖主角附近，主角隐入雾中导致敌人丧失攻击目标，同时施放轻度雾压冲击
       const fxX = a.x, fxY = a.y;
       const fogRx = Math.round(Math.max(rx, 52));
-      zones.push({ uid, kind: 'fog', owner: a, x: fxX, y: fxY, rx: fogRx, ry: ry + 8, startT: c.t, until: c.t + 4.2 });
+      const isPucci = c.enemies().some(e => valid(e) && e.cid?.startsWith('p6_pucci-'));
+      const fogDur = isPucci ? 2.2 : 4.2;
+      zones.push({ uid, kind: 'fog', owner: a, x: fxX, y: fxY, rx: fogRx, ry: ry + 8, startT: c.t, until: c.t + fogDur });
       G.audio?.sfx?.('whoosh');
       for (const e of activeEnemies) {
         if (e.tele) e.tele = null;
-        e.mem.confusedUntil = Math.max(e.mem.confusedUntil || 0, c.t + 1.6);
+        e.mem.confusedUntil = Math.max(e.mem.confusedUntil || 0, c.t + (isPucci ? 1.0 : 1.6));
         if (Math.abs(e.x - fxX) <= fogRx + 14 && Math.abs(e.y - fxY) <= ry + 14) {
           G.combat.hit(a, e, { dmg: 12, push: 4, slot: 'technique', energy: 4, accent: '#e4f8ff' });
         }
@@ -423,22 +425,27 @@
       e._counter = false;
       if (e.mem?.dash) e.mem.dash = null;
       e.cool = 1.2;
+      const snailDur = e.cid?.startsWith('p6_pucci-') ? 1.7 : 3.0;
+      const eUntil = c.t + snailDur;
       e.mem.snailSavedAlpha = e.alpha == null ? 1 : e.alpha;
-      e.mem.snailUntil = until;
+      e.mem.snailUntil = eUntil;
       e.alpha = 0;
       e.stand?.hide?.();
-      e.stunT = Math.max(e.stunT || 0, 3.0);
+      e.stunT = Math.max(e.stunT || 0, snailDur);
       G.combat.hit(p, e, { dmg: 18, push: 0, slot: 'special', energy: 0, stop: 0, fxHit: 'heavy', accent: '#ffe478' });
       e.alpha = 0;
       e.state = 'idle';
-      e.stunT = Math.max(e.stunT || 0, 3.0);
+      e.stunT = Math.max(e.stunT || 0, snailDur);
       if (!window.JojoFx?.has?.('impacts/crit-hit')) {
         G.combat.fxAt('shockwave', { x: e.x, y: e.y - 10, r_max: 26, colour: '#ff90d8' }, p, .35);
       }
     }
-    // 立刻将操作权交还给玩家，让玩家在 3 秒蜗牛状态期间自由行动/连击
-    const w = G.world;
-    if (w?.cine?.by === 'special-run') w.cine = null;
+    // 立刻将操作权交还给玩家，让玩家在蜗牛状态期间自由行动/连击
+    if (C && C.releaseCine) C.releaseCine();
+    else {
+      const w = G.world;
+      if (w?.cine?.by === 'special-run') w.cine = null;
+    }
     if (p.state === 'special') { p.state = 'idle'; p.hold = false; p.play?.('idle'); }
   }
 
