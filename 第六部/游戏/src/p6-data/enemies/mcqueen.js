@@ -3,14 +3,14 @@
   id: 'mcqueen',
   name: '麦昆 · 通往地狱的公路',
   color: '#b8a48e',
-  hp: 450,
+  hp: 540,
   speed: 40,
   aiCool: 0.78,
   x: 405,
   moves: [
-    { name: '连带牵引', kind: 'pull', windup: 0.76, cooldown: 1.4, damage: 8, range: 150 },
-    { name: '撞壁反震', kind: 'rush', windup: 0.7, cooldown: 1.45, damage: 10, range: 148 },
-    { name: '牵连落点', kind: 'aim', windup: 0.72, cooldown: 1.42, damage: 9, range: 58 },
+    { name: '连带牵引', kind: 'pull', windup: 0.76, cooldown: 1.4, damage: 10, range: 150 },
+    { name: '撞壁反震', kind: 'rush', windup: 0.7, cooldown: 1.45, damage: 11, range: 148 },
+    { name: '牵连落点', kind: 'aim', windup: 0.72, cooldown: 1.42, damage: 10, range: 58 },
   ],
   iSkill: {
     name: '高压电弧传导',

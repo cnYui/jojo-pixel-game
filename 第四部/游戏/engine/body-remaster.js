@@ -17,7 +17,6 @@
   const observed = new Map();
   const sourceDraw = G.Atlas.prototype.draw;
   const aliases = { idle: 'idle', talk: 'idle', wait: 'idle', walk: 'walk', run: 'walk', dodge: 'dodge' };
-  let active = null;
 
   const artSpec = id => {
     const spec = art[id];
@@ -69,6 +68,7 @@
     if (!replacement) return false;
     // 不改 resolve、帧号、翻转或旋转。补偿 dy，避免把原逻辑像素的位移也一起缩小。
     const originalScale = options.scale || 1;
+    const active = G.Atlas.drawingActor;
     const top = active?.person.atlas === source ? active.person.topPx() : source.topPx();
     const scale = originalScale * top / spec.heightPx;
     sourceDraw.call(replacement, context, logical, frame, x, y + pose.dy * (originalScale - scale), { ...options, scale });
@@ -107,25 +107,14 @@
     return data;
   }
 
-  const sourceActorDraw = G.Actor.prototype.draw;
-  const sourceDrawGhosts = G.Actor.prototype.drawGhosts;
-  G.Actor.prototype.draw = function (...args) {
-    const outer = active;
-    active = { person: this, ghost: false };
-    try { return sourceActorDraw.apply(this, args); } finally { active = outer; }
-  };
-  G.Actor.prototype.drawGhosts = function (...args) {
-    const outer = active;
-    active = { person: this, ghost: true };
-    try { return sourceDrawGhosts.apply(this, args); } finally { active = outer; }
-  };
-
+  // 绘制上下文由 engine/shared/world.js 的 Actor.draw / drawGhosts 原生维护在 G.Atlas.drawingActor，不再覆写 Actor 原型。
   G.Atlas.prototype.draw = function (context, logical, frame, x, y, options = {}) {
     // 变装先查同源状态动作；未覆盖状态仍保留原图，避免误用默认造型的移动包。
     if (options.skin) {
       if (drawAction(this, context, logical, frame, x, y, options)) return;
       return sourceDraw.call(this, context, logical, frame, x, y, options);
     }
+    const active = G.Atlas.drawingActor;
     const person = active?.person;
     const name = aliases[logical];
     const data = name && person?.atlas === this && prepare(person.cid);
@@ -152,7 +141,7 @@
   };
 
   const sourcePix = G.Atlas.prototype.pix;
-  const smallPixels = new Map();
+  const smallPixels = G.px.lru(128);
   G.Atlas.prototype.pix = function (logical, frame, flip) {
     if (!art[this.id]) return sourcePix.call(this, logical, frame, flip);
     const pose = this.resolve(logical);
@@ -161,22 +150,11 @@
     // 像素特效调用约定是旧实机像素；把新图等比投回该尺度，避免地图小人和火焰突然变大。
     const ratio = (this.m.top ?? this.py - 4) / artSpec(this.id).heightPx;
     const key = `${this.id}/${pose.name}/${frame ?? pose.f ?? 0}/${!!flip}/${pose.flip}`;
-    if (smallPixels.has(key)) return smallPixels.get(key);
+    const hit = smallPixels.get(key);
+    if (hit) return hit;
     const pixels = sourcePix.call(replacement, logical, frame, flip);
     if (!pixels) return sourcePix.call(this, logical, frame, flip);
-    const w = Math.max(1, Math.round(pixels.w * ratio));
-    const h = Math.max(1, Math.round(pixels.h * ratio));
-    const ox = Math.round(pixels.ox * ratio), oy = Math.round(pixels.oy * ratio);
-    const u32 = new Uint32Array(w * h);
-    for (let row = 0; row < h; row++) for (let col = 0; col < w; col++) {
-      const x = Math.floor((col - ox + .5) / ratio + pixels.ox);
-      const y = Math.floor((row - oy + .5) / ratio + pixels.oy);
-      if (x >= 0 && x < pixels.w && y >= 0 && y < pixels.h) u32[row * w + col] = pixels.u32[y * pixels.w + x];
-    }
-    const output = { u32, w, h, ox, oy };
-    if (smallPixels.size >= 128) smallPixels.delete(smallPixels.keys().next().value);
-    smallPixels.set(key, output);
-    return output;
+    return smallPixels.set(key, G.px.scaleCell(pixels, ratio));
   };
 
   const loadPortrait = G.loadRemasteredPortrait;

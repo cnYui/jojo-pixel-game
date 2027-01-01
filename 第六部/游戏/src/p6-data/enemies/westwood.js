@@ -4,14 +4,14 @@
   name: '威斯伍德',
   lead: 'jolyne',
   color: '#938077',
-  hp: 600,
+  hp: 720,
   speed: 46,
   aiCool: 0.68,
   x: 392,
   moves: [
-    { name: '看守冲撞', kind: 'rush', windup: 0.68, cooldown: 1.1, damage: 14, range: 136 },
-    { name: '行星波动·陨石落点', kind: 'aim', windup: 0.82, cooldown: 1.15, damage: 16, range: 54 },
-    { name: '囚室格斗横肘', kind: 'line', windup: 0.54, cooldown: 1.12, damage: 12, range: 110 },
+    { name: '看守冲撞', kind: 'rush', windup: 0.68, cooldown: 1.1, damage: 15, range: 136 },
+    { name: '行星波动·陨石落点', kind: 'aim', windup: 0.82, cooldown: 1.15, damage: 18, range: 54 },
+    { name: '囚室格斗横肘', kind: 'line', windup: 0.54, cooldown: 1.12, damage: 13, range: 110 },
   ],
   iSkill: {
     name: '斜掠火流星',

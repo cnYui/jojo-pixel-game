@@ -224,16 +224,20 @@
       const gs = this.ghosts, n = gs.length;
       if (!n || !this.visible) return;
       const col = this.ghostCol(), dy = this._pivotDy();
-      for (let i = 0; i < n; i++) {
-        const gh = gs[i], age = this.ownT - gh.t;
-        if (age >= GHOST_LIFE || age < 0) continue;
-        const base = n > 1 ? 0.2 + (0.55 - 0.2) * (i / (n - 1)) : 0.55;
-        const dth = base * (1 - age / GHOST_LIFE);
-        if (dth <= 0.03) continue;
-        this.atlasFor(gh.anim).draw(g, gh.anim, gh.frame, gh.x - camX, gh.y - gh.z - camY + dy, {
-          flip: gh.facing < 0, scale: gh.scale, skin: gh.skin, tint: { color: col, k: 0.45 }, dither: dth,
-        });
-      }
+      const outerActor = G.Atlas && G.Atlas.drawingActor;
+      if (G.Atlas) G.Atlas.drawingActor = { person: this, ghost: true };
+      try {
+        for (let i = 0; i < n; i++) {
+          const gh = gs[i], age = this.ownT - gh.t;
+          if (age >= GHOST_LIFE || age < 0) continue;
+          const base = n > 1 ? 0.2 + (0.55 - 0.2) * (i / (n - 1)) : 0.55;
+          const dth = base * (1 - age / GHOST_LIFE);
+          if (dth <= 0.03) continue;
+          this.atlasFor(gh.anim).draw(g, gh.anim, gh.frame, gh.x - camX, gh.y - gh.z - camY + dy, {
+            flip: gh.facing < 0, scale: gh.scale, skin: gh.skin, tint: { color: col, k: 0.45 }, dither: dth,
+          });
+        }
+      } finally { if (G.Atlas) G.Atlas.drawingActor = outerActor; }
     }
     draw(g, camX, camY, o = {}) {
       if (!this.visible || this.alpha <= 0) return;
@@ -257,10 +261,14 @@
         flip, scale: sc, rot: this.rot, alpha, flash: this.flashNow(), tint: this.tint,
         outline: o.outline || this.outline, skin: this.skin, sil: o.sil, backlit: o.backlit, rim: o.rim, dither: o.dither,
       };
-      if (window.JOJO_HIT_REACTIONS?.drawCombatActor(g, this, sx, sy, dopt)) return;
-      const sq = this.squashNow();
-      if (sq && !this.rot && !at.missing && at.ready() && !at.resolve(this.anim, this.skin).rot) squashDraw(g, at, this.anim, fr, sx, sy, dopt, sq);
-      else at.draw(g, this.anim, fr, sx, sy, dopt);
+      const outerActor = G.Atlas && G.Atlas.drawingActor;
+      if (G.Atlas) G.Atlas.drawingActor = { person: this, ghost: false };
+      try {
+        if (window.JOJO_HIT_REACTIONS?.drawCombatActor(g, this, sx, sy, dopt)) return;
+        const sq = this.squashNow();
+        if (sq && !this.rot && !at.missing && at.ready() && !at.resolve(this.anim, this.skin).rot) squashDraw(g, at, this.anim, fr, sx, sy, dopt, sq);
+        else at.draw(g, this.anim, fr, sx, sy, dopt);
+      } finally { if (G.Atlas) G.Atlas.drawingActor = outerActor; }
     }
     // 受击白闪的 alpha：轻击是随世界时间衰减的 this.flash；重击（combat.hit 记的 _flashFx）按界面时钟：
     //   满亮 hold 帧再线性衰减 decay 帧（界面时钟不被全局顿帧冻住，闪白正好落在顿帧的冻结画面里）；两者取大

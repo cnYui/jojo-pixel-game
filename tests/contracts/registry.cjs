@@ -1,9 +1,9 @@
 // 用独立小数据验证失败路径，避免真实旧表的历史缺项把契约测试变成只检查启动。
 'use strict';
 const assert = require('node:assert/strict');
-const { createRegistry } = require('../../engine/registry.js');
-require('../../engine/registry-validators.js');
-const { importLegacy, exportLegacy } = require('../../engine/legacy-g-adapter.js');
+const { createRegistry } = require('../../engine/shared/registry.js');
+require('../../engine/shared/registry-validators.js');
+const { importLegacy, exportLegacy } = require('../../engine/shared/legacy-g-adapter.js');
 let count = 0;
 function test(name, run) { run(); count++; console.log('PASS：' + name); }
 const asset = { id: 'hero_front', kind: 'portrait', path: 'assets/front.png', source: 'test', license: 'test', reuseScope: 'part_only' };

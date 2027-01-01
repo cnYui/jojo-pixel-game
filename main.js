@@ -388,8 +388,8 @@
   };
   G.goTitle = async route => {
     reset(); G.curChapter = null; G.setScene(titleScene);
-    // 公开包没有用户标题曲，沿用仓库内的芯片音乐。
-    G.audio.music(!DEMO && G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
+    // 公开包没有用户标题曲，沿用仓库内的芯片音乐；若包内登记了 title_song（含小红书试玩版/233/爱奇艺），统一优先播放。
+    G.audio.music(G.D.audio.music.title_song ? 'title_song' : 'title', { fade: 1.5 });
     const token = ++menuTask; titleMenu(token, route).catch(showError);
   };
   G.playFrom = async idx => {

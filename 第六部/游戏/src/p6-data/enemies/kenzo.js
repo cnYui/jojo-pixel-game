@@ -4,7 +4,7 @@
   name: '健藏',
   lead: 'ff',
   color: '#967b59',
-  hp: 650,
+  hp: 760,
   speed: 52,
   aiCool: 0.66,
   x: 392,
@@ -21,9 +21,9 @@
     ],
   },
   moves: [
-    { name: '龙之梦·凶位', kind: 'trap', windup: 0.88, cooldown: 1.18, damage: 13, range: 58 },
-    { name: '踏位突手', kind: 'rush', windup: 0.68, cooldown: 1.2, damage: 16, range: 132 },
-    { name: '八卦掌震环', kind: 'ring', windup: 0.64, cooldown: 1.25, damage: 13, range: 128 },
+    { name: '龙之梦·凶位', kind: 'trap', windup: 0.88, cooldown: 1.18, damage: 14, range: 58 },
+    { name: '踏位突手', kind: 'rush', windup: 0.68, cooldown: 1.2, damage: 17, range: 132 },
+    { name: '八卦掌震环', kind: 'ring', windup: 0.64, cooldown: 1.25, damage: 14, range: 128 },
   ],
   iSkill: {
     name: '龙之梦·空间折跃断掌',

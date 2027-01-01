@@ -269,6 +269,25 @@
   const partTitleName = episode ? episode.title : part6 ? '石之海' : '黄金之风';
   const listed = (new RegExp('^' + partTitleName + '(像素剧场.*)$').exec(document.title) || [])[1] || null;
   const titleAccent = episode ? episode.theme.menuOn : part6 ? '#d9f5ff' : '#ffe070';
+  // 缓存 1px 四向金色剪影光晕，避免标题页每帧重算 pixels。
+  let goldGlowCache = { img: null, canvas: null };
+  function titleGoldGlow(img) {
+    if (goldGlowCache.img === img && goldGlowCache.canvas) return goldGlowCache.canvas;
+    const c = document.createElement('canvas');
+    c.width = img.width + 2;
+    c.height = img.height + 2;
+    const k = c.getContext('2d');
+    k.imageSmoothingEnabled = false;
+    k.drawImage(img, 1, 0);
+    k.drawImage(img, 1, 2);
+    k.drawImage(img, 0, 1);
+    k.drawImage(img, 2, 1);
+    k.globalCompositeOperation = 'source-in';
+    k.fillStyle = '#ffd860';
+    k.fillRect(0, 0, c.width, c.height);
+    goldGlowCache = { img, canvas: c };
+    return c;
+  }
   const titleScene = {
     name: 'title', frozen: false,
     update(dt) { G.ui.update(dt); },
@@ -294,7 +313,17 @@
         }
         G.atlas('jolyne').draw(g, 'idle', frame, 173, 155, { scale: 2.37 });
       } else {
-        G.atlas('goldexp').draw(g, 'idle', 0, 142, 146 + bob, { scale: 2.12, aura: { color: '#ffd860', t, alpha: .45 } });
+        const ge = G.image('ui/title5/goldexp_idle');
+        if (G.ready(ge)) {
+          const dx = 140 - Math.round(ge.width / 2), dy = 148 + bob - ge.height;
+          g.save();
+          g.globalAlpha = .34 + .16 * Math.sin(t * 2.6);
+          g.drawImage(titleGoldGlow(ge), dx - 1, dy - 1);
+          g.restore();
+          g.drawImage(ge, dx, dy);
+        } else {
+          G.atlas('goldexp').draw(g, 'idle', 0, 142, 146 + bob, { scale: 2.12, aura: { color: '#ffd860', t, alpha: .45 } });
+        }
         G.atlas('giorno').draw(g, 'pose', frame, 173, 155, { scale: 2.16 });
       }
     },

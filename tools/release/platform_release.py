@@ -251,7 +251,8 @@ def build_zip(args, profile, source, provenance, work, destination, esbuild):
                         if (args.adapter_dir / name).is_file()}
         report = build(args.part, platform, destination, source=source, template=args.template,
                        work=work, esbuild=esbuild, audio_recipe=args.audio_recipe,
-                       source_commit=commit, profile=profile, adapters=adapters, release_info=provenance)
+                       source_commit=commit, profile=profile, adapters=adapters, release_info=provenance,
+                       title_source=args.title_source, title_kbps=config.get('title_kbps', config['audio_kbps']))
         output = destination / f'{args.part}-{platform}.zip'
         with zipfile.ZipFile(output) as package:
             adapter_hashes = {name: hashlib.sha256(package.read(name)).hexdigest() for name in sorted(paths)}
@@ -282,6 +283,9 @@ def build_package(args):
         raise ValueError('版本号应类似 1.0.14')
     if args.platform == 'xhs' and args.title_source is None:
         raise ValueError('小红书版本需要通过 --title-source 提供本地标题曲')
+    if args.title_source is None and not getattr(args, 'no_title_song', False):
+        import release_common
+        args.title_source = release_common.resolve_title_source(args.part)
     out = args.out.resolve()
     if not out.is_relative_to(ROOT.resolve()):
         raise ValueError('发行构建产物请放在当前克隆的发布目录')
@@ -413,6 +417,7 @@ def main():
     build.add_argument('--audio-recipe', type=Path, required=True)
     build.add_argument('--esbuild', type=Path)
     build.add_argument('--title-source', type=Path)
+    build.add_argument('--no-title-song', action='store_true', help='跳过自动查找本机标题曲')
     build.add_argument('--adapter-dir', type=Path)
     build.add_argument('--out', type=Path, default=ROOT / '发布/platform-release')
     build.set_defaults(run=build_package)

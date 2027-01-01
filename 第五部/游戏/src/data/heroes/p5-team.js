@@ -15,7 +15,7 @@
   ];
   P.heroRows = rows;
   // 有效输出系数覆盖拳、弹体与必杀，防止多发子弹和毒雾越过统一结算。
-  P.output={giorno:1,bucciarati:1,abbacchio:1,trish:1,mista:1,narancia:1,fugo:1,doppio:1,requiem:1};
+  P.output={giorno:1,bucciarati:1,abbacchio:1,trish:1,mista:1,narancia:1,fugo:1,doppio:1,requiem:1.18};
   for (const [cid,hp,standId,word,accent] of rows) {
     const ranged = cid === 'mista' || cid === 'narancia';
     const combo = ['J1','J2','J3'].map((slot,i) => {
@@ -26,6 +26,7 @@
         dmg: [10,10,18][i],
         dur: cid === 'fugo' ? .38 : .34,
       }, ranged ? {melee:false, dmg:0, stand:'rush', fireAt: [.08,.15,.22],
+        fireSfx:{name:'gunshot',vol:.36},
         shot:{kind:'bullet',speed:300,dmg:cid === 'mista' ? 4 : 3, range:260,
           colour:accent,hitR:[4,7,18],push:0}, stopAll:0, step:0} : {});
       G.MOVES[key] = ranged ? move : G.boxing.move(move, ['box_jab','box_cross','box_upper'][i]);
@@ -36,9 +37,9 @@
     G.MOVES[fin] = ranged ? finisher : G.boxing.move(finisher, 'box_finish');
     G.KITS[cid] = { hp, speed:cid === 'narancia' ? 72.6 : 66, standId, combo,
       guard:{pose:'block'},parry:{effect:'reflect'},dodge:cid === 'bucciarati' ? {dist:72} : {},
-      rush:{tick:ranged ? .12 : 4/60,dmg:cid === 'requiem' ? 5 : 4,
+      rush:{tick:ranged ? .12 : 4/60,dmg:cid === 'requiem' ? 6 : 4,
         push:0,reach:[0,cid === 'bucciarati' ? 60 : 52],depth:12,word,accent,
-        hitSfx:'punch',finisher:fin,...(ranged ? {chase:false,shot:{kind:'bullet',speed:300,
+        hitSfx:'punch',finisher:fin,...(ranged ? {chase:false,fireSfx:{name:'gunshot',vol:.32},shot:{kind:'bullet',speed:300,
           dmg:4,range:260,colour:accent,push:0,hitR:[4,7,18]}}
           : {pose:'box_rush',...((cid === 'giorno' || cid === 'requiem') ? {fx:'fists',fist:standId} : {})})},
     };

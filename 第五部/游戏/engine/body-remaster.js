@@ -13,9 +13,8 @@
   const sourcePix = G.Atlas.prototype.pix;
   const sourceHead = G.head;
   const sourceHeadSize = G.headSize;
-  const aliases = { idle: 'idle', talk: 'idle', wait: 'idle', walk: 'walk', run: 'walk', dodge: 'dodge' };
+  const aliases = { idle: 'idle', pose: 'idle', talk: 'idle', wait: 'idle', walk: 'walk', run: 'walk', dodge: 'dodge' };
   const extras = { sit_back: 'sit', sit_chair: 'sit', seated: 'sit', beg: 'kneel', getup: 'getup', down: 'down' };
-  let active = null;
 
   function rangeAt(clip, age, loop) {
     const last = clip[clip.length - 1];
@@ -71,7 +70,7 @@
     const actorActions = actions[atlas.id]?.actions;
     const key = name === 'down' && original.rot ? 'down' : actorActions?.[name] ? name : original.name;
     const clip = actorActions?.[key];
-    const motion = (actorActions?.[name] ? null : aliases[logical] || aliases[original.name]);
+    const motion = ((name !== 'pose' && actorActions?.[name]) ? null : aliases[logical] || aliases[original.name]);
     if (motion && !((logical === 'walk' || logical === 'run') && original.name === 'idle')) {
       const frames = data.clips[motion];
       const length = frames[frames.length - 1].until;
@@ -95,20 +94,9 @@
     return { row: name, col };
   }
 
-  const sourceActorDraw = G.Actor.prototype.draw;
-  const sourceDrawGhosts = G.Actor.prototype.drawGhosts;
-  G.Actor.prototype.draw = function (...args) {
-    const outer = active;
-    active = { person: this, ghost: false };
-    try { return sourceActorDraw.apply(this, args); } finally { active = outer; }
-  };
-  G.Actor.prototype.drawGhosts = function (...args) {
-    const outer = active;
-    active = { person: this, ghost: true };
-    try { return sourceDrawGhosts.apply(this, args); } finally { active = outer; }
-  };
-
+  // 绘制上下文由 engine/shared/world.js 的 Actor.draw / drawGhosts 原生维护在 G.Atlas.drawingActor，不再覆写 Actor 原型。
   G.Atlas.prototype.draw = function (context, logical, frame, x, y, options = {}) {
+    const active = G.Atlas.drawingActor;
     const person = active?.person.atlas === this ? active.person : null;
     const next = select(this, logical, frame, options.skin, person, active?.ghost || !!context.captureHitSource);
     if (!next?.sheet?.ready()) return sourceDraw.call(this, context, logical, frame, x, y, options);
@@ -131,17 +119,7 @@
     const { row, col } = cell(next);
     const pix = sourcePix.call(next.sheet, row, col, next.down ? !!flip : !!flip !== next.original.flip);
     if (!pix) return pix;
-    const ratio = this.topPx() / next.data.heightPx;
-    const w = Math.max(1, Math.round(pix.w * ratio)), h = Math.max(1, Math.round(pix.h * ratio));
-    const u32 = new Uint32Array(w * h);
-    for (let y = 0; y < h; y++) {
-      const sy = Math.min(pix.h - 1, Math.floor((y + .5) * pix.h / h));
-      for (let x = 0; x < w; x++) {
-        const sx = Math.min(pix.w - 1, Math.floor((x + .5) * pix.w / w));
-        u32[y * w + x] = pix.u32[sy * pix.w + sx];
-      }
-    }
-    return { u32, w, h, ox: Math.round(pix.ox * ratio), oy: Math.round(pix.oy * ratio) };
+    return G.px.scaleCell(pix, this.topPx() / next.data.heightPx, { centered: true });
   };
   // 路人与警官没有独立正脸素材；对白与 HUD 应继续显示同一套新版衣发。
   G.head = (id, expr) => actions[id]?.head ? [G.image(prepare(id).headKey)] : sourceHead(id, expr);

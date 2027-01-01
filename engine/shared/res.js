@@ -107,16 +107,21 @@
       scripts[src] = p;
       return p;
     },
-    // 一组 key 全部建 Image 并 decode()（失败的记 missingImg，不抛）
+    // 一组 key 分批建 Image 并 decode()（防止移动端大图并发解码被拒；失败的记 missingImg，不抛）
     preloadKeys(keys, onProgress) {
       const list = keys || [];
       let done = 0;
       const total = list.length;
       if (!total) { if (onProgress) onProgress(0, 0); return Promise.resolve(); }
-      return Promise.all(list.map((k) => decodeOne(k).then(() => {
-        done++;
-        if (onProgress) onProgress(done, total);
-      }))).then(() => undefined);
+      const BATCH = 6;
+      return (async () => {
+        for (let start = 0; start < total; start += BATCH) {
+          await Promise.all(list.slice(start, start + BATCH).map((k) => decodeOne(k).then(() => {
+            done++;
+            if (onProgress) onProgress(done, total);
+          })));
+        }
+      })();
     },
     // 解码某个已加载的图片包里的全部图片（img_core.js 由 index.html 直接加载，启动时调这个）
     preloadPack(name, onProgress) {

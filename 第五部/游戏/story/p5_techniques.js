@@ -276,6 +276,7 @@
       case 'mista': gun(c,true);break;
       case 'narancia': {
         act(c,'attack',.6);
+        G.audio.sfx('gunshot',{vol:.42});
         for(let i=0;i<4;i++) c.shoot(p,{kind:'bullet',speed:205,dmg:6,push:0,colour:'#ffa665',ang:(p.facing<0?Math.PI:0)+(i-1.5)*.035},{x:p.x+p.facing*(8+i*7),y:p.y,z:20});
         break;
       }
@@ -413,7 +414,7 @@
     if(a.trance) {
       const q=a.trance;e.x=q.x;e.y=q.y;e.rootT=.07;e.stunT=.07;e._push=null;
       const ticks=Math.min(10,Math.floor((c.t-q.start+.00001)/.5));
-      while(q.count<ticks){hit(c,e,11);q.count++;}
+      while(q.count<ticks){hit(c,e,14);q.count++;}
       if(c.t+.00001>=q.end){e.frozen=q.frame;e.stunT=e.rootT=0;a.trance=null;}
       return true;
     }

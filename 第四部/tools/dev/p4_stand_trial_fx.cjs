@@ -55,7 +55,7 @@ function setup(id = 'harvest', options = {}) {
   }; } });
   const context = vm.createContext({ window: { G }, console, document: { createElement: canvas } });
   if (options.pixel !== undefined) {
-    if (options.pixel) vm.runInContext(source('engine/vendor/pixelfx-jojo.js'), context);
+    if (options.pixel) vm.runInContext(fs.readFileSync(path.resolve(game, '../../engine/shared/vendor/pixelfx-jojo.js'), 'utf8'), context);
     vm.runInContext(source('engine/jojo-pixelfx.js'), context);
     const fx = context.window.JojoFx, spawn = fx.spawn;
     fx.spawn = (id, o) => { const h = spawn(id, o); if (h) fxSpawns.push({ id, o, h, frame: s.frame }); return h; };
@@ -279,7 +279,7 @@ check('原AI仍每2.5秒一次cast，每第四次替换，其他pattern不调用
   s.G.P4.modes.__cast(s.c, s.e, s.p, { moves: ['TEST'] }); assert.equal(calls, 4);
 });
 check('pixelfx依赖顺序、MIT原文和第四部发行登记', () => {
-  const html = source('index.html'), files = ['engine/vendor/pixelfx-jojo.js', '../../engine/shared/jojo-pixelfx.js', 'engine/stand-trial-fx.js'];
+  const html = source('index.html'), files = ['../../engine/shared/vendor/pixelfx-jojo.js', '../../engine/shared/jojo-pixelfx.js', 'engine/stand-trial-fx.js'];
   files.forEach(file => assert.equal(html.split('src="' + file + '"').length - 1, 1));
   assert(html.indexOf(files[0]) < html.indexOf(files[1]) && html.indexOf(files[1]) < html.indexOf(files[2]));
   const license = source('engine/vendor/pixelfx-LICENSE.txt');

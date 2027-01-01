@@ -14,11 +14,11 @@
     b_p5_ch6_3:   [950,  [.6,.3],  ['dash','shot','sweep']],
     b_p5_ch7_2:   [1000, [.5],     ['blink','jab','dash']],
     b_p5_ch7_3:   [1040, [.75],    ['shot','zones','sweep']],
-    b_p5_ch7_4:   [1150, [.7],     ['blink','dash','sweep']],
+    b_p5_ch7_4:   [1250, [.7],     ['blink','dash','sweep']],
     b_p5_ch8_2:   [1080, [.6,.3],  ['blink','rain','grab']],
     b_p5_final_1: [1150, [.5],     ['rain','shot','zones']],
     b_p5_final_2: [1200, [.5],     ['blink','jab','dash']],
-    b_p5_final_5: [1350, [.66,.33],['blink','grab','sweep']],
+    b_p5_final_5: [1520, [.66,.33],['blink','grab','sweep']],
   };
   B.intervals = [2.6, 2.1, 1.7];
   B.tunedIntervals = {
@@ -89,7 +89,7 @@
     ['ghiaccio','加丘','白色相簿','WHITE ALBUM','#82dafa','滑冰冲撞',13,'极寒冰锥',{dmg:8,n:2,spread:10,kind:'ice',speed:225,cd:3.6,sfxHit:'stab'},'哭泣折射冰',9,'白色相簿·凝结冰域','pool',22,{n:3,spread:16,speed:225}],
     ['clash','斯夸罗','冲突','CLASH','#70c7e6','闪现撕咬',13,'激流牙弹',{dmg:13,kind:'fang',speed:230,cd:3.6,sfxHit:'slash'},'狂鲨急袭',25,'冲突·水洼群袭','bubbles',19],
     ['tiziano','提查诺','面部特写','TALKING HEAD','#db9bc2','舌鞭抽击',12,'谎言缚弹',{dmg:11,kind:'lash',speed:205,cd:4.0},'失控绞袭',24,'面部特写·反话指令','counter',18],
-    ['diavolo','迪亚波罗','绯红之王','KING CRIMSON','#f26b7d','绯红手刀',15,'断时刃波',{dmg:15,kind:'slash',speed:245,cd:3.4,sfxHit:'slash'},'因果抹除重斩',28,'绯红之王·删时反击','erase',24],
+    ['diavolo','迪亚波罗','绯红之王','KING CRIMSON','#f26b7d','绯红手刀',17,'断时刃波',{dmg:17,kind:'slash',speed:245,cd:3.4,sfxHit:'slash'},'因果抹除重斩',31,'绯红之王·删时反击','erase',27],
     ['risotto','里苏特','金属制品','METALLICA','#b9ccd5','磁铁剪刃',13,'凝铁飞针',{dmg:6,n:3,spread:14,kind:'blade',speed:225,cd:3.6,sfxHit:'slash'},'血铁齐刃',7,'金属制品·铁刃齐鸣','rain',21,{n:4,spread:18,speed:225}],
     ['cioccolata','乔可拉特','青春岁月','GREEN DAY','#a7dc79','手术刀连砍',13,'绿霉孢弹',{dmg:7,n:2,spread:14,kind:'spore',speed:195,cd:3.8},'腐朽霉雨',9,'青春岁月·霉菌扩散','mold',19,{n:3,spread:18,speed:205}],
     ['secco','塞可','绿洲','OASIS','#cf9c6b','液地肘击',14,'碎石吐弹',{dmg:8,n:2,spread:10,kind:'mud',speed:230,cd:3.4},'泥涌强袭',26,'绿洲·软地潜袭','chase',21],
