@@ -20,7 +20,7 @@
     oldInit(c,cfg);const d=c.data,e=c.boss;
     Object.assign(d,{age:0,ice:[140,330,520].map(x=>({x,y:163,ready:0})),hooks:[],hookQueue:[],cubes:[],puddles:[180,300,420],reverseNext:7});
     if(cfg.enemy==='squalo'){e.x=180;e.y=166;d.targetX=180;d.targetY=166;}
-    if(cfg.enemy==='ghiaccio')e.dmgMul=(who,att)=>c.t<d.ventUntil?1.5:(!att||(att.x-who.x)*who.facing>=0?.2:1);
+    if(cfg.enemy==='ghiaccio')e.dmgMul=(who,att)=>c.t<d.ventUntil?1.75:(!att||(att.x-who.x)*who.facing>=0?.35:1);
     if(cfg.enemy==='babyface'){
       c.on('hit',({att,t})=>{if(att===c.player&&t===e&&d.hidden)G.S.mark('p5_cube_reveal');});
     }
@@ -85,7 +85,7 @@
       if(d.skate&&c.t>=d.skate.at){
         e.x=d.skate.x;e.y=d.skate.y;
         const wall=Math.min(e.x-c.spec.arena[0],c.spec.arena[1]-e.x)<20;
-        if(wall){d.dash=null;d.blink=null;d.shot=null;e.tele=null;e.atk=null;e.state='idle';d.ventUntil=c.t+3;e.rootT=3;e.facing=e.x<100?-1:1;d.vents=(d.vents||0)+1;G.S.mark('p5_ice_vent');}
+        if(wall){d.dash=null;d.blink=null;d.shot=null;e.tele=null;e.atk=null;e.state='idle';d.ventUntil=c.t+3.6;e.rootT=3.6;e.facing=e.x<100?-1:1;d.vents=(d.vents||0)+1;G.S.mark('p5_ice_vent');}
         d.skate=null;d.nextMechanism=c.t+2.5;
       }
       if(e.phaseI>=2){
@@ -153,19 +153,19 @@
     oldDraw(at,t,g,c);const d=c.data;
     if(d.mechanism==='prosciutto'){
       for(const q of d.ice)if(q.ready<=c.t)at(q.x,q.y,h=>{G.ui.sheet(h,'ice',0,0,0,1.4);G.f12.draw(h,'E',0,-20,'#e8f6ff',{align:'center',outline:'#182033'});});
-      P.panel(g,'靠近冰块按 E 降温',16,70,608);
+      P.panel(g,'靠近冰块按 E 降温',16,78,608);
     }
     if(d.mechanism==='babyface'&&d.hidden)for(let i=0;i<3;i++)at(i===d.real?d.targetX:d.objects[i],160,h=>G.ui.sheet(h,'shoe',0,0,0,1.8));
     if(d.mechanism==='ghiaccio'){
-      P.panel(g,c.t<d.ventUntil?'通气孔暴露！三秒内开火':'把加丘引到公路边缘，冲撞后射击后颈。',16,70,608);
+      P.panel(g,c.t<d.ventUntil?'通气孔暴露！抓紧开火射击后颈':'把加丘引到公路边缘，冲撞后射击后颈。',16,78,608);
       if(c.t<d.ventUntil)at(c.boss.x,c.boss.y-30,h=>{h.strokeStyle='#ffe3a0';h.beginPath();h.arc(0,0,5,0,Math.PI*2);h.stroke();});
     }
-    if(d.mechanism==='squalo')P.panel(g,d.hidden?'观察水洼的波纹，冲突正在换位':'冲突浮出水面，现在可以射击！',16,70,608);
+    if(d.mechanism==='squalo')P.panel(g,d.hidden?'观察水洼的波纹，冲突正在换位':'冲突浮出水面，现在可以射击！',16,78,608);
     if(d.mechanism==='tiziano'){
       P.nonhumanAttacks.drawTalkingHead(at,c);
-      if(d.reverseAt||c.player.controlReverseUntil>G.clk.world)P.panel(g,d.reverseAt?'反话！'+Math.ceil(d.reverseAt-c.t)+' 秒后左右反转':'反话生效：左右操作反转',16,70,608);
+      if(d.reverseAt||c.player.controlReverseUntil>G.clk.world)P.panel(g,d.reverseAt?'反话！'+Math.ceil(d.reverseAt-c.t)+' 秒后左右反转':'反话生效：左右操作反转',16,78,608);
     }
-    if(usesErase(c)&&d.erasing)P.panel(g,'残影是删除时间后的落点，落地后立刻闪避！',16,70,608);
+    if(usesErase(c)&&d.erasing)P.panel(g,'残影是删除时间后的落点，落地后立刻闪避！',16,78,608);
     if(d.redUntil>c.t){g.fillStyle='#dc405033';g.fillRect(0,0,640,360);}
   };
 })();
@@ -282,20 +282,20 @@
   B.draw=(at,t,g,c)=>{
     draw(at,t,g,c);if(!owned(c))return;const d=c.data,e=c.boss;
     if(d.mechanism==='risotto'){
-      P.panel(g,d.grab?'连按 J 吐出刀片！':d.hidden?'铁砂隐身：预见红框提前一点二秒，离开红框。':c.t<d.exposedUntil?'飞机照出里苏特！趁现身攻击。':'看预见躲落点，飞机掠过后近身。',16,70,608);
+      P.panel(g,d.grab?'连按 J 吐出刀片！':d.hidden?'铁砂隐身：预见红框提前一点二秒，离开红框。':c.t<d.exposedUntil?'飞机照出里苏特！趁现身攻击。':'看预见躲落点，飞机掠过后近身。',16,78,608);
       P.nonhumanAttacks.drawMetallica(at,c);
       if(d.forecast&&d.forecast.until>c.t)at(d.forecast.x,d.forecast.y,k=>{k.strokeStyle='#ff6d88';k.strokeRect(-23,-48,46,48);});
       if(c.t<d.exposedUntil)at(e.x-70+(c.t%2)*70,85,k=>G.atlas('aerosmith').draw(k,'idle',t,0,0));
     }
     if(d.mechanism==='cioccolata'){
-      P.panel(g,'向下会累积霉菌，向上或停步消退。',16,70,608);
+      P.panel(g,'向下会累积霉菌，向上或停步消退。',16,78,608);
       for(let x=60;x<c.spec.arena[1];x+=65)at(x,179,k=>G.ui.sheet(k,'mold',0,0,0,1.3));
       at(220+Math.sin(t*.5)*90,66,k=>{G.ui.sheet(k,'razors',0,0,0,1.1);});
     }
-    if(d.mechanism==='secco')P.panel(g,d.hidden?'潜地循声：松开方向，站稳一秒引它露头。':'塞可露头！趁它听不清时近身。',16,70,608);
+    if(d.mechanism==='secco')P.panel(g,d.hidden?'潜地循声：松开方向，站稳一秒引它露头。':'塞可露头！趁它听不清时近身。',16,78,608);
     if(final(c)){
       const label=e.phaseI===0?'时间删除：看残影，落地立刻 K 换道。':e.phaseI===1?(d.counterWarn?'墓志铭预警：红光即将亮起，准备停手。':c.t<d.counterUntil?'红光反击！停手闪避，熄灭后再攻。':'红光已熄灭，抓紧破绽。'):'镇魂曲已觉醒，J 连打，满能量 U 使敌人陷入五秒幻境。';
-      P.panel(g,label,16,70,608);
+      P.panel(g,label,16,78,608);
       if(c.t<d.counterUntil)at(e.x,e.y,k=>{k.fillStyle='#ff335566';k.fillRect(-23,-52,46,53);});
     }
   };

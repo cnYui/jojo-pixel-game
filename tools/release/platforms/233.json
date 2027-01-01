@@ -9,6 +9,7 @@
   ],
   "packaging": {
     "audio_kbps": 32,
+    "title_kbps": 32,
     "before_game": [
       "ark_support_cfg.js",
       "ark_support.js"

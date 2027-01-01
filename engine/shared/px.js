@@ -633,5 +633,68 @@
   };
   // 中心到最远角的距离 + 2（fx._rmax）
   px.rmax = (cx, cy, w = 0, h = 0) => Math.hypot(Math.max(cx, (w || SW()) - cx), Math.max(cy, (h || SH()) - cy)) + 2;
+  // 统一 LRU 缓存与最近邻像素缩放（供 P3–P6 重制图集与特效采样共用，避免四处手写重复循环）。
+  px.lru = function (maxSize = 128) {
+    const map = new Map();
+    return {
+      get(key) {
+        const hit = map.get(key);
+        if (hit !== undefined) { map.delete(key); map.set(key, hit); }
+        return hit;
+      },
+      set(key, value) {
+        if (map.has(key)) map.delete(key);
+        else if (map.size >= maxSize) map.delete(map.keys().next().value);
+        map.set(key, value);
+        return value;
+      },
+      clear() { map.clear(); },
+    };
+  };
+  px.scaleCell = function (pixels, ratio, opts = null) {
+    if (!pixels || ratio == null) return pixels;
+    const w = Math.max(1, Math.round(pixels.w * ratio));
+    const h = Math.max(1, Math.round(pixels.h * ratio));
+    const ox = Math.round(pixels.ox * ratio);
+    const oy = Math.round(pixels.oy * ratio);
+    const u32 = new Uint32Array(w * h);
+    if (opts?.tightBounds) {
+      let x0 = pixels.w, y0 = pixels.h, x1 = -1, y1 = -1;
+      for (let y = 0; y < pixels.h; y++) for (let x = 0; x < pixels.w; x++) {
+        if (!(pixels.u32[y * pixels.w + x] >>> 24)) continue;
+        x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+      }
+      if (x1 < x0) return { u32, w, h, ox, oy };
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      const dw = Math.max(1, Math.round(bw * ratio)), dh = Math.max(1, Math.round(bh * ratio));
+      const left = ox + Math.round((x0 - pixels.ox) * ratio);
+      const top = oy + Math.round((y1 + 1 - pixels.oy) * ratio) - dh;
+      for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) {
+        const dx = left + x, dy = top + y;
+        if (dx < 0 || dy < 0 || dx >= w || dy >= h) continue;
+        const sx = x0 + Math.min(bw - 1, Math.floor((x + .5) * bw / dw));
+        const sy = y0 + Math.min(bh - 1, Math.floor((y + .5) * bh / dh));
+        u32[dy * w + dx] = pixels.u32[sy * pixels.w + sx];
+      }
+      return { u32, w, h, ox, oy };
+    }
+    const bias = opts?.bias || 0;
+    if (opts?.centered) {
+      for (let y = 0; y < h; y++) {
+        const sy = Math.min(pixels.h - 1, Math.floor((y + .5) * pixels.h / h));
+        for (let x = 0; x < w; x++) {
+          const sx = Math.min(pixels.w - 1, Math.floor((x + .5) * pixels.w / w));
+          u32[y * w + x] = pixels.u32[sy * pixels.w + sx];
+        }
+      }
+      return { u32, w, h, ox, oy };
+    }
+    for (let row = 0; row < h; row++) for (let col = 0; col < w; col++) {
+      const sx = Math.floor((col - ox + .5) / ratio + pixels.ox - bias);
+      const sy = Math.floor((row - oy + .5) / ratio + pixels.oy - bias);
+      if (sx >= 0 && sx < pixels.w && sy >= 0 && sy < pixels.h) u32[row * w + col] = pixels.u32[sy * pixels.w + sx];
+    }
+    return { u32, w, h, ox, oy };
+  };
   px.TAU = TAU;
 })();

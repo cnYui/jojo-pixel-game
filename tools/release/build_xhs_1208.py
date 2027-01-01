@@ -23,6 +23,7 @@ import zipfile
 
 sys.dont_write_bytecode = True
 import force_landscape as landscape
+import release_common
 from audit_xhs_1208 import (TARGET, TITLES, audit_package, compile_js, completion_text,
                             find_esbuild, git_head, print_summary)
 
@@ -96,39 +97,8 @@ def collect_licenses(source):
 
 
 def compact_images(data, cache, background=False):
-    # 保留 1205 配方：场景 Q80，人物、头像和界面逐像素一致的无损 WebP，尺寸不变。
-    from PIL import Image
-    cache.mkdir(parents=True, exist_ok=True)
-    def convert(encoded):
-        raw = base64.b64decode(encoded)
-        target = cache / (digest(raw) + ('-bg70' if background else '') + '.txt')
-        if target.exists():
-            try:
-                Image.open(io.BytesIO(base64.b64decode(target.read_text('ascii').split(',', 1)[1]))).verify()
-            except (ValueError, OSError):
-                target.unlink()
-        if not target.exists():
-            original = Image.open(io.BytesIO(raw)).convert('RGBA')
-            buffer = io.BytesIO()
-            if background:
-                original.save(buffer, 'WEBP', quality=70, method=4, alpha_quality=100, use_sharp_yuv=True)
-            else:
-                original.save(buffer, 'WEBP', lossless=True, quality=100, method=4, exact=True)
-            webp = buffer.getvalue()
-            restored = Image.open(io.BytesIO(webp)).convert('RGBA')
-            if restored.size != original.size or (not background and restored.tobytes() != original.tobytes()):
-                raise ValueError('图片压缩破坏尺寸或无损像素合同')
-            uri = ('data:image/webp;base64,' + base64.b64encode(webp).decode('ascii')) if len(webp) < len(raw) else 'data:image/png;base64,' + encoded
-            temporary = target.with_suffix('.tmp')
-            temporary.write_text(uri, 'ascii')
-            os.replace(temporary, target)
-        return target.read_text('ascii')
-    text = data.decode('utf-8')
-    pattern = r'data:image/png;base64,([A-Za-z0-9+/=]+)'
-    unique = list(dict.fromkeys(re.findall(pattern, text)))
-    with ThreadPoolExecutor(max_workers=4) as workers:
-        converted = dict(zip(unique, workers.map(convert, unique)))
-    return re.sub(pattern, lambda match: converted[match[1]], text).encode('utf-8')
+    # 沿用小红书配方：场景 Q70，人物、头像和界面逐像素一致的无损 WebP，尺寸不变。
+    return release_common.compact_data_uri_images(data, cache, lossy=background, quality=70, verify_lossless=True)
 
 
 def load_audio_recipe(path, cache):
@@ -144,62 +114,16 @@ def load_audio_recipe(path, cache):
 
 
 def build_title_song(part, args, meta):
-    """本机标题曲只在发布中间目录转码；按实际解码样本登记，兼容现有循环补丁。"""
-    source = args.title_sources.get(part, TITLE_SOURCES[part]).resolve()
-    if not source.is_file():
-        raise ValueError('缺少 %s 标题曲源文件：%s；用 --title-source %s=路径 指定' % (part, source, part))
-    raw = source.read_bytes()
-    input_hash = digest(raw)
-    if source.suffix.lower() == '.js':
-        match = re.search(rb'JOJO_AUDIO\.music\["title_song"\]\s*=\s*"([A-Za-z0-9+/=]+)"', raw)
-        if not match:
-            raise ValueError('标题曲 JS 不是可识别的 base64 MP3：' + str(source))
-        raw = base64.b64decode(match[1], validate=True)
-    raw_hash = digest(raw)
-    if part not in args.title_sources and raw_hash != TITLE_HASHES[part]:
-        raise ValueError('默认标题曲与已核对的曲目哈希不符：' + str(source))
-    directory = args.work_dir / 'title' / part
-    directory.mkdir(parents=True, exist_ok=True)
-    original = directory / ('source' + ('.mp3' if source.suffix.lower() == '.js' else source.suffix))
-    original.write_bytes(raw)
-    # ffprobe 的 duration 含容器填充；采样数以真正解码的 PCM 为准。
-    probe = json.loads(subprocess.check_output([
-        'ffprobe', '-v', 'error', '-show_entries', 'stream=channels:format=duration', '-of', 'json', str(original)]))
-    duration = min(TITLE_SECONDS[part], float(probe['format']['duration']))
-    if duration <= TITLE_FADE:
-        raise ValueError('标题曲源文件短于淡出区间：' + str(source))
-    channels = probe['streams'][0]['channels']
-    mono = 'pan=mono|c0=0.5*c0+0.5*c1' if channels == 2 else 'aformat=channel_layouts=mono'
-    target = directory / 'title_song.mp3'
-    subprocess.run([
-        'ffmpeg', '-y', '-v', 'error', '-i', str(original), '-map', '0:a:0', '-vn', '-t', str(duration),
-        '-af', mono + ',volume=%sdB,afade=t=out:st=%s:d=%s' % (TITLE_GAIN_DB[part], duration - TITLE_FADE, TITLE_FADE),
-        '-ar', str(TITLE_SR), '-ac', '1', '-c:a', 'libmp3lame', '-b:a', str(args.title_kbps) + 'k',
-        '-map_metadata', '-1', '-id3v2_version', '0', '-write_id3v1', '0', '-write_xing', '1', str(target),
-    ], check=True)
-    encoded = target.read_bytes()
-    if len(encoded) > 1024 * 1024:
-        raise ValueError('标题曲 MP3 超过单条 base64 的 1 MiB 预算，请降低 --title-kbps')
-    pcm = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(target), '-f', 's16le',
-                                   '-ac', '1', '-ar', str(TITLE_SR), '-'])
-    samples = len(pcm) // 2
-    sec = samples / TITLE_SR
-    # 输出固定为 44.1 kHz LAME，576 编码延迟 + 529 解码延迟，与原引擎约定一致。
-    metadata = dict(file=TITLE_FILE, sec=round(sec, 9), samples=samples, encDelay=1105,
-                    loopStart=0, loopEnd=round(sec, 9))
-    meta['audio']['music']['title_song'] = metadata
-    for name, pack in meta['packs'].items():
-        if 'title' in name and name.startswith('bg_'):
-            pack['music'] = ['title_song']
-    script = ('window.JOJO_AUDIO=window.JOJO_AUDIO||{music:{},sfx:{}};'
-              'JOJO_AUDIO.music["title_song"]="' + base64.b64encode(encoded).decode('ascii') + '";\n').encode('ascii')
-    proof = dict(name=TITLE_NAMES[part], source=str(source), source_sha256=input_hash, audio_sha256=raw_hash,
-                 source_seconds=float(probe['format']['duration']), start=0, end=sec, kbps=args.title_kbps,
-                 channels=1, sample_rate=TITLE_SR, fade_out_seconds=TITLE_FADE, bytes=len(encoded),
-                 gain_db=TITLE_GAIN_DB[part], sha256=digest(encoded), metadata=metadata)
-    print('%s：标题曲 %s，0–%.6f 秒，%d kbps 单声道，%d 字节' %
-          (part, TITLE_NAMES[part], sec, args.title_kbps, len(encoded)), flush=True)
-    return script, proof
+    """委托 release_common.build_title_song，避免与 233/爱奇艺打包器各维护一份转码逻辑。"""
+    explicit = args.title_sources.get(part)
+    source = explicit.resolve() if explicit else release_common.resolve_title_source(part)
+    if source is None:
+        source = TITLE_SOURCES[part].resolve()
+    # 仅在未传显式 --title-source 且命中原始 TITLE_SOURCES[part] 时强制校验历史原曲哈希。
+    verify_hash = explicit is None and source == TITLE_SOURCES[part].resolve()
+    return release_common.build_title_song(
+        part, args.work_dir, meta, source=source, title_kbps=args.title_kbps, verify_hash=verify_hash
+    )
 
 
 def polyfill(legacy):

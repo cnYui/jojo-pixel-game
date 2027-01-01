@@ -47,12 +47,10 @@
   if (G.Atlas && !G.Atlas.prototype._p6ScaleHooked) {
     const origDraw = G.Atlas.prototype.draw;
     const origPix = G.Atlas.prototype.pix;
-    const pixCache = new Map();
+    const pixCache = G.px.lru(256);
     G.Atlas.prototype.draw = function (g, logical, frame, x, y, options) {
       const r = p6Ratios.get(this.id);
-      if (!r || !options?.scale && options?.scale !== 0) {
-        if (!r) return origDraw.call(this, g, logical, frame, x, y, options);
-      }
+      if (!r) return origDraw.call(this, g, logical, frame, x, y, options);
       const o = options || {};
       const scale = (o.scale == null ? 1 : o.scale) * r;
       const aura = o.aura ? { ...o.aura, grow: Math.max(1, Math.round((o.aura.grow ?? 1) / r)) } : o.aura;
@@ -67,20 +65,7 @@
       const cacheKey = `${this.id}|${resolvedName}|${frame == null ? '' : frame}|${!!flip}|${r}`;
       const hit = pixCache.get(cacheKey);
       if (hit) return hit;
-      const w = Math.max(1, Math.round(raw.w * r));
-      const h = Math.max(1, Math.round(raw.h * r));
-      const u32 = new Uint32Array(w * h);
-      for (let py = 0; py < h; py++) {
-        const sy = Math.min(raw.h - 1, Math.floor((py + .5) * raw.h / h));
-        for (let px = 0; px < w; px++) {
-          const sx = Math.min(raw.w - 1, Math.floor((px + .5) * raw.w / w));
-          u32[py * w + px] = raw.u32[sy * raw.w + sx];
-        }
-      }
-      const out = { u32, w, h, ox: Math.round(raw.ox * r), oy: Math.round(raw.oy * r) };
-      if (pixCache.size >= 256) pixCache.delete(pixCache.keys().next().value);
-      pixCache.set(cacheKey, out);
-      return out;
+      return pixCache.set(cacheKey, G.px.scaleCell(raw, r, { centered: true }));
     };
     G.Atlas.prototype._p6ScaleHooked = true;
   }
@@ -701,10 +686,51 @@
     return [key, '第' + chapter.id + '章　' + chapter.title, chapter.mechanic];
   }
 
+  // 第六部成就配置单独留在第六部数据层，由共用成就引擎 p5_achievements.js 读取。
+  const p6BattleDefs = {
+    1: ['咕咕玩偶', '击败奎丝'],
+    2: ['曼哈顿转运站', '击败约翰格里·A'],
+    3: ['斗魂骇客', '击败麦昆与 F·F'],
+    4: ['讨债人', '击败米拉休'],
+    5: ['跳跃杰克闪电', '击败拉格·朗格勒'],
+    6: ['阴魂不散', '击败运动极限'],
+    7: ['陨石与龙之梦', '击败威斯伍德与健藏'],
+    8: ['夺回记忆 DISC', '击退 Yo-Yo Ma 与白蛇'],
+    9: ['监狱枷锁', '击败缪缪'],
+    10: ['波西米亚狂想曲', '击退狂想曲幻影'],
+    11: ['天之火', '击败里奇艾尔'],
+    12: ['地底世界', '击败凡苏斯'],
+    13: ['宿命兄弟', '迎战普奇神父（白蛇）'],
+    14: ['莫比乌斯之环', '迎战普奇神父（C-MOON）'],
+    15: ['命运的尽头', '击败普奇神父（天堂制造）'],
+  };
+  const p6Achievements = {
+    storageKey: 'p6-achievements',
+    legacyKeys: ['p5-achievements'],
+    allChaptersDesc: '完成从第1章到第15章的全部章节。',
+    battles: source.map(ch => {
+      const num = ch.id;
+      const [name, desc] = p6BattleDefs[num] || [ch.boss?.name || ch.title, '战胜本章首领'];
+      return {
+        id: 'p6_boss_' + String(num).padStart(2, '0'),
+        num,
+        name,
+        desc: '在「' + ch.title + '」中' + desc + '。',
+        tier: num <= 3 ? 'bronze' : num === source.length ? 'gold' : 'silver',
+        hidden: num >= 9,
+      };
+    }),
+    chapterToBattleId(key) {
+      const m = String(key || '').match(/^p6_ch(\d+)$/);
+      return m ? 'p6_boss_' + m[1] : null;
+    },
+  };
+
   window.JOJO_PART6 = {
     active: false,
     names: source.map(chapter => runChapter(chapter)),
     chapters: source,
+    achievements: p6Achievements,
     activate() { this.active = true; },
   };
   registerStages();

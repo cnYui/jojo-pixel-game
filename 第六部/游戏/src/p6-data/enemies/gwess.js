@@ -3,13 +3,13 @@
   id: 'gwess',
   name: '奎丝 · 咕咕玩偶',
   color: '#c9aa77',
-  hp: 720,
+  hp: 800,
   speed: 44,
   aiCool: 0.72,
   x: 427,
   moves: [
-    { name: '笼边横扫', kind: 'line', windup: 0.62, cooldown: 1.25, damage: 9, range: 140 },
-    { name: '贴地追捕', kind: 'rush', windup: 0.72, cooldown: 1.45, damage: 11, range: 180 },
+    { name: '笼边横扫', kind: 'line', windup: 0.62, cooldown: 1.25, damage: 10, range: 140 },
+    { name: '贴地追捕', kind: 'rush', windup: 0.72, cooldown: 1.45, damage: 12, range: 180 },
   ],
   iSkill: {
     name: '玩偶投掷·缩身刺',

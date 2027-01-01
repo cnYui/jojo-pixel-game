@@ -26,6 +26,7 @@
   let token = 0;
   let duckK = 1, duckT = 0, hum = null, heart = null, lpTarget = 20000;
   let volM = -1, volS = -1;
+  let localTitleProbe = null;               // 本机 HTTP 可选标题曲探测状态（null=未探测，'pending'|'found'|'missing'）
   let clockN = 0;
 
   // ---------------------------------------------------------------- 小工具
@@ -411,6 +412,36 @@
     music(name, o = {}) {
       const fade = o.fade == null ? 0.8 : o.fade, vol = o.vol == null ? 1 : o.vol, from = o.from || 0;
       if (!name) { this.stopMusic(fade); return Promise.resolve(); }
+      // 本地 HTTP 开发环境自动探测被 .gitignore 忽略的 assets/audio/user/title_song.js（不污染 data_meta.js 或触发 data/music/ 契约）
+      // 第六部已自带 data/music/title_p6.js（stream: true），无需探测 user/title_song.js，避免触发多余 404。
+      if (name === 'title' && localTitleProbe === null && meta()?.music && !meta().music.title_song &&
+          !meta().music.title?.stream &&
+          !window.XHS_VARIANT && !window.MobileAssets &&
+          typeof location !== 'undefined' && /^https?:$/i.test(location.protocol) &&
+          !/[?&]autotest=1\b/.test(location.search)) {
+        localTitleProbe = 'pending';
+        this.name = 'title';
+        const probeTk = ++token;
+        const probeOpts = { fade, vol, from };
+        return fetch('assets/audio/user/title_song.js', { cache: 'no-store' })
+          .then((r) => (r.ok ? r.text() : null))
+          .then((text) => {
+            const match = text && /JOJO_AUDIO\.music\[["']title_song["']\]\s*=\s*["']([A-Za-z0-9+/=]+)["']/.exec(text);
+            if (!match) {
+              localTitleProbe = 'missing';
+              if (probeTk === token && this.name === 'title') return this.music('title', probeOpts);
+              return;
+            }
+            JA().music.title_song = match[1];
+            meta().music.title_song = { file: 'assets/audio/user/title_song.js', loop: true, stream: true };
+            localTitleProbe = 'found';
+            if (probeTk === token && this.name === 'title') return this.music('title_song', probeOpts);
+          })
+          .catch(() => {
+            localTitleProbe = 'missing';
+            if (probeTk === token && this.name === 'title') return this.music('title', probeOpts);
+          });
+      }
       if (this.name === name && (cur || pending || loading[name])) {
         if (cur && A.ctx && Math.abs(cur.vol - vol) > 1e-3) {
           cur.vol = vol;

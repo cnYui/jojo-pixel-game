@@ -1,4 +1,5 @@
 """Build JoJo Part 6 (Stone Ocean) packages for Xiaohongshu (XHS), 233 Leyuan, and iQIYI."""
+import argparse
 import base64
 import copy
 import hashlib
@@ -18,14 +19,16 @@ P6_SRC = ROOT / '第六部' / '游戏'
 P5_SHARED = ROOT / '第五部' / '游戏'
 OUT = ROOT / '发布/release-20261218/p6'
 WORK = OUT / '.work'
-ESBUILD = pathlib.Path(r'd:\GameWorkSpace\rusty-lake\rusty-lake-promo\233-listing\_ark\bin\esbuild.exe')
 
 sys.path.insert(0, str(ROOT / 'tools/release'))
 import force_landscape
 import audit_xhs_1208
 import build_xhs_1208
 import iqiyi_sanitize
+import release_common
 from platform_release import shared_engine_target
+
+ESBUILD = release_common.find_esbuild()
 
 XHS_PLATFORM_DIR = ROOT / 'tools' / 'xhs'
 ARK_P6_APP_KEY = '22cb08019dca48be913e1c76ffd5125a'
@@ -107,30 +110,14 @@ P6_VFS_SHIM = r'''"use strict";
 
 
 def esbuild_minify(text: str, name: str = 'input.js', minify: bool = True) -> str:
-    args = [str(ESBUILD), '--loader=js', '--target=chrome61,es2017', '--charset=utf8']
-    if minify:
-        args += ['--minify', '--format=iife']
-    args.append(f'--sourcefile={name}')
-    p = subprocess.run(args, input=text.encode('utf-8'), stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
-    if p.returncode != 0:
-        raise RuntimeError(f'esbuild failed on {name}: {p.stderr.decode("utf-8", "replace")[:400]}')
-    return p.stdout.decode('utf-8')
+    return release_common.compile_js(text, ESBUILD, minify=minify, format_iife=minify, sourcefile=name)
 
 
 def compress_png_bytes(raw: bytes, *, lossy: bool, quality: int = 74) -> tuple[bytes, str]:
     try:
-        im = Image.open(io.BytesIO(raw)).convert('RGBA')
-        buf = io.BytesIO()
-        if lossy:
-            im.save(buf, 'WEBP', quality=quality, method=4, alpha_quality=100, use_sharp_yuv=True)
-        else:
-            im.save(buf, 'WEBP', lossless=True, quality=100, method=4, exact=True)
-        webp = buf.getvalue()
-        if len(webp) < len(raw):
-            return webp, 'webp'
+        return release_common.compress_png_bytes(raw, lossy=lossy, quality=quality)
     except Exception:
-        pass
-    return raw, 'png'
+        return raw, 'png'
 
 
 def convert_js_data_uris(text: str, lossy_if_large: bool = True, quality: int = 74) -> str:
@@ -692,16 +679,44 @@ def build_platform(
 
 
 def main():
+    global OUT, WORK, ESBUILD, TPL_XHS, TPL_233, TPL_IQIYI
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--platform', choices=['xhs', '233', 'iqiyi', 'all'], default='all')
+    ap.add_argument('--variant', choices=['demo', 'full', 'standard', 'all'], default='all')
+    ap.add_argument('--version', help='覆盖单平台输出版本号')
+    ap.add_argument('--out', type=pathlib.Path, help='输出目录（默认 发布/release-20261218/p6）')
+    ap.add_argument('--esbuild', type=pathlib.Path, help='显式指定 esbuild 路径')
+    ap.add_argument('--tpl-xhs', type=pathlib.Path, help='小红书模板 ZIP')
+    ap.add_argument('--tpl-233', type=pathlib.Path, help='233 模板 ZIP')
+    ap.add_argument('--tpl-iqiyi', type=pathlib.Path, help='爱奇艺模板 ZIP')
+    args = ap.parse_args()
+    if args.esbuild:
+        ESBUILD = release_common.find_esbuild(args.esbuild)
+    if args.out:
+        OUT = args.out.resolve()
+        WORK = OUT / '.work'
+    if args.tpl_xhs:
+        TPL_XHS = args.tpl_xhs.resolve()
+    if args.tpl_233:
+        TPL_233 = args.tpl_233.resolve()
+    if args.tpl_iqiyi:
+        TPL_IQIYI = args.tpl_iqiyi.resolve()
     cache_dir, manifest = build_common_cache()
-    for variant, ver in (('demo', '1.0.5'), ('full', '1.0.0')):
-        base_html_xhs, compiled_xhs = compile_p6_scripts(
-            cache_dir, xhs_variant=variant, title_song_meta=manifest['title_song_meta']
-        )
-        build_platform('xhs', cache_dir, manifest, base_html_xhs, compiled_xhs, variant=variant, version=ver)
-    base_html, compiled = compile_p6_scripts(cache_dir)
-    build_platform('233', cache_dir, manifest, base_html, compiled, variant='standard', version='1.0.0')
-    base_html_iq, compiled_iq = compile_p6_scripts(cache_dir, iqiyi=True)
-    build_platform('iqiyi', cache_dir, manifest, base_html_iq, compiled_iq, variant='standard', version='v1.1.2')
+    if args.platform in ('xhs', 'all'):
+        variants = [('demo', args.version or '1.0.5'), ('full', args.version or '1.0.0')]
+        for variant, ver in variants:
+            if args.variant not in ('all', variant):
+                continue
+            base_html_xhs, compiled_xhs = compile_p6_scripts(
+                cache_dir, xhs_variant=variant, title_song_meta=manifest['title_song_meta']
+            )
+            build_platform('xhs', cache_dir, manifest, base_html_xhs, compiled_xhs, variant=variant, version=ver)
+    if args.platform in ('233', 'all'):
+        base_html, compiled = compile_p6_scripts(cache_dir)
+        build_platform('233', cache_dir, manifest, base_html, compiled, variant='standard', version=args.version or '1.0.0')
+    if args.platform in ('iqiyi', 'all'):
+        base_html_iq, compiled_iq = compile_p6_scripts(cache_dir, iqiyi=True)
+        build_platform('iqiyi', cache_dir, manifest, base_html_iq, compiled_iq, variant='standard', version=args.version or 'v1.1.2')
     print('=== ALL PART 6 PACKAGES BUILT ===', flush=True)
 
 

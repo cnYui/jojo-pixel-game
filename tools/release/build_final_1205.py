@@ -14,6 +14,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from force_landscape import ROTATE_CSS
 from PIL import Image
+import release_common
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = Path('D:/CodeWorkSpace/jojo-landscape-1205/in')
@@ -29,10 +30,7 @@ def digest(data):
 
 
 def compile_js(data, esbuild):
-    if isinstance(data,str):
-        data=data.encode('utf-8')
-    return subprocess.check_output([str(esbuild),'--target=es2017','--charset=utf8','--legal-comments=none',
-                                    '--log-level=error'], input=data).decode('utf-8').replace('\r\n','\n')
+    return release_common.compile_js(data, esbuild, target='es2017')
 
 
 def js_object(text, marker):
@@ -47,39 +45,8 @@ def load_recipe(path):
 
 
 def compact_images(data, cache, background=False):
-    cache.mkdir(parents=True,exist_ok=True)
-    def convert(encoded):
-        raw=base64.b64decode(encoded)
-        target=cache/(digest(raw)+('-bg80' if background else '')+'.txt')
-        if target.exists():
-            try:
-                Image.open(io.BytesIO(base64.b64decode(target.read_text('ascii').split(',',1)[1]))).verify()
-            except (ValueError,OSError):
-                target.unlink()
-        if not target.exists():
-            image=Image.open(io.BytesIO(raw)).convert('RGBA')
-            buffer=io.BytesIO()
-            if background:
-                # 沿用既有发布配方的场景 Q80 压缩；人物、头像和界面始终走无损路径。
-                image.save(buffer,'WEBP',quality=80,method=4,alpha_quality=100,use_sharp_yuv=True)
-            else:
-                image.save(buffer,'WEBP',lossless=True,quality=100,method=4,exact=True)
-            webp=buffer.getvalue()
-            restored=Image.open(io.BytesIO(webp)).convert('RGBA')
-            assert restored.size==image.size
-            if not background:
-                assert restored.tobytes()==image.tobytes()
-            uri=('data:image/webp;base64,'+base64.b64encode(webp).decode()) if len(webp)<len(raw) else 'data:image/png;base64,'+encoded
-            temporary=target.with_suffix('.tmp')
-            temporary.write_text(uri,'ascii')
-            os.replace(temporary,target)
-        return target.read_text('ascii')
-    text=data.decode('utf-8')
-    pattern=r'data:image/png;base64,([A-Za-z0-9+/=]+)'
-    unique=list(dict.fromkeys(re.findall(pattern,text)))
-    with ThreadPoolExecutor(max_workers=4) as workers:
-        converted=dict(zip(unique,workers.map(convert,unique)))
-    return re.sub(pattern,lambda m:converted[m[1]],text).encode('utf-8')
+    # 沿用既有发布配方的场景 Q80 压缩；人物、头像和界面始终走无损路径。
+    return release_common.compact_data_uri_images(data, cache, lossy=background, quality=80, verify_lossless=True)
 
 
 def platform_entry(source, part, profile, extra):
@@ -110,7 +77,8 @@ def platform_entry(source, part, profile, extra):
             guard = '      if (start + i > 1 && (!G.arkRequireChapter || !await G.arkRequireChapter(start + i))) return null;'
             source = once(source, checkpoint, guard + '\n' + checkpoint)
     if part in packaging.get('interactive_title_copy', ()):
-        source = once(source, '同人游戏，免费体验。角色版权归原作者。', '同人互动剧情，免费体验。角色版权归原作者。')
+        if '同人游戏，免费体验。角色版权归原作者。' in source:
+            source = once(source, '同人游戏，免费体验。角色版权归原作者。', '同人互动剧情，免费体验。角色版权归原作者。')
         source = once(source, "'$1').replace(", "(_match, action) => action).replace(")
         source = once(source, "'成就 $1/$2'", "(_match, done, total) => '成就 ' + done + '/' + total")
     suffix = packaging.get('title_suffixes', {}).get(part)
@@ -122,7 +90,8 @@ def platform_entry(source, part, profile, extra):
 
 
 def build(part, platform, final_out, *, source=None, template=None, work=None,
-          esbuild=None, audio_recipe=None, source_commit=None, profile=None, adapters=None, release_info=None):
+          esbuild=None, audio_recipe=None, source_commit=None, profile=None, adapters=None, release_info=None,
+          title_source=None, title_kbps=None):
     key = part+'-'+platform
     source = source or SOURCES[part]
     template = template or TEMPLATES[key]
@@ -212,6 +181,14 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
             del files[name]
     for name in audio_stats['sfx_files']+audio_stats['music_files']:
         files[name]=(audio_dir/name).read_bytes()
+    title_proof = None
+    if title_source is not None:
+        title_script, title_proof = release_common.build_title_song(
+            part, work, meta,
+            source=Path(title_source),
+            title_kbps=title_kbps or (profile['packaging'].get('title_kbps', audio_kbps) if profile else audio_kbps),
+        )
+        files[release_common.TITLE_FILE] = title_script
     files['data/data_meta.js']=('window.GAME_DATA='+json.dumps(meta,ensure_ascii=False,separators=(',',':'))+';\n').encode('utf-8')
     for name,value in list(files.items()):
         if b'data:image/png;base64,' in value:
@@ -258,7 +235,7 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
         # 平台广告桥接必须早于游戏广告模块执行。
         index = ordered.index(ads['adapter'])
         ordered[index:index] = [name for name in bridge if name not in ordered]
-    assert 'title_song' not in meta.get('audio',{}).get('music',{})
+    assert ('title_song' in meta.get('audio',{}).get('music',{})) == (title_source is not None)
     if platform=='xhs':
         extras=sorted(n for n in files if n.startswith('data/') and n not in ordered
                       and (n.startswith(('data/img_','data/music/')) or re.fullmatch(r'data/sfx_\d+\.js',n)))
@@ -368,6 +345,8 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     record.update(source_head=source_commit or subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),
                   source_files=proof, audio=audio_stats, image_conversion='人物头像界面逐像素一致的无损 WebP；场景沿用发布配方 WebP Q80，尺寸不变',
                   template=str(template),template_sha256=digest(template.read_bytes()))
+    if title_proof is not None:
+        record['title_song'] = title_proof
     (work/'audit/p345').mkdir(parents=True,exist_ok=True)
     (work/'audit/p345'/f'{key}-build.json').write_text(json.dumps(record,ensure_ascii=False,indent=2),'utf-8')
     print(key,record['entries'],record['bytes'],record['sha256'],flush=True)
@@ -379,8 +358,16 @@ if __name__=='__main__':
     parser.add_argument('--part',choices=list(SOURCES),action='append',required=True)
     parser.add_argument('--platform',choices=['233','xhs'],action='append')
     parser.add_argument('--final-out',type=Path,default=DEST/'out')
+    parser.add_argument('--title-source',action='append',default=[],help='格式 part=路径，为 233/爱奇艺包打入标题主题曲')
+    parser.add_argument('--use-default-title-song',action='store_true',help='自动从本机默认曲源打入标题主题曲')
+    parser.add_argument('--title-kbps',type=int,default=None)
     args=parser.parse_args()
+    explicit_titles = {}
+    for item in args.title_source:
+        k, v = item.split('=', 1)
+        explicit_titles[k.strip()] = Path(v.strip())
     args.final_out.mkdir(parents=True,exist_ok=True)
     for part in args.part:
+        ts = explicit_titles.get(part) or (release_common.resolve_title_source(part) if args.use_default_title_song else None)
         for platform in args.platform or ['233','xhs']:
-            build(part,platform,args.final_out)
+            build(part,platform,args.final_out,title_source=ts,title_kbps=args.title_kbps)

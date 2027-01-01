@@ -33,7 +33,6 @@
     dio: 'command', iggy: 'punch', enya: 'cast', holhorse: 'shoot', jgeil: 'kick',
     kennyg: 'cast',
   };
-  let active = null;
   // 黄色节制的铠甲登记在拉巴索人物图集内，必须与裸本体的新图分开处理。
   const legacyStandForm = (id, atlas, logical, options) => id === 'rubbersoul' &&
     (options.skin === 'armor' || /^(armor|slime)_/.test(atlas.resolve(logical, options.skin).name));
@@ -175,16 +174,9 @@
     return drawCel(remaster.move, 0, g, x, y, options, top, id, 'idle', ghost);
   }
 
-  for (const [method, ghost] of [['draw', false], ['drawGhosts', true]]) {
-    const original = G.Actor.prototype[method];
-    G.Actor.prototype[method] = function (...args) {
-      const outer = active;
-      active = { person: this, ghost };
-      try { return original.apply(this, args); } finally { active = outer; }
-    };
-  }
-
+  // 绘制上下文由 engine/shared/world.js 的 Actor.draw / drawGhosts 原生维护在 G.Atlas.drawingActor，不再覆写 Actor 原型。
   G.Atlas.prototype.draw = function (g, logical, frame, x, y, options = {}) {
+    const active = G.Atlas.drawingActor;
     const matching = active && (active.person.atlas === this || active.person.alt.includes(this));
     const person = matching ? active.person : null;
     const ghost = !!(person && active.ghost);

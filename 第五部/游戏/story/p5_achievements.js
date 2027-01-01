@@ -1,9 +1,13 @@
-// 第五部成就的定义、判定和独立存档。战斗与探索按实际完成的事件记账。
+// 第五部及同架构衍生部（第六部 / 单章外传）共用的成就引擎：各部具体配置通过 window.JOJO_EPISODE 或 window.JOJO_PART6.achievements 注入。
 'use strict';
 (function () {
   const G = window.G;
-  const epPart = window.Chapter?.part;
-  const getKey = () => epPart ? 'p' + epPart + '-achievements' : window.JOJO_PART6 ? 'p6-achievements' : 'p5-achievements';
+  const getPartSpec = () => window.JOJO_EPISODE || window.JOJO_PART6?.achievements || null;
+  const getKey = () => {
+    const epPart = window.Chapter?.part;
+    if (epPart) return 'p' + epPart + '-achievements';
+    return getPartSpec()?.storageKey || 'p5-achievements';
+  };
   const enabled = !G.dbg.autotest && !/[?&]debug=1(?:&|$)/.test(location.search);
   const defs = [];
   const chapterBadges = new Map(), battleBadges = new Map();
@@ -33,11 +37,10 @@
     };
   }
   function read() {
-    const k = getKey();
-    const cur = readFrom(k);
+    const cur = readFrom(getKey());
     if (cur) return cur;
-    if (window.JOJO_PART6) {
-      const legacy = readFrom('p5-achievements');
+    for (const legacyKey of getPartSpec()?.legacyKeys || []) {
+      const legacy = readFrom(legacyKey);
       if (legacy && Object.keys(legacy.got).length > 0) return legacy;
     }
     return null;
@@ -82,6 +85,7 @@
         chapterBadges.set(chapter.key, def);
       }
       const ep = window.JOJO_EPISODE;
+      const partSpec = getPartSpec();
       if (ep) {
         for (const cId of ep.clues || []) clues.add(cId);
         for (const b of ep.battles || []) {
@@ -94,35 +98,14 @@
         define('no_damage', 'skill', '无伤制胜', '在可战败的战斗中，无伤且未用放水获胜。', 'gold');
         define('retry_win', 'skill', '再来一次', '选择重试并赢下一场战斗。', 'silver');
         define(ALL_CHAPTERS, 'story', '黄金精神', '完成从第1章到终章的全部章节。', 'gold');
-      } else if (window.JOJO_PART6) {
-        const p6Chapters = (window.JOJO_PART6.chapters || window.P6_CHAPTERS || []).slice().sort((a, b) => a.id - b.id);
-        const p6Battles = {
-          1: ['咕咕玩偶', '击败奎丝'],
-          2: ['曼哈顿转运站', '击败约翰格里·A'],
-          3: ['斗魂骇客', '击败麦昆与 F·F'],
-          4: ['讨债人', '击败米拉休'],
-          5: ['跳跃杰克闪电', '击败拉格·朗格勒'],
-          6: ['阴魂不散', '击败运动极限'],
-          7: ['陨石与龙之梦', '击败威斯伍德与健藏'],
-          8: ['夺回记忆 DISC', '击退 Yo-Yo Ma 与白蛇'],
-          9: ['监狱枷锁', '击败缪缪'],
-          10: ['波西米亚狂想曲', '击退狂想曲幻影'],
-          11: ['天之火', '击败里奇艾尔'],
-          12: ['地底世界', '击败凡苏斯'],
-          13: ['宿命兄弟', '迎战普奇神父（白蛇）'],
-          14: ['莫比乌斯之环', '迎战普奇神父（C-MOON）'],
-          15: ['命运的尽头', '击败普奇神父（天堂制造）'],
-        };
-        for (const ch of p6Chapters) {
-          const id = 'p6_boss_' + String(ch.id).padStart(2, '0');
-          const [bName, bDesc] = p6Battles[ch.id] || [ch.boss?.name || ch.title, '战胜本章首领'];
-          const tier = ch.id <= 3 ? 'bronze' : ch.id === p6Chapters.length ? 'gold' : 'silver';
-          battleBadges.set(id, define(id, 'battle', bName, '在「' + ch.title + '」中' + bDesc + '。', tier, ch.id >= 9));
+      } else if (partSpec?.battles) {
+        for (const b of partSpec.battles) {
+          battleBadges.set(b.id, define(b.id, 'battle', b.name, b.desc, b.tier || 'silver', !!b.hidden));
         }
         define('parry_win', 'skill', '正中时机', '在获胜的一次尝试中成功弹反。', 'bronze');
         define('no_damage', 'skill', '无伤制胜', '在可战败的战斗中，无伤且未用放水获胜。', 'gold');
         define('retry_win', 'skill', '再来一次', '选择重试并赢下一场战斗。', 'silver');
-        define(ALL_CHAPTERS, 'story', '黄金精神', '完成从第1章到第15章的全部章节。', 'gold');
+        define(ALL_CHAPTERS, 'story', '黄金精神', partSpec.allChaptersDesc || '完成全部章节。', 'gold');
       } else {
         for (const [id, name, desc] of [
           ['b_pro1_taxi', '别想开走', '拦下出租车，追回行李。'],
@@ -152,13 +135,13 @@
       }
 
       state = read();
+      const mapBattle = partSpec?.chapterToBattleId;
       if (state) {
-        if (window.JOJO_PART6) {
+        if (mapBattle) {
           let backfilled = false;
           for (const chapter of chapters) {
             const cId = 'chapter_' + chapter.key;
-            const m = String(chapter.key || '').match(/^p6_ch(\d+)$/);
-            const bId = m ? 'p6_boss_' + m[1] : null;
+            const bId = mapBattle(chapter.key);
             if (bId && state.got[cId] !== undefined && state.got[bId] === undefined) {
               if (unlockId(bId, false, state.got[cId])) backfilled = true;
             }
@@ -170,21 +153,17 @@
       state = { v: 1, got: Object.create(null), life: [], evidence: [] };
       update(() => {
         if (oldProgress) {
-          const startIdx = (ep || window.JOJO_PART6) ? 0 : 1;
+          const startIdx = partSpec ? 0 : 1;
           for (const chapter of chapters.slice(startIdx, oldProgress.max)) {
             unlock(chapterBadges.get(chapter.key), false, 0);
-            if (window.JOJO_PART6) {
-              const m = String(chapter.key || '').match(/^p6_ch(\d+)$/);
-              if (m) unlockId('p6_boss_' + m[1], false, 0);
-            }
+            const bId = mapBattle?.(chapter.key);
+            if (bId) unlockId(bId, false, 0);
           }
           if (oldProgress.clear) {
             const last = chapters[chapters.length - 1];
             unlock(chapterBadges.get(last?.key), false, 0);
-            if (window.JOJO_PART6 && last) {
-              const m = String(last.key || '').match(/^p6_ch(\d+)$/);
-              if (m) unlockId('p6_boss_' + m[1], false, 0);
-            }
+            const bId = last && mapBattle?.(last.key);
+            if (bId) unlockId(bId, false, 0);
           }
         }
         checkJourney(false);

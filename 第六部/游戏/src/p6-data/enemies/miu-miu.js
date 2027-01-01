@@ -3,14 +3,14 @@
   id: 'miu-miu',
   name: '缪缪',
   color: '#938e6d',
-  hp: 760,
+  hp: 860,
   speed: 48,
   aiCool: 0.66,
   x: 399,
   moves: [
-    { name: '脚步声误导', kind: 'trap', windup: 0.8, cooldown: 1.1, damage: 11, range: 58 },
-    { name: '警卫走廊直射', kind: 'line', windup: 0.74, cooldown: 1.18, damage: 15, range: 170 },
-    { name: '转角锁定', kind: 'aim', windup: 0.78, cooldown: 1.16, damage: 13, range: 60 },
+    { name: '脚步声误导', kind: 'trap', windup: 0.8, cooldown: 1.1, damage: 12, range: 58 },
+    { name: '警卫走廊直射', kind: 'line', windup: 0.74, cooldown: 1.18, damage: 16, range: 170 },
+    { name: '转角锁定', kind: 'aim', windup: 0.78, cooldown: 1.16, damage: 14, range: 60 },
   ],
   iSkill: {
     name: '监狱摇滚·制式手枪三连',

@@ -4,14 +4,14 @@
   name: 'D&G／溜溜马',
   lead: 'ff',
   color: '#728c55',
-  hp: 520,
+  hp: 620,
   speed: 38,
   aiCool: 0.76,
   x: 390,
   moves: [
-    { name: '沿墙酸痕', kind: 'mine', windup: 0.8, cooldown: 1.15, damage: 11, range: 54 },
-    { name: '酸液追踪', kind: 'aim', windup: 0.84, cooldown: 1.2, damage: 12, range: 58 },
-    { name: '卑微扑咬', kind: 'rush', windup: 0.68, cooldown: 1.32, damage: 12, range: 136 },
+    { name: '沿墙酸痕', kind: 'mine', windup: 0.8, cooldown: 1.15, damage: 12, range: 54 },
+    { name: '酸液追踪', kind: 'aim', windup: 0.84, cooldown: 1.2, damage: 13, range: 58 },
+    { name: '卑微扑咬', kind: 'rush', windup: 0.68, cooldown: 1.32, damage: 13, range: 136 },
   ],
   iSkill: {
     name: '溜溜马·强酸涎弹',

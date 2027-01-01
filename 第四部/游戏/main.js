@@ -210,7 +210,6 @@
         titleImage(g, 'logo_en', 320, 114, 1, 1, true);
       } else text(g, 'JoJo的奇妙冒险　不灭钻石', 320, 55, '#ffd0ea', 16, 'center');
       if (G.ui.menu && G.ui.menu.horizontal) drawTitleMenu(g, G.ui.menu);
-      G.f12.draw(g, '同人游戏，免费体验。角色版权归原作者。', 320, 345, '#9a7aa8', { align: 'center' });
       if (progress.clear) text(g, '★', 610, 14, '#ffe040');
       G.ui.draw(g);
     },
