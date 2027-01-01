@@ -77,7 +77,8 @@ def platform_entry(source, part, profile, extra):
             guard = '      if (start + i > 1 && (!G.arkRequireChapter || !await G.arkRequireChapter(start + i))) return null;'
             source = once(source, checkpoint, guard + '\n' + checkpoint)
     if part in packaging.get('interactive_title_copy', ()):
-        source = once(source, '同人游戏，免费体验。角色版权归原作者。', '同人互动剧情，免费体验。角色版权归原作者。')
+        if '同人游戏，免费体验。角色版权归原作者。' in source:
+            source = once(source, '同人游戏，免费体验。角色版权归原作者。', '同人互动剧情，免费体验。角色版权归原作者。')
         source = once(source, "'$1').replace(", "(_match, action) => action).replace(")
         source = once(source, "'成就 $1/$2'", "(_match, done, total) => '成就 ' + done + '/' + total")
     suffix = packaging.get('title_suffixes', {}).get(part)

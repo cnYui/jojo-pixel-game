@@ -347,7 +347,6 @@
         } else titleImage(g, 'logo_en', 320, 114, 1, 1, true);
       } else text(g, (listed ? '' : 'JoJo的奇妙冒险　') + partTitleName + (listed || ''), 320, 55, titleAccent, 16, 'center');
       if (G.ui.menu && G.ui.menu.horizontal) drawTitleMenu(g, G.ui.menu);
-      G.f12.draw(g, '同人游戏，免费体验。角色版权归原作者。', 320, 345, '#8a78a8', { align: 'center' });
       if (progress.clear) text(g, '★', 610, 14, '#ffe040');
       G.ui.draw(g);
       G.uiAch.drawToast(g);
