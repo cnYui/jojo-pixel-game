@@ -34,7 +34,7 @@ window.P5Gait = (() => {
       if (G.res.loadBg) await G.res.loadBg(bg);
       G.input.release('right'); G.input.release('left');
       G.party.reset();
-      hero = new G.Actor(cid, x, y, { team: 'player', kit: G.KITS[cid] });
+      hero = new G.Actor(cid, x, y, { team: 'player', kit: G.KITS[cid] || { hp: 100, speed: 48 } });      // 敌人按 Boss 的走速量
       W.setStage(G.p5Stage.base('gait_' + cid, bg, G.D.bg[bg].w, { music: null }), { player: hero, x, y });
       W.free = true; W.combat = false; W.fight = null;
       W.snapCamera();

@@ -1,7 +1,7 @@
-"""第五部走路量测：脚滑、头和上身抖动、步频、镜头来回跳，并存下站立 / 说话 / 走路和对白头像。
+"""第五部走路量测：脚滑、头部抖动、步频、画面里来回跳，并存下站立 / 说话 / 走路和对白头像。
 
-用法：python tools/dev/p5/gait/measure.py --out 目录 [--ids giorno,mista] [--query gait=1]
-一次只开一个无头浏览器，全部人物约一分钟。
+用法：python tools/dev/p5/gait/measure.py --out 目录 [--ids giorno,mista] [--query gait=0]
+gait=0 是重画前的样子。一次只开一个无头浏览器，28 人约一分钟。
 """
 import argparse
 import base64
@@ -18,7 +18,8 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[4]
-IDS = 'giorno,bucciarati,abbacchio,mista,narancia,fugo,trish,doppio,koichi'
+IDS = ('giorno,bucciarati,abbacchio,mista,narancia,fugo,trish,doppio,koichi,diavolo,risotto,formaggio,illuso,prosciutto,pesci,'
+       'melone,ghiaccio,squalo,tiziano,cioccolata,secco,zucchero,sale,luca,police,passer_m,passer_f,jotaro4')
 STEP = 1 / 60
 
 
@@ -27,9 +28,9 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def feet(alpha, cy):
-    """鞋底两行里每一段连续像素的 (左, 右)，单位是小画布列号。"""
-    row = alpha[cy - 2:cy + 1].any(0)
+def feet(alpha, ground):
+    """踩在地面那一行的每一段连续像素 (左, 右)，单位是小画布列号。抬起来的脚不算。"""
+    row = alpha[ground]
     edge = np.flatnonzero(np.diff(np.concatenate([[0], row.astype(int), [0]])))
     return [(a, b - 1) for a, b in zip(edge[::2], edge[1::2])]
 
@@ -40,16 +41,17 @@ def measure(px, log, cy):
     px, log = px[n0:], log[n0:]
     alpha = px[..., 3] > 40
     travel = abs(log[-1]['ox'] - log[0]['ox'])
+    ground = max(np.flatnonzero(a.any(1))[-1] for a in alpha)
     slide = 0
     for i in range(1, len(px)):
-        a = [(u + log[i - 1]['ox'], v + log[i - 1]['ox']) for u, v in feet(alpha[i - 1], cy)]
-        b = [(u + log[i]['ox'], v + log[i]['ox']) for u, v in feet(alpha[i], cy)]
+        a = [(u + log[i - 1]['ox'], v + log[i - 1]['ox']) for u, v in feet(alpha[i - 1], ground)]
+        b = [(u + log[i]['ox'], v + log[i]['ox']) for u, v in feet(alpha[i], ground)]
         # 支撑脚 = 两张之间在世界坐标里动得最少的那只
         moves = [min(abs(p[0] - q[0]), abs(p[1] - q[1])) for p in a for q in b if p[0] <= q[1] + 2 and q[0] <= p[1] + 2]
         slide += min(moves) if moves else 0
-    # 头和上身：取一个循环里不同的画面，按最佳整数位移对齐后，数来回变的像素
+    # 头：取一个循环里不同的画面，按最佳整数位移对齐后，数来回变的像素
     top = min(np.flatnonzero(a.any(1))[0] for a in alpha)
-    mid = top + round((cy - top) * 0.52)
+    mid = top + round((cy - top) * 0.38)
     seen, cels = set(), []
     for im, l in zip(px, log):
         k = im.tobytes()
@@ -77,7 +79,7 @@ def measure(px, log, cy):
     cyc = float(np.median(np.diff(first))) if len(first) > 1 else None
     dist = travel / (len(px) * STEP)
     return {'走过像素': travel, '脚滑占比': round(slide / max(1, travel), 2), '不同画面': len(cels),
-            '上身像素': int(body.sum()), '来回变': int(diff.sum()), '抖动占比': round(float(diff.sum() / max(1, body.sum())), 2),
+            '头部像素': int(body.sum()), '来回变': int(diff.sum()), '头抖动占比': round(float(diff.sum() / max(1, body.sum())), 2),
             '上下起伏': max(tops) - min(tops), '画面里来回跳': jumps, '循环毫秒': cyc and round(cyc * STEP * 1000),
             '每秒步数': cyc and round(2 / (cyc * STEP), 1), '每步像素': cyc and round(dist * cyc * STEP / 2, 1)}
 
