@@ -551,6 +551,8 @@
         const te = S2.actor('terunosuke'), js = member('josuke'), p = player();
         if (te) { te.hp = Math.round(te.maxHp * 0.55); te.mem.fear = false; te.mem.terrified = false; te.mem.fearIn = 4; te.visible = true; te.mem.hold = false; }
         if (te) S2.unpose(te);
+        // 仗助开场在纸里、不算队员，重试时引擎不会替他回血；不补的话他一被放出来就是 0 血，怎么重试都输
+        if (js && (attempt || js.hp <= 0)) G.combat.resetActor(js);
         if (js) { js.visible = false; js.team = 'npc'; }
         const ko = S2.actor('koichi_mh');
         if (ko) ko.remove = true;
