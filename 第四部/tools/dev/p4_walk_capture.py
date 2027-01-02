@@ -25,8 +25,9 @@ from people import P  # noqa: E402
 P = {**P, **CRITTERS}
 
 CW, CH, COLS = 80, 60, 20
-RUN = """async ([cid, speed, idle, frames, bg, stage]) => {
-  const info = await WetTrial.init({ cid, speed, bg, stage, x: 60, y: 165 });
+RUN = """async ([who, speed, idle, frames, bg, stage]) => {
+  const [cid, skin] = who.split('@'), info = await WetTrial.init({ cid, speed, bg, stage, x: 60, y: 165 });
+  if (skin) WetTrial.hero.skin = skin;
   const G = window.G, rows = Math.ceil((idle + frames) / %d), c = G.mkCanvas(%d, rows * %d), g = c.g || c.getContext('2d'), log = [];
   for (let i = 0; i < 12; i++) { WetTrial.tick(1); await new Promise((r) => setTimeout(r, 4)); }
   for (let i = 0; i < idle + frames; i++) {
