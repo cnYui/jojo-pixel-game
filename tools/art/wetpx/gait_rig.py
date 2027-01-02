@@ -256,6 +256,23 @@ def draw_quad(who, gait):
     return doc
 
 
+def png(image):
+    """存成索引色 PNG，颜色一个不变（Pillow 的 quantize 会把相近的颜色并掉）。"""
+    import io
+
+    from PIL import Image
+    buf, table, data = io.BytesIO(), {(0, 0, 0, 0): 0}, bytearray()
+    for p in image.convert('RGBA').getdata():
+        data.append(min(255, table.setdefault(p if p[3] else (0, 0, 0, 0), len(table))))
+    if len(table) > 256:
+        image.save(buf, 'PNG', optimize=True)
+        return buf.getvalue()
+    out = Image.frombytes('P', image.size, bytes(data))
+    out.putpalette([v for c in table for v in c[:3]])
+    out.save(buf, 'PNG', optimize=True, transparency=0)
+    return buf.getvalue()
+
+
 def draw_float(who):
     """漂着、游着移动的：不迈步，who['float'] = {'fps': 6, 'art': [每张的字符行列表]}，站着和移动都循环放这几张。"""
     cels = who['float']['art']

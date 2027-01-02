@@ -8,7 +8,6 @@
 import argparse
 import base64
 import importlib
-import io
 import json
 import sys
 from pathlib import Path
@@ -30,9 +29,7 @@ def pack(who):
         for i in range(doc.count):
             sheet.paste(doc.flatten(i), (i * R.W, row * R.H))
         meta[name] = {'row': row, 'frames': doc.count, **({'stance': R.gaits(who)[name]['stance']} if name in R.GAITS else {})}
-    buf = io.BytesIO()
-    sheet.quantize(64).save(buf, 'PNG', optimize=True) if len(sheet.getcolors(9999)) <= 64 else sheet.save(buf, 'PNG', optimize=True)
-    return {'image': 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode(), 'cell': [R.W, R.H],
+    return {'image': 'data:image/png;base64,' + base64.b64encode(R.png(sheet)).decode(), 'cell': [R.W, R.H],
             'pivot': [R.PX, R.PY], 'top': who.get('top', 27), **{k: who[k] for k in ('steps', 'skins') if who.get(k)}, **({'float': {'fps': who['float'].get('fps', 6)}} if who.get('float') else {}), 'scale': who.get('scale', 0.76), 'clips': meta}
 
 

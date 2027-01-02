@@ -30,6 +30,9 @@
   // 换了皮肤的角色（印度警察）单独登记成「角色@皮肤」；没登记的用默认那份，由 skins 决定能不能用
   const sheetOf = (a) => sheet(a.skin && specs[a.cid + '@' + a.skin] ? a.cid + '@' + a.skin : a.cid);
 
+  // 有的部把别的动作名也当走路或站立画（第三部的逃跑、跛行），由那一部给 G.gait.alias 一个函数
+  const nameOf = (a) => (G.gait.alias ? G.gait.alias(a) : a.anim);
+
   function gear(a, v) {
     const now = GEARS.find((g) => g[0] === a._gear);
     if (now && v >= now[1] && v <= now[2]) return now[0];
@@ -46,7 +49,7 @@
       const rx = Math.round(a.x), px = a._gaitRX ?? rx, dx = rx - px;
       const mx = a.x - (a._gaitX ?? a.x), dy = Math.abs(a.y - (a._gaitY ?? a.y));
       a._gaitRX = rx; a._gaitX = a.x; a._gaitY = a.y;
-      if (!WALK.has(a.anim)) { a.gaitD = null; a._gear = null; return; }
+      if (!WALK.has(nameOf(a))) { a.gaitD = null; a._gear = null; return; }
       const v = dt > 0 ? Math.hypot(mx, dy) / dt : 0;
       if (a.gaitD == null) { a._gaitV = v || a.speed || 60; a._gaitStill = 0; }
       if (Math.abs(dx) > 12) return;                              // 瞬移不算走路
@@ -61,18 +64,24 @@
       if (dy > 1e-3) a.gaitD += dy;                               // 上下换道
       else if (a._gaitStill > 0.1) a.gaitD += Math.min(most, a.speed || 60) * dt;   // 原地走（卷动背景、顶着墙）按原速度迈步
     },
-    draw(g, a, x, y, options) {
+    draw(g, a, x, y, options, as) {
       const s = sheetOf(a);
       if (!s || (s.spec.skins && !s.spec.skins.includes(a.skin || '')) || !s.atlas.ready()) return false;
-      const float = s.spec.float, moving = WALK.has(a.anim);
+      const name = as === 'stand' ? 'idle' : nameOf(a), float = s.spec.float, moving = WALK.has(name);
       const walking = !float && moving && a.gaitD != null && a.frozen == null;
-      if (!walking && !STAND.has(a.anim) && !(float && moving)) return false;
+      if (!walking && !STAND.has(name) && !(float && moving)) return false;
       const clip = float ? 'float' : walking ? a._gear : 'stand', n = s.spec.clips[clip]?.frames;
       if (!n) return false;
       // 漂浮的按自己的时钟循环：站着和移动接得上，时停时跟着停
       const at = float ? Math.floor((a.ownT || 0) * (float.fps || 6)) : walking ? Math.floor(a.gaitD) : 0, f = ((at % n) + n) % n;
       s.atlas.draw(g, clip, f, x, y, { ...options, skin: null, scale: (options.scale || 1) / s.spec.scale });
       return true;
+    },
+    // 受击、倒地由公共骨架弯曲站立图；hitArt 为真的部改用手绘的那张，脸上才有眼睛
+    hitSource(a) {
+      const s = this.hitArt ? sheetOf(a) : null;
+      if (!s || !s.spec.clips.stand || (s.spec.skins && !s.spec.skins.includes(a.skin || '')) || !s.atlas.ready()) return null;
+      return s;
     },
     // 主角和镜头各自四舍五入会拍频出 1 像素来回抖；改成镜头 = 主角整数位置 − 带迟滞的整数间距
     camera(p, cam, lo, hi) {
