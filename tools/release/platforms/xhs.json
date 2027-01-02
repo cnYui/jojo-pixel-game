@@ -11,7 +11,9 @@
   "packaging": {
     "platform_dir": "tools/xhs",
     "title_kbps": 32,
-    "audio_kbps": 24
+    "audio_kbps": 24,
+    "music_kbps": { "p3": 32, "p4": 48, "p5": 48 },
+    "short_music": ["p3"]
   },
   "ads": {
     "provider": "小红书 miniTool",

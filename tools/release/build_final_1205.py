@@ -145,7 +145,9 @@ def build(part, platform, final_out, *, source=None, template=None, work=None,
     audio.CACHE=str(work/'cache/audio')
     audio_dir=work/'audio'/part
     audio_kbps = profile['packaging']['audio_kbps'] if profile else 32
-    audio_stats=audio.pack_data(str(audio_dir),meta,str(source),12,music_kbps=audio_kbps,sfx_kbps=audio_kbps,all_music=True)
+    # 新配乐是真实乐器音色，32 kbps 会把高频削没；配乐单独给码率，音效照旧
+    music_kbps = profile['packaging'].get('music_kbps', audio_kbps) if profile else audio_kbps
+    audio_stats=audio.pack_data(str(audio_dir),meta,str(source),12,music_kbps=music_kbps,sfx_kbps=audio_kbps,all_music=True)
     if platform == 'iqiyi':
         import iqiyi_sanitize
         iqiyi_sanitize.sanitize_meta(meta)
