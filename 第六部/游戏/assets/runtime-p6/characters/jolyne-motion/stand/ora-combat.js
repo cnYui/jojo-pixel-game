@@ -51,6 +51,8 @@
   });
   const links = { j1: 'j2', j2: 'j3' };
   const specialNext = { uIntro: 'uDash', uDash: 'uRush', uRush: 'uFin', uFin: 'idle' };
+  // 不用 Object.hasOwn：Chrome 93 才有，233 和小红书的旧版内核上徐伦一连打就会报错
+  const isSpecial = s => Object.prototype.hasOwnProperty.call(specialNext, s);
   const stages = { j1: 1, j2: 2, j3: 3, rush: 3, fin: 3 };
 
   function create({ onStrike = () => {} } = {}) {
@@ -109,7 +111,7 @@
     }
 
     function canSpecial() {
-      if (Object.hasOwn(specialNext, state)) return false;
+      if (isSpecial(state)) return false;
       const cancel = moves[state]?.cancelFrames ?? 0;
       return worldFrame - phaseStart >= cancel;
     }
@@ -121,7 +123,7 @@
     }
 
     function special() {
-      if (Object.hasOwn(specialNext, state)) return;
+      if (isSpecial(state)) return;
       if (canSpecial()) beginSpecial();
       else specialPressed = worldFrame;
     }
@@ -154,7 +156,7 @@
       const motion = moves[state];
       if (motion.strikeFrames.includes(time)) strike();
       if (revision !== started) return;
-      if (Object.hasOwn(specialNext, state)) {
+      if (isSpecial(state)) {
         if (time >= motion.durationFrames) enter(specialNext[state]);
         return;
       }

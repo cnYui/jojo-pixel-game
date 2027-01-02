@@ -2,7 +2,8 @@
 
 用法（在装有 wet-pixels 的独立环境里跑）：
   python tools/art/wetpx/pack_gait.py --out data/gait.js jotaro [更多角色文件名]
-角色文件放在本目录，文件里用大写同名变量给出部件，例如 jotaro.py 里的 JOTARO。
+角色文件放在本目录：一个角色一个文件时用大写同名变量（jotaro.py 里的 JOTARO），
+一个文件放很多角色时用 CAST = {角色id: 部件}（p3_party.py）。
 """
 import argparse
 import base64
@@ -19,7 +20,10 @@ import gait_rig as R
 
 
 def pack(who):
-    clips = {'stand': R.draw_stand(who), **{g: R.draw_gait(who, g) for g in R.GAITS}}
+    if who.get('float'):
+        clips = {'float': R.draw_float(who)}
+    else:
+        clips = {'stand': R.draw_stand(who), **{g: R.draw_gait(who, g) for g in R.GAITS}}
     sheet = Image.new('RGBA', (R.W * max(d.count for d in clips.values()), R.H * len(clips)))
     meta = {}
     for row, (name, doc) in enumerate(clips.items()):
@@ -29,7 +33,7 @@ def pack(who):
     buf = io.BytesIO()
     sheet.quantize(64).save(buf, 'PNG', optimize=True) if len(sheet.getcolors(9999)) <= 64 else sheet.save(buf, 'PNG', optimize=True)
     return {'image': 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode(), 'cell': [R.W, R.H],
-            'pivot': [R.PX, R.PY], 'top': who.get('top', 27), 'scale': who.get('scale', 0.76), 'clips': meta}
+            'pivot': [R.PX, R.PY], 'top': who.get('top', 27), **{k: who[k] for k in ('steps', 'skins') if who.get(k)}, **({'float': {'fps': who['float'].get('fps', 6)}} if who.get('float') else {}), 'scale': who.get('scale', 0.76), 'clips': meta}
 
 
 def main():
@@ -37,7 +41,11 @@ def main():
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('who', nargs='+')
     a = ap.parse_args()
-    data = {cid: pack(getattr(importlib.import_module(cid), cid.upper())) for cid in a.who}
+    data = {}
+    for name in a.who:
+        m = importlib.import_module(name)
+        for cid, who in getattr(m, 'CAST', {name: getattr(m, name.upper(), None)}).items():
+            data[cid] = pack(who)
     a.out.write_text('// 由 tools/art/wetpx/pack_gait.py 生成，勿手改。\nwindow.JOJO_GAIT=' + json.dumps(data, separators=(',', ':')) + ';\n',
                      encoding='utf-8', newline='\n')
     print(a.out, a.out.stat().st_size, '字节', list(data))
