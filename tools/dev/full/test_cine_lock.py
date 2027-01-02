@@ -5,12 +5,10 @@
 import sys
 
 sys.dont_write_bytecode = True
-from functools import partial
-from http.server import ThreadingHTTPServer
-from threading import Thread
 
 from playwright.sync_api import sync_playwright
-from test_enemy_ultimate import ROOT, QuietHandler, open_game
+from game_server import serve
+from test_enemy_ultimate import ROOT, open_game
 
 RUN = """async () => {
   const w = G.world, J = G.J25, c = { data: {}, enemies: () => [] }, out = {};
@@ -36,8 +34,7 @@ WANT = {'qteThenFinish': ['finish', None], 'inside': ['mechanic-qte', None], 'ne
 
 
 def main():
-    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(QuietHandler, directory=str(ROOT)))
-    Thread(target=server.serve_forever, daemon=True).start()
+    server = serve(ROOT)
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()

@@ -1,13 +1,11 @@
 """用四部实际入口检查图层、边界像素和相机折返。"""
 import json
 from argparse import ArgumentParser
-from functools import partial
-from http.server import ThreadingHTTPServer
-from threading import Thread
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from test_enemy_ultimate import ROOT, QuietHandler, open_game
+from game_server import serve
+from test_enemy_ultimate import ROOT, open_game
 
 
 PROBE = """async part=>{
@@ -67,8 +65,7 @@ def main():
     parser.add_argument('--out',type=Path,default=ROOT/'tools/_playtest/depth-verify')
     out=parser.parse_args().out
     out.mkdir(parents=True,exist_ok=True)
-    server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=str(ROOT)))
-    Thread(target=server.serve_forever,daemon=True).start()
+    server = serve(ROOT)
     reports=[]
     try:
         with sync_playwright() as p:

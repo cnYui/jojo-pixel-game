@@ -1,19 +1,13 @@
 """浏览器回归：实战的敌方蓄力、恩雅抓摔和两种时停。"""
 from argparse import ArgumentParser
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
 from urllib.parse import quote
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PageTimeout, sync_playwright
+
+from game_server import serve
 
 ROOT = Path(__file__).resolve().parents[3]
-
-
-class QuietHandler(SimpleHTTPRequestHandler):
-    def log_message(self, *_):
-        pass
 
 
 BOOT = """() => {
@@ -50,8 +44,15 @@ def open_game(browser, url, part=""):
     page = browser.new_page(viewport={"width": 960, "height": 540})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    # 少加载一个脚本，页面可能照样能开但缺东西，也可能永远停在加载画面；两种都要当场报出来
+    page.on("requestfailed", lambda r: errors.append(f"没加载到 {r.url}：{r.failure}") if "ERR_CONNECTION" in (r.failure or "") else None)
     page.goto(url + (quote(part + "/游戏/") if part else "") + "index.html?autotest=1", wait_until="load")
-    page.wait_for_function("() => Boolean(window.G?.booted && G?.enemyUltimate && G?.S?.fight && G?.dbg?.tick)", timeout=35000)
+    assert not any(e.startswith("没加载到") for e in errors), errors
+    try:
+        page.wait_for_function("() => Boolean(window.G?.booted && G?.enemyUltimate && G?.S?.fight && G?.dbg?.tick)", timeout=35000)
+    except PageTimeout:
+        stuck = page.evaluate("() => document.getElementById('loading')?.textContent || '加载画面已经消失'")
+        raise AssertionError(f"{part or '第三部'}没有启动完。画面停在：{stuck}；页面报错：{errors or '无'}") from None
     page.evaluate(BOOT)
     page.evaluate("G.dbg.hold = true")
     return page, errors
@@ -309,8 +310,7 @@ def main():
     assert (ROOT / "engine/shared/enemy-ultimate.js").is_file()
     for part in ("第四部", "第五部"):
         assert "engine/shared/enemy-ultimate.js" in (ROOT / part / "游戏/index.html").read_text("utf-8"), part
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
-    Thread(target=server.serve_forever, daemon=True).start()
+    server = serve(ROOT)
     url = f"http://127.0.0.1:{server.server_port}/"
     cases = {"enya":enya, "dio":dio, "knives":knives, "blue":blue,
              "fifth":lambda b,u,o:ai(b,u,o,"第五部","prosciutto"),
