@@ -77,12 +77,34 @@
     return frames[frames.length - 1].index;
   }
 
+  function observe(id, name, index, options, ratio) {
+    observed.set(id + ':' + name, { frame: index % 8, row: 'r' + Math.floor(index / 8), index, flip: !!options.flip, scale: (options.scale || 1) * ratio, ghost: false });
+    return true;
+  }
+
   function drawCel(sheet, index, g, x, y, options, top, id, name, ghost) {
     const scale = (options.scale || 1) * top / sheet.height;
     observed.set(id + ':' + name, {
       frame: index % sheet.columns, row: 'r' + Math.floor(index / sheet.columns),
       index, flip: !!options.flip, scale, ghost,
     });
+    drawFrame(sheet, index, g, x, y, { ...options, scale });
+    return true;
+  }
+
+  // 出招、闪避换上手绘脸的图（data/gait-combat.js），已经是屏幕上的实际大小；放大展示和残影仍用 80x64 原图
+  const faces = window.JOJO_GAIT_COMBAT;
+  const faceSheets = new Map();
+  function drawFace(id, index, g, x, y, options, person, ghost) {
+    const spec = person && !ghost && faces?.images[id] && G.gait?.sheet(id)?.spec;
+    const scale = spec && (options.scale || 1) / spec.scale;
+    if (!spec || scale > 1.05) return false;
+    if (!faceSheets.has(id)) {
+      faceSheets.set(id, makeSheet('gait-combat/' + id, { cell: { width: faces.cell[0], height: faces.cell[1] },
+        pivot: { x: faces.pivot[0], y: faces.pivot[1] }, heightPx: spec.top, columns: faces.columns }, faces.images[id]));
+    }
+    const sheet = faceSheets.get(id);
+    if (!sheet.atlas.ready()) return false;
     drawFrame(sheet, index, g, x, y, { ...options, scale });
     return true;
   }
@@ -162,15 +184,19 @@
         const length = clip.reduce((sum, part) => sum + part.durationMs, 0);
         age = person._dodge.t / person._dodge.dur * length;
       }
-      return drawCel(remaster.move, timedFrame(clip, age, motion !== 'dodge'), g, x, y, options, top, id, motion, ghost);
+      const index = timedFrame(clip, age, motion !== 'dodge');
+      if (motion === 'dodge' && drawFace(id, faces?.dodge + index - clip[0].index, g, x, y, options, person, ghost)) return observe(id, motion, index, options, top / remaster.move.height);
+      return drawCel(remaster.move, index, g, x, y, options, top, id, motion, ghost);
     }
     const pose = combatPose(id, logical, source.name, person, ghost);
     const clip = poses[pose];
     if (clip && remaster.combat?.atlas.ready()) {
       const index = poseIndex(clip, pose, person, frame, source, seconds, ghost);
+      if (drawFace(id, index, g, x, y, options, person, ghost)) return observe(id, pose, index, options, top / remaster.combat.height);
       return drawCel(remaster.combat, index, g, x, y, options, top, id, pose, ghost);
     }
     // 各章节带来的额外动作或首帧解码期间仍显示新本体，避免切回旧服装。
+    if (person && !ghost && G.gait?.draw(g, person, x, y, options, 'stand')) return observe(id, 'idle', 0, options, top / remaster.move.height);
     return drawCel(remaster.move, 0, g, x, y, options, top, id, 'idle', ghost);
   }
 
@@ -193,6 +219,11 @@
 
   G.drawRemasteredBody = (g, id, atlas, logical, x, y, options) =>
     drawRemaster(g, id, atlas, logical, null, x, y, options, null, false, options.bodyTime);
+
+  if (G.gait) {
+    G.gait.hitArt = true;
+    G.gait.alias = (a) => (actors[a.cid] && a.anim !== 'dodge' && moveNames[a.anim]) || a.anim;
+  }
 
   window.JOJO_BODY_PREVIEW = {
     ready(id) {

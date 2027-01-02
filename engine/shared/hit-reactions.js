@@ -46,10 +46,10 @@
   }
 
   const sheets = new WeakMap();
-  function bind(image, { sx, sy, width, height, px, py, flip }, compact) {
+  function bind(image, { sx, sy, width, height, px, py, flip, grain = 1 }, compact) {
     let bindings = sheets.get(image);
     if (!bindings) sheets.set(image, bindings = new Map());
-    const key = [sx, sy, width, height, px, py, !!flip, compact].join('/');
+    const key = [sx, sy, width, height, px, py, !!flip, compact, grain].join('/');
     if (bindings.has(key)) return bindings.get(key);
 
     const source = canvas(width, height, true);
@@ -75,8 +75,8 @@
 
     const size = bottom - top;
     const cx = clamp(px, left + (right - left) * .38, right - (right - left) * .38);
-    const rig = { pixels, width, height, px, py, cx, cy: top + size * .67, size, bottom,
-      left, right, top, compact: compact || right - left > size * .82 || size < 18, frames: new Map() };
+    const rig = { grain, pixels, width, height, px, py, cx, cy: top + size * .67, size, bottom,
+      left, right, top, compact: compact || right - left > size * .82 || size < 18 * grain, frames: new Map() };
     bindings.set(key, rig);
     return rig;
   }
@@ -185,6 +185,12 @@
       triangle(pixels, w, h, rig, bands[i], bands[i + 1], false, x, y);
       triangle(pixels, w, h, rig, bands[i], bands[i + 1], true, x, y);
     }
+    // 手绘图只有二十几行，关节弯折处容易裂开一行，用旁边的像素补上；放倒以后裂缝是竖的
+    if (rig.grain < 1) for (let i = w; i < w * (h - 1); i++) {
+      if (pixels[i] >>> 24) continue;
+      if (pixels[i - w] >>> 24 && pixels[i + w] >>> 24) pixels[i] = pixels[i - w];
+      else if (action === 'down' && i % w && pixels[i - 1] >>> 24 && pixels[i + 1] >>> 24) pixels[i] = pixels[i - 1];
+    }
     ctx.putImageData(data, 0, 0);
     let sole = h;
     while (sole > 0 && !pixels.subarray((sole - 1) * w, sole * w).some(pixel => pixel >>> 24)) sole--;
@@ -271,14 +277,16 @@
     } else return false;
 
     let drawn = false;
-    atlas.draw({
+    // 手绘图已经是屏幕上的实际大小，按它相对原图的比例换算“太矮就整体后仰”的门槛
+    const art = window.G.gait?.hitSource?.(actor);
+    (art ? art.atlas : atlas).draw({
       captureHitSource(image, cell, offsetX, offsetY, scale) {
-        drawn = draw(context, image, cell, {
+        drawn = draw(context, image, art ? { ...cell, grain: .52 } : cell, {
           ...options, action, ms, airborne, x: x + (options.flip ? -offsetX : offsetX), y: y + offsetY,
           scale, facing: options.flip ? -1 : 1, compact: compactActors.has(actor.cid) || (actor.fly && actor.pivotMode === 'center'),
         });
       },
-    }, actor.idleAnim, 0, 0, 0, { scale: options.scale, skin: options.skin });
+    }, art ? 'stand' : actor.idleAnim, 0, 0, 0, art ? { scale: options.scale / art.spec.scale } : { scale: options.scale, skin: options.skin });
     return drawn;
   }
 
