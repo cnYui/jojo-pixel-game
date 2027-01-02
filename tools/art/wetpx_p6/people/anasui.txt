@@ -1,0 +1,38 @@
+原点 16 4
+色 K=#111512 A=#e4659c B=#fccc9c C=#ebe7da D=#252127 E=#b2b2b4 F=#b43a69 G=#585656 H=#3f202c I=#912e52 J=#dc8e69 L=#f89dc1 M=#69283a N=#463441 O=#b6674d P=#cf5485 Q=#f1b38a
+近 HM QB CC CC CC CC
+远 HM JJ EE EE EE EE
+髋.   23.5.   24
+鞋近 C C
+鞋远 E E
+图
+......C.....C...   ......h.....h...   4
+......K.KKKKK...   ......h.hhhhh...   5
+....KKKKDDNNK...   ....hhhhhhhhh...   6
+....KFPFKDDNDK..   ....hhhhhhhhhh..   7
+...KKAAFIKDDDK..   ...hhhhhhhhhhh..   8
+...KAAAAIJBBAK..   ...hhhhhhhhhhh..   9
+...KLLALIKKKAK..   ...hhhhhhhhhhh..   10
+...KALAAIBCKLK..   ...hhhhhhhhhhh..   11
+...KAAAAIBBBAK..   ...hhhhhhhhhhh..   12
+...KAIAAJBBBAK..   ...hhhhhhhhhhh..   13
+..KAAIFAOBBKPK..   ..hhhhhhhhhhhh..   14
+..KAFIIAKKKKPK..   ..hhhhhhhhhhhh..   15
+..KAIKKFBJKPK...   ..hhhhhbbbhhh...   16
+.KAFBBKDDDDAK...   .hhaaabbbbbhh...   17
+.KFKBGKBGBGKK...   .hhaaabbbbbf....   18
+.KIKGBKGBGBK....   .hhaaabbbbbf....   19
+..KKBGKBGBGBK...   ..haaabbbbbff...   20
+...KBBKGBGKBK...   ...aaabbbbfff...   21
+...KDDKCEPKDK...   ...aaabbbbfff...   22
+...KDDKHMPKDDK..   ...aaabbbbffff..   23
+...KBBKMHMHKBK..   ...aaabbbbbfff..   24
+...KBBKHMKHKKK..   ...aaabbbbbff...   25
+....KKKBBKJK....   ....aannnll.....   26
+.....KCCCKEK....   .....nnnnll.....   27
+....KCCCKEEK....   ....nnnnnll.....   28
+....KCCCKEEK....   ....nnnnnll.....   29
+....KCCKKEEK....   ....nnnnlll.....   30
+....KCCKKEEK....   ....nnnnlll.....   31
+....KCCCKEEEK...   ....nnnnnlll....   32
+....KKKKKKKKK...   ....nnnnnlll....   33

@@ -1,0 +1,41 @@
+原点 14 3
+色 K=#111512 A=#1f2120 B=#a0c9e0 C=#f5c594 D=#323e59 E=#20283a F=#62829e G=#71523b H=#c07f57 I=#543724 J=#3e3d3b L=#3e2a1d M=#90b6ce N=#536e87 O=#7295b3 P=#a4a08e Q=#90755c R=#d19a72
+速 46
+粗 3.0 2.3 2.0 1.3
+近 DD DD ED DD DE IG GG
+远 ED ED DE ED DE GI IG
+鞋近 G G
+鞋远 I G
+摆 2
+图
+.........KKKKKK..... h
+.......KKAAAAAAK.... h
+......KAAAAAAAAK.... h
+......KJAAACCCAK.... h
+......KJGACCCCCK.... h
+......KGGCKKCKKK.... h
+......KJHCCKCCKK.... h
+......KKCCCCCCCK.... h
+.......KHCCCCCCK.... h
+.......KKHCCHCK..... h
+.....KKBKHHCKK...... h
+....KDBBBKHKBBK..... a3b8
+...KBBBBBBBBBBBK.... a4b9
+...KDBBKBBNBBNBMK... a4b7f3
+..KDBBBKBFBBFBKBK... a5b7f3
+..KBBBOKBBBFBBKBK... a5b7f3
+..KRCCKFBBBBBFKCK... a5b7f3
+..KCCCKFBBFBBFKCK... a5b7f3
+..KCCKFFBBBBBFKCK... a4b8f3
+..KKKKNFBBBBFNKKK... a4b8f3
+..KJKKAAAPPAAAKJK... a4b8f3
+..KCCKDDDDEDDEKCK... a4b8f3
+..KCRKDDDDEDDEKRK... a4b8f3
+...KKKDDDDKEDDKK.... a3n4l6
+.....KDDEDKEDDK..... n5l5
+.....KDDDKKEDEK..... n5l5
+....KEDDEKKKEDEK.... n6l6
+....KIGGK..KGIK..... n6l5
+....KGGIK..KIGK..... n6l5
+....KGGGGKKGGGGK.... n6l6
+....KKKKKKKKKKKK.... n6l6

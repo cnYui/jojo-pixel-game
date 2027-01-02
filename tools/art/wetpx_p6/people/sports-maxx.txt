@@ -1,0 +1,37 @@
+原点 15 5
+色 K=#111512 A=#c99bdd B=#8763a0 C=#f7d09e D=#271e21 E=#2f2842 F=#9a72b2 G=#a88645 H=#e5c97e I=#513c65 J=#6d4d82 L=#4e8bce M=#2f4978 N=#d3a365 O=#8d6337 P=#a992ce Q=#584029 R=#3667bb
+速 50
+近 AJ AA AJ AA JA AA AJ
+远 BA JB AB BA AJ BA AB
+鞋近 E I
+鞋远 E I
+图
+........KKKKK..... h
+......KKHHCHHK.... h
+.....KHHHGHHHHK... h
+.....KHGHCCCHGK... h
+.....KGHGCCCCGK... h
+.....KGOGKKCKKK... h
+.....KKCNCMCCMK... h
+......KOCCCCCK.... h
+......KKNCCNCK.... h
+.....KMKGCCKK..... h
+....KAKMLLMKAK.... a2b8
+...KAAKALLRAAK.... a4b7
+...KAJKAALMAJK.... a4b7
+...KAAKAJLRAAAK... a4b5f3
+..KAJAKAALLAKAK... a5b5f3
+..KAAKAJALMAKJK... a4b6f3
+..KJAKAAALRAKAK... a4b6f3
+..KAAKAAJLMJKAK... a4b6f3
+..KAJKAJAAAAKJK... a4b6f3
+..KCCKJAAJAAKCK... a4b6f3
+..KCNKAAAAJAKNK... a4b6f3
+...KKKAJAKAJKK.... a3n4l4
+....KAAAKKABK..... n5l4
+....KAJAKKBAK..... n5l4
+...KAAAK.KAJK..... n5l5
+...KJAAK.KBAK..... n5l5
+...KAAJK.KABK..... n5l5
+...KEIEEKKEIEK.... n6l5
+...KKKKKKKKKKK.... n6l5
