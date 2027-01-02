@@ -1,0 +1,40 @@
+原点 16 3
+色 K=#111512 A=#2e2924 B=#4e3d38 C=#413733 D=#6f605d E=#706f73 F=#84848a G=#d5d8da H=#b7b8bc I=#d9b053 J=#9a9ca3 L=#287779 M=#c8973d N=#f9f49a O=#eed465 P=#a07133 Q=#4ec3b5 R=#584d4c
+速 50
+粗 2.1 1.6 1.2 0.7
+近 BD CB JG EF FH EE
+远 CB BD GJ EE FF EE
+鞋近 B C
+鞋远 C B
+图
+.......KKK....... h
+......KAMMK...... h
+......KBBOK...... h
+.....KABBBMK..... h
+.....KABBIBK..... h
+....KAABBBBK..... h
+....KABBBOBK..... h
+....KAABBBBK..... h
+...KAAABBBBKK.... h
+...KAKAAOOONK.... h
+...KAAAKKPKPK.... h
+....KAABMIMIK.... h
+.....KKABMKK..... h
+...KQKKKKKKLK.... a3b7
+..KLQKBCKBCQK.... a4b7
+..KCBKBBABBKLK... a4b5f3
+..KDBKCBBBCKBK... a4b5f3
+..KAKKKABAKKAK... a4b5f3
+..KCKKKHGHKKAK... a4b5f3
+..KEKKKFGFKKEK... a4b5f3
+..KBKKKJGGKKBK... a4b5f3
+..KCBKBCJCBKCK... a4b5f3
+..KDCKCDBCDKDK... a4b5f3
+...KKKCBKKCBK.... a3n3l4
+....KBDK.KBDK.... n4l5
+....KJGK.KJGK.... n4l5
+....KEK..KEK..... n4l4
+....KFHK.KFK..... n4l4
+....KEEK.KEEK.... n4l5
+....KBCBKKBCBK... n5l5
+....KKKKKKKKKK... n5l5

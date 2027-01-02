@@ -1,0 +1,37 @@
+原点 16 8
+色 K=#111512 A=#3a2b44 B=#5e426d C=#241d1e D=#ebcaa0 E=#775b47 F=#3b241e G=#b88c68 H=#50372d I=#cca06d J=#6f2433 L=#c7454b M=#523f56 N=#a1323d O=#ece6d9 P=#9d7b5d Q=#a89d8e R=#c5c2bb
+速 52
+髋 23.3 26
+粗 2.9 1.7 1.9 0.8
+近 BB BB BA AA DD
+远 AB BB BA AA GD
+鞋近 B B
+鞋远 A B
+摆 2
+图
+.......KKKKK..... h
+......KNLLLLK.... h
+.....KJNNLLLNK... h
+....KKJJDDDDDK... h
+...KOOKDDDDDDK... h
+...KQOPDDDDDKOK.. h
+...KROKIDKKDKK... h
+....KKGDDPDDDK... h
+.....KGIDDEEDK... h
+.....KKGDDQQDK... h
+....KBKKGRRGK.... a3h6
+...KBBKBBDKBK.... a4b6
+..KBBBKBBIBBBK... a5b7
+..KBBMKBBBMBBK... a5b7
+..KBBKBBBIBBBK... a4b8
+..KBAKABBBMBAK... a4b8
+..KBBKBBBIBBAK... a4b8
+..KBAKABBBMBAK... a4b8
+...KKKBBBIBAK.... a3b7
+....KBBBKABBK.... n4l5
+...KBBBBKABBBK... n5l6
+...KABBAKABBAK... n5l6
+....KAAK.KAAK.... n4l5
+....KDDK.KGDK.... n4l5
+....KBBBKKBBBK... n5l5
+....KKKKKKKKKK... n5l5

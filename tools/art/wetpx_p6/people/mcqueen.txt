@@ -1,0 +1,38 @@
+原点 14 5
+色 K=#111512 A=#1f2226 B=#f6c68e C=#687c98 D=#301f10 E=#313849 F=#cb9066 G=#784c20 H=#404e64 I=#51371e J=#f3cf64 L=#c19139 M=#9a6931 N=#57647a O=#f4e8b3 P=#ddb052 Q=#a67d5b R=#b4383d
+速 40
+粗 2.7 2.0 1.7 1.0
+近 EE EE EA JP AE LJ EA
+远 EE EA EE LP EA LP AE
+鞋近 N N
+鞋远 H N
+图
+.......KKKKKKK...... h
+......KJOJJOOJK..... h
+......KJJJJJJJJK.... h
+......KLJLJLMLPK.... h
+......KLGBBBBBGK.... h
+......KLGBGGBGGK.... h
+......KFBBKNBKNK.... h
+.......KFBBBBBBK.... h
+.......KKFBBQBK..... h
+......KHKFBBKK...... h
+....KKCCHFBCCKK..... a3b8
+...KHCCCCCCCCCHK.... a4b9
+...KCCHCCCCCCHCK.... a4b9
+...KCHKCCCNCCKCHK... a4b6f4
+..KBBKHCCCCCHKFBK... a4b7f4
+..KBBKHCCNCCHKFBK... a4b7f4
+..KBBKHHCCCHHKFBK... a4b7f4
+..KRRKGLJPJLGKRRK... a4b7f4
+..KBBKLJLKJLLKBBK... a4b7f4
+..KBFKEEKPKEEKFBK... a4b7f4
+...KKKEEEKKEEKKK.... a3n4l4f2
+.....KEEEKKEEK...... n5l4
+.....KEEAKKEEK...... n5l4
+....KJPJK.KLPK...... n5l5
+....KAEAK.KEAK...... n5l5
+....KLJPK.KLPK...... n5l5
+....KEAEK.KAEK...... n5l5
+....KNNNHKKNNHK..... n6l5
+....KKKKKKKKKKK..... n6l5

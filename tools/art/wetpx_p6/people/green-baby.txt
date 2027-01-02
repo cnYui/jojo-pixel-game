@@ -1,0 +1,34 @@
+原点 17 15
+色 K=#111512 A=#90c278 B=#21241e C=#8d2a3c D=#a5dda5 E=#60996c F=#416e50 G=#73ab74 H=#53885e I=#6a1c2e J=#b3e6b5 L=#541c28 M=#ceedc2 N=#32503c O=#3c1c20 P=#27382a Q=#7fbc88 R=#fa9c69
+速 30
+髋 23.3 29
+粗 1.9 1.5 1.0 0.6
+近 AG AA
+远 GE GE
+鞋近 A A
+鞋远 G G
+鞋形 小
+摆 2
+walk travel=16 stance=6 front=2 roll=2
+stride travel=18 stance=6 front=2 roll=2
+jog travel=20 stance=6 front=2 roll=2
+图
+....K.....K.... h
+...KJKKKKKJK... h
+...KDJDDDDDDK.. h
+..KDDDMDDDDDK.. h
+..KEDDADDADDK.. h
+..KEEAAAAAAAK.. h
+..KEGAMCAAMCK.. h
+...KHARCAARCK.. h
+...KGAAAAAAK... h
+....KKGAAGK.... h
+...KIKCCCCIK... a3b6
+..KCIKCCCCCKK.. a4b5f2
+..KAKICCCCIAK.. a3b6f2
+..KAKLCCCCLAK.. a3b6f2
+..KAKICCCCIAK.. a3b6f2
+...KKKICCIKK... a2b7
+....KAGKAEK.... n3l4
+....KAAKGEK.... n3l4
+....KKKKKKK.... n3l4

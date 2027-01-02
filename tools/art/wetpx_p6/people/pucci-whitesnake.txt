@@ -1,0 +1,40 @@
+原点 16 4
+色 K=#111512 A=#333537 B=#212320 C=#dddddf D=#c38259 E=#dfab53 F=#8e5827 G=#ac7335 H=#c88c65 I=#76432a J=#877c83 L=#c1893f M=#c2c0c2 N=#9996a2 O=#995c44 P=#ae7256 Q=#54392a
+速 56
+髋 23.3 24
+近 AA BA AA BA AB AA
+远 BB AB BB AB BB BB
+鞋近 A A
+鞋远 B A
+袍 30 BAAAAELA 25
+图
+......KKKKKK..... h
+.....KCCCCCCK.... h
+....KCDCCCCCCK... h
+....KCCJDCCJDK... h
+....KNCCDDDDDK... h
+....KNCDKKDKKK... h
+....KKDHCKDCKK... h
+.....KPCDDDDDK... h
+.....KKCDDDOK.... h
+......KHDDDK..... h
+.....KKKCCKK..... h
+....KAKAAAAAK.... a2b7
+...KAAKELEELAK... a4b7
+...KAAKAALEAAK... a4b7
+...KABKAAALAAAK.. a4b6f2
+..KAAKAAAELAKAK.. a4b6f3
+..KABKBAAALAKBK.. a4b6f3
+..KAAKAAAELAKAK.. a4b6f3
+..KEEKBAAALAKEK.. a4b6f3
+..KDDKAAAAELKDK.. a4b6f3
+..KDPKBAAALAKPK.. a4b6f3
+...KKKAAAAELKKK.. a3r6f3
+....KBAAAALAK.... r9
+....KAAAAAELK.... r9
+....KBAAAALAK.... r9
+....KAAAAAGAK.... r9
+....KKKKKKKKK.... r9
+.....KAKKABK..... n3l4
+.....KAAKKAAK.... n4l4
+.....KKKKKKKK.... n4l4
