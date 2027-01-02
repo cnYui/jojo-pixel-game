@@ -431,12 +431,18 @@ def common_part(part, args, esbuild):
     template, legacy = read_template(part, args.templates)
     selected = source_scripts(source)
     proof = {name: digest(path.read_bytes()) for name, path in selected.items()}
-    print(part + '：其余音频 32 kbps／单声道 32 kHz；两变体共享此次压缩结果', flush=True)
+    print(part + '：其余音频单声道 32 kHz；两变体共享此次压缩结果', flush=True)
     meta = json.JSONDecoder().raw_decode((source / 'data/data_meta.js').read_text('utf-8').split('=', 1)[1].lstrip())[0]
     audio = load_audio_recipe(args.audio_recipe, args.work_dir / 'cache/audio')
     audio_dir = args.work_dir / 'audio' / part
     audio_kbps = getattr(args, 'audio_kbps', 32)
-    audio_stats = audio.pack_data(str(audio_dir), meta, str(source), 12, music_kbps=audio_kbps, sfx_kbps=audio_kbps, all_music=True)
+    music_kbps = (getattr(args, 'music_kbps', None) or {}).get(part, audio_kbps)
+    if part in (getattr(args, 'short_music', None) or ()):
+        # 平台上限 10 MB，第三部图片已占满：配乐改用能无缝循环的短版，省下的体积留给码率
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bgm_live'))
+        import shorten
+        print(part + '：配乐短版 ' + json.dumps(shorten.apply(source, meta)), flush=True)
+    audio_stats = audio.pack_data(str(audio_dir), meta, str(source), 12, music_kbps=music_kbps, sfx_kbps=audio_kbps, all_music=True)
     title_script, title_proof = build_title_song(part, args, meta)
     if 'title_song' not in meta['audio']['music']:
         raise ValueError('小红书标题曲���须存在')
