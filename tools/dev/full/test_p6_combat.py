@@ -1,11 +1,9 @@
 """用实战和固定训练靶检查石之海的按键、图集、判定和换波。"""
 from argparse import ArgumentParser
-from functools import partial
-from http.server import ThreadingHTTPServer
 from pathlib import Path
-from threading import Thread
 from playwright.sync_api import sync_playwright
-from test_enemy_ultimate import ROOT, QuietHandler, open_game
+from game_server import serve
+from test_enemy_ultimate import ROOT, open_game
 
 
 def step(page, n):
@@ -96,8 +94,7 @@ def main():
     ap.add_argument("--out",type=Path,default=ROOT/"tools/_playtest/p6-combat")
     args=ap.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
-    server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=str(ROOT)))
-    Thread(target=server.serve_forever,daemon=True).start()
+    server = serve(ROOT)
     try:
         with sync_playwright() as pw:
             browser=pw.chromium.launch()
@@ -123,7 +120,9 @@ def main():
             }""")
             step(page,4)
             assert page.locator(".tc-e i").inner_text()=="接球"
-            # 这颗按钮能按时会一直放大缩小，等它“静止”常常等不到，直接按
+            # 按钮能按时一直放大缩小，Playwright 等不到它“静止”。先确认它露在最上面，再直接按
+            assert page.evaluate("""()=>{const r=document.querySelector('.tc-e').getBoundingClientRect();
+                return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.tc-e')}""")
             page.locator(".tc-e").click(timeout=2500,force=True)
             step(page,4)
             assert page.evaluate("G.world.fight.data.catch.count===1")

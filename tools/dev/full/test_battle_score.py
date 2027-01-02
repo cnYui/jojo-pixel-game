@@ -1,9 +1,7 @@
 """跑四部的实际音频加载，验证各角色选曲、章节箭头的起音和离场。"""
-from functools import partial
-from http.server import ThreadingHTTPServer
-from threading import Thread
 from playwright.sync_api import sync_playwright
-from test_enemy_ultimate import ROOT, QuietHandler, open_game
+from game_server import serve
+from test_enemy_ultimate import ROOT, open_game
 
 
 def verify(browser, url, part):
@@ -67,8 +65,7 @@ def verify(browser, url, part):
 
 
 def main():
-    server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=str(ROOT)))
-    Thread(target=server.serve_forever,daemon=True).start()
+    server = serve(ROOT)
     try:
         with sync_playwright() as p:
             browser=p.chromium.launch()
