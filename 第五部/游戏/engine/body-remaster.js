@@ -124,6 +124,8 @@
   // 路人与警官没有独立正脸素材；对白与 HUD 应继续显示同一套新版衣发。
   G.head = (id, expr) => actions[id]?.head ? [G.image(prepare(id).headKey)] : sourceHead(id, expr);
   G.headSize = (id, expr) => actions[id]?.head ? [32, 32] : sourceHeadSize(id, expr);
+  // 受击、倒地改用手绘的站立图来弯，脸上才有眼睛；第六部也加载这个文件，要不要开由它自己定
+  if (G.gait && document.documentElement.dataset.part === '5') G.gait.hitArt = true;
   window.JOJO_BODY_PREVIEW = {
     preload(batch = [...Object.keys(actions), ...(stand ? ['starplat'] : [])]) {
       const keys = batch.flatMap(id => {
