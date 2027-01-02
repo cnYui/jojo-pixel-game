@@ -3,7 +3,7 @@
 同样按走过的像素出图，但各走各的：四条腿对角着地，履带的链节贴着地面不动，小兵和丰收迈小碎步。
 每个返回 {'stand': [帧], 'walk': [帧], 'stride': [帧], 'jog': [帧]}，帧是 {(x, y): 颜色}，脚底在 33 行。
 """
-from shrink import INK, shrink
+from shrink import INK, asis, shrink
 
 REPEAT = 64                                   # 引擎按「一圈的像素数」限制步频；小东西步子碎，几圈拼成一长条才不会被当成飞奔压慢
 
@@ -59,14 +59,14 @@ def arnold():
 
 
 def rat(cid, feet, travel, stance, c):
-    px = up(shrink(cid))
+    px = up(asis(cid))
     body = {k: v for k, v in px.items() if k[1] <= 32}
     legs = [(x, 32, ph, c, c) for x, ph in feet]
     return same(px, legged(body, legs, travel, stance, 1, bob=False, bone=False))
 
 
 def treads(cid, x0, x1, period, link, gap, lifted=0):
-    px = up(shrink(cid), lifted)
+    px = up(asis(cid), lifted)
     low = {(x, 33) for x in range(x0, x1 + 1)}
     frames = []
     for i in range(period * -(-REPEAT // period)):
@@ -78,13 +78,13 @@ def treads(cid, x0, x1, period, link, gap, lifted=0):
 
 
 def soldier():
-    px = shrink('badco_soldier')
+    px = asis('badco_soldier')
     body = {k: c for k, c in px.items() if k[1] <= 30}
     return same(px, legged(body, [(24, 30, .5, (38, 42, 30), INK), (23, 30, 0, (70, 76, 48), INK)], 10, 4, 1))
 
 
 def harvest():
-    px = shrink('harvest')
+    px = asis('harvest')
     body = {k: c for k, c in px.items() if k[1] <= 31}
     gold, dark = (250, 205, 98), (196, 140, 50)
     return same(px, legged(body, [(25, 31, .5, dark, INK), (22, 31, 0, gold, INK)], 14, 5, 1))
@@ -101,9 +101,9 @@ def yoshihiro():
 # head：自检时拿最上面几行当头部比对，0 表示太小不比；link：履带，按链节量
 CRITTERS = {
     'arnold': dict(name='阿诺德', speed=60, draw=arnold, alias=['fin_arnold']),
-    'rat_a': dict(head=0, name='老鼠', speed=120, draw=lambda: rat('rat_a', [(22, 0), (25, .5)], 8, 4, (196, 140, 124))),
-    'mushikui': dict(head=0, name='虫食', speed=120, draw=lambda: rat('mushikui', [(23, .5), (26, 0), (21, 0), (25, .5)], 10, 5, (150, 92, 90))),
-    'sha': dict(head=0, link=True, name='枯萎穿心攻击', speed=36, draw=lambda: treads('sha', 19, 28, 4, INK, (160, 133, 100))),
+    'rat_a': dict(head=0, name='老鼠', speed=120, draw=lambda: rat('rat_a', [(21, 0), (24, .5)], 8, 3, (196, 140, 124))),
+    'mushikui': dict(head=0, name='虫食', speed=120, draw=lambda: rat('mushikui', [(21, 0), (25, .5)], 8, 3, (138, 86, 82))),
+    'sha': dict(head=0, link=True, name='枯萎穿心攻击', speed=36, draw=lambda: treads('sha', 19, 27, 4, INK, (160, 133, 100), -1)),
     'badco_soldier': dict(head=0, name='坏公司步兵', speed=34, draw=soldier),
     'badco_tank': dict(head=0, link=True, name='坏公司坦克', speed=22, draw=lambda: treads('badco_tank', 21, 26, 3, (36, 32, 28), (112, 94, 78), 1)),
     'harvest': dict(head=0, name='丰收', speed=52, draw=harvest),

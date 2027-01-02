@@ -1,6 +1,6 @@
 """第四部每个人的补点和拆件参数。坐标是 48x40 画布上的像素（脚底在 33 行，中线 x=24）。
 
-eye：手工补的点，"x,y颜色"，K 墨线 W 眼白 S 本人肤色，其余写 #rrggbb
+eye：手工补的点，"x,y颜色"，K 墨线 W 眼白 S 本人肤色 - 擦掉，其余写 #rrggbb
 cut：头和上身到哪一行为止（往下由骨架画腿）   hip：髋的高度   speed：移动速度，决定一步多长
 rows：整行重画，{行: (起始 x, "字符")}，字符先查本人 pal，再查 K W S
 arm_l / arm_r：左右手臂的框 (x0, x1, y0, y1)，不写就按露出来的手自动找；写 () 表示不摆
@@ -70,5 +70,5 @@ P = {
     'paramedic': dict(name='急救员', speed=60, cut=27, hip=25.8, eye='24,18W 25,18K', legs=dict(near='#efe6ea', far='#beaab2', shoe='#cfc4ca')),
     'shigechi': dict(name='重清', speed=20, cut=30, hip=28.4, eye='24,20W 25,20K 26,22K 27,18K 27,19K 27,20K 27,21K 21,18#93817a 21,20#93817a 22,19#93817a 23,18#93817a 25,18#93817a 22,21#93817a', legs=dict(near='#3d6663', shoe='#93817a')),
     # 表面：木头人偶，按人的步子走
-    'surface': dict(name='表面', head=3, thick=((1.6, 1.3), (.8, .5)), speed=60, cut=25, hip=24.2, eye='', legs=dict(near='#e0a266', far='#a8763f', shoe='#c98a55'), alias=['surface_doll', 'surface_cut']),
+    'surface': dict(name='表面', head=3, thick=((1.6, 1.3), (.8, .5)), speed=60, cut=25, hip=24.2, eye='22,22- 22,23- 22,24- 22,25- 25,22- 25,23- 25,24- 25,25- 27,23-', legs=dict(ink='#6b4526', near='#e0a266', far='#a8763f', shoe='#c98a55'), alias=['surface_doll', 'surface_cut']),
 }

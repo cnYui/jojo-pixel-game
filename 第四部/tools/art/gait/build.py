@@ -45,6 +45,9 @@ def patched(cid):
         pos, _, rest = tok.partition(',')
         n = len(rest) - len(rest.lstrip('0123456789'))
         key = rest[n:]
+        if key == '-':                        # 擦掉
+            px.pop((int(pos), int(rest[:n])), None)
+            continue
         px[int(pos), int(rest[:n])] = {'K': INK, 'W': (250, 250, 246), 'S': skin}.get(key) or rgb(key)
     keys = {'K': INK, 'W': (250, 250, 246), 'S': skin, **{k: rgb(v) for k, v in p.get('pal', {}).items()}}
     for y, (x0, line) in p.get('rows', {}).items():
@@ -154,7 +157,7 @@ def make(cid):
     roll = max(3, round(5 * k))
     who = dict(
         hip=(p.get('hx', 23.5), p['hip']), bones=(reach / 2 - .05, reach / 2 + .15), thick=p.get('thick', ((2.0, 1.55), (1.1, .65))),
-        legs=dict(ink=hexa(INK), near=hexa(near), far=hexa(far), shoe=hexa(shoe), far_shoe=hexa(far_shoe), buckle=legs.get('buckle', hexa(shoe))),
+        legs=dict(ink=legs.get('ink', hexa(INK)), near=hexa(near), far=hexa(far), shoe=hexa(shoe), far_shoe=hexa(far_shoe), buckle=legs.get('buckle', hexa(shoe))),
         body=grid(body, pal), stand=grid(px, pal), tail=[grid(t, pal) for t in tails],
         arm=[grid(moved(left, d), pal) + grid(moved(right, -d), pal) for d in (-1, 0, 1)],
         top=34 - min(y for _, y in px), scale=PART, skins=p.get('skins', ['']),

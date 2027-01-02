@@ -87,3 +87,12 @@ def shrink(cid):
         if any(lum(solid[q]) >= 40 for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if q in solid):
             out[x, y] = INK
     return out
+
+
+def asis(cid):
+    """base/ 里的小东西本来就没有描边，照画面上每个像素的中心取色，个头和样子都不变。"""
+    im, s, (ox, oy) = source(cid)
+    a = im.load()
+    return {(x, y): a[int((x + .5 - PX) / s + ox), int((y + .5 - PY) / s + oy)][:3] for y in range(H) for x in range(W)
+            if 0 <= (x + .5 - PX) / s + ox < im.width and 0 <= (y + .5 - PY) / s + oy < im.height
+            and a[int((x + .5 - PX) / s + ox), int((y + .5 - PY) / s + oy)][3] > 127}
