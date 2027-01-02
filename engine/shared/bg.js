@@ -286,6 +286,7 @@
       if (!L) return;
       // 公共 key：stage.state[key] 为真才画（pick / tint 的 key 另有意思，它们自己处理）
       if (L.key && L.type !== 'pick' && L.type !== 'tint' && !(st && st.state && st.state[L.key])) return;
+      if (L.key && G.wetNight?.hides(st, L.key)) return;
       const fn = T[L.type];
       if (!fn) {
         if (!badTypes.has(L.type)) { badTypes.add(L.type); if (G.dbg && G.dbg.ev) G.dbg.ev('bg_type_missing', { type: L.type }); }
