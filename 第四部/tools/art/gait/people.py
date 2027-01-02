@@ -72,3 +72,6 @@ P = {
     # 表面：木头人偶，按人的步子走
     'surface': dict(name='表面', head=3, thick=((1.6, 1.3), (.8, .5)), speed=60, cut=25, hip=24.2, eye='22,22- 22,23- 22,24- 22,25- 25,22- 25,23- 25,24- 25,25- 27,23-', legs=dict(ink='#6b4526', near='#e0a266', far='#a8763f', shoe='#c98a55'), alias=['surface_doll', 'surface_cut']),
 }
+# 由花子第 3 章头发变灰、变白的两个样子，衣服和走法不变
+for _skin in ('grey', 'white'):
+    P['yukako@' + _skin] = {**P['yukako'], 'name': '由花子（' + {'grey': '灰发', 'white': '白发'}[_skin] + '）', 'alias': [], 'skins': [_skin]}

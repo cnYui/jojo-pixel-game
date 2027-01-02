@@ -21,7 +21,7 @@ def load(name):
     return json.JSONDecoder().raw_decode(text[text.index('{', text.index('=')):])[0]
 
 
-BODY, META = load('body-remaster.js')['actors'], load('data_meta.js')['chars']
+BODY, META, ACTION = load('body-remaster.js')['actors'], load('data_meta.js')['chars'], load('body-action-remaster.js')
 
 
 def lum(c):
@@ -52,6 +52,11 @@ def nearest(cid, im):
 
 def source(cid):
     """(原图, 原图里 1 像素等于画面多少像素, 脚底中心)。没有 80x64 画稿的用 base/ 里按 6 倍拍下来的游戏画面。"""
+    if '@' in cid:                            # 角色@服装：取动作图集里那套的站立第一张
+        base, skin = cid.split('@')
+        v, row = ACTION[base], META[base]['animations'][skin + '_idle']['row']
+        w, h = v['cell']
+        return decode(v['image']).crop((0, row * h, w, row * h + h)), PART * META[base]['top'] / v['heightPx'], v['pivot']
     if cid in BODY:
         v = BODY[cid]
         return cell(cid), PART * META[cid]['top'] / v['heightPx'], (v['pivot']['x'], v['pivot']['y'])

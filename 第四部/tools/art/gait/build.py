@@ -244,7 +244,7 @@ def main():
         return
     data, alias = build(ids)
     js = '// 由 第四部/tools/art/gait/build.py 生成，勿手改。\nwindow.JOJO_GAIT=' + json.dumps(data, separators=(',', ':')) + ';\n'
-    js += ''.join(f'JOJO_GAIT.{k}=JOJO_GAIT.{v};' for k, v in alias.items()) + '\n'
+    js += ''.join(f'JOJO_GAIT[{k!r}]=JOJO_GAIT[{v!r}];' for k, v in alias.items()) + '\n'
     a.out.write_text(js, encoding='utf-8', newline='\n')
     print(a.out.name, len(js), '字节', len(data), '人', len(alias), '个同图副本')
 
