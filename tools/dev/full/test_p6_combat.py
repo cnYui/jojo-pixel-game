@@ -56,8 +56,8 @@ def check_hero(page, hero, out):
         step(page,790)
         assert page.evaluate("G.world.fight.boss.energy===0 && G.world.hazards.length===0")
     if hero=="weather":
-        page.evaluate("""()=>{const c=G.world.fight;c.shoot(c.boss,{ang:Math.PI,speed:28,dmg:7},
-                           {x:c.player.x+56,y:c.player.y,z:14})}""")
+        # 12-18 起他的 I 是蓄力后随机出一种天气（不再是吹散子弹）；固定抽到“狂风”，结果才可重复
+        page.evaluate("()=>{window.realRandom=Math.random;Math.random=()=>0}")
     if hero=="jotaro" or hero=="ff":
         page.evaluate("G.world.fight.boss.x=G.world.player.x+80")
     key(page,"i")
@@ -66,12 +66,16 @@ def check_hero(page, hero, out):
     if hero=="jolyne":
         assert page.evaluate("G.world.fight.boss.rootT>0")
     if hero=="anasui":
-        assert page.evaluate("G.world.hazards.some(h=>h.standFx==='charge') && !G.world.fight.data.hits")
+        # 12-18 起第一下 I 是潜地，再按一下破土才伤人
+        assert page.evaluate("G.world.fight.data.diver?.active && G.world.player.untargetable && !G.world.fight.data.hits")
+        key(page,"i")
     if hero=="ff":
         assert page.evaluate("G.world.shots.filter(s=>s.side==='player').length===3")
     if hero=="ermes":
         assert page.evaluate("!!G.world.fight.data.sticker")
-        step(page,42)
+        # 第二下要等技能冷却转完；冷却时长从游戏里读，平衡调整后不用再改这里
+        step(page,page.evaluate("Math.ceil((G.world.player.mem.skillUntil-G.world.fight.t)*60)+2"))
+        assert page.evaluate("!!G.world.fight.data.sticker"),'贴纸在冷却转完前就掉了，第二下永远合不上'
         page.evaluate("G.world.fight.boss.x=245")
         key(page,"i")
         step(page,14)
@@ -81,11 +85,10 @@ def check_hero(page, hero, out):
     print(hero,stats,flush=True)
     assert stats[0]>0 and stats[1]>0 and stats[4]==0
     if hero=="weather":
-        assert stats[2]==stats[3] and page.evaluate("!G.world.shots.some(s=>s.side==='enemy')")
-    if hero=="emporio":
-        assert stats[0]>=3
+        page.evaluate("()=>{Math.random=realRandom}")
+        assert page.evaluate("G.world.fight.data.lastWeatherKind==='gale'") and stats[2]==stats[3]
     if hero=="anasui":
-        assert stats[1]==29
+        assert stats[:2]==[1,30] and page.evaluate("!G.world.player.untargetable && G.world.player.alpha===1")
 
 
 def main():
@@ -99,7 +102,9 @@ def main():
         with sync_playwright() as pw:
             browser=pw.chromium.launch()
             page,errors=open_game(browser,"http://127.0.0.1:%d/"%server.server_port,"第六部")
-            for hero in page.evaluate("Object.keys(G.P6_ROSTER)"):
+            # 训练场不开放安波里欧；狂风暴雨要通到第 13 章才解锁，这里直接解开
+            page.evaluate("G.store.set('p6-heavy-weather',true)")
+            for hero in page.evaluate("Object.keys(G.P6_ROSTER).filter(id=>id!=='emporio')"):
                 check_hero(page,hero,args.out)
                 assert not errors,errors
             practice(page,"jolyne")

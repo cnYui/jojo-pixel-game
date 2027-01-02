@@ -5,20 +5,17 @@
   const f = n => n / 60;
 
   // 接管后可能立即换队或切场，旧角色将不再更新，须在移走前停止连打循环。
-  // 使用 JJ-37 引入的 token 栈式演出锁，避免并发演出结束时误清仍在进行的演出锁。
+  // 演出锁走引擎的令牌栈（挂在 G 上，不在 G.combat 上）。不能直接写 w.cine：机关里打倒 Boss 时，收尾演出会把
+  // 那个没登记的锁一起压栈，机关结束时又认不出它，锁就永远留着——第三部第 5 章「恋人」曾因此卡死。
   function enterTakeover(w, by) {
-    const tok = G.combat?.enterCine ? G.combat.enterCine(by) : { by, prev: w.cine };
-    if (!G.combat?.enterCine) w.cine = { by };
+    const tok = G.enterCine(w, { by });
     for (const a of w.stage?.actors || []) {
       if (G.combat?.settleRush) G.combat.settleRush(a);
       else G.combat?.stopRush?.(a);
     }
     return tok;
   }
-  function leaveTakeover(w, tok) {
-    if (G.combat?.leaveCine) G.combat.leaveCine(tok);
-    else if (tok && w.cine?.by === tok.by) w.cine = tok.prev ?? null;
-  }
+  const leaveTakeover = (w, tok) => G.leaveCine(w, tok);
 
   G.BOSS25 = G.BOSS25 || {};
   const J = G.J25 = {
