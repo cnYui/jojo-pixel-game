@@ -152,6 +152,7 @@
     if (!remaster.move.atlas.ready()) return false;
     const spec = actors[id];
     const motion = moveNames[logical] || (!actionNames[logical] && moveNames[source.name]);
+    if (motion === 'walk' && person && !ghost && G.gait?.draw(g, person, x, y, options, sourceDraw)) return true;
     if (motion) {
       const clip = spec.actions[motion];
       let age = seconds == null ? (frame || 0) * 100 : seconds * 1000;

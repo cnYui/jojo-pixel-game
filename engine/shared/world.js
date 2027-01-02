@@ -589,6 +589,7 @@
         else if (a.team === 'enemy') { if (C.updateEnemy) C.updateEnemy(a, da); }
         else if (a.follow) { if (G.party && G.party.updateFollow) G.party.updateFollow(a, da); }
         else if (!a.hold && a.anim !== a.idleAnim && a.animDone()) a.play(a.idleAnim);
+        G.gait?.advance(a, da);
       }
       // 5 替身（读本体这一帧的新位置）
       // stopT 归零的这一逻辑步仍被冻结，替身必须与本体同时恢复。
@@ -839,7 +840,7 @@
       const kt = want ? 1.3 : 1, step = (snap ? 1 : dt) * 1.5;
       az.k += clamp(kt - az.k, -step, step);
       if (G.cam) {
-        G.cam.x = Math.round(st.camX);
+        G.cam.x = G.gait ? G.gait.camera(st.camTarget == null && !this.focus ? p : null, st.camX, lo, hi) : Math.round(st.camX);
         G.cam.y = Math.round(st.camY || 0);
         G.cam.zoom = this.zoom ? this.zoom : az.k > 1.001 ? { k: az.k, x: az.x, y: az.y } : null;
       }
@@ -868,7 +869,9 @@
       for (const it of items) {
         if (it.k === 1) {
           const a = it.o;
-          a.draw(g, camX, camY, { ghosts: false, outline: stopped && frozenOf(a) ? FROZEN_OUTLINE : null });
+          const pose = { ghosts: false, outline: stopped && frozenOf(a) ? FROZEN_OUTLINE : null };
+          if (!over && G.wetNight?.for(st)) G.wetNight.actor(g, a, camX, camY, pose);
+          else a.draw(g, camX, camY, pose);
         } else if (it.k === 2) it.o.draw(g, camX, camY, stopped && frozenOf(it.o.owner) ? { outline: FROZEN_OUTLINE } : undefined);
         else if (it.k === 3) it.o.drawGhosts(g, camX, camY);
         else if (it.k === 4) { if (G.combat && G.combat.drawShot) G.combat.drawShot(g, it.o, camX, camY); }
@@ -888,6 +891,8 @@
       if (!st) return;
       const camX = G.cam ? G.cam.x | 0 : Math.round(st.camX), camY = G.cam ? G.cam.y | 0 : 0, t = st.t;
       st.bg.draw(g, camX, t, st);
+      const wet = G.wetNight?.for(st);
+      if (wet) wet.under(g, st, camX, camY, t);
       if (st.p5Backdrop) st.p5Backdrop(g, camX, camY, t);
       if (this.fight) G.P5?.drawSkillGround?.(g, this.fight, camX, camY);
       const imm = overOn() ? G.time.immune : null;
@@ -905,6 +910,7 @@
       const f = imm ? (a) => !imm.has(a) : () => true;
       this._collect(g, camX, camY, f, false);
       if (st.def.fgDepth == null) st.bg.drawFg(g, camX, t, st);
+      if (wet) wet.over(g, camX, t);
       if (this.fight) G.P5?.drawSkills?.(g, this.fight, camX, camY);
     },
     hasPixel() { return !!(this.stage || this.insert); },
