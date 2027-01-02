@@ -3,7 +3,7 @@
 同样按走过的像素出图，但各走各的：四条腿对角着地，履带的链节贴着地面不动，小兵和丰收迈小碎步。
 每个返回 {'stand': [帧], 'walk': [帧], 'stride': [帧], 'jog': [帧]}，帧是 {(x, y): 颜色}，脚底在 33 行。
 """
-from shrink import INK, asis, shrink
+from p4_shrink import INK, asis, shrink
 
 REPEAT = 64                                   # 引擎按「一圈的像素数」限制步频；小东西步子碎，几圈拼成一长条才不会被当成飞奔压慢
 

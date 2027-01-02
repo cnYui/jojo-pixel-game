@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 
 from build import patched
 from people import P
-from shrink import BODY, cell, source
+from p4_shrink import BODY, cell, source
 
 ids, K, X0, Y0, GW, GH = sys.argv[2:], 14, 12, 6, 24, 29
 out = Image.new('RGB', (4 * (GW * K + 200), -(-len(ids) // 4) * (GH * K + 24)), (95, 115, 135))

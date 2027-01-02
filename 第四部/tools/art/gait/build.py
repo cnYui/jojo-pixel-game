@@ -13,7 +13,7 @@ import gait_rig as R  # noqa: E402
 import pack_gait  # noqa: E402
 from critters import CRITTERS  # noqa: E402
 from people import P  # noqa: E402
-from shrink import INK, PART, H, W, lum, shrink  # noqa: E402
+from p4_shrink import INK, PART, H, W, lum, shrink  # noqa: E402
 
 # 第四部人物比样板矮，鞋窄一格
 SHOES = {
