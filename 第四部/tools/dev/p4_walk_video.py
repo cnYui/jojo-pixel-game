@@ -11,7 +11,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'art' / 'gait'))
+from critters import CRITTERS  # noqa: E402
 from people import P  # noqa: E402
+
+P = {**P, **CRITTERS}
 
 CW, CH, COLS, IDLE = 80, 60, 20, 30
 CROP = (18, 14, 62, 54)                       # 人附近 44x40
@@ -29,7 +32,7 @@ def main():
     a = ap.parse_args()
     ids = a.ids.split(',') if a.ids else list(P)
     n = len(ids)
-    cols = 3 if n <= 9 else 4
+    cols = 3 if n <= 9 else 4 if n <= 16 else 6
     rows = -(-n // cols)
     z = min(1920 // cols // 2 // 44, (1080 - 60) // rows // 48)
     gw, gh = 44 * z, 40 * z

@@ -19,7 +19,10 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / '第四部' / 'tools' / 'art' / 'gait'))
+from critters import CRITTERS  # noqa: E402
 from people import P  # noqa: E402
+
+P = {**P, **CRITTERS}
 
 CW, CH, COLS = 80, 60, 20
 RUN = """async ([cid, speed, idle, frames, bg, stage]) => {
@@ -43,11 +46,12 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def soles(im):
-    """鞋底那一行（画面第 47 行，即脚底中心上一行）的墨点段，坐标相对人物中线。"""
+def soles(im, link=False):
+    """鞋底那一行（画面第 47 行，即脚底中心上一行）的墨点段，坐标相对人物中线。履带整行都是实的，按深色链节分段。"""
     runs = []
     for x in range(im.width):
-        if im.getpixel((x, 33))[3]:
+        c = im.getpixel((x, 33))
+        if c[3] and (not link or sum(c[:3]) < 110):
             if runs and runs[-1][1] == x - 1:
                 runs[-1][1] = x
             else:
@@ -55,16 +59,16 @@ def soles(im):
     return [(a - 24, b - 24) for a, b in runs]
 
 
-def measure(spec, log):
-    """从图集和每步坐标算脚滑：同一只脚前后两步的落点两端同时往一个方向移，就是滑。"""
+def measure(spec, log, head=7, link=False):
+    """从图集和每步坐标算脚滑：上一步着地的每个落点，这一步在原地找得到就没滑；挪了不超过人走的距离算滑，再远就是抬起来了。"""
     sheet = Image.open(io.BytesIO(base64.b64decode(spec['image'].split(',')[1]))).convert('RGBA')
     cels, heads = {}, set()
     for name, c in spec['clips'].items():
         for i in range(c['frames']):
             im = sheet.crop((i * 48, c['row'] * 40, i * 48 + 48, c['row'] * 40 + 40))
-            cels[name, i] = soles(im)
+            cels[name, i] = soles(im, link)
             top = im.getbbox()[1]
-            heads.add(im.crop((0, top, 48, top + 9)).tobytes())
+            heads.add(im.crop((0, top, 48, top + head)).tobytes())   # 矮的人头只有 7 行，再往下是肩膀
     steps = [s for s in log if s['gear']]
     dist = slide = 0
     shifts = []
@@ -76,11 +80,21 @@ def measure(spec, log):
             shifts.append(b['sx'] - a['sx'])
         worst = 0
         for p, q in fa:
+            best = 99
             for r, s in fb:
                 d0, d1 = r + xb - p - xa, s + xb - q - xa
-                if abs(d0) < 6 and abs(d1) < 6 and d0 * d1 > 0:
-                    worst = max(worst, min(abs(d0), abs(d1)))
+                best = min(best, min(abs(d0), abs(d1)) if d0 * d1 > 0 else 0 if abs(d0) < 6 and abs(d1) < 6 else 99)
+            if best <= abs(xb - xa):
+                worst = max(worst, best)
         slide += worst
+    if head == 0 and not link:                # 老鼠这类爪子挨得太近，分不清哪只落地；改查图集：人走 1 像素，着地的点必须后退 1 像素
+        slide = 0
+        for name, c in spec['clips'].items():
+            if name == 'stand':
+                continue
+            for i in range(c['frames']):
+                a, b = ({x for p, q in cels[name, k % c['frames']] for x in range(p, q + 1)} for k in (i, i + 1))
+                slide += sum(x in a and x + 1 not in a for x in b)
     half = spec['clips'][steps[-1]['gear']]['frames'] / 2
     return dict(走过=dist, 脚滑=slide, 每秒步数=round(dist / (len(steps) / 60) / half, 2), 步态=steps[-1]['gear'], 头部样子=len(heads), 左右跳=sum(p * q < 0 for p, q in zip(shifts, shifts[1:])), 镜头追赶=len(shifts))
 
@@ -117,8 +131,9 @@ def main():
             if a.old:
                 print(cid, r['info'].get('speed'), '原版已拍')
                 continue
-            m = measure(specs[cid], r['log'])
-            bad += m['脚滑'] > 0 or m['头部样子'] != 1 or m['左右跳'] > 0
+            who = P[cid]
+            m = measure(specs[cid], r['log'], who.get('head', 7), who.get('link', False))
+            bad += m['脚滑'] > 0 or m['左右跳'] > 0 or (who.get('head', 7) > 0 and m['头部样子'] != 1)
             print(cid, json.dumps(m, ensure_ascii=False), flush=True)
         br.close()
     srv.shutdown()

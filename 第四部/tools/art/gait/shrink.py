@@ -50,14 +50,22 @@ def nearest(cid, im):
     return out
 
 
+def source(cid):
+    """(原图, 原图里 1 像素等于画面多少像素, 脚底中心)。没有 80x64 画稿的用 base/ 里按 6 倍拍下来的游戏画面。"""
+    if cid in BODY:
+        v = BODY[cid]
+        return cell(cid), PART * META[cid]['top'] / v['heightPx'], (v['pivot']['x'], v['pivot']['y'])
+    return Image.open(Path(__file__).parent / 'base' / f'{cid}.png').convert('RGBA'), 1 / 6, (48 * 6, 52 * 6)
+
+
 def shrink(cid):
     """{(x, y): (r, g, b)}"""
-    v, im = BODY[cid], cell(cid)
-    a, s, out, cover = im.load(), PART * META[cid]['top'] / v['heightPx'], {}, {}
+    im, s, (ox, oy) = source(cid)
+    a, out, cover = im.load(), {}, {}
     for y in range(H):
         for x in range(W):
-            us = [int((x + o - PX) / s + v['pivot']['x']) for o in SUB]
-            ts = [int((y + o - PY) / s + v['pivot']['y']) for o in SUB]
+            us = [int((x + o - PX) / s + ox) for o in SUB]
+            ts = [int((y + o - PY) / s + oy) for o in SUB]
             hit = [a[u, t][:3] for t in ts for u in us if 0 <= u < im.width and 0 <= t < im.height and a[u, t][3] > 127]
             cover[x, y] = len(hit) / 36
             if len(hit) < 18:

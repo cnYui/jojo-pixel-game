@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path[:0] = [str(Path(__file__).parent), str(ROOT / 'tools' / 'art' / 'wetpx')]
 import gait_rig as R  # noqa: E402
 import pack_gait  # noqa: E402
+from critters import CRITTERS  # noqa: E402
 from people import P  # noqa: E402
 from shrink import INK, PART, H, W, lum, shrink  # noqa: E402
 
@@ -152,22 +153,47 @@ def make(cid):
     stance, front = max(8, round(15 * k)), max(2, round(5 * k))
     roll = max(3, round(5 * k))
     who = dict(
-        hip=(23.5, p['hip']), bones=(reach / 2 - .05, reach / 2 + .15), thick=p.get('thick', ((2.0, 1.55), (1.1, .65))),
+        hip=(p.get('hx', 23.5), p['hip']), bones=(reach / 2 - .05, reach / 2 + .15), thick=p.get('thick', ((2.0, 1.55), (1.1, .65))),
         legs=dict(ink=hexa(INK), near=hexa(near), far=hexa(far), shoe=hexa(shoe), far_shoe=hexa(far_shoe), buckle=legs.get('buckle', hexa(shoe))),
         body=grid(body, pal), stand=grid(px, pal), tail=[grid(t, pal) for t in tails],
         arm=[grid(moved(left, d), pal) + grid(moved(right, -d), pal) for d in (-1, 0, 1)],
         top=34 - min(y for _, y in px), scale=PART, skins=p.get('skins', ['']),
-        gaits={'walk': dict(travel=even(28 * max(k, .8)), stance=max(8, round(14 * k)), front=front, roll=max(3, round(4 * k))),
+        gaits={'walk': dict(travel=even((p['speed'] if 36 <= p['speed'] <= 48 else 42) / 1.6), stance=max(8, round(14 * k)), front=front, roll=max(3, round(4 * k))),
                'stride': dict(travel=even(p['speed'] / 1.6), stance=stance, front=front, roll=roll),
                'jog': dict(travel=44, stance=stance, front=front - 1, roll=roll, lift=3 * k, kick=6 * k)})
     who['pal'] = {v: hexa(c) for c, v in pal.items()}
     return who
 
 
+def critter(cid):
+    """非人形的直接把帧贴成图集，格式和 pack_gait.pack 一样。"""
+    import base64
+    import io
+
+    from PIL import Image
+    clips, meta = CRITTERS[cid]['draw'](), {}
+    sheet = Image.new('RGBA', (W * max(len(f) for f in clips.values()), H * len(clips)))
+    for row, (name, frames) in enumerate(clips.items()):
+        for i, fr in enumerate(frames):
+            for (x, y), c in fr.items():
+                sheet.putpixel((i * W + x, row * H + y), (*c, 255))
+        meta[name] = {'row': row, 'frames': len(frames), **({} if name == 'stand' else {'stance': 0})}
+    buf = io.BytesIO()
+    sheet.save(buf, 'PNG', optimize=True)
+    top = 34 - min(y for _, y in clips['stand'][0])
+    return {'image': 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode(), 'cell': [W, H], 'pivot': [R.PX, R.PY],
+            'top': top, 'scale': PART, 'clips': meta, 'skins': ['']}
+
+
 def build(ids):
     R.SHOES = SHOES
     data, alias = {}, {}
     for cid in ids:
+        if cid in CRITTERS:
+            data[cid] = critter(cid)
+            for a in CRITTERS[cid].get('alias', []):
+                alias[a] = cid
+            continue
         who = make(cid)
         data[cid] = pack_gait.pack(who)
         data[cid]['skins'] = who['skins']
@@ -183,9 +209,18 @@ def sheet(ids, path, K=6, n=12):
     CW, CH = 32, 30
     out = Image.new('RGB', ((n + 1) * CW * K, len(ids) * CH * K), (95, 115, 135))
     for r, cid in enumerate(ids):
-        who = make(cid)
-        walk = R.draw_gait(who, 'stride')
-        ims = [R.draw_stand(who).flatten(0)] + [walk.flatten(round(i * walk.count / n) % walk.count) for i in range(n)]
+        if cid in CRITTERS:
+            clips = CRITTERS[cid]['draw']()
+            ims = []
+            for fr in clips['stand'] + clips['stride'][:n]:
+                im = Image.new('RGBA', (W, H))
+                for k, c in fr.items():
+                    im.putpixel(k, (*c, 255))
+                ims.append(im)
+        else:
+            who = make(cid)
+            walk = R.draw_gait(who, 'stride')
+            ims = [R.draw_stand(who).flatten(0)] + [walk.flatten(round(i * walk.count / n) % walk.count) for i in range(n)]
         for i, im in enumerate(ims):
             im = im.crop((8, 6, 8 + CW, 6 + CH)).resize((CW * K, CH * K), 0)
             out.paste(im, (i * CW * K, r * CH * K), im)
@@ -200,7 +235,7 @@ def main():
     ap.add_argument('--count', type=int, default=12)
     ap.add_argument('--out', type=Path, default=ROOT / '第四部' / '游戏' / 'data' / 'gait.js')
     a = ap.parse_args()
-    ids = a.only.split(',') if a.only else list(P)
+    ids = a.only.split(',') if a.only else list(P) + list(CRITTERS)
     if a.sheet:
         sheet(ids, a.sheet, a.zoom, a.count)
         return
