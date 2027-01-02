@@ -76,7 +76,7 @@
     },
     // 主角和镜头各自四舍五入会拍频出 1 像素来回抖；改成镜头 = 主角整数位置 − 带迟滞的整数间距
     camera(p, cam, lo, hi) {
-      if (!p || !sheet(p.cid) || cam <= lo || cam >= hi) { this._off = null; return Math.round(cam); }
+      if (!p || !sheetOf(p) || cam <= lo || cam >= hi) { this._off = null; return Math.round(cam); }
       const gap = p.x - cam;
       if (this._off == null || Math.abs(gap - this._off) > 0.8) this._off = Math.round(gap);
       return Math.max(Math.round(lo), Math.min(Math.round(hi), Math.round(p.x) - this._off));
