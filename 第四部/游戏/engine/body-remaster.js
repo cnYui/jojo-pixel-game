@@ -172,6 +172,8 @@
     const image = G.image(`body-action/${art[id].source || id}/portrait/${emotion}/${size}`);
     return G.ready(image) ? { imgs: [image], w: size, h: size, remastered: true } : null;
   };
+  // 受击、倒地弯的是手绘的站立图，和站着、走路是同一张脸
+  if (G.gait) G.gait.hitArt = true;
   window.JOJO_BODY_PREVIEW = {
     ready(id) { return !!prepare(id)?.atlas.ready(); },
     calls() { return Object.fromEntries(observed); },

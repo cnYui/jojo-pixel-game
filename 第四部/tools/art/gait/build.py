@@ -161,8 +161,9 @@ def make(cid):
         body=grid(body, pal), stand=grid(px, pal), tail=[grid(t, pal) for t in tails],
         arm=[grid(moved(left, d), pal) + grid(moved(right, -d), pal) for d in (-1, 0, 1)],
         top=34 - min(y for _, y in px), scale=PART, skins=p.get('skins', ['']),
+        # speed 是他自己走的速度；剧情里叫人走路默认每秒 64，自己走得慢的人大步也要按 64 画，不然会赶不上
         gaits={'walk': dict(travel=even((p['speed'] if 36 <= p['speed'] <= 48 else 42) / 1.6), stance=max(8, round(14 * k)), front=front, roll=max(3, round(4 * k))),
-               'stride': dict(travel=even(p['speed'] / 1.6), stance=stance, front=front, roll=roll),
+               'stride': dict(travel=even(p.get('stride', p['speed'] if p['speed'] >= 50 else 64) / 1.6), stance=stance, front=front, roll=roll),
                'jog': dict(travel=44, stance=stance, front=front - 1, roll=roll, lift=3 * k, kick=6 * k)})
     who['pal'] = {v: hexa(c) for c, v in pal.items()}
     return who
