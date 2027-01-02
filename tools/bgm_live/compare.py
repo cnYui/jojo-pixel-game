@@ -1,5 +1,8 @@
 """把旧曲和新曲拼成一个带报幕的试听视频：先放旧的十几秒，再放新的一大段。
 
+python tools/bgm_live/compare.py          前三首的新旧对比
+python tools/bgm_live/compare.py rest     其余十首，只放新版
+
 两边先拉到同样响度再拼，不然谁响谁就显得好听。报幕用 Windows 自带的中文语音，不联网。
 """
 import os
@@ -19,6 +22,8 @@ from render import ROOT, decode  # noqa: E402
 
 OUT = os.path.join(ROOT, 'tools', '_playtest', 'bgm_live')
 LIST = [('daily', '日常场景', 12, 44), ('battle', '普通战斗', 12, 51), ('boss', 'Boss 战', 12, 54)]
+REST = [('tension', '紧张'), ('sad', '悲伤'), ('ominous', '不祥'), ('travel', '旅途'), ('title', '标题页'), ('battle_egypt', '埃及战斗'),
+        ('victory', '胜利'), ('comedy', '滑稽'), ('dream', '梦境'), ('ending', '结局')]
 LEVEL = -15.0
 
 
@@ -54,12 +59,13 @@ def cut(x, sec):
 def main():
     audio, cards = [], []
     gap = np.zeros((int(0.45 * S.SR), 2))
-    for name, title, a, b in LIST:
+    rest = 'rest' in sys.argv[1:]
+    for name, title, a, b in [(n, t, 0, 20) for n, t in REST] if rest else LIST:
         for kind, path, sec, color in (('旧版', os.path.join(ROOT, 'assets', 'audio', 'music', name + '.mp3'), a, '0x9696A0'),
-                                       ('新版', os.path.join(OUT, name + '.mp3'), b, '0xFFC43C')):
+                                       ('新版', os.path.join(OUT, name + '.mp3'), b, '0xFFC43C'))[rest:]:
             png = os.path.join(OUT, f'card_{name}_{"old" if kind == "旧版" else "new"}.png')
             card(title, kind, color, png)
-            x = np.concatenate([say(f'{title}，{kind}', os.path.join(OUT, '_say.wav')), gap, cut(decode(path), sec), gap])
+            x = np.concatenate([say(title if rest else f'{title}，{kind}', os.path.join(OUT, '_say.wav')), gap, cut(decode(path), sec), gap])
             audio.append(x)
             cards.append((png, len(x) / S.SR))
     x = S.limit(np.concatenate(audio), 0.9)
@@ -70,7 +76,7 @@ def main():
         for p, d in cards:
             f.write(f"file '{os.path.basename(p)}'\nduration {d:.3f}\n")
         f.write(f"file '{os.path.basename(cards[-1][0])}'\n")
-    out = os.path.join(OUT, '配乐新旧对比.mp4')
+    out = os.path.join(OUT, '其余十首新曲试听.mp4' if rest else '配乐新旧对比.mp4')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-i', lst, '-i', wav, '-r', '10', '-c:v', 'libx264', '-tune',
                     'stillimage', '-pix_fmt', 'yuv420p', '-threads', '2', '-c:a', 'aac', '-b:a', '192k', '-t', f'{len(x) / S.SR:.2f}', out], check=True)
     print(out, round(len(x) / S.SR, 1), '秒', os.path.getsize(out) // 1024, 'KB')
