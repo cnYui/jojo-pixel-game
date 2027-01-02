@@ -116,6 +116,7 @@
       return;
     }
     if (d.part !== 3) return A.hold([]);
+    if (ctx.attempt < ((window.__botCfg || {}).failEnigma || 0) && !A.W().cine) { A.hold([]); p.hp = 0; return; }      // 故意输：仗助出来后倒下
     if (d.needFix) { A.hold([]); A.after('fixBook', 0.35, () => A.tap('technique')); return; }
     if (d.finishing) return A.hold([]);
     if (dodgeIf(te, 160)) return;
