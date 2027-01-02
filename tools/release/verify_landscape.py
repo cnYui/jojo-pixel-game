@@ -127,7 +127,9 @@ def menu_tap(page, index):
         for (let y=4;y<G.UH;y+=4) for(let x=4;x<G.UW;x+=4)
           if(m.hit({x:x,y:y},m)===index) points.push({x:x,y:y});
         if (!points.length) throw Error('菜单项没有点击区域');
-        return points[Math.floor(points.length/2)];
+        // 取外接框正中：按扫描顺序取中间一个会落在最左边，换算成屏幕坐标后点到菜单项外面
+        const xs=points.map(p=>p.x), ys=points.map(p=>p.y), mid=a=>(Math.min(...a)+Math.max(...a))/2;
+        return {x:mid(xs),y:mid(ys)};
       }
       const l=u.menuLayout(m); return {x:l.x+l.w/2,y:l.oy+index*26+8};
     }''', index)
