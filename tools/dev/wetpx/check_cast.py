@@ -18,10 +18,11 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 WALK = '''async ([id, frames, sheet]) => {
-  const W = G.world, out = { steps: [], old: [], new: [] };
-  if (G.res.preloadKeys) { const k = 'chars/' + id; if (G.D.img[k]) await G.res.preloadKeys([k]).catch(() => {}); }
-  const kit = G.KITS[id] || {};
-  const a = new G.Actor(id, 60, 165, { team: 'npc', kit });
+  const [cid, skin] = id.split('@'), out = { steps: [], old: [], new: [] };
+  if (G.res.preloadKeys) { const k = 'chars/' + cid; if (G.D.img[k]) await G.res.preloadKeys([k]).catch(() => {}); }
+  const kit = G.KITS[cid] || {};
+  const a = new G.Actor(cid, 60, 165, { team: 'npc', kit });
+  if (skin) a.skin = skin;
   a.speed = kit.speed || a.speed || 60;
   for (let i = 0; i < 100 && !(G.gait.sheet(id)?.atlas.ready() && a.atlas.ready()); i++) await new Promise((r) => setTimeout(r, 30));
   const s = G.gait.sheet(id);

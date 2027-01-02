@@ -27,6 +27,9 @@
     return s;
   }
 
+  // 换了皮肤的角色（印度警察）单独登记成「角色@皮肤」；没登记的用默认那份，由 skins 决定能不能用
+  const sheetOf = (a) => sheet(a.skin && specs[a.cid + '@' + a.skin] ? a.cid + '@' + a.skin : a.cid);
+
   function gear(a, v) {
     const now = GEARS.find((g) => g[0] === a._gear);
     if (now && v >= now[1] && v <= now[2]) return now[0];
@@ -38,7 +41,7 @@
     sheet,
     // 每个逻辑步、位置更新以后调用。横向按画面上实际移动的整数像素累计，脚才能和地面逐像素对齐。
     advance(a, dt) {
-      const s = sheet(a.cid);
+      const s = sheetOf(a);
       if (!s || s.spec.float) return;                             // 漂着、游着走的不迈步
       const rx = Math.round(a.x), px = a._gaitRX ?? rx, dx = rx - px;
       const mx = a.x - (a._gaitX ?? a.x), dy = Math.abs(a.y - (a._gaitY ?? a.y));
@@ -59,7 +62,7 @@
       else if (a._gaitStill > 0.1) a.gaitD += Math.min(most, a.speed || 60) * dt;   // 原地走（卷动背景、顶着墙）按原速度迈步
     },
     draw(g, a, x, y, options) {
-      const s = sheet(a.cid);
+      const s = sheetOf(a);
       if (!s || (s.spec.skins && !s.spec.skins.includes(a.skin || '')) || !s.atlas.ready()) return false;
       const float = s.spec.float, moving = WALK.has(a.anim);
       const walking = !float && moving && a.gaitD != null && a.frozen == null;
