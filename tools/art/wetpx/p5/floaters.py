@@ -15,8 +15,9 @@ SPECS = dict(blacksabbath=((80, 70), (32, 62), 6), babyface=((73, 55), (22, 54),
 
 
 def bob(a, b):
-    """b 相对 a 整体上下移了几像素。"""
-    diff = lambda d: (np.roll(b, d, 0) != a).any(-1).sum()
+    """b 相对 a 整体上下移了几像素，只看上半截：下摆和鱼尾自己会动。"""
+    half = a.shape[0] // 2
+    diff = lambda d: (np.roll(b, d, 0)[:half] != a[:half]).any(-1).sum()
     return min((-3, -2, -1, 0, 1, 2, 3), key=lambda d: (diff(d), abs(d)))
 
 
@@ -49,9 +50,28 @@ def frames(cid):
     sheet[sheet[..., 3] <= 40] = 0
     src = [sheet[:h, i * w:(i + 1) * w] for i in range(4)]
     move = [bob(src[0], s) for s in src]
+    if cid == 'blacksabbath':                   # 原来第三张是整个人重新抽过样的同一姿势，没有新动作，直接用第一张
+        src, move = [src[0], src[0], np.roll(src[0], 1, 0), src[0]], [0, 0, -1, 0]
     small = [shrink(np.roll(s, d, 0), pivot) for s, d in zip(src, move)]
     # 移回去：原来往下浮的帧整像素往下挪
     return [np.roll(im, -d, 0) for (im, _), d in zip(small, move)], small[0][1], fps, move
+
+
+def packed():
+    """写成 data/gait.js 里的一项：只有 float 一行，没有站立和走路。"""
+    import base64
+    import io
+    res = {}
+    for cid in SPECS:
+        fs, pivot, fps, _ = frames(cid)
+        h, w = fs[0].shape[:2]
+        sheet = Image.fromarray(np.concatenate(fs, 1))
+        buf = io.BytesIO()
+        sheet.save(buf, 'PNG', optimize=True)
+        res[cid] = {'image': 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode(), 'cell': [w, h], 'pivot': list(pivot),
+                    'top': pivot[1] - int(np.flatnonzero(fs[0][..., 3].any(1))[0]), 'float': {'fps': fps}, 'scale': K,
+                    'clips': {'float': {'row': 0, 'frames': len(fs)}}}
+    return res
 
 
 if __name__ == '__main__':

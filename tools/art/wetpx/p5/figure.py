@@ -20,9 +20,9 @@ def step(tall):
 
 
 def pace(who, travel):
-    """正常走那一档改成一个循环走 travel 像素，脚着地的距离跟着缩短。"""
+    """正常走那一档改成一个循环走 travel 像素，脚着地的距离跟着缩短；步子小了，每秒步数的封顶稍微放宽。"""
     g = who['gaits'].get('stride', dict(stance=15, front=5))
-    return {**who, 'gaits': {**who['gaits'], 'stride': dict(g, travel=travel, stance=min(g['stance'], travel // 2 - 2))}}
+    return {**who, 'steps': 4.4, 'gaits': {**who['gaits'], 'stride': dict(g, travel=travel, stance=min(g['stance'], travel // 2 - 2))}}
 
 
 def person(pal, rows, cut, arm, legs, hip, tail=None, boot=None, thick=None):
