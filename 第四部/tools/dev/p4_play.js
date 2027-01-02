@@ -8,6 +8,7 @@
 //     加 --keyboard：通过 Playwright 键盘事件从标题选章；--through ch1 连续走「继续下一章」。
 //     --keyboard --trial --storage 实际通关存档.json --url 同源预览地址：实际完成十八场试炼。
 //     加 --clean（和 --record 一起用）：画面上藏掉对话框、旁白、操作提示和目标箭头，录宣传片素材用；--read 0.25 让对白读得快
+//   加 --fail-enigma 2：第 10 章谜之战最后一段故意输几次，验证重试以后还打得赢。
 //   加 --achievements 用独立浏览器上下文走正式版成就逻辑，把解锁写入报告。
 //   输出：剧情标记截图（编号_标记.png）、report.json（标记、战斗、机器人日志、报错、缺图缺字、连打拳声漏停 rushLoopLeaks）。
 //   这一章在 G.STORY.<章>.marks 里列了应有的剧情标记时，缺的记在 missingMarks。
@@ -26,6 +27,7 @@ const RECORD = opt('--record', null);
 const OUT = path.resolve(opt('--out', RECORD ? path.dirname(RECORD) : 'p4_play_out'));
 const READ = parseFloat(opt('--read', RECORD ? '1' : '0.25'));
 const FAIL_CHASE = parseInt(opt('--fail-chase', '0'), 10);
+const FAIL_ENIGMA = parseInt(opt('--fail-enigma', '0'), 10);
 const [VW, VH] = opt('--size', RECORD ? '1920x1080' : '960x540').split('x').map(Number);
 const MAX_GAME_MIN = parseFloat(opt('--max-min', '45'));
 const SHOTS = !flag('--no-shots');
@@ -173,7 +175,7 @@ const STATE = () => {
   await page.waitForTimeout(300);
   await page.evaluate(PAGE_HELPERS, ACHIEVEMENTS);
   await page.evaluate((c) => { window.__botCfg = c; if (c.keyboard) G.dbg.hold = true; },
-    { read: READ, failChase: FAIL_CHASE, assist: true, titleWait: TITLE_WAIT, chapter: CHAPTER, through: THROUGH, keyboard: KEYBOARD, trial: TRIAL });
+    { read: READ, failChase: FAIL_CHASE, failEnigma: FAIL_ENIGMA, assist: true, titleWait: TITLE_WAIT, chapter: CHAPTER, through: THROUGH, keyboard: KEYBOARD, trial: TRIAL });
   await page.addScriptTag({ path: path.join(__dirname, 'p4_bot.js') });
   for (const f of fs.readdirSync(__dirname).filter((n) => /^p4_bot_.+\.js$/.test(n)).sort()) await page.addScriptTag({ path: path.join(__dirname, f) });
   if (RECORD) {
