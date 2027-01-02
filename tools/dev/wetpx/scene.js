@@ -23,6 +23,7 @@ window.WetTrial = (() => {
       G.party.reset();
       hero = new G.Actor(o.cid || 'jotaro', o.x || 90, o.y || 165, { team: 'player', kit: G.KITS[o.cid || 'jotaro'] });
       hero.animT = 0;
+      if (o.speed) hero.speed = o.speed;
       const def = Object.assign({}, G.STAGES[stage], { triggers: [], hotspots: [], actors: [] });
       if (o.def) Object.assign(def, o.def);
       W.setStage(def, { player: hero, x: o.x || 90, y: o.y || 165 });
@@ -46,8 +47,8 @@ window.WetTrial = (() => {
     tick(n = 1) { G.dbg.tick(n); G.render(); return this.state(); },
     state() {
       const call = window.JOJO_BODY_PREVIEW.calls()[hero.cid + ':walk'];
-      return { x: hero.x, cam: W.stage.camX, camR: G.cam.x, sx: Math.round(hero.x - G.cam.x), anim: hero.anim, state: hero.state,
-        index: call ? call.index : null, cel: hero.gaitD == null ? null : ((Math.floor(hero.gaitD) % 24) + 24) % 24, t: hero.animT };
+      return { x: hero.x, y: hero.y, cam: W.stage.camX, camR: G.cam.x, sx: Math.round(hero.x - G.cam.x), anim: hero.anim, state: hero.state,
+        index: call ? call.index : null, gear: hero._gear || null, cel: hero.gaitD ?? null, t: hero.animT };
     },
     // 同一画面反复渲染，取每帧耗时（含一次读回，逼浏览器真的画完）
     bench(n = 120) {

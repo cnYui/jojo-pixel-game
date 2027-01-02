@@ -266,6 +266,7 @@
       try {
         if (window.JOJO_HIT_REACTIONS?.drawCombatActor(g, this, sx, sy, dopt)) return;
         const sq = this.squashNow();
+        if (!sq && G.gait?.draw(g, this, sx, sy, dopt)) return;
         if (sq && !this.rot && !at.missing && at.ready() && !at.resolve(this.anim, this.skin).rot) squashDraw(g, at, this.anim, fr, sx, sy, dopt, sq);
         else at.draw(g, this.anim, fr, sx, sy, dopt);
       } finally { if (G.Atlas) G.Atlas.drawingActor = outerActor; }

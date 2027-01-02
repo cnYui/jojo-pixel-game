@@ -1,21 +1,25 @@
-// Wet Pixels 试用：走路按“走过的像素”换图（支撑脚不滑），镜头和主角同一步取整（人物不再左右抖 1 像素）。
-// 只在网址带 ?gait=1 时生效，正式入口的表现不变。图由 tools/art/wetpx/walk_jotaro.py 生成。
+// 走路按“走过的像素”换图：支撑脚在地面上一像素都不动，头和上身每张相同，不再闪烁。
+// 哪个角色有图（data/gait.js 的 JOJO_GAIT）就对哪个角色生效，其余角色照旧；网址带 gait=0 可以整体关掉作对比。
+// 图由 tools/art/wetpx 生成，用法见 tools/art/wetpx/说明.md。
 'use strict';
 (() => {
   const G = window.G;
-  const on = /[?&]gait=1(&|$)/.test(location.search);
+  const on = new URLSearchParams(location.search).get('gait') !== '0';
   const specs = window.JOJO_GAIT || {};
   const sheets = new Map();
-  const WALK = new Set(['walk', 'run']);
+  const WALK = new Set(['walk', 'run']), STAND = new Set(['idle', 'talk', 'wait']);
+  // 移动速度决定步态：步子随速度变大，步频才不会快得像小碎步。进出两档各留 4 像素/秒的余量，免得来回跳
+  const GEARS = [['walk', 0, 48], ['stride', 44, 88], ['jog', 84, Infinity]];
+  const MAX_STEPS = 4.2;        // 每秒最多几步；再快（只有剧情里的飞奔）就让脚滑一点，不把腿甩成风车
 
   function sheet(id) {
     if (!on || !specs[id]) return null;
     let s = sheets.get(id);
     if (!s) {
-      const spec = specs[id], key = 'gait/' + id;
+      const spec = specs[id], key = 'gait/' + id, animations = {};
+      for (const [name, c] of Object.entries(spec.clips)) animations[name] = { row: c.row, frames: c.frames, fps: 0, kind: 'static' };
       G.D.img[key] = spec.image;
-      const atlas = new G.Atlas(key, { image: key, cell: spec.cell, pivot: spec.pivot, top: spec.top,
-        animations: { walk: { row: 0, frames: spec.frames, fps: 0, kind: 'static' } } }, 'char');
+      const atlas = new G.Atlas(key, { image: key, cell: spec.cell, pivot: spec.pivot, top: spec.top, animations }, 'char');
       atlas.img();
       s = { spec, atlas };
       sheets.set(id, s);
@@ -23,33 +27,50 @@
     return s;
   }
 
+  function gear(a, v) {
+    const now = GEARS.find((g) => g[0] === a._gear);
+    if (now && v >= now[1] && v <= now[2]) return now[0];
+    return (GEARS.find((g) => v <= g[2] - 2) || GEARS[2])[0];
+  }
+
   G.gait = {
     on,
     sheet,
     // 每个逻辑步、位置更新以后调用。横向按画面上实际移动的整数像素累计，脚才能和地面逐像素对齐。
     advance(a, dt) {
-      if (!on) return;
-      const rx = Math.round(a.x), px = a._gaitX ?? rx, py = a._gaitY ?? a.y;
-      const dx = rx - px, dy = Math.abs(a.y - py);
-      a._gaitX = rx; a._gaitY = a.y;
-      if (!WALK.has(a.anim)) { a.gaitD = null; return; }
-      if (a.gaitD == null) { a.gaitD = 6; a._gaitStill = 0; }     // 从双腿并拢的一张起步
-      if (Math.abs(dx) > 12) return;                              // 瞬移不算走路
-      if (dx) { a.gaitD += dx * a.facing; a._gaitStill = 0; return; }
-      a._gaitStill += dt;
-      if (dy > 1e-3) a.gaitD += dy * 1.4;                         // 上下换道
-      else if (a._gaitStill > 0.1) a.gaitD += 64 * dt;            // 原地跑（卷动背景、顶着墙）仍按原速度迈步
-    },
-    draw(g, a, x, y, options, draw) {
       const s = sheet(a.cid);
-      if (!s || a.gaitD == null || a.frozen != null || !s.atlas.ready()) return false;
-      const n = s.spec.frames, f = ((Math.floor(a.gaitD / s.spec.pxPerFrame) % n) + n) % n;
-      draw.call(s.atlas, g, 'walk', f, x, y, { ...options, scale: (options.scale || 1) / s.spec.scale });
+      if (!s) return;
+      const rx = Math.round(a.x), px = a._gaitRX ?? rx, dx = rx - px;
+      const mx = a.x - (a._gaitX ?? a.x), dy = Math.abs(a.y - (a._gaitY ?? a.y));
+      a._gaitRX = rx; a._gaitX = a.x; a._gaitY = a.y;
+      if (!WALK.has(a.anim)) { a.gaitD = null; a._gear = null; return; }
+      const v = dt > 0 ? Math.hypot(mx, dy) / dt : 0;
+      if (a.gaitD == null) { a._gaitV = v || a.speed || 60; a._gaitStill = 0; }
+      if (Math.abs(dx) > 12) return;                              // 瞬移不算走路
+      if (v > 1) a._gaitV += (v - a._gaitV) * Math.min(1, dt * 12);
+      const next = gear(a, a._gaitV), clips = s.spec.clips;
+      if (a.gaitD == null) a.gaitD = Math.round(clips[next].stance * 0.42);   // 从双腿并拢的一张起步
+      else if (next !== a._gear) a.gaitD = Math.round(a.gaitD / clips[a._gear].frames * clips[next].frames);   // 换步态时保持迈到一半的腿
+      a._gear = next;
+      const most = MAX_STEPS * clips[next].frames / 2;
+      if (dx) { a.gaitD += dx * a.facing * Math.min(1, most / Math.max(1, a._gaitV)); a._gaitStill = 0; return; }
+      a._gaitStill += dt;
+      if (dy > 1e-3) a.gaitD += dy;                               // 上下换道
+      else if (a._gaitStill > 0.1) a.gaitD += Math.min(most, a.speed || 60) * dt;   // 原地走（卷动背景、顶着墙）按原速度迈步
+    },
+    draw(g, a, x, y, options) {
+      const s = sheet(a.cid);
+      if (!s || (s.spec.skins && !s.spec.skins.includes(a.skin || '')) || !s.atlas.ready()) return false;
+      const walking = WALK.has(a.anim) && a.gaitD != null && a.frozen == null;
+      if (!walking && !STAND.has(a.anim)) return false;
+      const clip = walking ? a._gear : 'stand', n = s.spec.clips[clip].frames;
+      const f = walking ? ((Math.floor(a.gaitD) % n) + n) % n : 0;
+      s.atlas.draw(g, clip, f, x, y, { ...options, skin: null, scale: (options.scale || 1) / s.spec.scale });
       return true;
     },
     // 主角和镜头各自四舍五入会拍频出 1 像素来回抖；改成镜头 = 主角整数位置 − 带迟滞的整数间距
     camera(p, cam, lo, hi) {
-      if (!on || !p || cam <= lo || cam >= hi) { this._off = null; return Math.round(cam); }
+      if (!p || !sheet(p.cid) || cam <= lo || cam >= hi) { this._off = null; return Math.round(cam); }
       const gap = p.x - cam;
       if (this._off == null || Math.abs(gap - this._off) > 0.8) this._off = Math.round(gap);
       return Math.max(Math.round(lo), Math.min(Math.round(hi), Math.round(p.x) - this._off));
