@@ -49,6 +49,12 @@ jobs:
         run: python -B tools/dev/p6/test_load.py --both
       - name: 战斗行为
         run: python -B tools/dev/p5/test_combat.py
+      - name: 演出锁与机关重叠
+        run: python -B tools/dev/full/test_cine_lock.py
+      - name: 第六部差异技能
+        run: python -B tools/dev/full/test_p6_combat.py --out tools/_playtest/ci-p6-combat
+      - name: 配乐加载与循环接缝
+        run: python -B tools/dev/full/test_bgm_live.py
       - name: 敌方必杀与时停实战
         run: python -B tools/dev/full/test_enemy_ultimate.py --out tools/_playtest/ci-enemy-ultimate
       - name: 像素切入与异步安全
