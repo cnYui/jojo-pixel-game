@@ -4,6 +4,7 @@ eye：手工补的点，"x,y颜色"，K 墨线 W 眼白 S 本人肤色 - 擦掉�
 cut：头和上身到哪一行为止（往下由骨架画腿）   hip：髋的高度   speed：移动速度，决定一步多长
 rows：整行重画，{行: (起始 x, "字符")}，字符先查本人 pal，再查 K W S
 arm_l / arm_r：左右手臂的框 (x0, x1, y0, y1)，不写就按露出来的手自动找；写 () 表示不摆
+stride：剧情里会走得比 speed 快的人，大步按这个速度画（每秒最多 4.2 步，赶不上就会滑）
 coat：大衣或裙子从哪一行起会摆                 legs：腿和鞋的颜色，不写就从站立图里取
 """
 P = {
@@ -31,9 +32,9 @@ P = {
     'hazamada': dict(name='间田', speed=60, cut=27, hip=26.0, eye='24,17W 25,17K 24,16K 25,16K', legs=dict(near='#2b3146', shoe='#96582f')),
     'yukako': dict(name='由花子', speed=52, cut=28, hip=27.2, eye='24,17W 25,17K 26,17S', legs=dict(near='#ffcc9b', far='#c98f63', shoe='#0e1f66'), alias=['ph7_yukako'], arm_l=()),
     'otoishi': dict(name='音石', speed=52, cut=27, hip=25.8, eye='25,16W 26,16K 24,16S 24,17S 25,17#b6a3d6 26,17S', legs=dict(near='#e87846', shoe='#2a2a33'), arm_l=(), arm_r=()),
-    'kira': dict(name='吉良', speed=52, cut=27, hip=25.6, eye='24,16W 25,16K 26,16S', legs=dict(near='#9885c8', shoe='#8a4f2a'), alias=['ph7_kira']),
+    'kira': dict(name='吉良', stride=58, speed=52, cut=27, hip=25.6, eye='24,16W 25,16K 26,16S', legs=dict(near='#9885c8', shoe='#8a4f2a'), alias=['ph7_kira']),
     'terunosuke': dict(name='辉之辅', speed=56, cut=30, hip=25.4, eye='24,16W 25,16K 26,16S', legs=dict(near='#22222e', far='#16161e', shoe='#22222e'), coat=27),
-    'toyohiro': dict(name='丰大', speed=50, cut=27, hip=26.0, eye='23,16S 24,16W 25,16K 26,16S 24,17S 25,17S 26,17S 23,17#a8284f', legs=dict(near='#43501f', shoe='#5f5bb8')),
+    'toyohiro': dict(name='丰大', stride=58, speed=50, cut=27, hip=26.0, eye='23,16S 24,16W 25,16K 26,16S 24,17S 25,17S 26,17S 23,17#a8284f', legs=dict(near='#43501f', shoe='#5f5bb8')),
     'fin_kira': dict(name='吉良（川尻脸）', speed=44, cut=27, hip=25.4, eye='24,16W 25,16K', legs=dict(near='#f8f8f8', far='#c8c8b8', shoe='#585818'), alias=['ph11_kosaku', 'ph8_kosaku']),
     'tamami': dict(name='玉美', speed=46, cut=27, hip=26.0, eye='24,18W 25,18K', legs=dict(near='#5c4349', far='#33201f', shoe='#ffe07a', far_shoe='#c9a84a')),
     'mikitaka': dict(name='未起隆', speed=66, cut=27, hip=25.6, eye='24,16W 25,16K 26,16S', legs=dict(near='#343366', shoe='#7e45a0'), alias=['mikitaka_tmp']),
