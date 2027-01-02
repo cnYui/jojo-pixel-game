@@ -19,6 +19,7 @@ import soundfile as sf  # noqa: E402
 import song  # noqa: E402
 import synth as S  # noqa: E402
 import tracks  # noqa: E402
+import tracks_more  # noqa: E402,F401  登记其余十首
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 

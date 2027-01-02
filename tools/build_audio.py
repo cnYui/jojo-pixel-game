@@ -281,6 +281,10 @@ def build(force=False, only=None, include_user_audio=False):
     for name in tracks:
         mp3 = os.path.join(OUT_MUSIC, name + '.mp3')
         key = recipe_key('music', name, MUSIC_KBPS, ver_mus)
+        # 配乐已改由 tools/bgm_live 渲染（真实乐器音色）；这里只沿用登记，免得重跑时又盖回旧的芯片音
+        if cache.get(name, {}).get('key') == 'bgm_live':
+            meta_music[name] = cache[name]['meta']
+            continue
         if not needed(name, key, mp3):
             meta_music[name] = cache[name]['meta']
             continue

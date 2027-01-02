@@ -59,6 +59,7 @@ def bands(x):
 def mix(names):
     import song
     import tracks
+    import tracks_more  # noqa: F401
     keep = {}
     old = song.Song.mix
 
@@ -66,6 +67,7 @@ def mix(names):
         keep['s'] = self
         return old(self, **k)
     song.Song.mix = spy
+    song.Song.keep = True
     print(' ' * 10, ' '.join(f'{b:>6}' for b in BANDS), '  LUFS')
     for n in names:
         x = tracks.TRACKS[n]()

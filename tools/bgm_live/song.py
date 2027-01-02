@@ -13,6 +13,7 @@ import numpy as np  # noqa: E402
 import synth as S  # noqa: E402
 
 SR = S.SR
+BAR = 16                     # 每小节几个十六分音符；三拍子的曲子由 Song(beats=3) 改成 12
 _PC = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 _Q = {'': (0, 4, 7), 'm': (0, 3, 7), '5': (0, 7), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'maj7': (0, 4, 7, 11),
       'm9': (0, 3, 7, 10, 14), 'maj9': (0, 4, 7, 11, 14), '9': (0, 4, 7, 10, 14), 'm7b5': (0, 3, 6, 10),
@@ -28,8 +29,8 @@ def midi(s):
 def parse(text, bar0=0, tr=0, vel=0.8):
     """`E4:2 r:4 | …` → [(起点, 时值, 音高, 力度, 记号)]；单位是十六分音符。
 
-    记号：> 重音，. 跳音，~ 从下方推上来，v 揉弦，o 弱。小节不满 16 直接报错，免得后面整体错位。"""
-    out, pos = [], bar0 * 16
+    记号：> 重音，. 跳音，~ 从下方推上来，v 揉弦，o 弱。小节不满直接报错，免得后面整体错位。"""
+    out, pos = [], bar0 * BAR
     for i, bar in enumerate(b for b in text.split('|') if b.strip()):
         p = pos
         for tok in bar.split():
@@ -41,7 +42,7 @@ def parse(text, bar0=0, tr=0, vel=0.8):
                 v = vel * (1.2 if '>' in m[4] else 0.7 if 'o' in m[4] else 1)
                 out.append((p, d, midi(m[1]) + tr, min(1, v), m[4]))
             p += d
-        if p - pos != 16:
+        if p - pos != BAR:
             raise ValueError(f'第 {bar0 + i} 小节时值是 {p - pos}：{bar}')
         pos = p
     return out
@@ -49,7 +50,7 @@ def parse(text, bar0=0, tr=0, vel=0.8):
 
 def chords(text, bar0=0):
     """`Em:16 | C:8 D/F#:8` → [(起点, 时值, 根音音级, 和弦音级, 低音音级)]"""
-    out, pos = [], bar0 * 16
+    out, pos = [], bar0 * BAR
     for bar in (b for b in text.split('|') if b.strip()):
         p = pos
         for tok in bar.split():
@@ -58,7 +59,7 @@ def chords(text, bar0=0):
             b = midi(m[3] + '0') % 12 if m[3] else r
             out.append((p, int(m[4]), r, tuple((r + q) % 12 for q in _Q[m[2]]), b))
             p += int(m[4])
-        if p - pos != 16:
+        if p - pos != BAR:
             raise ValueError('和弦小节不满：' + bar)
         pos = p
     return out
@@ -83,15 +84,19 @@ def voicing(pcs, lo, hi, count=None):
 
 class Song:
     last = None
+    keep = False                 # 自检时才把每一轨单独留下；平时边做边并进总线，内存少一半以上
 
-    def __init__(self, name, bpm, bars, swing=0.5, seed=1, lufs=-16.0):
+    def __init__(self, name, bpm, bars, swing=0.5, seed=1, lufs=-16.0, beats=4):
+        global BAR
+        BAR = beats * 4
         self.name, self.bpm, self.bars, self.swing, self.seed, self.target = name, bpm, bars, swing, seed, lufs
         self.step = 60 / bpm / 4
-        self.len = int(round(bars * 16 * self.step * SR))
+        self.len = int(round(bars * BAR * self.step * SR))
         self.pre = 8 * SR                            # 预滚 8 秒，比最长的锣尾巴加混响还长
         self.n = self.pre + self.len
         S.LOOP = self.len / SR
-        self.stems, self.sends = {}, {}
+        self.stems = {}
+        self.bus = [np.zeros((self.n, 2), np.float32) for _ in range(4)]      # 干声、房间、大厅、延迟
         self._r = np.random.default_rng(seed)
 
     def at(self, st):
@@ -142,8 +147,8 @@ class Song:
         cache = {}
         for name, pat in lanes.items():
             pat = pat.replace(' ', '').replace('|', '')
-            if len(pat) != self.bars * 16:
-                raise ValueError(f'{name} 的鼓谱是 {len(pat)} 格，应为 {self.bars * 16}')
+            if len(pat) != self.bars * BAR:
+                raise ValueError(f'{name} 的鼓谱是 {len(pat)} 格，应为 {self.bars * BAR}')
             for i, ch in enumerate(pat):
                 if ch == '.':
                     continue
@@ -162,13 +167,14 @@ class Song:
         if x.ndim == 1:
             x = np.stack([x, x], 1)
         x = x * 10 ** ((lufs - S.lufs(x[self.pre:])) / 20)
-        self.stems[name] = x.astype(np.float32)      # 十几轨同时留着，用单精度省一半内存
-        self.sends[name] = (room, hall, dly)
+        for bus, g in zip(self.bus, (1, room, hall, dly)):
+            if g:
+                bus += x * g
+        if Song.keep:
+            self.stems[name] = x.astype(np.float32)
 
     def mix(self, room=0.5, hall=2.2, delay_steps=3, comp=(-17, 2.2), air=1.5):
-        dry = sum(self.stems.values())
-        sr, sh, sd = (sum((x * self.sends[n][k] for n, x in self.stems.items() if self.sends[n][k]),
-                          np.zeros((self.n, 2))) for k in range(3))
+        dry, sr, sh, sd = self.bus
         wet = np.zeros((self.n, 2))
         if sr.any():
             wet += S.convolve(sr, S.make_ir(room, 1, 0.004, 8000, 3000)) * 1.0
@@ -182,6 +188,5 @@ class Song:
         x = S.compress(x, comp[0], comp[1])
         x = S.shelf(x, 6000, air)
         x = x * 10 ** ((self.target - S.lufs(x[self.pre:])) / 20)
-        x = S.limit(x)
-        Song.last = (self.pre, x)                            # 自检要比较两遍的结尾
-        return x[self.pre:].astype(np.float32)
+        Song.last = (self.pre, x)                    # 自检要比较预滚结尾和循环结尾
+        return S.limit(x[self.pre:]).astype(np.float32)

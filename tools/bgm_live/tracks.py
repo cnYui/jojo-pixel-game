@@ -1,30 +1,34 @@
-"""三首样曲：日常（daily）、普通战斗（battle）、Boss 战（boss）。旋律全部原创，不引用动画原声和任何现成歌曲。"""
+"""日常（daily）、普通战斗（battle）、Boss 战（boss）；其余十首在 tracks_more.py。
+
+旋律全部原创，不引用动画原声和任何现成歌曲。
+"""
 import sys
 
 sys.dont_write_bytecode = True
 
 import numpy as np  # noqa: E402
 
+import song  # noqa: E402
 import synth as S  # noqa: E402
 from song import Song, chords, near, parse, voicing  # noqa: E402
 
 
 def span(ev, b0, b1):
-    return [e for e in ev if b0 * 16 <= e[0] < b1 * 16]
+    return [e for e in ev if b0 * song.BAR <= e[0] < b1 * song.BAR]
 
 
 def hits(ch, pattern, bars, fn, lo, hi, vel=0.8, count=None, length=None):
-    """按节奏型弹和弦。pattern 一小节 16 格，x / X / o 是力度；fn(和弦) → 音高列表，None 用默认排列。"""
-    out = []
+    """按节奏型弹和弦。pattern 是一小节的格子，x / X / o 是力度；fn(和弦) → 音高列表，None 用默认排列。"""
+    out, n = [], len(pattern)
     for b in range(*bars):
         for i, c in enumerate(pattern):
             if c == '.':
                 continue
-            st = b * 16 + i
+            st = b * n + i
             k = next((q for q in ch if q[0] <= st < q[0] + q[1]), None)
             if not k:
                 continue
-            nx = next((j for j in range(i + 1, 16) if pattern[j] != '.'), 16) - i
+            nx = next((j for j in range(i + 1, n) if pattern[j] != '.'), n) - i
             d = min(length or nx, k[0] + k[1] - st)
             v = vel * {'X': 1.2, 'x': 1.0, 'o': 0.65}[c]
             for m in (fn(k) if fn else voicing(k[3], lo, hi, count)):

@@ -209,6 +209,33 @@ def nylon(m, dur, vel, seed=0):
     return y
 
 
+def steel(m, dur, vel, seed=0):
+    """钢弦木吉他，扫弦用。"""
+    y = pluck(m, dur, vel, t60=3.0, s=0.24, bright=5200, pos=0.17, noise=0.5, rel=0.12, seed=seed)
+    return y + filt(y, 'bandpass', (95, 200)) * 0.5
+
+
+def oud(m, dur, vel, seed=0):
+    """乌德琴：每个音两根弦，差几音分，拨片硬，尾巴短。"""
+    a = pluck(m, dur, vel, t60=1.1, s=0.3, bright=4200, pos=0.08, noise=0.55, rel=0.09, bend=(-0.35, 0.03), seed=seed)
+    b = pluck(m + 0.06, dur, vel * 0.8, t60=1.0, s=0.32, bright=3800, pos=0.1, noise=0.55, rel=0.09, seed=seed + 50)
+    y = a + np.r_[np.zeros(330), b[:-330]][: len(a)] if len(b) >= len(a) else a
+    return y + filt(y, 'bandpass', (140, 320)) * 0.7
+
+
+def pizz(m, dur, vel, seed=0):
+    """弦乐拨奏：三把琴略微不齐。"""
+    n = int(0.55 * SR)
+    out = np.zeros((n, 2))
+    for v in range(3):
+        y = pluck(m + (v - 1) * 0.05, 0.22, vel, t60=0.55, s=0.44, bright=1700, pos=0.25, noise=0.3, rel=0.12, seed=seed + v * 9)
+        k = int(rng(m, seed, v, 61).uniform(0, 0.012) * SR)
+        y = y[: n - k]
+        out[k:k + len(y), 0] += y * (0.9, 0.6, 0.35)[v]
+        out[k:k + len(y), 1] += y * (0.35, 0.6, 0.9)[v]
+    return out
+
+
 def ebass(m, dur, vel, seed=0, pick=False):
     y = pluck(m, dur, vel, t60=3.2, s=0.36, bright=2600 if pick else 1100, pos=0.1 if pick else 0.2,
               noise=0.3, rel=0.05, pickup=0.12, seed=seed)
@@ -300,6 +327,24 @@ def vibes(m, dur, vel, seed=0):
     t = np.arange(n) / SR
     y *= 1 - 0.22 * (0.5 + 0.5 * np.sin(TAU * 4.6 * t))
     return y * vel * 0.3 * np.where(t > dur, np.exp(-(t - dur) / 0.25), 1)
+
+
+def xylo(m, dur, vel, seed=0):
+    f = float(mtof(m))
+    n = int(0.6 * SR)
+    y = _modal(np.array([f, f * 3.01, f * 6.1]), np.array([1, 0.4 * vel, 0.15 * vel]), np.array([0.16, 0.05, 0.02]) * (700 / f) ** 0.4,
+               np.zeros(3), n)
+    return y * vel * 0.35
+
+
+def musicbox(m, dur, vel, seed=0):
+    """八音盒：金属簧片，泛音不成整数倍，每个音固定地偏一点点，听着甜但不对劲。"""
+    f = float(mtof(m + rng(m, 71).normal(0, 0.05)))
+    n = int(2.2 * SR)
+    y = _modal(f * np.array([1, 2.0, 5.95, 11.2]), np.array([1, 0.25, 0.22 * vel, 0.1 * vel]), np.array([0.7, 0.4, 0.14, 0.05]) * (900 / f) ** 0.4,
+               np.zeros(4), n)
+    i = np.arange(n)
+    return y * vel * 0.3 * np.minimum(1, (n - i) / (0.3 * n))
 
 
 def organ(m, dur, vel, seed=0, bars=(8, 8, 8, 4, 2, 1, 1, 1, 2)):
@@ -569,5 +614,6 @@ def compress(x, thr=-16, ratio=2.5, att=0.012, rel=0.16, key=None):
 def limit(x, ceil=0.84):
     from scipy.ndimage import maximum_filter1d, uniform_filter1d
     pk = np.max(np.abs(x), 1)
-    need = np.minimum(1, ceil / (maximum_filter1d(pk, 441) + 1e-9))
-    return x * uniform_filter1d(need, 221)[:, None]
+    # 首尾当成一圈来看：曲尾要提前知道下一遍开头的重音，不然接缝两侧音量差一截
+    need = np.minimum(1, ceil / (maximum_filter1d(pk, 441, mode='wrap') + 1e-9))
+    return x * uniform_filter1d(need, 221, mode='wrap')[:, None]
