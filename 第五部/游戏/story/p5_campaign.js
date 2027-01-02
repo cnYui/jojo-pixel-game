@@ -36,6 +36,8 @@
     const fighter=S.player,stage=G.world.stage,oldMax=fighter.maxHp; fighter.maxHp=kit.hp;
     if(!trial&&config.heroStand==='requiem') G.store.set('p5-stand-arrow',true);
     if(!trial&&config.heroStand)S.player.setStand(config.heroStand);
+    // 斯夸罗战靠水洼提示换位，下雨时把装饰用的深水洼收起来，免得看错
+    if(config.enemy==='squalo')stage.state.wetNoPools=true;
     const ink=P.worldInk((at,t,g)=>{if(context&&G.world.fight===context)P.boss.draw(at,t,g,context);});
     try{
       const gauge=gauges[config.enemy];
@@ -56,7 +58,7 @@
       await S.fight(trial ? trial.wrap(spec) : spec);
       G.combat.stopRush(S.player);S.recall(S.player);S.mark(id+'_win');await S.wait(.45);
     }finally{
-      ink.close();fighter.dmgOut=1;stage.p5Backdrop=null;fighter.maxHp=oldMax;if(!trial&&config.heroStand&&fighter.cid===lead)fighter.setStand(G.KITS[lead].standId);
+      ink.close();fighter.dmgOut=1;stage.p5Backdrop=null;stage.state.wetNoPools=false;fighter.maxHp=oldMax;if(!trial&&config.heroStand&&fighter.cid===lead)fighter.setStand(G.KITS[lead].standId);
     }
   }
   P.campaignBattle = battle;
