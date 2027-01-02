@@ -230,7 +230,8 @@ def build_zip(args, profile, source, provenance, work, destination, esbuild):
         options = SimpleNamespace(
             source=source, source_commit=commit, templates=templates, audio_recipe=args.audio_recipe,
             title_sources={args.part: args.title_source}, title_kbps=config['title_kbps'],
-            audio_kbps=config['audio_kbps'], reward=profile['ads']['reward_enabled'],
+            audio_kbps=config['audio_kbps'], music_kbps=config.get('music_kbps'), short_music=config.get('short_music'),
+            reward=profile['ads']['reward_enabled'],
             platform_dir=platform_dir, work_dir=work, out=destination, preflight=False,
             release_info=provenance)
         common, legacy, proof = common_part(args.part, options, esbuild)
