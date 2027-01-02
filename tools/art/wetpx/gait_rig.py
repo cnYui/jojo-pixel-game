@@ -4,7 +4,7 @@
 两套步态：walk 慢走（始终有脚着地），jog 是正常移动速度用的大步（步子长、步频低，两步之间短暂腾空）。
 需要装有 wet-pixels 的独立环境。
 """
-from math import hypot, pi, sin
+from math import floor, hypot, pi, sin
 
 from wet_pixels import Drawing
 from wet_pixels.limb import joint
@@ -67,13 +67,23 @@ SHOES = {                                     # 锚点：(离地前) 鞋跟在�
 }
 
 
-def capsule(layer, pts, ink, fill, r_out, r_in):
+SMALL = {                                     # 孩子和四条腿的动物：鞋（爪）只有 4 像素
+    'flat': ['KhgK', 'KKKK'],
+    'swing': ['KhgK', 'KKKK'],
+    'heel': ['.hgK', 'KhKK', 'KK..'],
+    'push1': ['KK..', 'KhgK', '.KKK'],
+    'push2': ['KK.', 'KhK', '.KK'],
+    'trail': ['KK.', 'KhK', '.KK'],
+}
+
+
+def capsule(layer, pts, ink, fill, r_out, r_in, floor_y=H):
     """折线加粗：先一圈墨线，再填色。r_out / r_in 按大腿到小腿线性变细。"""
     x0, x1 = int(min(p[0] for p in pts) - 4), int(max(p[0] for p in pts) + 5)
     y0, y1 = int(min(p[1] for p in pts) - 4), int(max(p[1] for p in pts) + 5)
     total = sum(hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
     dark, core = [], []
-    for y in range(max(0, y0), min(H, y1)):
+    for y in range(max(0, y0), min(H, y1, floor_y)):
         for x in range(max(0, x0), min(W, x1)):
             best, run = None, 0.0
             for a, b in zip(pts, pts[1:]):
@@ -105,17 +115,21 @@ def leg(layer, who, G, d, hip, near):
     if span > upper + lower:                  # 伸直仍够不着时按比例放长，鞋的位置不能动
         upper, lower = upper * span / (upper + lower) + 0.01, lower * span / (upper + lower) + 0.01
     k = joint((hx, hy), (ax, ay), upper, lower, sign=-1)
-    capsule(layer, [(hx, hy), k.joint, k.tip], c['ink'], fill, who['thick'][0], who['thick'][1])
-    rows = SHOES[pose]
+    rows = (SMALL if who.get('small') else SHOES)[pose]
     if not G['kick'] and planted is None and pose.startswith('push'):
         left, top = round(ax) - 1, SOLE - 1 - len(rows) + 1
     elif planted is not None:
-        heel = round(hx + planted)            # 着地期间每走 1 像素正好后退 1 像素
+        heel = floor(hx + planted + 0.5)      # 着地期间每走 1 像素正好后退 1 像素（round 遇到 .5 会左右跳）
         left = {'heel': heel - 1, 'flat': heel - 1, 'push1': heel - 1, 'push2': heel}[pose]
         top = SOLE - len(rows) + 1
     else:
         left = round(ax) - 1
         top = round(SOLE - up) - len(rows) + (2 if pose in ('trail', 'push1') else 1)
+    capsule(layer, [(hx, hy), k.joint, k.tip], c['ink'], fill, who['thick'][0], who['thick'][1],
+            top + len(rows) - 1)              # 裤腿不画到鞋底那一行，免得收回来的脚蹭地
+    if c.get('knee'):                         # 护膝、裤脚花纹这类跟着膝盖走的颜色
+        jx, jy = round(k.joint[0]), round(k.joint[1])
+        layer.dot(c['knee'], (jx, jy), (jx - 1, jy))
     layer.rows(left, top, rows, key={'K': c['ink'], 'h': shoe, 'g': buckle})
     return (left, top + len(rows) - 1), planted is not None
 
@@ -129,7 +143,61 @@ def gaits(who):
     return {name: {**g, **who.get('gaits', {}).get(name, {})} for name, g in GAITS.items()}
 
 
+def rig(spec):
+    """从一张手绘站立图得到走路要的部件。spec：
+    art   站立图，一行一个字符串，最后一行是鞋底；left 第 0 列在画布上的 x
+    hem   从第几行起是腿（这一行以上原样当上身）
+    hand  近侧手的范围 (x0, y0, x1, y1)，含两端，走路时前后移 1 像素；没有就不写
+    skirt 大衣、裙子 (起始行, 后片右边界列, 前片左边界列)，后片跟着后脚往后飘，前片跟着前脚往前
+    """
+    art, hem = spec['art'], spec['hem']
+    n = len(art)                              # 没写髋、腿长、粗细的按身高推算
+    spec = {'hip': (24.2, SOLE - 0.355 * n), 'bones': (0.187 * n, 0.194 * n), 'thick': ((2.3, 1.9), (1.4, 1.0)), **spec}
+    if 'gaits' not in spec:                   # 矮的人步子按身高缩；长裙迈不开，用 stepping 再缩
+        f = n / 27 * spec.get('stepping', 1)
+        spec['gaits'] = {name: dict(travel=2 * round(g['travel'] * f / 2), stance=round(g['stance'] * f), front=round(g['front'] * f),
+                                   roll=max(2, min(g['roll'], round(g['stance'] * f) // 3)))
+                         for name, g in GAITS.items()}
+    wide = max(len(r) for r in art)
+    art = [r.ljust(wide, '.') for r in art]
+    at = (spec['left'], SOLE + 1 - len(art))
+    upper = [list(r) for r in art[:hem]]
+    hand, skirt = spec.get('hand'), spec.get('skirt')
+    arms = None
+    if hand:
+        x0, y0, x1, y1 = hand
+        part = [upper[y][x0:x1 + 1] for y in range(y0, y1 + 1)]
+        arms = []
+        for dx in (-1, 0, 1):
+            rows = []
+            for y, seg in zip(range(y0, y1 + 1), part):
+                fill = upper[y][x1 + 1] if x1 + 1 < wide else '.'
+                rows.append(''.join(seg + [fill]) if dx < 0 else ''.join(seg) if dx == 0 else ''.join(seg))
+            arms.append([((at[0] + x0 + dx, at[1] + y0), rows)])
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                upper[y][x] = '.'
+    low = None
+    if skirt:
+        low = [''.join(r) for r in upper[skirt[0]:]]
+        upper = upper[:skirt[0]]
+    return {**spec, 'body': [(at, [''.join(r) for r in upper])], 'arm': arms or [[], [], []], 'low': low, 'at': at,
+            'stand': [(at, art)], 'tail': [[], [], []], 'top': len(art)}
+
+
+def sway(who, back, front):
+    rows, (row0, c0, c1) = [], who['skirt']
+    n = len(who['low'])
+    for j, r in enumerate(who['low']):
+        k = (j + 1) / n
+        b, f = round(back * k), round(front * k)
+        rows.append('.' * (2 - b) + r[:c0 + 1] + r[c0] * b + r[c0 + 1:c1] + r[c1] * f + r[c1:])
+    return ((who['at'][0] - 2, who['at'][1] + row0), rows)
+
+
 def draw_gait(who, gait):
+    if who.get('hips'):
+        return draw_quad(who, gait)
     G = gaits(who)[gait]
     T = G['travel']
     doc = Drawing(W, H, count=T, ms=16, pivot=(PX, PY), clip=gait)
@@ -150,11 +218,50 @@ def draw_gait(who, gait):
         swing = sin(2 * pi * (i - mid) / T)   # 近侧手臂和近侧腿反着摆
         back = min(foot(G, i)[0], foot(G, i + T / 2)[0])     # 下摆被落在身后的那条腿带起来
         stamp(doc.cel('tail', i), who['tail'][(back < -2.5) + (back < -6.5)], who['pal'], 0, drop)
+        if who.get('low'):
+            ahead = max(foot(G, i)[0], foot(G, i + T / 2)[0])
+            stamp(doc.cel('tail', i), [sway(who, (back < -2.5) + (back < -6.5), (ahead > 2.5) + (ahead > 5.5))], who['pal'], 0, drop)
         stamp(doc.cel('body', i), who['body'], who['pal'], 0, drop)
         stamp(doc.cel('arm', i), who['arm'][1 + (swing > 0.45) - (swing < -0.45)], who['pal'], 0, drop)
         f = doc.frames[i]
         f.sockets = {'neck': (24, 17 + drop), 'near_foot': near, 'far_foot': far}
         f.contacts = {k: v for k, v, on in (('near', near, ndown), ('far', far, fdown)) if on}
+    doc.validate()
+    return doc
+
+
+def draw_quad(who, gait):
+    """四条腿：对角的两只脚同时落地。who['hips'] = 后腿根、前腿根的 (x, y)。"""
+    G = gaits(who)[gait]
+    T = G['travel']
+    doc = Drawing(W, H, count=T, ms=16, pivot=(PX, PY), clip=gait)
+    for name in ('far', 'near', 'body'):
+        doc.add_layer(name)
+    doc.layers.sort(key=lambda a: ['ink', 'far', 'near', 'body'].index(a.name))
+    (rx, ry), (fx, fy) = who['hips']
+    for i in range(T):
+        half = i % (T / 2)
+        drop = 1 if half < 3 or half >= T / 2 - 2 else 0
+        down = {}
+        for key, x, y, off, near in (('far_hind', rx, ry, T / 2, False), ('far_fore', fx, fy, 0, False),
+                                     ('near_hind', rx, ry, 0, True), ('near_fore', fx, fy, T / 2, True)):
+            at, on = leg(doc.cel('near' if near else 'far', i), who, G, i + off, (x + (-0.5 if near else 0.5), y + drop), near)
+            if on:
+                down[key] = at
+        stamp(doc.cel('body', i), who['body'], who['pal'], 0, drop)
+        f = doc.frames[i]
+        f.sockets = {'neck': (24, 20 + drop)}
+        f.contacts = down
+    doc.validate()
+    return doc
+
+
+def draw_float(who):
+    """漂着、游着移动的：不迈步，who['float'] = {'fps': 6, 'art': [每张的字符行列表]}，站着和移动都循环放这几张。"""
+    cels = who['float']['art']
+    doc = Drawing(W, H, count=len(cels), ms=round(1000 / who['float'].get('fps', 6)), pivot=(PX, PY), clip='float')
+    for i, art in enumerate(cels):
+        stamp(doc.cel('ink', i), [((who['left'], SOLE + 1 - len(art)), art)], who['pal'])
     doc.validate()
     return doc
 
