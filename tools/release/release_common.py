@@ -144,6 +144,10 @@ def find_esbuild(explicit: str | Path | None = None) -> Path:
         Path(r'D:\GameWorkSpace\rusty-lake\rusty-lake-roots-3d\node_modules\@esbuild\win32-x64\esbuild.exe'),
         Path(r'D:\GameWorkSpace\rusty-lake\rusty-lake-promo\233-listing\_ark\bin\esbuild.exe'),
     ]
+    # 已知位置找得到就直接用；下面的全盘搜索要十来分钟
+    for cand in candidates:
+        if cand.is_file():
+            return cand
     for pattern in (
         r'D:\GameWorkSpace\**\esbuild.exe',
         r'D:\CodeWorkSpace\**\esbuild.exe',

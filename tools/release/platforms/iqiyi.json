@@ -9,6 +9,7 @@
   ],
   "packaging": {
     "audio_kbps": 32,
+    "music_kbps": 64,
     "title_kbps": 32,
     "before_game": [
       "iq_orient.js"

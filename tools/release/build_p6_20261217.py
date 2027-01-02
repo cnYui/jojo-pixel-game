@@ -148,6 +148,13 @@ def reencode_music_js(src_path: pathlib.Path, track_key: str, kbps: int, max_sec
         if max_sec > 0:
             fade_st = max(0.5, max_sec - 3.0)
             cmd += ['-t', f'{max_sec}', '-af', f'afade=t=out:st={fade_st}:d=3']
+        # 立体声要显式取平均再转单声道，直接 -ac 1 会整体大 2.5 dB、把峰值削平
+        stereo = '2' in subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'stream=channels', '-of', 'csv=p=0', in_p], text=True)
+        mono = 'pan=mono|c0=0.5*c0+0.5*c1' if stereo else 'aformat=channel_layouts=mono'
+        if '-af' in cmd:
+            cmd[cmd.index('-af') + 1] = mono + ',' + cmd[cmd.index('-af') + 1]
+        else:
+            cmd += ['-af', mono]
         cmd += ['-ar', '32000', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', f'{kbps}k', '-map_metadata', '-1', out_p]
         subprocess.run(cmd, check=True)
         b64 = base64.b64encode(pathlib.Path(out_p).read_bytes()).decode('ascii')
@@ -212,7 +219,25 @@ def build_xhs_title_song(cache_dir: pathlib.Path) -> dict:
                 os.unlink(p)
 
 
+# 第六部剧情会用到的共享配乐；ominous 以前既没登记也没进包，8 处剧情放不出来
+P6_MUSIC = ('sad', 'tension', 'daily', 'battle', 'victory', 'ominous')
+P6_MUSIC_KBPS = 48
+
+
+def encode_shared_music(cache_dir: pathlib.Path) -> dict:
+    """每次都从当前源码重压：图片缓存会跨版本复用，配乐跟着复用就会把旧曲带进新包。"""
+    out = {}
+    for name in P6_MUSIC:
+        rel = f'_shared_p5/data/music/{name}.js'
+        print(f'Encoding {rel} ({P6_MUSIC_KBPS}k) ...', flush=True)
+        (cache_dir / rel).parent.mkdir(parents=True, exist_ok=True)
+        (cache_dir / rel).write_text(reencode_music_js(P5_SHARED / f'data/music/{name}.js', name, P6_MUSIC_KBPS), encoding='utf-8')
+        out[rel] = rel
+    return out
+
+
 def ensure_p6_music_cache(cache_dir: pathlib.Path, manifest: dict) -> dict:
+    manifest['music_files'].update(encode_shared_music(cache_dir))
     title_rel = 'data/music/title_p6.js'
     out_t6 = cache_dir / title_rel
     if not out_t6.is_file() or 'JOJO_AUDIO.music["title"]=' not in out_t6.read_text('utf-8', errors='ignore')[:160]:
@@ -283,16 +308,7 @@ def build_common_cache():
     print(f'Packed {len(vfs_entries)} PNGs -> {len(chunk_files)} chunks', flush=True)
 
     # 2. Music tracks (skip unused P5 title.js; Part 6 uses title_p6.js / title_song.js)
-    music_files = {}
-    for name in ('sad', 'tension', 'daily', 'battle', 'victory'):
-        src_p = P5_SHARED / f'data/music/{name}.js'
-        rel = f'_shared_p5/data/music/{name}.js'
-        print(f'Encoding {rel} ...', flush=True)
-        code = reencode_music_js(src_p, name, 32)
-        out_p = cache_dir / rel
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_text(code, encoding='utf-8')
-        music_files[rel] = rel
+    music_files = encode_shared_music(cache_dir)
 
     title_rel = 'data/music/title_p6.js'
     print(f'Encoding {title_rel} (48k 115s, track_key="title")...', flush=True)
