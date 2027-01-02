@@ -1,0 +1,38 @@
+原点 15 7
+色 K=#111512 A=#80b158 B=#4a7bb3 C=#2e4170 D=#2a3536 E=#e8e6df F=#f173a3 G=#4f824e H=#3f6f45 I=#aa3a67 J=#36548c L=#6a6c71 M=#979899 N=#d2cdbb O=#a4c673 P=#5e5341 Q=#b1b2b1
+速 38
+髋 23.4 26.6
+粗 2.7 2.0 1.7 1.1
+近 BB BB EC BB DD
+远 CB CB CE CB DD
+鞋近 B E
+鞋远 B E
+摆 2
+图
+........KKK....... h
+........KEEK...... h
+........KLQK...... h
+......KKKKKK...... h
+.....KAAKKAAK..... h
+....KAGAAAAAAK.... h
+....KGAAAOAAAK.... h
+....KGAAAAAOAK.... h
+....KHGAKKAAKK.... h
+....KHGADMAAAK.... h
+....KKHAAAAAAK.... h
+.....KEPAADDDK.... h
+....KCKKAAAAK..... h
+...KAAKCMMMKJK.... a4b5f3
+..KAAGKCBBBBKGK... a5b5f3
+..KGAAKCBBBBKGK... a5b5f3
+..KAGAKBBBBBKAK... a5b5f3
+..KKKKCBBBBBJKK... a4b6f3
+..KFFKCBBBBBKIK... a4b6f3
+..KFFKCBBBBBKFK... a4b6f3
+..KFIKEKEEKEKIK... a4b6f3
+...KKKBBKDCBKK.... a3n3l5
+....KBBBKKCBK..... n5l4
+....KECEKKECK..... n5l4
+....KDCDKKDCK..... n5l4
+....KBBBEKBBEK.... n5l5
+....KKKKKKKKKK.... n5l5

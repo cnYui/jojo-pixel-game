@@ -1,0 +1,37 @@
+原点 17 10
+色 K=#111512 A=#ebeae1 B=#b9bfc1 C=#fcc483 D=#3c6aab E=#8b95a0 F=#343b4b G=#a8aeb4 H=#fada69 I=#d58755 J=#aa772c L=#e59e63 M=#6f7684 N=#4f5663 O=#2f5698 P=#253b68
+近 AA AB FF CC FF
+远 BB GG FF LL FF
+粗 2.1 1.7 1.2 0.8
+髋 23.4 27.4
+stride travel=32 stance=10 front=4 roll=4
+walk travel=24 stance=10 front=4 roll=3
+jog travel=36 stance=10 front=4 roll=4
+摆 2
+鞋近 D D
+鞋远 O O
+图
+.....KK.......   .....hh.......   10
+....KEEKK.....   ....hhhhh.....   11
+...KEAAAAK....   ...hhhhhhh....   12
+..KEBAADAEK...   ..hhhhhhhhh...   13
+..KEBADADAK...   ..hhhhhhhhh...   14
+..KEBAADDBK...   ..hhhhhhhhh...   15
+..KFDDDDDDDK..   ..hhhhhhhhhh..   16
+..KHHKKIKKKK..   ..hhhhhhhhhh..   17
+..KHJAKCIK....   ..hhhhhhhh....   18
+..KJKCCCCK....   ..hhhhhhhh....   19
+...KKCCCK.....   ...hhhhhh.....   20
+...KBAFLFK....   ...aabbbbb....   21
+..KABKABEK....   ..aaabbbf.....   22
+..KABKABDAK...   ..aaabbbff....   23
+..KODKABEOK...   ..aaabbbff....   24
+..KCCKABEKCK..   ..aaabbbfff...   25
+..KCCKFNNKCK..   ..aaabbbfff...   26
+..KCLKABEKLK..   ..aaabbbfff...   27
+...KKAABKGK...   ...aannnll....   28
+...KAABBKGK...   ...nnnnnll....   29
+....KKFKFK....   ....nnnnl.....   30
+....KFFKFFK...   ....nnnnlll...   31
+....KDDDKODK..   ....nnnnnlll..   32
+....KKKKKKKK..   ....nnnnnlll..   33

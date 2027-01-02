@@ -123,7 +123,8 @@ def main():
             }""")
             step(page,4)
             assert page.locator(".tc-e i").inner_text()=="接球"
-            page.locator(".tc-e").click(timeout=2500)
+            # 这颗按钮能按时会一直放大缩小，等它“静止”常常等不到，直接按
+            page.locator(".tc-e").click(timeout=2500,force=True)
             step(page,4)
             assert page.evaluate("G.world.fight.data.catch.count===1")
             assert not errors,errors

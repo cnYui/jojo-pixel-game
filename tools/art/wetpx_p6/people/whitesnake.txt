@@ -1,0 +1,31 @@
+原点 15 7
+色 K=#130b22 A=#443f56 D=#272238 J=#a6a7ba M=#c6c6d2 T=#e4e4ec X=#4c485d Q=#6d6b80 L=#585365 F=#9292a6
+飘 2 4
+图
+.......KKKKKK..... h
+.......KADAXK..... h
+.......KDXADK..... h
+.......KXADDK..... h
+.......KDKTKK..... h
+.......KJTTMK..... h
+......KDKAAKK..... h
+.....KMDXAXDK..... h
+.....KTMKTKAQK.... a3b8
+....KTMKTMKXFK.... a4b7
+....KTJKMMKLQFK... a4b6f2
+...KTMKKMMKXKJK... a4b6f3
+...KDDK.KMKXKDK... a4b6f3
+...KDXKKDDKDDXK... a4b6f3
+...KTJKDDTDDKJK... a4b6f3
+...KMTKKDJDKKMK... a4b6f3
+....KKKKTMKJKK.... a3n4l4
+......KTMKKMJK.... n5l4
+......KTMKKMJK.... n5l4
+.....KTMK.KJMK.... n5l4
+.....KTMK.KMJK.... n5l4
+.....KMJK.KJFK.... n5l4
+.....KXDK.KXDK.... n5l4
+.....KDDK.KDDK.... n5l4
+.....KDKK.KDDK.... n5l4
+.....KDDK..KDDK... n5l5
+.....KKKK..KKKK... n5l5
