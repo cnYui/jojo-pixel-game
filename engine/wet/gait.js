@@ -10,7 +10,7 @@
   const WALK = new Set(['walk', 'run']), STAND = new Set(['idle', 'talk', 'wait']);
   // 移动速度决定步态：步子随速度变大，步频才不会快得像小碎步。进出两档各留 4 像素/秒的余量，免得来回跳
   const GEARS = [['walk', 0, 48], ['stride', 44, 88], ['jog', 84, Infinity]];
-  const MAX_STEPS = 4.2;        // 每秒最多几步；再快（只有剧情里的飞奔）就让脚滑一点，不把腿甩成风车
+  const MAX_STEPS = 4.2;        // 每秒最多几步；再快（只有剧情里的飞奔）就让脚滑一点，不把腿甩成风车。腿短的孩子和动物用图里自带的 steps
 
   function sheet(id) {
     if (!on || !specs[id]) return null;
@@ -39,7 +39,7 @@
     // 每个逻辑步、位置更新以后调用。横向按画面上实际移动的整数像素累计，脚才能和地面逐像素对齐。
     advance(a, dt) {
       const s = sheet(a.cid);
-      if (!s) return;
+      if (!s || s.spec.float) return;                             // 漂着、游着走的不迈步
       const rx = Math.round(a.x), px = a._gaitRX ?? rx, dx = rx - px;
       const mx = a.x - (a._gaitX ?? a.x), dy = Math.abs(a.y - (a._gaitY ?? a.y));
       a._gaitRX = rx; a._gaitX = a.x; a._gaitY = a.y;
@@ -52,7 +52,7 @@
       if (a.gaitD == null) a.gaitD = Math.round(clips[next].stance * 0.42);   // 从双腿并拢的一张起步
       else if (next !== a._gear) a.gaitD = Math.round(a.gaitD / clips[a._gear].frames * clips[next].frames);   // 换步态时保持迈到一半的腿
       a._gear = next;
-      const most = MAX_STEPS * clips[next].frames / 2;
+      const most = (s.spec.steps || MAX_STEPS) * clips[next].frames / 2;
       if (dx) { a.gaitD += dx * a.facing * Math.min(1, most / Math.max(1, a._gaitV)); a._gaitStill = 0; return; }
       a._gaitStill += dt;
       if (dy > 1e-3) a.gaitD += dy;                               // 上下换道
@@ -61,10 +61,13 @@
     draw(g, a, x, y, options) {
       const s = sheet(a.cid);
       if (!s || (s.spec.skins && !s.spec.skins.includes(a.skin || '')) || !s.atlas.ready()) return false;
-      const walking = WALK.has(a.anim) && a.gaitD != null && a.frozen == null;
-      if (!walking && !STAND.has(a.anim)) return false;
-      const clip = walking ? a._gear : 'stand', n = s.spec.clips[clip].frames;
-      const f = walking ? ((Math.floor(a.gaitD) % n) + n) % n : 0;
+      const float = s.spec.float, moving = WALK.has(a.anim);
+      const walking = !float && moving && a.gaitD != null && a.frozen == null;
+      if (!walking && !STAND.has(a.anim) && !(float && moving)) return false;
+      const clip = float ? 'float' : walking ? a._gear : 'stand', n = s.spec.clips[clip]?.frames;
+      if (!n) return false;
+      // 漂浮的按自己的时钟循环：站着和移动接得上，时停时跟着停
+      const at = float ? Math.floor((a.ownT || 0) * (float.fps || 6)) : walking ? Math.floor(a.gaitD) : 0, f = ((at % n) + n) % n;
       s.atlas.draw(g, clip, f, x, y, { ...options, skin: null, scale: (options.scale || 1) / s.spec.scale });
       return true;
     },
