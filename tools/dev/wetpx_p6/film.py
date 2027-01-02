@@ -15,7 +15,7 @@ NAMES = {'jolyne': '徐伦', 'ermes': '艾梅斯', 'ff': 'F·F', 'weather': '天
          'gwess': '奎丝', 'johngalli': '约翰格里·A', 'mcqueen': '麦昆', 'miraschon': '米拉休', 'lang': '朗格勒', 'sports-maxx': '运动极限',
          'ff-wetland': '斗魂骇客（湿地）', 'westwood': '威斯伍德', 'kenzo': '健藏', 'dg-yo-yo-ma': 'Yo-Yo Ma', 'miu-miu': '缪缪',
          'rikiel': '里奇艾尔', 'versus': '凡苏斯', 'bohemian-shadow': '翁加洛', 'green-baby': '绿色婴儿',
-         'pucci-whitesnake': '普奇', 'pucci-cmoon': '普奇（C-MOON、天堂制造）', 'whitesnake': '白蛇', 'ff-': 'F·F'}
+         'pucci-whitesnake': '普奇', 'pucci-cmoon': '普奇（C-MOON）', 'pucci-heaven': '普奇（天堂制造）', 'whitesnake': '白蛇'}
 
 
 def shoot(ids, stage, query, idle, walk):
@@ -57,7 +57,7 @@ def main():
             d = ImageDraw.Draw(im)
             for r, cid in enumerate(batch):
                 y = r * (ph + 56)
-                name = NAMES.get(cid.removeprefix('p6_'), cid)
+                name = {'p6_ff': '斗魂骇客'}.get(cid) or NAMES.get(cid.removeprefix('p6_'), cid)
                 d.text((pw // 2, y + 28), f'{name}　原来', fill='#f0a070', font=font, anchor='mm')
                 d.text((pw + 12 + pw // 2, y + 28), f'{name}　现在', fill='#8fe0a8', font=font, anchor='mm')
                 im.paste(old[cid][i].resize((pw, ph), 0), (0, y + 56))

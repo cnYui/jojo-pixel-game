@@ -433,7 +433,8 @@ def compile_p6_scripts(
                 txt = cp.read_text('utf-8')
             else:
                 print(f'Compressing embedded images in {src} ...', flush=True)
-                txt = convert_js_data_uris(txt, lossy_if_large=True, quality=74)
+                # 走路图是按画面实际大小画的，有损压缩会把脸和描边压花，只做无损
+                txt = convert_js_data_uris(txt, lossy_if_large=src != 'data/gait.js', quality=74)
                 cp.write_text(txt, encoding='utf-8')
         min_js = esbuild_minify(txt, src, minify=(src not in unminified_standalone))
         compiled.append((src, min_js))
